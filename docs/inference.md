@@ -20,6 +20,8 @@ Qwen activates eight of 256 routed experts plus one shared expert per layer. Its
 
 ## Placement and precision
 
+The [quantization fidelity comparison](quantization.md) covers all 21 Unsloth GGUF variants, the GSQ-RCO pack used on the 3060, and the Strata alternatives against original BF16 weights.
+
 - **4080 alone, one request.** Start with UD-IQ4_XS, GPU-resident experts, attention, shared FFNs, recurrent state and active KV. Put the IQ4_NL n-gram table in host memory and gather the rows for each input. Warm the model and file pages before measuring steady state. Reserve space for the allocator, indexer, logits, draft verification and peak prefill scratch. The main shard's size is only the starting weight budget.
 - **3060 alone.** Start with IQ3_XXS and INT8 KV. Keep the frequent routed experts, shared expert and dense compute on GPU. Keep the cold expert tail and n-gram table in RAM. Tune the resident set to measured free VRAM and router misses. Compare against IQ4 with fewer GPU-resident experts on actual tasks, since the lighter quant trades fidelity for fewer misses. A 12 GB card driving the display can have considerably less memory available.
 - **Precision choices.** Use the published mixed-precision packs as produced. Prioritize expert matrix compression, retain the pack's router, norms, attention and recurrent parameters, use the engine's native accumulation, and keep recurrent state at its validated precision. Begin with INT8 K/V in Seppia. Compare against higher precision on retrieval and multi-turn consistency before using more aggressive KV compression. Plain decode first, then native MTP on IQ4 or DFlash2 on IQ3. Measure accepted tokens per verification and the extra VRAM at depth.
