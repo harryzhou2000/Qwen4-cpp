@@ -15,7 +15,9 @@ param(
     [ValidateSet('iq3_xxs', 'ud_iq4_xs')]
     [string]$Track = 'iq3_xxs',
     [ValidateSet('auto', 'stock', 'cached')]
-    [string]$QwenBuild = 'auto'
+    [string]$QwenBuild = 'auto',
+    [ValidateSet('iq4','iq3')]
+    [string]$UnslothQuant
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,6 +25,10 @@ $root = Split-Path $PSScriptRoot -Parent
 $runtime = Join-Path $root '.runtime'
 $models = Join-Path $root 'models'
 $model = Join-Path $models 'UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf'
+if ($UnslothQuant -eq 'iq3') {
+    $model = Join-Path $models 'UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf'
+}
+if ($UnslothQuant) { $Track = if ($UnslothQuant -eq 'iq4') { 'ud_iq4_xs' } else { 'iq3_xxs' } }
 if (!$Gpu) { $Gpu = if ($Engine -eq 'qwen4_fast') { '1' } else { '0' } }
 if (!$Port) { $Port = @{seppia=8003; qwen4_fast=8004; llama=8005}[$Engine] }
 if ($Gpu -eq 'both' -and $Engine -ne 'llama') { throw 'The two-card profile requires llama.' }
@@ -74,6 +80,18 @@ try {
             $options = @('-X', 'utf8', $server, '--models-dir', $models,
                 '--track', $Track, '--max-seq', $Context, '--kv', 'int8', '--mode', $mode,
                 '--reasoning-effort', 'off', '--host', '127.0.0.1', '--port', $Port)
+            if ($UnslothQuant -eq 'iq3') {
+                $native = Join-Path $models 'UD-IQ3_XXS/canonical.q4iq'
+                if (!(Test-Path $native)) { throw "Missing repacked Unsloth IQ3 at $native" }
+                $binary = Join-Path (Split-Path (Split-Path $server)) 'qwen4_fast_iq.exe'
+                $ple = Join-Path $models 'iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf'
+                $draft = Join-Path $models 'iq3_xxs/dflash2_q4.q4iq'
+                $command = @($binary, '--model', $native, '--ple-gguf', $ple, '--dflash', $draft,
+                    '--max-seq', "$Context", '--kv', 'int8', '--serve-stdin') | ForEach-Object {
+                    '"' + $_.Replace('\', '/') + '"'
+                }
+                $options += '--engine-cmd', ($command -join ' ')
+            }
         }
     }
     & $program @options

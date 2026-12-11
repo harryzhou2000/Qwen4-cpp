@@ -42,6 +42,21 @@ def token_ids(tokenizer, kind, turn):
 def excerpt(tokenizer, kind, turn, length, intro, instruction):
     budget = length - len(tokenizer.encode(intro + instruction, add_special_tokens=False).ids)
     ids = token_ids(tokenizer, kind, turn)
+    if len(ids) < budget and turn == 0:
+        if kind == "books":
+            first = corpus(kind)[0].split("*** END OF THE PROJECT GUTENBERG")[0]
+            extra = (ROOT / "models/benchmark-text/war-and-peace.txt").read_text(encoding="utf-8-sig")
+            extra = extra[extra.index("Well, Prince, so Genoa"):]
+            extended = first + "\n\nWar and Peace, Leo Tolstoy\n\n" + extra
+        else:
+            src = ROOT / ".runtime/seppia-src/src"
+            files = (p for p in sorted(src.rglob("*")) if p.suffix in (".h", ".cpp", ".cu", ".cuh")
+                     and not any(p.is_relative_to(src / d) for d in ("models/qwen4", "models/common", "engine/host", "cli")))
+            extended = corpus(kind)[0] + "".join(f"\nFile {p.relative_to(src)}\n" + p.read_text(encoding="utf-8") for p in files)
+            native = ROOT / ".runtime/cache-build/qwen4_fast-9f4f8e7915a6c1ba014269e7958241ff3fecb8ea/csrc"
+            extended += "".join(f"\nFile qwen4_fast/{p.name}\n" + p.read_text(encoding="utf-8")
+                                for p in sorted(native.iterdir()) if p.suffix in (".cu", ".cuh", ".hpp"))
+        ids = tokenizer.encode(extended, add_special_tokens=False).ids
     if len(ids) < budget:
         raise ValueError(f"{kind} turn {turn} has only {len(ids)} tokens")
     return intro + tokenizer.decode(ids[:budget], skip_special_tokens=False) + instruction

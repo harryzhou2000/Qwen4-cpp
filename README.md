@@ -69,3 +69,17 @@ All four launch configurations above returned `4` to the smoke request at a 4,09
 The [engine survey and placement plan](docs/inference.md) gives the benchmark evidence, memory budget and scheduling policy for using the GPUs and CPU together.
 
 The [matched IQ4 follow-up benchmark](docs/benchmarks/2026-12-12-cached-iq4.md) compares real code and book excerpts at 32K, 64K and 128K prefix depths plus 8K new input. Use `-Method dflash2` on any prepared engine, adding `-Track ud_iq4_xs -Gpu 0` for qwen4_fast.
+
+## Matched Unsloth IQ3 and 512K campaign
+
+The `unsloth-iq3` downloader choice selects the two UD-IQ3_XXS GGUF shards at the same pinned Unsloth revision as the original IQ4. The `iq3` choice selects the separate GSQ-RCO native pack. Repack Unsloth shard one for the qwen4_fast worker using the upstream packer. In this checkout both quantizations share the same IQ4_NL PLE data. [Unsloth IQ3 files](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ3_XXS)
+
+```powershell
+.\.venv\Scripts\python scripts/download_model.py unsloth-iq3
+.\.venv\Scripts\python .runtime/qwen4_fast/tools/pack_gguf_iq.py --gguf (Get-Item models/UD-IQ3_XXS/*00001*.gguf).FullName --out models/UD-IQ3_XXS/canonical.q4iq
+.\.venv\Scripts\python scripts/campaign_4080.py .runtime/unsloth-campaign-new
+```
+
+The runner measures IQ3 at 32K, 64K, 128K and 512K prefix depths, plus IQ4 at 512K. It uses an 8K follow-up, 128 output tokens, real code and book excerpts, and the single 4080. Short-depth jobs use the previous 143,360-token context setting. The 512K jobs use 536,576. At 512K the code corpus extends into additional Seppia and qwen4_fast source files. The books continue into *War and Peace* after *Pride and Prejudice*. Put the Gutenberg UTF-8 text in `models/benchmark-text/war-and-peace.txt` (SHA-256 `2d5bb2ad5f422765e714617e21fa31bbaf8958aa79682c86fca6660fcc5d1b2b`). [Book source](https://www.gutenberg.org/cache/epub/2600/pg2600.txt)
+
+Use a new output directory for each campaign. It receives per-job server logs, board-memory samples and streamed request measurements. The runner appends timings and reported reuse counts to `measurements.csv` and outcomes to `jobs.jsonl` as each job finishes. It attempts plain and DFlash2 on all three engines and native MTP on llama.cpp and Seppia. An engine error is recorded and the queue continues. The comparison uses the earlier KV formats (F16 llama.cpp, FP8 Seppia, INT8 qwen4_fast) and the cached qwen4_fast build. A cache hit in the CSV requires reuse within one 2,048-token checkpoint of the target depth.

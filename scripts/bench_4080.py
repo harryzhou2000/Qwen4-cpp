@@ -44,7 +44,7 @@ def request(base, model, prompt, limit):
     start = time.perf_counter()
     times, pieces, usage = [], [], {}
     finish, timings = None, {}
-    with urlopen(req, timeout=240) as response:
+    with urlopen(req, timeout=1200) as response:
         for line in response:
             if not line.startswith(b"data:"):
                 continue
@@ -97,6 +97,8 @@ def bench(args, tok, engine, mode, folder):
         cmd.extend(["-Method", mode])
     cmd.extend(["-Track", args.track])
     cmd.extend(["-QwenBuild", args.qwen_build])
+    if args.unsloth_quant:
+        cmd.extend(["-UnslothQuant", args.unsloth_quant])
     with (folder / f"{name}.log").open("wb") as log, (folder / f"{name}-gpu.csv").open("w") as gpu:
         mon = subprocess.Popen(["nvidia-smi", "-i", "0", "--query-gpu=timestamp,memory.used,utilization.gpu,power.draw",
                                 "--format=csv,noheader,nounits", "-lms", "500"], stdout=gpu,
@@ -175,6 +177,8 @@ if __name__ == "__main__":
     parser.add_argument("--modes", nargs="+", choices=["plain", "spec", "mtp", "dflash2"], default=["plain", "spec"])
     parser.add_argument("--track", choices=["iq3_xxs", "ud_iq4_xs"], default="iq3_xxs")
     parser.add_argument("--qwen-build", choices=["stock", "cached", "auto"], default="stock")
+    parser.add_argument("--unsloth-quant", choices=["iq3", "iq4"])
+    parser.add_argument("--result-dir", help="Create a new results directory at this path")
     parser.add_argument("--check-cold", action="store_true",
                         help="After a primed request, switch sessions then replay it and compare visible text")
     parser.add_argument("--workloads", choices=["garden", "code", "books"], nargs="+", default=["garden"],
@@ -197,7 +201,7 @@ if __name__ == "__main__":
         parser.error("Cold replay comparison requires a primed conversation")
     if max(args.lengths) + args.cached_prefix + args.output + 64 > args.context:
         parser.error("Context needs room for the prompt, chat template and output")
-    folder = ROOT / ".runtime" / time.strftime("bench-%Y%m%d-%H%M%S")
+    folder = Path(args.result_dir) if args.result_dir else ROOT / ".runtime" / time.strftime("bench-%Y%m%d-%H%M%S")
     folder.mkdir()
     (folder / "settings.json").write_text(json.dumps(vars(args), indent=2), encoding="utf-8")
     print(folder, flush=True)

@@ -33,6 +33,12 @@ PACKS = {
             "tokenizer-compat/vocab.json",
         ),
     ),
+    "unsloth-iq3": (
+        MODELS,
+        "unsloth/Qwen4-35B-A3B-GGUF",
+        "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+        tuple(f"UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-{part:05d}-of-00002.gguf" for part in (1, 2)),
+    ),
     "sc117-iq4": (
         MODELS / "sc117",
         "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
