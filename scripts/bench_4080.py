@@ -12,6 +12,7 @@ import time
 from urllib.request import Request, urlopen
 
 from tokenizers import Tokenizer
+from reading_tasks import reading_turns
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,7 +34,8 @@ def make_prompt(tok, length, trial):
 
 
 def request(base, model, prompt, limit):
-    payload = dict(model=model, messages=[dict(role="user", content=prompt)], stream=True,
+    messages = [dict(role="user", content=prompt)] if isinstance(prompt, str) else prompt
+    payload = dict(model=model, messages=messages, stream=True,
                    max_tokens=limit, temperature=0, reasoning_effort="off",
                    chat_template_kwargs=dict(enable_thinking=False, reasoning_effort="off"),
                    stream_options=dict(include_usage=True))
@@ -79,18 +81,22 @@ def measure(args, name, engine, base, model, length, trial, prompt, code):
     return row
 
 
-def bench(args, tok, engine, spec, folder):
+def bench(args, tok, engine, mode, folder):
     # Assign a fresh port so a prior listener cannot supply an unrelated response.
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     base = f"http://127.0.0.1:{port}/v1"
-    name = f"{engine}-{'spec' if spec else 'plain'}"
+    name = f"{engine}-{mode}"
     cmd = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
            str(ROOT / "scripts/serve.ps1"), engine, "-Gpu", "0", "-Context", str(args.context),
            "-Port", str(port)]
-    if spec:
+    if mode == "spec":
         cmd.append("-Speculative")
+    elif mode != "plain":
+        cmd.extend(["-Method", mode])
+    cmd.extend(["-Track", args.track])
+    cmd.extend(["-QwenBuild", args.qwen_build])
     with (folder / f"{name}.log").open("wb") as log, (folder / f"{name}-gpu.csv").open("w") as gpu:
         mon = subprocess.Popen(["nvidia-smi", "-i", "0", "--query-gpu=timestamp,memory.used,utilization.gpu,power.draw",
                                 "--format=csv,noheader,nounits", "-lms", "500"], stdout=gpu,
@@ -114,6 +120,33 @@ def bench(args, tok, engine, spec, folder):
                 raise TimeoutError(f"{name} startup")
             request(base, model, "Name two colors.", 8)
             for length in args.lengths:
+                if args.cached_prefix:
+                    for trial in range(args.trials):
+                        workload = args.workloads[trial % len(args.workloads)]
+                        if workload == "garden":
+                            prefix, _ = make_prompt(tok, length, trial)
+                            suffix, code = make_prompt(tok, args.cached_prefix, trial)
+                            expected = (code,)
+                        else:
+                            prefix, suffix, expected = reading_turns(tok, workload, length, args.cached_prefix)
+                        prime = request(base, model, prefix, 1)
+                        messages = [dict(role="user", content=prefix),
+                                    dict(role="assistant", content=prime["answer"]),
+                                    dict(role="user", content=suffix)]
+                        row = measure(args, name, engine, base, model, length, trial, messages, expected[0])
+                        row.update(prime_tokens=prime["usage"]["prompt_tokens"], suffix_target=args.cached_prefix,
+                                   workload=workload, expected=expected,
+                                   retrieved=all(term.casefold() in row["answer"].casefold() for term in expected))
+                        if args.check_cold:
+                            request(base, model, "Reply with the word reset.", 4)
+                            cold = request(base, model, messages, args.output)
+                            row.update(cold_ttft_s=cold["ttft_s"], cold_usage=cold["usage"],
+                                       cold_answer=cold["answer"],
+                                       cold_text_equal=cold["answer"] == row["answer"])
+                        with (folder / "requests.jsonl").open("a", encoding="utf-8") as f:
+                            f.write(json.dumps(row) + "\n")
+                        print(name, length, row["usage"], round(row["ttft_s"], 3), round(row["tps"], 1), flush=True)
+                    continue
                 prompts = [make_prompt(tok, length, i) for i in range(args.trials)]
                 with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
                     for start in range(0, args.trials, args.concurrency):
@@ -139,7 +172,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--engines", nargs="+", choices=["seppia", "llama", "qwen4_fast"],
                         default=["seppia", "llama", "qwen4_fast"])
-    parser.add_argument("--modes", nargs="+", choices=["plain", "spec"], default=["plain", "spec"])
+    parser.add_argument("--modes", nargs="+", choices=["plain", "spec", "mtp", "dflash2"], default=["plain", "spec"])
+    parser.add_argument("--track", choices=["iq3_xxs", "ud_iq4_xs"], default="iq3_xxs")
+    parser.add_argument("--qwen-build", choices=["stock", "cached", "auto"], default="stock")
+    parser.add_argument("--check-cold", action="store_true",
+                        help="After a primed request, switch sessions then replay it and compare visible text")
+    parser.add_argument("--workloads", choices=["garden", "code", "books"], nargs="+", default=["garden"],
+                        help="Cycle through these tasks on primed requests")
+    parser.add_argument("--cached-prefix", type=int, default=0, metavar="SUFFIX_TOKENS",
+                        help="Prime each length, then append a new user turn of this size")
     parser.add_argument("--lengths", nargs="+", type=int, default=[512, 8192])
     parser.add_argument("--context", type=int, default=16384)
     parser.add_argument("--output", type=int, default=128)
@@ -148,7 +189,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if min(args.trials, args.concurrency, args.output) < 1 or min(args.lengths) < 128:
         parser.error("Use positive trials, concurrency and output, and prompts of at least 128 tokens")
-    if max(args.lengths) + args.output + 64 > args.context:
+    if args.cached_prefix and (args.cached_prefix < 128 or args.concurrency != 1):
+        parser.error("Primed runs require a suffix of at least 128 tokens and one client")
+    if args.workloads != ["garden"] and not args.cached_prefix:
+        parser.error("The reading tasks require a primed conversation")
+    if args.check_cold and not args.cached_prefix:
+        parser.error("Cold replay comparison requires a primed conversation")
+    if max(args.lengths) + args.cached_prefix + args.output + 64 > args.context:
         parser.error("Context needs room for the prompt, chat template and output")
     folder = ROOT / ".runtime" / time.strftime("bench-%Y%m%d-%H%M%S")
     folder.mkdir()
@@ -159,7 +206,7 @@ if __name__ == "__main__":
     for engine in args.engines:
         for mode in args.modes:
             try:
-                bench(args, tok, engine, mode == "spec", folder)
+                bench(args, tok, engine, mode, folder)
             except (OSError, RuntimeError, ValueError) as error:
                 failures.append(f"{engine} {mode}: {error}")
                 print(failures[-1], flush=True)

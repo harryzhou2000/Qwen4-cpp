@@ -1,0 +1,349 @@
+profile,workload,prefix_target,prime_tokens,total_input,confirmed_cached,output_tokens,ttft_s,output_tps,peak_profile_mib,terms_present,answer,cold_replay_ttft_s,cold_replay_cached,cold_replay_text_equal
+seppia-plain,garden,32768,32792,40998,32792,128,0.7331,163.47,20732,True,"Willow Heron
+
+Spring at Willow Heron was a season defined by rhythm and repetition, a carefully choreographed dance between volunteers and the living landscape. The ninety-day cycle revealed a garden in constant motion, where every bed received attentive care across five essential practices: planting, pruning, watering, mulching, and measuring.
+
+The garden's expansive layout—spanning nearly one hundred beds—demanded organization. Volunteers moved methodically through the season, tending to roses in beds 22, 46, and 81, while lavender found its home in beds 10, 27, and 9",,,
+seppia-plain,garden,65536,65560,73766,65560,128,0.7255,162.61,20732,True,"Willow Heron
+
+Spring at Willow Heron Garden unfolds in careful, deliberate waves, and this season was no exception. Across one hundred beds, volunteers moved through the grounds with purpose, tending five signature plantings—roses, tulips, lavender, daisies, mint, and parsley—that together define the garden's character.
+
+The season opened with foundational work. Volunteers mulched roses in bed 39 on day one and planted parsley in bed 15 the same morning. Early tulip plantings appeared by day five in bed 64, followed by lavender in bed 0 on day seven. Mint",,,
+seppia-plain,garden,131072,131096,139302,131096,128,0.7573,159.91,20732,True,"# Willow Heron
+
+Willow Heron garden opens its spring season with a remarkable display of organized volunteer effort across dozens of planting beds. The diary entries reveal a garden teeming with activity from the very first day, when volunteers immediately set to work mulching roses in bed 39 and planting mint in bed 1.
+
+The spring program encompasses an impressive variety of plantings including tulips, roses, lavender, daisies, mint, and parsley spread across nearly one hundred beds. Volunteers watered tulips in bed 87 on day 20 and planted lavender in bed 87 on day 15",,,
+seppia-dflash2,garden,32768,32792,40998,32792,128,0.7186,210.29,21510,True,"Willow Heron
+
+Spring at Willow Heron was a season defined by rhythm and devotion. The garden, a sprawling tapestry of over one hundred beds, woke from its winter slumber with a flurry of activity that transformed the landscape from dormant earth into a vibrant sanctuary. The season began with essential groundwork, as volunteers mulched the roses in bed 39 and tended to the early tulips, setting the stage for the blooms to come.
+
+As the weeks progressed, the garden's identity solidified through its diverse palette. The lavender, particularly in beds 87 and 66, became a focal point of aromatic beauty",,,
+seppia-dflash2,garden,65536,65560,73766,65560,128,0.7348,220.21,21510,True,"Willow Heron
+
+Spring at Willow Heron Garden unfolded in careful, deliberate waves, guided by dedicated volunteers who tended every bed with practiced hands. From the first mild days of the season through its final warm weeks, the garden transformed from bare earth into a tapestry of color and fragrance.
+
+The early days brought essential groundwork. Volunteers mulched roses in bed 39 on day one and planted parsley in bed 15 the same morning, establishing the rhythm that would define the season. Mint appeared early—planted in bed 1 on day one and bed 81 by day three—its silvery spreads quickly claiming",,,
+seppia-dflash2,garden,131072,131096,139302,131096,128,0.7663,235.92,21510,True,"# Willow Heron
+
+Willow Heron garden bursts with life this spring as volunteers transform its beds into a tapestry of color and fragrance.
+
+The season opens with careful preparation. By day 1, dedicated volunteers are already at work—mulching roses in bed 39, pruning daisies in bed 58, and planting mint in bed 1. The early days set the tone for what becomes an extraordinary season of growth and cultivation.
+
+As spring deepens, the garden reveals its full character. Tulips take center stage, with plantings spanning beds 43, 55, 64",,,
+llama-plain,garden,32768,32792,40998,32792,128,1.5054,118.29,22876,True,"**Willow Heron**
+
+Spring at Willow Heron Garden was a season defined by rhythm—the steady pulse of volunteers moving through beds numbered from 0 to 99, tending six distinct plant families with purposeful care. From the earliest days of the year, when volunteers mulched roses in bed 39 and planted parsley in bed 15, the garden awakened under dedicated hands.
+
+The season's backbone was built on meticulous measurement and pruning. Tulips received careful attention throughout, with volunteers measuring stems in beds 46, 31, and 28, while pruning shaped growth in beds 1",,,
+llama-plain,garden,65536,65560,73766,65560,128,1.5897,115.4,22876,True,"# Willow Heron
+
+Willow Heron Community Garden burst into life this spring, with volunteers tending to an impressive array of plantings across nearly one hundred beds. The season opened with quiet determination—on day one, early risers mulched roses in bed 39 and planted parsley in bed 15, setting the tone for months of dedicated cultivation ahead.
+
+As spring progressed, the garden's rhythm accelerated. By mid-March, volunteers were measuring tulips and tending lavender, while mint found new homes in beds throughout the grounds. The herb gardens flourished particularly well, with parsley receiving regular attention—watered",,,
+llama-plain,garden,131072,131096,139302,131096,128,1.821,110.05,22876,True,"**Willow Heron**
+
+Spring at Willow Heron Garden was a season defined by rhythm and devotion. The planting diary, a meticulous record of ninety days, reveals a garden in constant, purposeful motion, where volunteers moved through the beds with the quiet focus of cultivators. Their work was not a single act but a symphony of small, repeated gestures: the daily watering of the mint in bed 91, the careful pruning of lavender in bed 43, the measured tending of tulips in bed 61.
+
+The garden’s character emerged from its diversity. Beds of robust mint and fragrant lavender",,,
+llama-dflash2,garden,32768,32792,40998,32792,128,1.5865,102.2,24282,True,"**Willow Heron**
+
+Spring at Willow Heron Garden was a season defined by devoted hands and quiet growth. Across ninety days, volunteers moved through the beds with purpose, tending five distinct plant families—roses, tulips, lavender, daisies, mint, and parsley—each receiving careful attention at every stage of development.
+
+The season opened with foundational work: mulching roses in bed 39 on day one, planting mint in bed 1, and establishing parsley in bed 15. Early tendings of tulips and roses set the rhythm for what followed. By mid-spring, the garden",,,
+llama-dflash2,garden,65536,65560,73766,65560,128,1.669,101.69,24282,True,"Willow Heron
+
+Spring at Willow Heron Garden unfolds like a slow, deliberate conversation between volunteers and soil. Across one hundred beds, the season's work begins with quiet preparation: mulching roses in bed 39 on the very first day, spreading protective layers before the warmth arrives.
+
+By the second week, planting accelerates. Tulips go into the ground in beds 6, 12, and 43, while mint finds new homes in beds 15, 71, and 82. Parsley establishes itself in bed 15, and lavender takes root in bed 0.",,,
+llama-dflash2,garden,131072,131096,139302,131096,128,1.9037,92.17,24282,True,"Willow Heron
+
+Spring at Willow Heron Garden unfolds in a rhythm of quiet industry, where volunteers move through beds of tulips, roses, lavender, mint, parsley, and daisies with purposeful care. The season begins gently—day one brings the first plantings of mint in bed 1 and parsley in bed 15, while early mulching protects roses in bed 39 from late frosts.
+
+As March deepens into April, the garden stirs. Volunteers tend lavender in bed 10 and water tulips in bed 29, establishing the structural backbone of the spring display. By",,,
+qwen4_fast-plain,garden,32768,32792,40998,,128,5.2981,162.39,23240,True,"Willow Heron
+
+Spring at Willow Heron Garden unfolds like a slow, deliberate conversation between volunteers and soil. Across one hundred beds, the season's work begins with quiet acts of preparation—mulching roses in bed 39 on the very first day, spreading protective layers before the warmth arrives.
+
+The early weeks bring urgent pruning. Volunteers shape tulips in bed 17 and daisies in bed 58, cutting back last season's growth to make room for what follows. Mint appears early and everywhere, planted in bed 1 on day one and spreading through beds 12, 71, and",,,
+qwen4_fast-plain,garden,65536,65560,73766,,128,9.6811,160.12,23240,True,"Willow Heron
+
+The spring planting diary of Willow Heron garden reads like a careful choreography of hands and soil. Across ninety days, volunteers moved through beds numbered from 1 to 99, tending five distinct plant families: roses, tulips, lavender, daisies, mint, and parsley.
+
+The season opened with quiet preparation. In the first week, volunteers mulched roses in bed 39 and pruned daisies in bed 58, establishing the rhythm of maintenance that would carry through spring. By day 13, mint appeared in beds 12, 71,",,,
+qwen4_fast-plain,garden,131072,131096,139302,,128,19.0249,155.73,23240,True,"Willow Heron
+
+Spring at Willow Heron Garden unfolds in a rhythm of quiet industry, where volunteers move through beds of tulips, roses, lavender, mint, parsley, and daisies with purposeful hands. The season begins gently—early mulchings on day one settle over rose beds and tulip borders, protecting tender roots beneath a blanket of organic matter.
+
+As March deepens into April, the garden stirs. Volunteers plant mint in beds one and twelve, tuck tulips into beds thirty-seven and forty-three, and tend lavender along sun-warmed edges. Watering becomes a daily ritual: tulips",,,
+qwen4_fast-dflash2,garden,32768,32792,40998,,128,5.3714,242.34,23240,True,"Willow Heron
+
+Spring at Willow Heron Garden unfolds like a slow, deliberate conversation between volunteers and soil. Across one hundred beds, the season's work begins with quiet acts of preparation—mulching roses in bed 39 on the very first day, spreading protective layers before the warmth arrives.
+
+The early weeks bring urgent pruning. Volunteers shape tulips in bed 17 and daisies in bed 58, cutting back last season's growth to make room for what follows. Mint appears early and everywhere, planted in bed 1 on day one and spreading through beds 12, 71, and",,,
+qwen4_fast-dflash2,garden,65536,65560,73766,,128,9.8311,284.4,23240,True,"Willow Heron
+
+The spring planting diary of Willow Heron garden reads like a careful choreography of hands and soil. Across ninety days, volunteers moved through beds numbered from 1 to 99, tending five distinct plant families: roses, tulips, lavender, daisies, mint, and parsley.
+
+The season opened with quiet preparation. In the first week, volunteers mulched roses in bed 39 and pruned daisies in bed 58, establishing the rhythm of maintenance that would carry through spring. By day 13, mint appeared in beds 12, 71,",,,
+qwen4_fast-dflash2,garden,131072,131096,139302,,128,19.0919,221.96,23240,True,"Willow Heron
+
+Spring at Willow Heron Garden unfolds in a rhythm of quiet industry, where volunteers move through beds of tulips, roses, lavender, mint, parsley, and daisies with purposeful hands. The season begins gently—early mulchings on day one settle over rose beds and tulip borders, protecting tender roots beneath a blanket of organic matter.
+
+As March deepens into April, the garden stirs. Volunteers plant mint in beds one and twelve, tuck tulips into beds thirty-seven and forty-three, and tend lavender along sun-warmed edges. Watering becomes a daily ritual: tulips",,,
+seppia-mtp,garden,32768,32792,40998,32792,128,0.7149,162.22,21644,True,"Willow Heron
+
+Spring at Willow Heron was a season defined by rhythm and repetition, a carefully choreographed dance between volunteers and the living landscape. The ninety-day cycle revealed a garden in constant motion, where every bed received attentive care across five essential practices: planting, pruning, watering, mulching, and measuring.
+
+The garden's expansive layout—spanning nearly one hundred beds—demanded organization. Volunteers moved methodically through the season, tending to roses in beds 22, 46, and 81, while lavender found its home in beds 10, 27, and 9",,,
+seppia-mtp,garden,65536,65560,73766,65560,128,0.7546,161.55,21644,True,"Willow Heron
+
+Spring at Willow Heron Garden unfolds in careful, deliberate waves, and this season was no exception. Across one hundred beds, volunteers moved through the grounds with purpose, tending five signature plantings—roses, tulips, lavender, daisies, mint, and parsley—that together define the garden's character.
+
+The season opened with foundational work. Volunteers mulched roses in bed 39 on day one and planted parsley in bed 15 the same morning. Early tulip plantings appeared by day five in bed 64, followed by lavender in bed 0 on day seven. Mint",,,
+seppia-mtp,garden,131072,131096,139302,131096,128,0.7904,159.11,21644,True,"# Willow Heron
+
+Willow Heron garden opened its spring season with remarkable energy, as volunteers across dozens of beds engaged in a relentless cycle of planting, pruning, mulching, watering, measuring, and tending. From the very first day, the garden buzzed with purposeful activity—roses in bed 39 received their initial mulch while daisies in bed 58 were pruned, setting the tone for what would become a season of intensive cultivation.
+
+The early weeks focused heavily on establishing new plantings. Mint appeared in numerous beds, with volunteers planting it in beds 1, 12",,,
+llama-mtp,garden,32768,32792,40998,32792,128,1.6406,147.97,24080,True,"**Willow Heron**
+
+Spring arrived at Willow Heron with the kind of energy that transforms a quiet collection of garden beds into a living, breathing tapestry of color and fragrance. Across one hundred beds, volunteers worked through the season's rhythm, tending to an impressive array of plantings that included tulips, roses, lavender, daisies, mint, and parsley.
+
+The early days of the season brought a flurry of activity. Volunteers planted mint in beds 1, 12, 15, and 71, establishing the herb's vigorous presence throughout the garden. Tulips went into the ground",,,
+llama-mtp,garden,65536,65560,73766,65560,128,1.7349,138.18,24080,True,"# Willow Heron
+
+Spring at Willow Heron Garden was a season defined by devoted hands and quiet growth. Across ninety days of careful cultivation, volunteers transformed the grounds into a tapestry of color and fragrance, tending to an impressive variety of plantings that ranged from culinary herbs to ornamental flowers.
+
+The season opened with foundational work—mulching roses in bed 39 on the very first day and pruning daisies in bed 58—establishing rhythms that would carry through the months. Tulips received early attention, with volunteers measuring blooms in bed 46 by day 16 and tending specimens in",,,
+llama-mtp,garden,131072,131096,139302,131096,128,2.0201,119.51,24080,True,"**Willow Heron**
+
+Spring at Willow Heron Garden was a season defined by rhythm and devotion. As the frost receded, a dedicated team of volunteers transformed the landscape through a meticulous ninety-day cycle of cultivation. The season began with the essential groundwork; early mornings were spent mulching the roses in beds 39 and 46, protecting the canes while the soil thawed. By the second week, the air was filled with the activity of planting, as volunteers introduced mint to beds 12 and 71, and tulips began to emerge in bed 43.
+
+As the season progressed into",,,
+seppia-plain,code,32768,32791,40995,32791,128,0.7406,164.51,20732,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced option with range `[1, 16]`, clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **omits block 40** — the MTP layer. The loop runs `for l in range(40)` (blocks 0–39), and the docstring states: *""Strips blk.40.\* (MTP layer) →",,,
+seppia-plain,books,32768,32792,40998,32792,128,0.7418,164.9,20732,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (*Pride and Prejudice*) and the **Norland estate** (*Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a vital opportunity, declaring it a ""fine thing for our girls,"" which drives her to pressure Mr. Bennet to visit and secure the wealthy neighbor for a husband.
+
+In *Sense and Sensibility*, the",,,
+seppia-plain,code,65536,65559,73763,65559,128,0.759,161.26,20732,True,"## Compatibility Review
+
+**CLI flag:** `--draft-tokens N` (defined in `args.cpp` via `ap.advanced_option(""--draft-tokens"", ""N"", ...)`, stored in `f.draft_tokens` and forwarded to `opt.drafter.max_tokens`).
+
+**Omitted tensor block:** The packer's loop `for l in range(40)` covers layers 0–39 only. The docstring explicitly states it ""Strips blk.40.* (MTP layer).""
+
+**Consequence:** The MTP drafter (`mtp.cpp`) loads its own weights via `load",,,
+seppia-plain,books,65536,65560,73766,65560,128,0.7565,161.95,20732,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a ""fine thing for our girls,"" driving her to pursue an alliance that secures their financial future. In *Sense and Sensibility*, the inheritance of the Norland estate by John Dashwood dictates",,,
+seppia-plain,code,131072,131095,139299,131095,128,0.8031,159.33,20732,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with metavar `""N""` and help text specifying a range of `[1, 16]`, clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **omits block 40** (`blk.40.*`), the MTP layer. The loop runs `for l in range(40)`, covering layers 0–39 only. The",,,
+seppia-plain,books,131072,131096,139302,131096,128,0.7869,160.04,20732,True,"**The estates:** Netherfield Park (*Pride and Prejudice*) and the Norland estate (*Sense and Sensibility*).
+
+**How they shape the families' prospects:** Netherfield is let, not owned, by Bingley, a wealthy bachelor; his renting it injects marriage prospects into Longbourn's constrained world, where the entail guarantees the estate passes to Mr. Collins. Mrs. Bennet's line — ""What a fine thing for our girls!"" — shows how a tenancy alone reorders a household's future. Norland, by contrast, is inherited, and the inheritance is deliberately crippled:",,,
+seppia-dflash2,code,32768,32791,40995,32791,128,0.7446,279.08,21516,True,"The CLI flag is **`--draft-tokens`**, defined in `args.cpp` as an advanced option with range `[1, 16]`, clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **omits block 40** (`blk.40.*`), the MTP layer, as stated in its docstring: *""Strips blk.40.\* (MTP layer) → 14.01 GiB trunk.""* The",,,
+seppia-dflash2,books,32768,32792,40998,32792,128,0.7403,274.66,21516,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. As explicitly stated in the opening, the arrival of a single man of good fortune is considered ""the rightful property of some one or other of their daughters."" This event drives Mrs. Bennet to pursue the neighborhood, viewing the rental as a solution",,,
+seppia-dflash2,code,65536,65559,73763,65559,128,0.7964,305.81,21516,True,"## Compatibility Review
+
+**CLI flag:** `--draft-tokens N` (defined in `args.cpp` via `ap.advanced_option(""--draft-tokens"", ""N"", ...)`, stored in `f.draft_tokens`, applied in `build_engine_options` as `opt.drafter.max_tokens`).
+
+**Omitted block:** The packer's loop `for l in range(40)` covers layers 0–39 only. The docstring explicitly states it ""Strips blk.40.* (MTP layer).""
+
+**Consequence:** The MTP drafter (`mtp.cpp`) loads weights via",,,
+seppia-dflash2,books,65536,65560,73766,65560,128,0.7518,284.08,21516,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a potential match for her daughters, declaring, ""A single man of large fortune; four or five thousand a year. What a fine thing for our girls!"" This event drives the family's interactions",,,
+seppia-dflash2,code,131072,131095,139299,131095,128,0.7978,254.43,21516,False,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with metavar `""N""` and help text specifying a range of `[1, 16]`, clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2). It maps to `f.draft_tokens` and is consumed in `build_engine_options` via `opt.drafter.max_tokens`.
+
+The packer in `pack_gguf_iq.py` iterates `for l in range(40)`, packing layers 0–3",,,
+seppia-dflash2,books,131072,131096,139302,131096,128,0.7951,201.21,21516,True,"**The estates:** Netherfield Park (*Pride and Prejudice*) and the Norland estate (*Sense and Sensibility*).
+
+**Comparison:** Both are gentry properties whose control over a family's fortunes drives the plot, but they operate in opposite directions. Netherfield is *let*, not owned: Bingley takes it on a short lease, so his presence is temporary and his marriageability—four or five thousand a year—makes him the magnet for five daughters and an ""unhappy alternative"" of entail. Mrs. Bennet's whole project depends on a tenant's staying power.
+
+Norland, by",,,
+llama-plain,code,32768,32791,40995,32791,128,1.5731,120.92,22876,True,"The CLI flag is **`--draft-tokens`** (defined in `args.cpp` via `ap.advanced_option(""--draft-tokens"", ""N"", ...)`), which controls `f.draft_tokens` and ultimately `MtpDrafter::max_steps_` through `resolve_mtp_steps()`.
+
+The packer in `pack_gguf_iq.py` explicitly **omits block 40** (`blk.40.*`), as stated in its docstring: *""Strips blk.40.\* (MTP layer) -> 14.01 GiB trunk.""",,,
+llama-plain,books,32768,32792,40998,32792,128,1.527,119.28,22876,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (*Pride and Prejudice*) and the **Norland estate** (*Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as a catalyst for the Bennet family. His arrival ignites Mrs. Bennet’s frantic determination to marry off her five daughters to a wealthy bachelor, driving the social maneuvering of the plot. Specifically, the text notes that Bingley is ""so much delighted with"" the place that he agrees to take possession immediately",,,
+llama-plain,code,65536,65559,73763,65559,128,1.6442,115.47,22876,False,"## Compatibility Review
+
+**CLI flag:** `--draft-tokens N` (defined in `args.cpp` via `ap.advanced_option(""--draft-tokens"", ""N"", ...)`) sets `f.draft_tokens`, which flows into `opt.drafter.max_tokens`. In `mtp.cpp`, `resolve_mtp_steps()` clamps this to `[1, k_max_mtp_steps]`, where `k_max_mtp_steps = k_max_decode_m - 1 = 7` (from `mtp.h`).
+
+**Omitted tensor block:** The packer in `pack_gguf_iq.py`",,,
+llama-plain,books,65536,65560,73766,65560,128,1.5865,116.56,22876,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (*Pride and Prejudice*) and the **Norland estate** (*Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a vital opportunity, declaring it a ""fine thing for our girls,"" which drives her to pressure Mr. Bennet to visit and secure the wealthy neighbor for a daughter.
+
+In *Sense and Sensibility*, the",,,
+llama-plain,code,131072,131095,139299,131095,128,1.8755,110.91,22876,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with range `[1, 16]`, clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2). It maps to `opt.drafter.max_tokens` in `build_engine_options`.
+
+The packer in `pack_gguf_iq.py` explicitly **strips `blk.40.*`** (the MTP layer), as stated in its docstring: *""Strips blk.40.* (MTP layer)",,,
+llama-plain,books,131072,131096,139302,131096,128,1.8152,110.98,22876,True,"**The two estates are Netherfield Park and the Norland estate.**
+
+In *Pride and Prejudice*, Netherfield is a rented property, taken by the wealthy Mr. Bingley, whose arrival immediately reshapes the Bennet marriage market: Mrs. Bennet declares ""What a fine thing for our girls!"" and presses Mr. Bennet to visit him, since a single man of four or five thousand a year is, by the opening ""truth universally acknowledged,"" the rightful property of one of their daughters.
+
+In *Sense and Sensibility*, Norland is inherited, but entailed away from Henry Dash",,,
+llama-dflash2,code,32768,32791,40995,32791,128,1.6649,112.4,24282,False,"The CLI flag is `--draft-tokens N`, registered in `args.cpp` as an advanced option with help text specifying a range of `[1, 16]` and noting it is ""clamped per drafter: <=7 for dspark/mtp/suffix, <=block_size-1 for dflash2"".
+
+The packer in `pack_gguf_iq.py` explicitly omits **block 40** (the MTP layer). The loop runs `for l in range(40)`, covering layers 0–39 only, and the module docstring states: ""Strips",,,
+llama-dflash2,books,32768,32792,40998,32792,128,1.6918,112.14,24282,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (*Pride and Prejudice*) and the **Norland estate** (*Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a ""fine thing for our girls,"" driving her to pursue an alliance that secures their future financial stability.
+
+In *Sense and Sensibility*, the inheritance of the Norland estate dictates the Dashwood family's",,,
+llama-dflash2,code,65536,65559,73763,65559,128,1.7355,128.29,24282,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced option with range `[1, 16]` and per-drafter clamping (`<=7` for dspark/mtp/suffix, `<=block_size-1` for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **omits `blk.40`** (the MTP layer). The loop runs `for l in range(40)`, covering layers 0–39 only, and the docstring confirms: *""Strips blk.4",,,
+llama-dflash2,books,65536,65560,73766,65560,128,1.6821,105.14,24282,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as an opportunity to secure husbands for her five daughters, declaring, ""What a fine thing for our girls!"" This event drives the plot by forcing the Bennets to interact with the wealthy elite, directly",,,
+llama-dflash2,code,131072,131095,139299,131095,128,1.9562,104.36,24282,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with range `[1, 16]`, clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **strips `blk.40.*`** (the MTP layer), as stated in its docstring: *""Strips blk.40.* (MTP layer) -> 14.01 GiB trunk""*. The loop runs `for",,,
+llama-dflash2,books,131072,131096,139302,131096,128,1.9275,93.66,24282,True,"**The two estates are Netherfield Park** (in *Pride and Prejudice*) **and the Norland estate** (in *Sense and Sensibility*).
+
+In Austen's excerpt, Netherfield is ""let"" to Bingley, a young man of four or five thousand a year, whose arrival immediately transforms the Bennets' prospects: Mrs. Bennet declares it ""a fine thing for our girls,"" since a wealthy tenant represents a potential husband for one of the five daughters. Because Longbourn is entailed away from female heirs, marriage to a man of fortune is the family's only security",,,
+qwen4_fast-plain,code,32768,32791,40995,,128,5.4857,161.75,23240,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced option with help text specifying a range of `[1, 16]` and noting it is clamped per drafter (`<=7` for dspark/mtp/suffix, `<=block_size-1` for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **omits block 40** (`blk.40.*`). The loop runs `for l in range(40)`, covering layers 0–39 only. The module docstring confirms this",,,
+qwen4_fast-plain,books,32768,32792,40998,,128,5.4324,161.69,23240,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a vital opportunity, declaring it a ""fine thing for our girls,"" which drives her relentless efforts to secure the neighborhood and introduce her daughters to the new tenant.
+
+Conversely, in *",,,
+qwen4_fast-plain,code,65536,65559,73763,,128,10.0294,160.68,23240,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with range `[1, 16]` and per-drafter clamping (`<=7` for dspark/mtp/suffix, `<=block_size-1` for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **strips `blk.40.*`** (the MTP layer), as stated in its docstring: *""Strips blk.40.* (MTP layer) -> 14.01 GiB trunk""*.",,,
+qwen4_fast-plain,books,65536,65560,73766,,128,9.8829,160.78,23240,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as an opportunity to secure husbands for her five daughters, declaring to Mr. Bennet that Bingley is ""a single man of large fortune"" and ""What a fine thing for our girls!""",,,
+qwen4_fast-plain,code,131072,131095,139299,,128,19.5955,157.52,23240,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with help text specifying a range of `[1, 16]` and noting it is clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2).
+
+The packer in `pack_gguf_iq.py` iterates `for l in range(40)`, packing layers 0–39 only. It explicitly **omits `blk.40`**, the MTP (Multi-Token Prediction) layer, as stated in",,,
+qwen4_fast-plain,books,131072,131096,139302,,128,19.3487,157.32,23240,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family. His arrival signals the introduction of eligible bachelors into their neighborhood, driving Mrs. Bennet’s desperate quest to marry off her five daughters and securing them financial futures.
+
+Conversely, in *Sense and Sensibility*, the inheritance of the Norland",,,
+qwen4_fast-dflash2,code,32768,32791,40995,,128,5.4675,300.07,23249,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced option with help text specifying a range of `[1, 16]` and noting it is clamped per drafter (`<=7` for dspark/mtp/suffix, `<=block_size-1` for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **omits block 40** (`blk.40.*`). The loop runs `for l in range(40)`, covering layers 0–39 only. The module docstring confirms this",,,
+qwen4_fast-dflash2,books,32768,32792,40998,,128,5.4316,306.55,23249,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a vital opportunity, declaring it a ""fine thing for our girls,"" which drives her relentless efforts to secure the neighborhood and introduce her daughters to the new tenant.
+
+Conversely, in *",,,
+qwen4_fast-dflash2,code,65536,65559,73763,,128,10.0298,311.13,23249,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with range `[1, 16]` and per-drafter clamping (`<=7` for dspark/mtp/suffix, `<=block_size-1` for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **strips `blk.40.*`** (the MTP layer), as stated in its docstring: *""Strips blk.40.* (MTP layer) -> 14.01 GiB trunk""*.",,,
+qwen4_fast-dflash2,books,65536,65560,73766,,128,9.9433,301.5,23249,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as an opportunity to secure husbands for her five daughters, declaring to Mr. Bennet that Bingley is ""a single man of large fortune"" and ""What a fine thing for our girls!""",,,
+qwen4_fast-dflash2,code,131072,131095,139299,,128,19.6839,299.1,23249,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with help text specifying a range of `[1, 16]` and noting it is clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2).
+
+The packer in `pack_gguf_iq.py` iterates `for l in range(40)`, packing layers 0–39 only. It explicitly **omits `blk.40`**, the MTP (Multi-Token Prediction) layer, as stated in",,,
+qwen4_fast-dflash2,books,131072,131096,139302,,128,19.4664,311.08,23249,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family. His arrival signals the introduction of eligible bachelors into their neighborhood, driving Mrs. Bennet’s desperate quest to marry off her five daughters and securing them financial futures.
+
+Conversely, in *Sense and Sensibility*, the inheritance of the Norland",,,
+seppia-mtp,code,32768,32791,40995,32791,128,0.7691,162.88,21644,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced option with range `[1, 16]`, clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **omits block 40** — the MTP layer. The loop runs `for l in range(40)` (blocks 0–39), and the docstring states: *""Strips blk.40.\* (MTP layer) →",,,
+seppia-mtp,books,32768,32792,40998,32792,128,0.7231,164.53,21644,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (*Pride and Prejudice*) and the **Norland estate** (*Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a vital opportunity, declaring it a ""fine thing for our girls,"" which drives her to pressure Mr. Bennet to visit and secure the wealthy neighbor for a husband.
+
+In *Sense and Sensibility*, the",,,
+seppia-mtp,code,65536,65559,73763,65559,128,0.7565,165.41,21644,True,"## Compatibility Review
+
+**CLI flag:** `--draft-tokens N` (defined in `args.cpp` via `ap.advanced_option(""--draft-tokens"", ""N"", ...)`, stored in `f.draft_tokens`, applied in `build_engine_options` as `opt.drafter.max_tokens`).
+
+**Omitted tensor block:** The packer's loop `for l in range(40)` covers layers 0–39 only. The docstring explicitly states it ""Strips blk.40.* (MTP layer)."" The MTP head weights live at block 40 and are never packed into the",,,
+seppia-mtp,books,65536,65560,73766,65560,128,0.7585,161.1,21644,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a ""fine thing for our girls,"" driving her to pursue an alliance that secures their financial future. In *Sense and Sensibility*, the inheritance of the Norland estate determines the Dashwood",,,
+seppia-mtp,code,131072,131095,139299,131095,128,0.8068,160.07,21644,False,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with metavar `""N""` and help text specifying a range of `[1, 16]`, clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2). It maps to `f.draft_tokens` and is consumed in `build_engine_options` via `opt.drafter.max_tokens`.
+
+The packer in `pack_gguf_iq.py` iterates `for l in range(40)`, packing layers 0–3",,,
+seppia-mtp,books,131072,131096,139302,131096,128,0.7933,159.52,21644,True,"**The estates:** Netherfield Park (*Pride and Prejudice*) and the Norland estate (*Sense and Sensibility*).
+
+**How they shape the families' prospects:** Netherfield is let, not owned, by Bingley, a wealthy bachelor; his renting it injects marriage prospects into Longbourn's constrained world, where the entail guarantees the estate passes to Mr. Collins. Mrs. Bennet's line — ""What a fine thing for our girls!"" — shows how a tenancy alone reorders a household's future. Norland, by contrast, is inherited, and the inheritance is deliberately crippled:",,,
+llama-mtp,code,32768,32791,40995,32791,128,1.7446,165.99,24080,False,"The CLI flag is **`--draft-tokens`** (defined in `args.cpp` via `ap.advanced_option(""--draft-tokens"", ""N"", ...)`), which maps to `opt.drafter.max_tokens` and is consumed by `resolve_mtp_steps()` in `mtp.cpp` to set `max_steps_`, clamped to `[1, k_max_mtp_steps]`.
+
+The packer in `pack_gguf_iq.py` iterates `for l in range(40)`, packing layers 0–39. Its docstring explicitly states it **""Strips blk.",,,
+llama-mtp,books,32768,32792,40998,32792,128,1.6837,162.48,24080,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (*Pride and Prejudice*) and the **Norland estate** (*Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a ""fine thing for our girls,"" driving her to pursue an alliance that secures their future financial stability.
+
+In *Sense and Sensibility*, the inheritance of the Norland estate dictates the Dashwood family's",,,
+llama-mtp,code,65536,65559,73763,65559,128,1.7999,167.04,24080,False,"## Compatibility Review
+
+**CLI flag:** `--draft-tokens N` (defined in `args.cpp` via `ap.advanced_option(""--draft-tokens"", ""N"", ...)`) sets `f.draft_tokens`, which flows into `opt.drafter.max_tokens`. In `mtp.cpp`, `resolve_mtp_steps()` clamps this to `[1, k_max_mtp_steps]`, where `k_max_mtp_steps = k_max_decode_m - 1 = 7` (from `mtp.h`).
+
+**Omitted tensor block:** The packer in `pack_gguf_iq.py`",,,
+llama-mtp,books,65536,65560,73766,65560,128,1.7709,152.48,24080,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family. It introduces them to the eligible bachelors of the neighborhood, igniting Mrs. Bennet’s obsession with marrying off her five daughters to secure their financial future. In *Sense and Sensibility*, the inheritance of the Norland estate by John Dashwood determines",,,
+llama-mtp,code,131072,131095,139299,131095,128,2.0629,157.02,24080,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with range `[1, 16]`, clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2). It maps to `opt.drafter.max_tokens` in `build_engine_options`.
+
+The packer in `pack_gguf_iq.py` explicitly **strips `blk.40.*`** (the MTP layer), as stated in its docstring: *""Strips blk.40.* (MTP layer)",,,
+llama-mtp,books,131072,131096,139302,131096,128,2.0401,131.28,24080,True,"**The two estates are Netherfield Park** (*Pride and Prejudice*) **and the Norland estate** (*Sense and Sensibility*).
+
+In Austen, Netherfield is a rental: ""Netherfield Park is let at last,"" and Mr. Bingley ""agreed with Mr. Morris immediately,"" taking possession before Michaelmas with four or five thousand a year. Because the house is leased rather than owned, his stay is temporary and his intentions unverifiable, which is precisely why Mrs. Bennet can declare him ""a fine thing for our girls"" while nothing is secured.
+
+In Dashwood",,,
+qwen4_fast-cached-plain,code,32768,32791,40995,32768,128,1.189,164.11,23260,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced option with help text specifying a range of `[1, 16]` and noting it is clamped per drafter (`<=7` for dspark/mtp/suffix, `<=block_size-1` for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **omits block 40** (`blk.40.*`). The loop runs `for l in range(40)`, covering layers 0–39 only. The module docstring confirms this",5.4458,0,True
+qwen4_fast-cached-plain,code,65536,65559,73763,65536,128,1.2746,162.84,23260,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with range `[1, 16]` and per-drafter clamping (`<=7` for dspark/mtp/suffix, `<=block_size-1` for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **strips `blk.40.*`** (the MTP layer), as stated in its docstring: *""Strips blk.40.* (MTP layer) -> 14.01 GiB trunk""*.",9.9743,0,True
+qwen4_fast-cached-plain,code,131072,131095,139299,131072,128,1.4915,159.28,23260,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with help text specifying a range of `[1, 16]` and noting it is clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2).
+
+The packer in `pack_gguf_iq.py` iterates `for l in range(40)`, packing layers 0–39 only. It explicitly **omits `blk.40`**, the MTP (Multi-Token Prediction) layer, as stated in",19.5,0,True
+qwen4_fast-cached-dflash2,code,32768,32791,40995,32768,128,1.1845,307.89,23260,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced option with help text specifying a range of `[1, 16]` and noting it is clamped per drafter (`<=7` for dspark/mtp/suffix, `<=block_size-1` for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **omits block 40** (`blk.40.*`). The loop runs `for l in range(40)`, covering layers 0–39 only. The module docstring confirms this",5.4682,0,True
+qwen4_fast-cached-dflash2,code,65536,65559,73763,65536,128,1.2798,312.58,23260,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with range `[1, 16]` and per-drafter clamping (`<=7` for dspark/mtp/suffix, `<=block_size-1` for dflash2).
+
+The packer in `pack_gguf_iq.py` explicitly **strips `blk.40.*`** (the MTP layer), as stated in its docstring: *""Strips blk.40.* (MTP layer) -> 14.01 GiB trunk""*.",9.9923,0,True
+qwen4_fast-cached-dflash2,code,131072,131095,139299,131072,128,1.5027,299.43,23260,True,"The CLI flag is **`--draft-tokens`**, registered in `args.cpp` as an advanced engine option with help text specifying a range of `[1, 16]` and noting it is clamped per drafter (≤7 for dspark/mtp/suffix, ≤block_size−1 for dflash2).
+
+The packer in `pack_gguf_iq.py` iterates `for l in range(40)`, packing layers 0–39 only. It explicitly **omits `blk.40`**, the MTP (Multi-Token Prediction) layer, as stated in",19.5046,0,True
+qwen4_fast-cached-plain,books,32768,32792,40998,32768,128,1.1644,164.16,23260,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a vital opportunity, declaring it a ""fine thing for our girls,"" which drives her relentless efforts to secure the neighborhood and introduce her daughters to the new tenant.
+
+Conversely, in *",5.3811,0,True
+qwen4_fast-cached-plain,books,65536,65560,73766,65536,128,1.3052,161.74,23260,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as an opportunity to secure husbands for her five daughters, declaring to Mr. Bennet that Bingley is ""a single man of large fortune"" and ""What a fine thing for our girls!""",9.8611,0,True
+qwen4_fast-cached-plain,books,131072,131096,139302,131072,128,1.5003,157.82,23260,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family. His arrival signals the introduction of eligible bachelors into their neighborhood, driving Mrs. Bennet’s desperate quest to marry off her five daughters and securing them financial futures.
+
+Conversely, in *Sense and Sensibility*, the inheritance of the Norland",19.2884,0,True
+qwen4_fast-cached-dflash2,books,32768,32792,40998,32768,128,1.1856,314.46,23260,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as a vital opportunity, declaring it a ""fine thing for our girls,"" which drives her relentless efforts to secure the neighborhood and introduce her daughters to the new tenant.
+
+Conversely, in *",5.3769,0,True
+qwen4_fast-cached-dflash2,books,65536,65560,73766,65536,128,1.2792,301.86,23260,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family's social ambitions. Mrs. Bennet immediately views the tenancy as an opportunity to secure husbands for her five daughters, declaring to Mr. Bennet that Bingley is ""a single man of large fortune"" and ""What a fine thing for our girls!""",9.82,0,True
+qwen4_fast-cached-dflash2,books,131072,131096,139302,131072,128,1.5072,313.28,23260,True,"Based on the excerpts provided, the two estates are **Netherfield Park** (from *Pride and Prejudice*) and the **Norland estate** (from *Sense and Sensibility*).
+
+In *Pride and Prejudice*, the letting of Netherfield Park to the wealthy Mr. Bingley acts as the catalyst for the Bennet family. His arrival signals the introduction of eligible bachelors into their neighborhood, driving Mrs. Bennet’s desperate quest to marry off her five daughters and securing them financial futures.
+
+Conversely, in *Sense and Sensibility*, the inheritance of the Norland",19.2728,0,True

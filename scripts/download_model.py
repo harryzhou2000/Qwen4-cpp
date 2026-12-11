@@ -9,6 +9,7 @@ from huggingface_hub import HfApi, hf_hub_download
 MODELS = Path(__file__).resolve().parents[1] / "models"
 PACKS = {
     "iq4": (
+        MODELS,
         "unsloth/Qwen4-35B-A3B-GGUF",
         "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
         (
@@ -17,6 +18,7 @@ PACKS = {
         ),
     ),
     "iq3": (
+        MODELS,
         "chenwainuo/Qwen4-35B-A3B-qwen4_fast",
         "19470ce0e2f23c891123b288879d9396980a437e",
         (
@@ -31,7 +33,24 @@ PACKS = {
             "tokenizer-compat/vocab.json",
         ),
     ),
+    "sc117-iq4": (
+        MODELS / "sc117",
+        "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+        "4506910f25535c114bb2139213518677e6c1335e",
+        (
+            "UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf",
+            "UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00002-of-00002.gguf",
+        ),
+    ),
 }
+
+for choice, quant in (("huihui-iq3", "UD-IQ3_XXS"), ("huihui-iq4", "UD-IQ4_XS")):
+    PACKS[choice] = (
+        MODELS / "huihui",
+        "huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF",
+        "c80969426b9e0715ff2a35c19eed74fa55d7b6e5",
+        tuple(f"unsloth/{quant}/Qwen4-35B-A3B-{quant}-{part:05d}-of-00002.gguf" for part in (1, 2)),
+    )
 
 
 def main():
@@ -39,7 +58,7 @@ def main():
     parser.add_argument("pack", nargs="?", choices=PACKS, default="iq4")
     parser.add_argument("--dry-run", action="store_true", help="Check the remote file list and sizes only")
     args = parser.parse_args()
-    repo, revision, filenames = PACKS[args.pack]
+    destination, repo, revision, filenames = PACKS[args.pack]
     info = HfApi().model_info(repo, revision=revision, files_metadata=True)
     sizes = {entry.rfilename: entry.size for entry in info.siblings}
     total = 0
@@ -49,10 +68,10 @@ def main():
             parser.exit(1, f"Missing file or size at {repo}@{revision}: {name}\n")
         print(f"{size:>15,}  {name}")
         total += size
-    print(f"{total / (1 << 30):.2f} GiB in {len(filenames)} files -> {MODELS}", flush=True)
+    print(f"{total / (1 << 30):.2f} GiB in {len(filenames)} files -> {destination}", flush=True)
     if not args.dry_run:
         for name in filenames:
-            hf_hub_download(repo, name, revision=revision, local_dir=MODELS)
+            hf_hub_download(repo, name, revision=revision, local_dir=destination)
 
 
 if __name__ == "__main__":

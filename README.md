@@ -17,8 +17,13 @@ python -m venv .venv
 | --- | ---: | --- |
 | `iq4` (default) | 29.84 GiB | Two Unsloth UD-IQ4_XS GGUF shards. Shard 1 contains the main model and built-in MTP. Keep shard 2 beside it for n-gram lookups. Open shard 1. |
 | `iq3` | 25.15 GiB | qwen4_fast's packed GSQ-RCO-IQ3_XXS main weights, IQ4_NL lookup table, DFlash2 drafter, routing profile and tokenizer. Use on the 3060 when preserving VRAM matters. |
+| `sc117-iq4` | 29.84 GiB | SC117 abliterated UD-IQ4_XS, two GGUF shards in `models/sc117/UD-IQ4_XS`. |
+| `huihui-iq3` | 26.76 GiB | Huihui abliterated UD-IQ3_XXS, two GGUF shards in `models/huihui/unsloth/UD-IQ3_XXS`. |
+| `huihui-iq4` | 29.84 GiB | Huihui abliterated UD-IQ4_XS, two GGUF shards in `models/huihui/unsloth/UD-IQ4_XS`. |
 
-Download the optional 3060 pack with `scripts/download_model.py iq3` using the same Python interpreter. A dry run checks the pinned remote inventory and prints file sizes without fetching weights. Both packs together occupy about 55 GiB on disk. The native pack and GGUF have different loaders. [IQ4 files](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS) · [IQ3 files](https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e)
+Select a variant with e.g. `.\.venv\Scripts\python scripts/download_model.py huihui-iq3`. Keep both shards together and open shard 1 in a GGUF engine. [SC117 pinned inventory](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/tree/4506910f25535c114bb2139213518677e6c1335e/UD-IQ4_XS) · [Huihui pinned inventory](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/c80969426b9e0715ff2a35c19eed74fa55d7b6e5/unsloth)
+
+Download the optional 3060 pack with `scripts/download_model.py iq3` using the same Python interpreter. A dry run checks the pinned remote inventory and prints file sizes without fetching weights. The base iq4 and iq3 packs together occupy about 55 GiB on disk. The native pack and GGUF have different loaders. [IQ4 files](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS) · [IQ3 files](https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e)
 
 The default endpoint is Hugging Face. Direct requests intermittently timed out from this host. Both inventories and a small tokenizer-file transfer succeeded with `$env:HF_ENDPOINT = 'https://hf-mirror.com'` set for the PowerShell session.
 
@@ -62,3 +67,5 @@ $body = @{
 All four launch configurations above returned `4` to the smoke request at a 4,096-token context setting. Single-GPU speculative mode also passed on each engine. In the dual-card run, llama.cpp reported 14,611 MiB of model buffers on the 4080 and 4,045 MiB on the 3060. qwen4_fast kept 6,886 of 10,240 experts on the 3060. Seppia reported that it could not allocate RAM for optional host KV parking. The [RTX 4080 benchmark](docs/benchmarks/2026-12-12-rtx4080.md) covers first-token latency and decode speed through 128K input tokens, plus two simultaneous clients. The local logs are in `.runtime/*-smoke.log` and `.runtime/*-spec.log`.
 
 The [engine survey and placement plan](docs/inference.md) gives the benchmark evidence, memory budget and scheduling policy for using the GPUs and CPU together.
+
+The [matched IQ4 follow-up benchmark](docs/benchmarks/2026-12-12-cached-iq4.md) compares real code and book excerpts at 32K, 64K and 128K prefix depths plus 8K new input. Use `-Method dflash2` on any prepared engine, adding `-Track ud_iq4_xs -Gpu 0` for qwen4_fast.
