@@ -10,6 +10,8 @@ Qwen activates eight of 256 routed experts plus one shared expert per layer. Its
 
 ## Engine survey
 
+The [CUDA kernel comparison](kernels.md) traces Gated DeltaNet, sparse attention and expert matmul dispatch, including the loader limits for the two-shard IQ4 pack.
+
 | Engine | Evidence for this use case | Decision |
 | --- | --- | --- |
 | Seppia | C++/CUDA, Windows SM86/89, GGUF, host PLE, native MTP, optional DFlash2 and compressed KV. On a 24 GiB 4090 the authors report 244 tok/s plain and 474 tok/s MTP on their greedy short+code mix at a 262K INT8 context setting. Cold prefill with MTP was 17,925 tok/s at 2,055 actual prompt tokens. | First 4080 engine. The GGUF also provides a common input for llama.cpp. Test cold TTFT and growing context locally. [Benchmark setup and metrics](https://github.com/sfumato-ai/seppia/tree/65f788170dc0510d878c7bedc97a9cc4211b4c19#performance) |
