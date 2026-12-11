@@ -22,37 +22,43 @@ Download the optional 3060 pack with `scripts/download_model.py iq3` using the s
 
 The default endpoint is Hugging Face. Direct requests intermittently timed out from this host. Both inventories and a small tokenizer-file transfer succeeded with `$env:HF_ENDPOINT = 'https://hf-mirror.com'` set for the PowerShell session.
 
-## Run
+## Run the prepared Windows engines
 
-Use the Windows CUDA build of Seppia v0.6.4, extract it, and put its executable directory on PATH. These examples assume the PCI bus order observed on this machine. Check `nvidia-smi` for available memory before launching. The 4080 already had about 10 GiB in use during the survey. [Seppia binaries](https://github.com/sfumato-ai/seppia/releases/tag/v0.6.4)
+From this checkout, start one foreground server. Use Ctrl+C to stop it. Binaries and DLLs live under the ignored `.runtime/` directory. The launcher selects GPUs in PCI bus order and binds to loopback.
 
-```powershell
-$env:CUDA_DEVICE_ORDER = 'PCI_BUS_ID'
-$env:CUDA_VISIBLE_DEVICES = '0'
-$model = 'models/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf'
-seppia serve $model --embed-host --quant kv=int8 --ctx 32768 --drafter mtp --host 127.0.0.1 --port 8003
-```
+| Command | GPU | Weights | Port |
+| --- | --- | --- | ---: |
+| `.\scripts\serve.ps1 llama` | 4080 | UD-IQ4_XS GGUF | 8005 |
+| `.\scripts\serve.ps1 llama -Gpu both` | 4080 + 3060, 3:1 layer split | Same GGUF | 8005 |
+| `.\scripts\serve.ps1 seppia` | 4080 | Same GGUF | 8003 |
+| `.\scripts\serve.ps1 qwen4_fast` | 3060 | GSQ-RCO IQ3_XXS native pack | 8004 |
 
-Use the local UI at [localhost:8003](http://127.0.0.1:8003) or its OpenAI-compatible `/v1/chat/completions` endpoint. Use `--drafter none` for the plain-decode baseline. For a one-download 3060 trial, select GPU 1 and add `--vram-budget auto` to use Seppia's host-backed expert cache.
+Start with 4,096 tokens and plain decode. Set `-Context 32768` to test a larger window, `-Gpu 0` or `-Gpu 1` to target one card, and `-Port` to change the listener. `-Speculative` selects built-in MTP for the GGUF engines and hybrid drafting for qwen4_fast. The llama.cpp profile uses one slot and lazy n-gram reads. Seppia keeps embeddings on the host and uses FP8 KV. Its v0.6.4 Qwen4 runtime maps an INT8 KV request to FP8. qwen4_fast uses INT8 KV and chooses an expert residency profile based on the selected GPU. [Seppia KV format resolution](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/models/qwen4/arch.h#L79)
 
-For the smaller IQ3 pack, use the qwen4_fast v0.4.0 source tree with its matching Windows release binary `qwen4_fast_iq.exe` and bundled runtime DLLs at the root of that checkout. From this repo, set the path to that checkout and run the upstream server. [Source](https://github.com/chenwainuo/qwen4_fast/tree/a44fa901c0f0b97e86931e35d5fd399c8128d4fd) · [Binaries](https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.0)
-
-```powershell
-$engine = 'D:\path\to\qwen4_fast'
-$env:CUDA_DEVICE_ORDER = 'PCI_BUS_ID'
-$env:CUDA_VISIBLE_DEVICES = '1'
-.\.venv\Scripts\python -m pip install tokenizers jinja2
-.\.venv\Scripts\python "$engine/tools/serve.py" --models-dir (Resolve-Path models) --track iq3_xxs --max-seq 32768 --kv int8 --mode hybrid --port 8004
-```
-
-For the two-card capacity baseline, use a CUDA build of llama.cpp with Qwen4 support. Start both cards in PCI order, verify their device IDs, then split whole layers and their KV by an initial 3:1 ratio. Tune against per-device free memory and actual offload counts. [Qwen4 implementation](https://github.com/ggml-org/llama.cpp/pull/33626) · [Server flags](https://github.com/ggml-org/llama.cpp/blob/74e7f44650e264c311e777cd894e24f9847dc050/tools/server/README.md)
+To send a smoke request from a second PowerShell window, set the port for the running engine. All three implement `/v1/models` and `/v1/chat/completions`.
 
 ```powershell
-$env:CUDA_DEVICE_ORDER = 'PCI_BUS_ID'
-$env:CUDA_VISIBLE_DEVICES = '0,1'
-llama-server --list-devices
-$model = 'models/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf'
-llama-server -m $model --device CUDA0,CUDA1 --split-mode layer --tensor-split 3,1 --lazy-mode on -c 32768 -np 1 --port 8005
+$base = 'http://127.0.0.1:8005/v1'
+$model = (Invoke-RestMethod "$base/models").data[0].id
+$body = @{
+    model = $model
+    messages = @(@{role='user'; content='What is 2 + 2? Answer with the single digit only.'})
+    temperature = 0
+    max_tokens = 32
+    reasoning_effort = 'off'
+    chat_template_kwargs = @{enable_thinking=$false; reasoning_effort='off'}
+} | ConvertTo-Json -Depth 5
+(Invoke-RestMethod "$base/chat/completions" -Method Post -ContentType 'application/json' -Body $body).choices[0].message.content
 ```
+
+### Installed builds
+
+| Engine | Local runtime layout | Release |
+| --- | --- | --- |
+| llama.cpp | `.runtime/llama/llama-server.exe` with the matching x64 CUDA 12.4 runtime ZIP extracted beside it | [b13171](https://github.com/ggml-org/llama.cpp/releases/tag/b13171) |
+| Seppia | `.runtime/seppia/bin/seppia.exe` from the Windows x64 cu128 ZIP | [v0.6.4](https://github.com/sfumato-ai/seppia/releases/tag/v0.6.4) |
+| qwen4_fast | `.runtime/qwen4_fast/tools/serve.py` from the tagged checkout, its Windows x64 IQ executable and DLLs at the checkout root, and `tokenizers` and `jinja2` in the repo's Python venv | [v0.4.0](https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.0) |
+
+All four launch configurations above returned `4` to the smoke request at a 4,096-token context setting. Single-GPU speculative mode also passed on each engine. In the dual-card run, llama.cpp reported 14,611 MiB of model buffers on the 4080 and 4,045 MiB on the 3060. qwen4_fast kept 6,886 of 10,240 experts on the 3060. Seppia reported that it could not allocate RAM for optional host KV parking. Longer contexts and sustained throughput are still unmeasured. The local logs are in `.runtime/*-smoke.log` and `.runtime/*-spec.log`.
 
 The [engine survey and placement plan](docs/inference.md) gives the benchmark evidence, memory budget and scheduling policy for using the GPUs and CPU together.
