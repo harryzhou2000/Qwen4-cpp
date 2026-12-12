@@ -1,5 +1,7 @@
 # Qwen4 IQ4 correctness and low-memory performance
 
+The [expanded scores](scores.md) and [matched speed table](../coding/tables.md) include the later ISTA IQ3 and BF16 controls at full memory. The 16 GiB experiment below retains the original IQ4 settings.
+
 [Seppia precision investigation](precision.md) compares FP8 prefill GEMM, dense and KV precision, DFlash2 draft precision and speculative state rollback on all 164 HumanEval tasks.
 
 [HumanEval results](scores.md) · [All pairs](pairs.csv) · [Quantized paths and online reports](paths.md) · [Reproduction](reproduce.md) · [Original 32 GiB campaign](../coding/README.md)

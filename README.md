@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+**[Combined accuracy and speed](docs/benchmarks/coding/tables.md)** now covers 21 profiles, including [ISTA GSQ-RCO IQ3, qwen4_fast BF16 attention and Seppia BF16 dense](docs/benchmarks/coding/variants.md). All added rows use the full 32 GiB card.
+
 **[Full HumanEval correctness and 16 GiB trials](docs/benchmarks/followup/README.md)** compare the IQ4 paths across all four engines. [Review task-level differences](docs/benchmarks/followup/scores.md).
 
 **[IQ4 coding benchmarks](docs/benchmarks/coding/README.md)** cover four engines, HumanEval, cached SWE-bench Verified inputs through 512K + 8K, and native Windows versus WSL2. [Rebuild the tables and charts](docs/benchmarks/coding/reproduce.md) with Python alone.

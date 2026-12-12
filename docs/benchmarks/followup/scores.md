@@ -15,8 +15,20 @@ One greedy completion per task. Changes count different raw text hashes versus t
 | llama.cpp | plain-0 | 152 | 92.68% | 0 | 0 | 0 | 1 |
 | llama.cpp | mtp-3 | 150 | 91.46% | 36 | 1 | 3 | 1 |
 | llama.cpp | dflash2-7 | 150 | 91.46% | 39 | 2 | 4 | 2 |
+| qwen4_fast IQ4 · BF16 attention | plain-0 | 149 | 90.85% | 0 | 0 | 0 | 2 |
+| qwen4_fast IQ4 · BF16 attention | dflash2-7 | 149 | 90.85% | 5 | 0 | 0 | 2 |
+| qwen4_fast ISTA IQ3 | plain-0 | 148 | 90.24% | 0 | 0 | 0 | 1 |
+| qwen4_fast ISTA IQ3 | dflash2-7 | 148 | 90.24% | 2 | 0 | 0 | 1 |
+| qwen4_fast ISTA IQ3 · BF16 attention | plain-0 | 152 | 92.68% | 0 | 0 | 0 | 2 |
+| qwen4_fast ISTA IQ3 · BF16 attention | dflash2-7 | 152 | 92.68% | 3 | 0 | 0 | 2 |
+| Seppia IQ4 · BF16 dense | plain-0 | 153 | 93.29% | 0 | 0 | 0 | 2 |
+| Seppia IQ4 · BF16 dense | mtp-3 | 152 | 92.68% | 54 | 4 | 5 | 1 |
+| Seppia IQ4 · BF16 dense | dflash2-7 / INT8 | 154 | 93.90% | 53 | 3 | 2 | 1 |
+| Seppia IQ4 · BF16 dense | dflash2-7 / BF16 | 155 | 94.51% | 55 | 3 | 1 | 0 |
 
-All profiles passed 142 tasks. Shared failures were 81, 91, 93, 97, 118, 120, 127, 132, 145.
+The added profiles use their own plain baseline. See [the timing comparison](../coding/tables.md) and [precision settings](../coding/variants.md). The failure and online analyses below cover the original eleven IQ4 profiles.
+
+All original profiles passed 142 tasks. Shared failures were 81, 91, 93, 97, 118, 120, 127, 132, 145.
 
 ## Failures by profile
 

@@ -20,11 +20,19 @@ COLORS = {
     "strata": "#8136b2",
 }
 DEPTHS = [0, 32, 64, 128, 256, 512]
+VARIANTS = {
+    "seppia-bf16": "Seppia IQ4 · BF16 dense",
+    "seppia-bf16-draft": "Seppia IQ4 · BF16 dense + BF16 draft",
+    "iq4-bf16": "qwen4_fast IQ4 · BF16 attention",
+    "ista": "qwen4_fast ISTA IQ3",
+    "ista-bf16": "qwen4_fast ISTA IQ3 · BF16 attention",
+}
+NAMES.update(VARIANTS)
 
 
-def load():
+def load(filename="measurements.csv"):
     rows = []
-    with (BASE / "measurements.csv").open() as f:
+    with (BASE / filename).open() as f:
         for r in csv.DictReader(f):
             for key in [
                 "cap",
@@ -51,6 +59,35 @@ def load():
             else:
                 assert not r["rchunks"] and r["chunks"]
             rows.append(r)
+    return rows
+
+
+def variants():
+    rows = load("precision-speed.csv")
+    expected = Counter()
+    for tag in VARIANTS:
+        modes = ["dflash2"]
+        if tag != "seppia-bf16-draft":
+            modes.append("plain")
+        if tag == "seppia-bf16":
+            modes.append("mtp")
+        for m in modes:
+            for k in DEPTHS:
+                expected[tag, m, "swe", k, 0] += 1
+            for trial in range(3):
+                for task in ("he0", "he32", "he161"):
+                    expected[tag, m, task, 0, trial] += 1
+    for r in rows:
+        assert r["context"] == "536576" and r["stage"] == "main"
+        assert r["cap"] == {"plain": 0, "mtp": 3, "dflash2": 7}[r["method"]]
+        assert r["engine"] == (
+            "seppia" if r["variant"].startswith("seppia") else "qwen4_fast"
+        )
+        r["engine"] = r["variant"]
+    actual = Counter(
+        (r["engine"], r["method"], r["task"], r["k"], r["trial"]) for r in rows
+    )
+    assert actual == expected, (expected - actual, actual - expected)
     return rows
 
 
@@ -167,14 +204,46 @@ def speed(group):
     )
 
 
+def accuracy():
+    """Index the matched first attempts independently of the timed requests."""
+    groups = defaultdict(dict)
+    for filename in ("humaneval.csv", "gsq-accuracy.csv", "precision.csv"):
+        with (BASE.parent / "followup" / filename).open(encoding="utf8") as f:
+            for r in csv.DictReader(f):
+                if filename == "precision.csv":
+                    if (
+                        r["kv"] != "fp8"
+                        or r["dense"] != "bf16"
+                        or r["build"] not in ("release", "fixed")
+                    ):
+                        continue
+                    engine = (
+                        "seppia-bf16-draft"
+                        if r["dflash_draft"] == "bf16"
+                        else "seppia-bf16"
+                    )
+                    method, cap = r["mode"].split("-")
+                else:
+                    engine, method, cap = r["profile"].rsplit("-", 2)
+                key = engine, method, int(cap)
+                task = int(r["task"])
+                assert task not in groups[key]
+                groups[key][task] = r["result"] == "pass"
+    assert len(groups) == 21 and all(set(g) == set(range(164)) for g in groups.values())
+    return {key: sum(g.values()) for key, g in groups.items()}
+
+
 def table(rows, stage):
+    scores = accuracy() if stage == "main" else {}
     lines = [
-        "| Engine | Mode | HE tok/s | HE TTFT ms | "
+        "| Engine | Mode | "
+        + ("HE / 164 | " if scores else "")
+        + "HE tok/s | HE TTFT ms | "
         + " | ".join(f"{k}K" for k in (DEPTHS if stage == "main" else [0, 64]))
         + " |",
-        "|---|---|---:|---:|" + "---:|" * (6 if stage == "main" else 2),
+        "|---|---|---:|---:|" + "---:|" * (7 if stage == "main" else 2),
     ]
-    engines = list(COLORS) if stage == "main" else ["qwen4_fast", "wsl"]
+    engines = [*COLORS, *VARIANTS] if stage == "main" else ["qwen4_fast", "wsl"]
     for e in engines:
         for mode in ("plain", "mtp", "dflash2"):
             g = [
@@ -193,8 +262,9 @@ def table(rows, stage):
                 cells.append(
                     f"{median(r['ttft'] for r in s):.2f} / {speed(s):.0f}" if s else "—"
                 )
+            score = f"{scores[e, mode, g[0]['cap']]} | " if scores else ""
             lines.append(
-                f"| {NAMES[e]} | {mode} | {he_rate} | {he_latency} | "
+                f"| {NAMES[e]} | {mode} | {score}{he_rate} | {he_latency} | "
                 + " | ".join(cells)
                 + " |"
             )
@@ -273,6 +343,78 @@ def plot(rows, metric):
     (BASE / (metric + ".svg")).write_text(svg + "\n", encoding="utf8")
 
 
+def precision_plot(rows, metric):
+    """Small multiples for attention and dense controls, keeping baselines in view."""
+    from math import ceil
+
+    series = [
+        ("seppia", "Seppia IQ4", "#007562", ""),
+        ("seppia-bf16", "BF16 dense", "#007562", "8 4"),
+        ("seppia-bf16-draft", "+ BF16 draft", "#007562", "2 3"),
+        ("qwen4_fast", "qwen4_fast IQ4", "#265bcc", ""),
+        ("iq4-bf16", "BF16 attention", "#265bcc", "8 4"),
+        ("ista", "qwen4_fast ISTA IQ3", "#ab4705", ""),
+        ("ista-bf16", "BF16 attention", "#ab4705", "8 4"),
+    ]
+    values = {
+        (r["engine"], r["method"], r["k"]): r[metric]
+        for r in rows
+        if r["stage"] == "main" and r["task"] == "swe"
+    }
+    label = "Decode (tokens/s)" if metric == "tps" else "First delta (seconds)"
+    s = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 397">',
+        f"<title>{label} by cached Django context and model precision</title>",
+        '<rect width="100%" height="100%" fill="white"/>',
+        '<g font-family="sans-serif" font-size="14" fill="#152938">',
+        f'<text x="19" y="27" font-size="18" font-weight="bold">{label} · RTX 4080 · 8K new tokens</text>',
+    ]
+    for i, (_, name, color, dash) in enumerate(series):
+        col = 0 if i < 3 else 1 if i < 5 else 2
+        x, y = 22 + col * 347, 50 + 19 * (i - (0, 3, 5)[col])
+        s.append(
+            f'<path stroke="{color}" stroke-width="3" stroke-dasharray="{dash or "none"}" d="M{x} {y}h36"/><text x="{x + 45}" y="{y + 5}">{name}</text>'
+        )
+    for j, (method, name) in enumerate(
+        [("plain", "Plain"), ("mtp", "MTP-3"), ("dflash2", "DFlash2-7")]
+    ):
+        x = 55 + j * 346
+        lines = [
+            (color, dash, [values[e, method, k] for k in DEPTHS])
+            for e, _, color, dash in series
+            if (e, method, 0) in values
+        ]
+        step = 50 if metric == "tps" else 0.5
+        top = ceil(max(max(v) for _, _, v in lines) / step) * step
+        s.append(f'<text x="{x}" y="122" font-weight="bold">{name}</text>')
+        for tick in (0, 2, 4):
+            y = 334 - 48 * tick
+            s.append(
+                f'<path d="M{x} {y}h270" stroke="#dce4eb"/><text x="{x - 7}" y="{y + 5}" text-anchor="end">{top * tick / 4:g}</text>'
+            )
+        s.append(
+            f'<text x="{x}" y="357" text-anchor="middle">'
+            + "".join(
+                f'<tspan x="{x + 54 * i}">{k}K</tspan>' for i, k in enumerate(DEPTHS)
+            )
+            + "</text>"
+        )
+        for color, dash, vals in lines:
+            coords = " ".join(
+                f"{x + 54 * i},{334 - round(192 * v / top)}" for i, v in enumerate(vals)
+            )
+            style = f' stroke-dasharray="{dash}"' if dash else ""
+            s.append(
+                f'<polyline fill="none" stroke="{color}" stroke-width="2.5"{style} points="{coords}"/>'
+            )
+    s.append(
+        '<text x="525" y="385" text-anchor="middle">Cached Django tokens · scales vary by panel</text></g></svg>'
+    )
+    svg = "".join(s) + "\n"
+    assert len(svg.encode()) < 5000, len(svg.encode())
+    (BASE / f"variants-{metric}.svg").write_text(svg, encoding="utf8")
+
+
 if __name__ == "__main__":
     import argparse
 
@@ -286,20 +428,27 @@ if __name__ == "__main__":
     rows = list(primary(raw))
     if not parser.parse_args().partial:
         validate_matrix(rows)
+    extra = variants()
     output = [
-        "# IQ4 coding measurements",
+        "# IQ4 and ISTA IQ3 coding measurements",
         "",
-        "SWE cells show seconds to first generated delta / decode tokens per second. HumanEval aggregates three trials per task across IDs 0, 32 and 161. TTFT is the median. Rates divide total tokens after the first by total streaming seconds after the first delta.",
+        "Original rows use Unsloth IQ4. The added [precision and weight comparisons](variants.md) use FP8 target KV on Seppia and INT8 on qwen4_fast. Seppia’s DFlash2 draft is INT8 unless marked BF16. [HumanEval accuracy](../followup/scores.md)",
+        "",
+        "SWE cells show seconds to first generated delta / decode tokens per second. HumanEval accuracy covers 164 tasks at 8K capacity. Timing aggregates three trials per task across IDs 0, 32 and 161. TTFT is the median. Rates divide total tokens after the first by total streaming seconds after the first delta.",
         "",
         "## Windows, 524K capacity",
         "",
-        *table(rows, "main"),
+        *table(rows + extra, "main"),
+        "",
+        "![Decode by precision and weight](variants-tps.svg)",
+        "",
+        "![TTFT by precision and weight](variants-ttft.svg)",
         "",
         "## 512K cache and memory",
         "",
         "Prefill rates use backend counters. Stream end includes TTFT and excludes priming. Memory includes other board usage.",
         "",
-        *longest(rows),
+        *longest(rows + extra),
         "",
         "## Matched 80K capacity",
         "",
@@ -310,4 +459,10 @@ if __name__ == "__main__":
     (BASE / "tables.md").write_text("\n".join(output), encoding="utf8")
     for metric in ("ttft", "tps"):
         plot(rows, metric)
-    print(len(raw), "validated requests,", len(rows), "in primary tables")
+        precision_plot(rows + extra, metric)
+    print(
+        len(raw) + len(extra),
+        "validated requests,",
+        len(rows) + len(extra),
+        "in primary tables",
+    )

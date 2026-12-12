@@ -1,4 +1,10 @@
-# IQ4 coding performance on one 32 GiB RTX 4080
+# IQ4 and ISTA IQ3 coding performance on one 32 GiB RTX 4080
+
+The [expanded comparison](tables.md) places HumanEval pass counts beside throughput, including [Seppia BF16 dense and qwen4_fast BF16 attention](variants.md). The original IQ4 conclusions below use the initial engine defaults.
+
+![Throughput comparison by weight and dense precision](variants-tps.svg)
+
+![First delta by weight and dense precision](variants-ttft.svg)
 
 12 December 2026 · [Full tables](tables.md) · [Request data](measurements.csv) · [Reproduction](reproduce.md) · [Pilot manifest](pilot.json) · [Plan](../../plans/2026-12-12-coding-performance.md)
 

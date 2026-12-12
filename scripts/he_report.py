@@ -23,6 +23,50 @@ def ids(vals):
     return ", ".join(map(str, sorted(vals))) or "—"
 
 
+def precision_rows():
+    labels = {
+        "iq4-bf16": "qwen4_fast IQ4 · BF16 attention",
+        "ista": "qwen4_fast ISTA IQ3",
+        "ista-bf16": "qwen4_fast ISTA IQ3 · BF16 attention",
+        "seppia": "Seppia IQ4 · BF16 dense",
+    }
+    groups = defaultdict(dict)
+    for r in rows("gsq-accuracy.csv"):
+        tag, mode, cap = r["profile"].rsplit("-", 2)
+        assert int(r["cached"]) == 0
+        groups[tag, mode + "-" + cap][int(r["task"])] = r
+    for r in rows("precision.csv"):
+        if (
+            r["dense"] != "bf16"
+            or r["kv"] != "fp8"
+            or r["build"] not in ("release", "fixed")
+        ):
+            continue
+        mode = r["mode"]
+        if r["dflash_draft"]:
+            mode += " / " + r["dflash_draft"].upper()
+        groups["seppia", mode][int(r["task"])] = r
+    assert len(groups) == 10
+    for tag, label in labels.items():
+        base = groups[tag, "plain-0"]
+        for (name, mode), g in sorted(groups.items(), reverse=True):
+            if name != tag:
+                continue
+            assert set(g) == set(range(164))
+            n = sum(r["result"] == "pass" for r in g.values())
+            diff = sum(r["sha256"] != base[i]["sha256"] for i, r in g.items())
+            wins = sum(
+                r["result"] == "pass" and base[i]["result"] != "pass"
+                for i, r in g.items()
+            )
+            losses = sum(
+                r["result"] != "pass" and base[i]["result"] == "pass"
+                for i, r in g.items()
+            )
+            limit = sum(r["finish"] == "length" for r in g.values())
+            yield f"| {label} | {mode} | {n} | {100 * n / 164:.2f}% | {diff} | {wins} | {losses} | {limit} |"
+
+
 def report():
     tasks = set(range(164))
     groups = defaultdict(dict)
@@ -67,10 +111,14 @@ def report():
             lines.append(
                 f"| {label} | {method} | {n} | {100 * n / 164:.2f}% | {changed} | {len(passed[p] - passed[base])} | {len(passed[base] - passed[p])} | {sum(r['finish'] == 'length' for r in g.values())} |"
             )
+    added = list(precision_rows())
+    lines.extend(added)
     common = tasks - set.union(*passed.values())
     lines += [
         "",
-        f"All profiles passed {len(set.intersection(*passed.values()))} tasks. Shared failures were {ids(common)}.",
+        "The added profiles use their own plain baseline. See [the timing comparison](../coding/tables.md) and [precision settings](../coding/variants.md). The failure and online analyses below cover the original eleven IQ4 profiles.",
+        "",
+        f"All original profiles passed {len(set.intersection(*passed.values()))} tasks. Shared failures were {ids(common)}.",
         "",
         "## Failures by profile",
         "",
@@ -117,7 +165,7 @@ def report():
                     ids(passed[b] - passed[a]),
                 ]
             )
-    print("Validated", len(groups) * 164, "first completions")
+    print("Validated", (len(groups) + len(added)) * 164, "first completions")
 
 
 if __name__ == "__main__":
