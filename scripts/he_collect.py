@@ -40,7 +40,7 @@ def sha(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
 
-def collect(profile, rows, tag):
+def collect(profile, rows, tag, configure=None):
     args = SimpleNamespace(root=WORK, tag=tag, stage="he", ctx=8192)
     out = WORK / (tag + "_" + profile)
 
@@ -82,7 +82,7 @@ def collect(profile, rows, tag):
             )
 
     if not all((out / f"{i}.json").exists() for i in range(164)):
-        run(args, profile, None, callback=request)
+        run(args, profile, None, callback=request, configure=configure)
 
 
 if __name__ == "__main__":

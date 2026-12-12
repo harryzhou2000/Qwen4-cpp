@@ -1,5 +1,7 @@
 # Qwen4 IQ4 correctness and low-memory performance
 
+[Seppia precision investigation](precision.md) compares FP8 prefill GEMM, dense and KV precision, DFlash2 draft precision and speculative state rollback on all 164 HumanEval tasks.
+
 [HumanEval results](scores.md) · [All pairs](pairs.csv) · [Quantized paths and online reports](paths.md) · [Reproduction](reproduce.md) · [Original 32 GiB campaign](../coding/README.md)
 
 ## 16 GiB placement on a 32 GiB RTX 4080
