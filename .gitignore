@@ -2,3 +2,5 @@
 /.venv/
 /.runtime/
 __pycache__/
+/docs/benchmarks/2026-12-12-unsloth.pdf
+/docs/benchmarks/2026-12-12-unsloth.png

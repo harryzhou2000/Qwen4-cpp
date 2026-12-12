@@ -2,6 +2,19 @@
 
 Start with **Qwen4-35B-A3B, Unsloth UD-IQ4_XS GGUF, and Seppia on the RTX 4080**. The 4080 in this machine reports 32 GiB. The model's main shard is 19.11 GiB and its 10.73 GiB n-gram lookup table can live in host memory. This leaves room on an idle card for the context cache, recurrent state and prefill workspace. The same download works as a llama.cpp reference and for a two-GPU layer split. Start with text chat and one active sequence. [Model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) · [Seppia](https://github.com/sfumato-ai/seppia/tree/v0.6.4)
 
+## Rebuild the charts
+
+[View the cached results](docs/benchmarks/2026-12-12-unsloth.md) · [Read the performance analysis](docs/benchmarks/analysis.md) · [Download the 104 measurements](docs/benchmarks/2026-12-12-unsloth.csv)
+
+From the repository root, use Python 3.13 with Matplotlib. The plotting script runs offline once dependencies are installed. All input data is in Git. No model files or GPU are needed.
+
+```sh
+python -m pip install matplotlib==3.11.2 numpy==2.5.5
+python scripts/plot_results.py
+```
+
+The script writes the tracked Markdown overview, a PNG heatmap and a three-page PDF (mean, code, books) in `docs/benchmarks/`, all named `2026-12-12-unsloth` with the corresponding extension. The two large figures are local build outputs.
+
 ## Download
 
 Run from the repo root in PowerShell. Python 3.10+ and an internet connection are required. The script pins the model revision, fetches only the selected files, and uses the Hub client's local download metadata for retries. All packs go under the Git-ignored `models/` directory.
@@ -71,6 +84,8 @@ The [engine survey and placement plan](docs/inference.md) gives the benchmark ev
 The [matched IQ4 follow-up benchmark](docs/benchmarks/2026-12-12-cached-iq4.md) compares real code and book excerpts at 32K, 64K and 128K prefix depths plus 8K new input. Use `-Method dflash2` on any prepared engine, adding `-Track ud_iq4_xs -Gpu 0` for qwen4_fast.
 
 ## Matched Unsloth IQ3 and 512K campaign
+
+At 512K cached plus 8K new input, Seppia IQ4 DFlash2 finished the 128-token responses fastest (1.67 s mean). Patched qwen4_fast IQ3 DFlash2 had the fastest output (269 tok/s mean). All 104 plotted requests had confirmed cache hits, with one code and one reading sample per configuration. Seppia v0.6.4 rejected IQ3 at load time (GGML type 18). The 32K–128K IQ4 points come from the earlier matched run. [Results chart](docs/benchmarks/2026-12-12-unsloth.md) · [Analysis and external comparisons](docs/benchmarks/analysis.md) · [Combined measurements](docs/benchmarks/2026-12-12-unsloth.csv)
 
 The `unsloth-iq3` downloader choice selects the two UD-IQ3_XXS GGUF shards at the same pinned Unsloth revision as the original IQ4. The `iq3` choice selects the separate GSQ-RCO native pack. Repack Unsloth shard one for the qwen4_fast worker using the upstream packer. In this checkout both quantizations share the same IQ4_NL PLE data. [Unsloth IQ3 files](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ3_XXS)
 
