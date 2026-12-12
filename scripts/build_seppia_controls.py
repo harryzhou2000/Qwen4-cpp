@@ -1,5 +1,6 @@
 """Build matched diagnostic binaries from a pinned archive with MSVC, Ninja and CUDA."""
 
+import argparse
 import hashlib
 import shutil
 import subprocess
@@ -31,6 +32,38 @@ def compile_variant(tag):
         check=True,
     )
     shutil.copy2(SRC / "build/seppia.exe", SRC / f"{tag}.exe")
+
+
+def ple_control():
+    # Force only the two GGUF PLE projections, then verify the loaded formats.
+    loader = Q + "qwen4_load.cpp"
+    original = (SRC / loader).read_bytes()
+    try:
+        for name, dim in (("key", "hc_dim"), ("value", "hidden")):
+            call = f'ld.dense(gp + "ple_{name}.weight", {dim}, ple_embed_dim'
+            edit(loader, call + ");", call + ", weights::DenseFormat::bf16);")
+        for tag, pair, fmt in (
+            ("PLE", ("ple.key", "ple.value"), "bf16"),
+            ("indexer", ("qsa.idx_q", "qsa.idx_k"), "fp8"),
+        ):
+            marker = (
+                "lw."
+                + ("ple.norm_key" if tag == "PLE" else "qsa.idx_q_norm")
+                + " = ld.norm_f32(gp + "
+            )
+            check = " && ".join(
+                f"lw.{w}.format == weights::DenseFormat::{fmt}" for w in pair
+            )
+            edit(
+                loader,
+                marker,
+                f'SEPPIA_CHECK({check}, "unexpected {tag} precision");\n'
+                f'                std::fprintf(stderr, "plebf16: %s{tag}={fmt}\\n", gp.c_str());\n'
+                f"                {marker}",
+            )
+        compile_variant("plebf16")
+    finally:
+        (SRC / loader).write_bytes(original)
 
 
 def variants():
@@ -83,6 +116,9 @@ def variants():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ple-only", action="store_true")
+    args = parser.parse_args()
     ROOT.mkdir(exist_ok=True)
     if not ARCHIVE.exists():
         urlretrieve(f"https://codeload.github.com/sfumato-ai/seppia/zip/{REV}", ARCHIVE)
@@ -111,5 +147,8 @@ if __name__ == "__main__":
         cwd=SRC,
         check=True,
     )
-    compile_variant("stock")
-    variants()
+    if not args.ple_only:
+        compile_variant("stock")
+    ple_control()
+    if not args.ple_only:
+        variants()

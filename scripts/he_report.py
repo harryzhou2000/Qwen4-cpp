@@ -29,6 +29,7 @@ def precision_rows():
         "ista": "qwen4_fast ISTA IQ3",
         "ista-bf16": "qwen4_fast ISTA IQ3 · BF16 attention",
         "seppia": "Seppia IQ4 · BF16 dense",
+        "plebf16": "Seppia IQ4 · BF16 PLE only",
     }
     groups = defaultdict(dict)
     for r in rows("gsq-accuracy.csv"):
@@ -36,17 +37,19 @@ def precision_rows():
         assert int(r["cached"]) == 0
         groups[tag, mode + "-" + cap][int(r["task"])] = r
     for r in rows("precision.csv"):
-        if (
-            r["dense"] != "bf16"
-            or r["kv"] != "fp8"
-            or r["build"] not in ("release", "fixed")
-        ):
+        if r["kv"] != "fp8":
+            continue
+        if r["build"] == "plebf16":
+            tag = "plebf16"
+        elif r["dense"] == "bf16" and r["build"] in ("release", "fixed"):
+            tag = "seppia"
+        else:
             continue
         mode = r["mode"]
         if r["dflash_draft"]:
             mode += " / " + r["dflash_draft"].upper()
-        groups["seppia", mode][int(r["task"])] = r
-    assert len(groups) == 10
+        groups[tag, mode][int(r["task"])] = r
+    assert len(groups) == 13
     for tag, label in labels.items():
         base = groups[tag, "plain-0"]
         for (name, mode), g in sorted(groups.items(), reverse=True):
@@ -116,7 +119,7 @@ def report():
     common = tasks - set.union(*passed.values())
     lines += [
         "",
-        "The added profiles use their own plain baseline. See [the timing comparison](../coding/tables.md) and [precision settings](../coding/variants.md). The failure and online analyses below cover the original eleven IQ4 profiles.",
+        "The added profiles use their own plain baseline. See [the timing comparison](../coding/tables.md), [precision settings](../coding/variants.md) and [PLE ablation](precision.md). The failure and online analyses below cover the original eleven IQ4 profiles.",
         "",
         f"All original profiles passed {len(set.intersection(*passed.values()))} tasks. Shared failures were {ids(common)}.",
         "",

@@ -8,7 +8,12 @@ from he_collect import ROOT, WORK, collect, sha, tasks
 from he_grade import CACHE, CODES, controls, save
 from he_precision import CONFIGS, MODES, directory, records
 
-TESTS = (("stock", MODES), ("bf16prefill", MODES), ("snap32", MODES[1:]))
+TESTS = (
+    ("stock", MODES),
+    ("bf16prefill", MODES),
+    ("snap32", MODES[1:]),
+    ("plebf16", MODES),
+)
 DEST = ROOT / "docs/benchmarks/followup/precision.csv"
 
 
@@ -33,18 +38,25 @@ def measure(rows, b, m, d, k, draft):
 
 
 def validate(rows, b, m, d, k, draft):
-    if m == "dflash2-7":
+    if m == "dflash2-7" or b == "plebf16":
         folder = directory(m, d, k) if b == "release" else WORK / f"{b}_seppia-{m}"
         log = (folder / "server.log").read_text(errors="replace")
+    if b == "plebf16":
+        expected = {"plebf16: blk.1.PLE=bf16"}
+        expected.update(f"plebf16: blk.{i}.indexer=fp8" for i in range(3, 40, 4))
+        assert {s for s in log.splitlines() if s.startswith("plebf16: ")} == expected
+    if m == "dflash2-7":
         assert f"ring=2048, format={draft}," in log, b
     return records(rows, m, d, k, b if b != "release" else None)
 
 
-def run_controls(rows):
+def run_controls(rows, ple_only=False):
     controls(rows)
     pending = {}
     with ThreadPoolExecutor(max_workers=3) as pool:
         for case in extra_cases():
+            if ple_only and case[0] != "plebf16":
+                continue
             measure(rows, *case)
             for rec, code in validate(rows, *case):
                 key = sha(code)
@@ -73,8 +85,8 @@ def export(rows):
         for rec, code in data:
             first = tokenizer.encode(rec["answer"], add_special_tokens=False).ids[:8]
             anchor = (
-                "bf16prefill"
-                if b == "bf16prefill"
+                b
+                if b in ("bf16prefill", "plebf16")
                 else "stock"
                 if b in ("stock", "snap32")
                 else "release",
@@ -110,5 +122,11 @@ def export(rows):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--export", action="store_true")
-    (export if parser.parse_args().export else run_controls)(tasks())
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--export", action="store_true")
+    group.add_argument("--ple-only", action="store_true")
+    args = parser.parse_args()
+    if args.export:
+        export(tasks())
+    else:
+        run_controls(tasks(), args.ple_only)

@@ -40,6 +40,17 @@ Each score counts first-attempt passes out of 164. Changes compare raw completio
 | mtp-3 | Local stock → bf16prefill | 149 → 151 | 62 | 75, 108, 130 | 67 | 0.625 |
 | mtp-3 | Local stock → snap32 | 149 → 151 | 32 | 75, 93 | – | 0.500 |
 
+## BF16 PLE projections only, FP8 target KV and INT8 DFlash2 draft
+
+| Mode | Comparison | Passes | Text changes | Gains | Losses | p |
+|---|---|---:|---:|---|---|---:|
+| plain-0 | Local stock → BF16 PLE only | 149 → 153 | 61 | 83, 113, 118, 129, 132 | 75 | 0.219 |
+| plain-0 | BF16 PLE only → BF16 dense | 153 → 153 | 0 | – | – | 1.000 |
+| dflash2-7 | Local stock → BF16 PLE only | 148 → 154 | 69 | 12, 75, 81, 108, 118, 147 | – | 0.031 |
+| dflash2-7 | BF16 PLE only → BF16 dense | 154 → 154 | 0 | – | – | 1.000 |
+| mtp-3 | Local stock → BF16 PLE only | 149 → 152 | 66 | 12, 75, 81, 93, 101 | 89, 147 | 0.453 |
+| mtp-3 | BF16 PLE only → BF16 dense | 152 → 152 | 1 | – | – | 1.000 |
+
 ## Speculation relative to plain at the same precision
 
 | Mode | Comparison | Passes | Text changes | Gains | Losses | p |

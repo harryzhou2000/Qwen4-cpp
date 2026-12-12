@@ -4,13 +4,14 @@
 
 ## Findings
 
-The strongest practical setting here was **BF16 dense with FP8 target KV**. On the release binary, use `--quant dense=bf16,kv=fp8,draft=int8` for the comparison with the original INT8 DFlash2 draft. This keeps the 8-bit cache and gained six passes without losing any. The BF16 draft gained one more pass under that policy and used a 781.1 MiB draft heap versus 446.6 MiB for INT8. Throughput and long-context capacity under these settings remain unmeasured.
+The strongest practical setting here was **BF16 dense with FP8 target KV**. On the release binary, use `--quant dense=bf16,kv=fp8,draft=int8` for the comparison with the original INT8 DFlash2 draft. This keeps the 8-bit cache and gained six passes without losing any. The BF16 draft gained one more pass under that policy and used a 781.1 MiB draft heap versus 446.6 MiB for INT8. See [release performance through 512K](../coding/variants.md).
 
 | Change from FP8 dense, FP8 KV, INT8 DFlash2 | Plain | MTP-3 | DFlash2-7 |
 |---|---:|---:|---:|
 | Baseline | 149 | 149 | 148 |
 | BF16 prefill GEMM path only, diagnostic build | 153 | 151 | 151 |
 | BF16 KV only | 153 | 151 | 148 |
+| BF16 PLE key and value projections only, diagnostic build | 153 | 152 | 154 |
 | BF16 dense only | 153 | 152 | 154 |
 | BF16 dense and KV | 153 | 152 | 153 |
 | FP32 rollback snapshots only, diagnostic build | — | 151 | 149 |
@@ -29,6 +30,16 @@ The same Unsloth UD-IQ4_XS GGUF, IQ4_XS gate/up, Q4_K down and host IQ4_NL PLE w
 - **DFlash2.** Release defaults select INT8 draft with FP8 dense and BF16 draft with BF16 dense. The four extra `fixed` rows per task force the opposite draft setting, completing all eight dense × KV × draft combinations. We checked the actual draft format in startup logs.
 - **Speculative state.** Verification checks target argmax across several rows. [Recurrent snapshots](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/kernels/gdn/recurrent.cu#L369-L376) normally round FP32 state to half for partial rollback. The local `snap32` build changes snapshot allocation, writes and restore to FP32, keeping stock prefill. This intervention also changes memory layout and compiled code. It cannot identify the first divergent logit or measure batching effects independently.
 
+## BF16 PLE control
+
+**Keeping just the two PLE projections in BF16 reproduced all 492 pass/fail outcomes of BF16 dense.** Raw answer hashes matched for 164/164 plain, 164/164 DFlash2 and 163/164 MTP completions. On HumanEval/132 with MTP, a comment differed and the answers ended at different points in the code. Both hit the 512-token cap and failed. The cause of that text difference is unresolved.
+
+Relative to local stock, PLE alone gained five tasks and lost one in plain mode, gained five and lost two with MTP, and gained six with no losses using DFlash2. These are the same tasks that changed with BF16 dense. This isolates the observed score improvement to the PLE projection setting for this workload. The longest PLE run used 848 prompt plus completion tokens, below the [2,048-token sparse selection budget](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/models/qwen4/arch.h#L36). The test cannot establish how FP8 indexer projections affect long-context retrieval.
+
+The `plebf16` diagnostic overrides the [GGUF loader](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/models/qwen4/qwen4_load.cpp#L1844-L1853) for `blk.1.ple_key.weight` and `blk.1.ple_value.weight` only. These matrices project the retrieved n-gram embeddings. Their BF16 payload costs about 20 MiB more than FP8 before scales. The CPU lookup table stays IQ4_NL. Startup checks assert the two BF16 projection formats and ten FP8 sparse-indexer Q/K pairs. In the CSV, `build=plebf16` identifies this override of the global `dense=fp8` policy.
+
+The comparison keeps stock prefill arithmetic, FP8 target KV, the original rollback snapshots and the INT8 DFlash2 draft. The matching BF16 dense reference uses `build=fixed` for DFlash2 and `build=release` otherwise. All tasks were generated afresh. Grading reuses a verdict only for an exact match of the extracted program and its tests.
+
 ## Reproduce
 
 Start with the three baseline Seppia profiles from [the original run](reproduce.md#humaneval). Use a clean benchmark directory for a new campaign. Completed IDs are reused. The source builds require an x64 MSVC Developer shell with Ninja, CMake and CUDA on PATH. The local builds used CUDA 13.5 and SM89, while the packaged v0.6.4 reported CUDA 12.8. Compare each diagnostic binary with local stock.
@@ -43,3 +54,13 @@ $py = '.\.venv\Scripts\python.exe'
 ```
 
 The last command regenerates the paired tables from the committed CSV alone. The build script extracts a checksum-pinned archive under `.runtime/seppia-ab`, reserved for disposable builds. All controls use separate executables. The normal server and cached source checkout are unchanged.
+
+To add just the PLE control to an existing campaign, run the following in the same developer shell. The full export requires the other profiles above.
+
+```powershell
+& $py -X utf8 scripts/build_seppia_controls.py --ple-only
+& $py -X utf8 scripts/he_controls.py --ple-only
+& $py -X utf8 scripts/he_controls.py --export
+& $py -I -S -X utf8 scripts/precision_report.py
+& $py -I -S -X utf8 scripts/he_report.py
+```

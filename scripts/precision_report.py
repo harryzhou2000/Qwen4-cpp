@@ -33,7 +33,7 @@ def render():
             i = int(r["task"])
             assert i not in group
             group[i] = r
-    assert len(groups) == 24 and all(set(g) == set(range(164)) for g in groups.values())
+    assert len(groups) == 27 and all(set(g) == set(range(164)) for g in groups.values())
 
     def data(mode, d="fp8", k="fp8", build="release"):
         return groups[build, mode, d, k]
@@ -93,6 +93,20 @@ def render():
         line(mode, "Local stock → bf16prefill", s, data(mode, build="bf16prefill"))
         if mode != "plain-0":
             line(mode, "Local stock → snap32", s, data(mode, build="snap32"))
+    lines.append("")
+    table("BF16 PLE projections only, FP8 target KV and INT8 DFlash2 draft")
+    for mode in MODES:
+        ple = data(mode, build="plebf16")
+        dense = data(mode, "bf16", build="fixed" if mode == "dflash2-7" else "release")
+        stock = data(mode, build="stock")
+        if mode == "dflash2-7":
+            assert all(
+                r["dflash_draft"] == "int8"
+                for group in (stock, ple, dense)
+                for r in group.values()
+            )
+        line(mode, "Local stock → BF16 PLE only", stock, ple)
+        line(mode, "BF16 PLE only → BF16 dense", ple, dense)
     lines.append("")
     table("Speculation relative to plain at the same precision")
     for d, k in (("fp8", "fp8"), ("bf16", "fp8"), ("fp8", "bf16"), ("bf16", "bf16")):

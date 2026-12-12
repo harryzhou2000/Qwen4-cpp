@@ -25,8 +25,11 @@ One greedy completion per task. Changes count different raw text hashes versus t
 | Seppia IQ4 · BF16 dense | mtp-3 | 152 | 92.68% | 54 | 4 | 5 | 1 |
 | Seppia IQ4 · BF16 dense | dflash2-7 / INT8 | 154 | 93.90% | 53 | 3 | 2 | 1 |
 | Seppia IQ4 · BF16 dense | dflash2-7 / BF16 | 155 | 94.51% | 55 | 3 | 1 | 0 |
+| Seppia IQ4 · BF16 PLE only | plain-0 | 153 | 93.29% | 0 | 0 | 0 | 2 |
+| Seppia IQ4 · BF16 PLE only | mtp-3 | 152 | 92.68% | 54 | 4 | 5 | 1 |
+| Seppia IQ4 · BF16 PLE only | dflash2-7 / INT8 | 154 | 93.90% | 53 | 3 | 2 | 1 |
 
-The added profiles use their own plain baseline. See [the timing comparison](../coding/tables.md) and [precision settings](../coding/variants.md). The failure and online analyses below cover the original eleven IQ4 profiles.
+The added profiles use their own plain baseline. See [the timing comparison](../coding/tables.md), [precision settings](../coding/variants.md) and [PLE ablation](precision.md). The failure and online analyses below cover the original eleven IQ4 profiles.
 
 All original profiles passed 142 tasks. Shared failures were 81, 91, 93, 97, 118, 120, 127, 132, 145.
 
