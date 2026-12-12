@@ -44,6 +44,16 @@ Keep these measurement protocols distinct. Pin upstream revision [a44fa90](https
 | HumanEval/161 | 150 | 646.4 |
 | Three-task arithmetic mean | | 577.0 |
 
+## Separate IQ3 replication
+
+Run [the performance-only driver](../../scripts/replicate_iq3.py) once with the stock Windows binary. This is the only full-suite exception to the small matrix. The [published native run](https://github.com/chenwainuo/qwen4_fast/blob/a44fa901c0f0b97e86931e35d5fd399c8128d4fd/benchmarks/multi_gpu/rtx4080/iq_humaneval.txt) averaged 614.8 tok/s across 164 tasks. Report both that comparison and the three fixed IDs above. Check output lengths and acceptance alongside speed. Treat the Windows build, GPU capacity and unverified binary equivalence as replication limits.
+
+```powershell
+.\.venv\Scripts\python -X utf8 scripts/replicate_iq3.py --all --wait
+```
+
+Omit `--all` for the three-task subset. Use `--prepare-only` to validate inputs without inference. The one-shot waiter requires at least 22,000 MiB free and at most 5% GPU use on three consecutive samples 20 seconds apart. Results go to `.runtime/iq3-replication/native-*.json`. No generated code is executed. Keep this separate from the HTTP matrix and publish only reviewed measurements.
+
 ## Run order and reporting
 
 1. Verify compatibility and one complete SWE response. Freeze task IDs, reasoning, common caps, templates and manifest before comparing engines.
