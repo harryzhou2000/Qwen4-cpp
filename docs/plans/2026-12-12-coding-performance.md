@@ -60,6 +60,10 @@ Run [the performance-only driver](../../scripts/replicate_iq3.py) once with the 
 
 Omit `--all` for the three-task subset. Use `--prepare-only` to validate inputs without inference. The one-shot waiter requires at least 22,000 MiB free and at most 5% GPU use on three consecutive samples 20 seconds apart. Results go to `.runtime/iq3-replication/native-*.json`. No generated code is executed. Keep this separate from the HTTP matrix and publish only reviewed measurements.
 
+### Observed native Windows result
+
+The [local 164-task run](../benchmarks/2026-12-12-iq3-humaneval.json) averaged 703.2 tok/s on the 32 GiB RTX 4080, 14.4% above the published 614.8 tok/s. Tasks 0, 32 and 161 averaged 669.6 tok/s locally versus 577.0 online. Only 116 of 164 token counts matched by task ID. Equal counts do not establish token equality. This comparison cannot isolate OS performance or establish accuracy. The local 72.5 seconds measures the native batch subprocess and excludes grading.
+
 ## Run order and reporting
 
 1. Verify compatibility and one complete SWE response. Freeze task IDs, reasoning and templates. Run the 64 Ki calibration above and freeze the chosen caps in the manifest.
