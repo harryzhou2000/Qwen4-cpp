@@ -1,0 +1,9 @@
+run,board_gib,prompt,cached,seconds,peak_mib
+full_llama-plain-0,32,524310,0,145.36824,27687
+full_qwen4_fast-plain-0,32,524310,0,116.365358,27003
+full_seppia-plain-0,32,524310,0,51.01617,24909
+full_strata-plain-0,32,524310,0,93.802232,27839
+low_seppia-plain-0,16,524310,0,140.767085,15029
+low_strata-plain-0,16,524310,0,300.066027,13635
+repeat_seppia-plain-0,16,524310,0,141.022261,15029
+long_llama-plain-0,16,524310,0,849.21049,15322
