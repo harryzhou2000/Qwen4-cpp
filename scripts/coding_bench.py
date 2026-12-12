@@ -198,7 +198,7 @@ def command(engine, method, cap, context, port):
     return [sys.executable, "-X", "utf8", "-u"] + args
 
 
-def stream(base, model, messages, n, thinking, fresh=False):
+def stream(base, model, messages, n, thinking, fresh=False, capture=None):
     effort = "high" if thinking else "off"
     body = {
         "model": model,
@@ -252,6 +252,8 @@ def stream(base, model, messages, n, thinking, fresh=False):
                     last = time.perf_counter() - start
                     first = first or last
                     if c:
+                        if capture is not None:
+                            capture.append(c)
                         visible = visible or last
                         nc += 1
                     if r:
@@ -299,10 +301,10 @@ def cases(a):
             yield "swe", k, t, 1024 if a.stage == "cal" else 4096
 
 
-def run(a, profile, data):
+def run(a, profile, data, *, callback=None, configure=None):
     engine, method, cap = profile.split("-")
     context = a.ctx or (536576 if a.stage in ("main", "check") else 81920)
-    out = D / (a.tag + "_" + profile)
+    out = getattr(a, "root", D) / (a.tag + "_" + profile)
     out.mkdir(exist_ok=True)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -311,6 +313,8 @@ def run(a, profile, data):
     cmd = command(engine, method, int(cap), context, port)
     if engine == "llama" and a.stage == "he":
         cmd += ["--cache-ram", "0"]
+    if configure:
+        configure(cmd, out)
     with (out / "server.log").open("ab") as log, (out / "gpu.csv").open("a") as gpu:
         mon = subprocess.Popen(
             [
@@ -320,7 +324,7 @@ def run(a, profile, data):
                 "--query-gpu=timestamp,memory.used,utilization.gpu,power.draw",
                 "--format=csv,noheader,nounits",
                 "-lms",
-                "500",
+                str(getattr(a, "sample_ms", 500)),
             ],
             stdout=gpu,
         )
@@ -352,6 +356,8 @@ def run(a, profile, data):
             stream(
                 base, model, [{"role": "user", "content": "Name two colors."}], 8, False
             )
+            if callback:
+                return callback(base, model, out)
             for task, k, trial, n in cases(a):
                 prime = None
                 messages = []

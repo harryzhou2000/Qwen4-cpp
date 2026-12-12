@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+**[Full HumanEval correctness and 16 GiB trials](docs/benchmarks/followup/README.md)** compare the IQ4 paths across all four engines. [Review task-level differences](docs/benchmarks/followup/scores.md).
+
 **[IQ4 coding benchmarks](docs/benchmarks/coding/README.md)** cover four engines, HumanEval, cached SWE-bench Verified inputs through 512K + 8K, and native Windows versus WSL2. [Rebuild the tables and charts](docs/benchmarks/coding/reproduce.md) with Python alone.
 
 Start with **Qwen4-35B-A3B, Unsloth UD-IQ4_XS GGUF, and Seppia on the RTX 4080**. The 4080 in this machine reports 32 GiB. The model's main shard is 19.11 GiB and its 10.73 GiB n-gram lookup table can live in host memory. This leaves room on an idle card for the context cache, recurrent state and prefill workspace. The same download works as a llama.cpp reference and for a two-GPU layer split. Start with text chat and one active sequence. [Model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) · [Seppia](https://github.com/sfumato-ai/seppia/tree/v0.6.4)

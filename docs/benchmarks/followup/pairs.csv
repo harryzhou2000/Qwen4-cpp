@@ -1,0 +1,56 @@
+a,b,same_output,both_pass,both_fail,a_only,b_only
+qwen4_fast-dflash2-7,qwen4_fast-plain-0,159,152,12,—,—
+qwen4_fast-dflash2-7,seppia-dflash2-7,100,148,12,"75, 108, 130, 147",—
+qwen4_fast-dflash2-7,seppia-plain-0,101,148,11,"108, 113, 129, 130",12
+qwen4_fast-dflash2-7,seppia-mtp-3,104,149,12,"75, 108, 130",—
+qwen4_fast-dflash2-7,strata-dflash2-7,98,151,10,130,"83, 101"
+qwen4_fast-dflash2-7,strata-plain-0,102,150,11,"75, 130",101
+qwen4_fast-dflash2-7,strata-mtp-3,98,151,10,130,"83, 101"
+qwen4_fast-dflash2-7,llama-dflash2-7,107,148,10,"4, 32, 69, 130","83, 101"
+qwen4_fast-dflash2-7,llama-plain-0,105,151,11,157,101
+qwen4_fast-dflash2-7,llama-mtp-3,102,149,11,"108, 130, 157",83
+qwen4_fast-plain-0,seppia-dflash2-7,102,148,12,"75, 108, 130, 147",—
+qwen4_fast-plain-0,seppia-plain-0,103,148,11,"108, 113, 129, 130",12
+qwen4_fast-plain-0,seppia-mtp-3,106,149,12,"75, 108, 130",—
+qwen4_fast-plain-0,strata-dflash2-7,100,151,10,130,"83, 101"
+qwen4_fast-plain-0,strata-plain-0,103,150,11,"75, 130",101
+qwen4_fast-plain-0,strata-mtp-3,100,151,10,130,"83, 101"
+qwen4_fast-plain-0,llama-dflash2-7,109,148,10,"4, 32, 69, 130","83, 101"
+qwen4_fast-plain-0,llama-plain-0,107,151,11,157,101
+qwen4_fast-plain-0,llama-mtp-3,105,149,11,"108, 130, 157",83
+seppia-dflash2-7,seppia-plain-0,119,146,13,"113, 129","12, 75, 147"
+seppia-dflash2-7,seppia-mtp-3,128,148,15,—,147
+seppia-dflash2-7,strata-dflash2-7,97,148,11,—,"75, 83, 101, 108, 147"
+seppia-dflash2-7,strata-plain-0,103,148,13,—,"101, 108, 147"
+seppia-dflash2-7,strata-mtp-3,95,148,11,—,"75, 83, 101, 108, 147"
+seppia-dflash2-7,llama-dflash2-7,96,145,11,"4, 32, 69","75, 83, 101, 108, 147"
+seppia-dflash2-7,llama-plain-0,89,147,11,157,"75, 101, 108, 130, 147"
+seppia-dflash2-7,llama-mtp-3,98,147,13,157,"75, 83, 147"
+seppia-plain-0,seppia-mtp-3,117,147,13,"12, 75","113, 129"
+seppia-plain-0,strata-dflash2-7,92,148,10,12,"83, 101, 108, 113, 129"
+seppia-plain-0,strata-plain-0,98,147,11,"12, 75","101, 108, 113, 129"
+seppia-plain-0,strata-mtp-3,90,148,10,12,"83, 101, 108, 113, 129"
+seppia-plain-0,llama-dflash2-7,96,145,10,"4, 12, 32, 69","83, 101, 108, 113, 129"
+seppia-plain-0,llama-plain-0,96,147,10,"12, 157","101, 108, 113, 129, 130"
+seppia-plain-0,llama-mtp-3,93,147,12,"12, 157","83, 113, 129"
+seppia-mtp-3,strata-dflash2-7,103,149,11,—,"75, 83, 101, 108"
+seppia-mtp-3,strata-plain-0,106,149,13,—,"101, 108"
+seppia-mtp-3,strata-mtp-3,101,149,11,—,"75, 83, 101, 108"
+seppia-mtp-3,llama-dflash2-7,99,146,11,"4, 32, 69","75, 83, 101, 108"
+seppia-mtp-3,llama-plain-0,95,148,11,157,"75, 101, 108, 130"
+seppia-mtp-3,llama-mtp-3,99,148,13,157,"75, 83"
+strata-dflash2-7,strata-plain-0,120,151,11,"75, 83",—
+strata-dflash2-7,strata-mtp-3,154,153,11,—,—
+strata-dflash2-7,llama-dflash2-7,100,150,11,"4, 32, 69",—
+strata-dflash2-7,llama-plain-0,97,151,10,"83, 157",130
+strata-dflash2-7,llama-mtp-3,100,150,11,"101, 108, 157",—
+strata-plain-0,strata-mtp-3,117,151,11,—,"75, 83"
+strata-plain-0,llama-dflash2-7,98,148,11,"4, 32, 69","75, 83"
+strata-plain-0,llama-plain-0,95,150,11,157,"75, 130"
+strata-plain-0,llama-mtp-3,98,148,11,"101, 108, 157","75, 83"
+strata-mtp-3,llama-dflash2-7,103,150,11,"4, 32, 69",—
+strata-mtp-3,llama-plain-0,100,151,10,"83, 157",130
+strata-mtp-3,llama-mtp-3,103,150,11,"101, 108, 157",—
+llama-dflash2-7,llama-plain-0,125,148,10,"83, 157","4, 32, 69, 130"
+llama-dflash2-7,llama-mtp-3,125,147,11,"101, 108, 157","4, 32, 69"
+llama-plain-0,llama-mtp-3,128,149,11,"101, 108, 130",83
