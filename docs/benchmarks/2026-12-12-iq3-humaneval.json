@@ -1,0 +1,1168 @@
+{
+  "mode": "dflash2",
+  "kv": "int8",
+  "max_seq": 8192,
+  "max_new": 512,
+  "model": "qwen4_iq.q4iq",
+  "draft": "dflash2_q4.q4iq",
+  "ple": "Qwen4-35B-A3B-ngram-IQ4_NL.gguf",
+  "stop_ids": [
+    248044,
+    248046
+  ],
+  "binary_sha256": "ddb92e5ce1f603caad1affd169cf2478a23574209dbdad1dc062d216e5914393",
+  "prompts_sha256": "87aba07b4e1cefa97add9b0d6eba5c11b869279c7891e6a9c58b3adfef519599",
+  "avg_tps": 703.2353658536585,
+  "selected_avg_tps": 669.5666666666667,
+  "wall_s": 72.50009274482727,
+  "details": [
+    {
+      "task_id": "HumanEval/0",
+      "n_tokens": 165,
+      "tokens": 165,
+      "tps": 685.2,
+      "avg_accept": 7.217
+    },
+    {
+      "task_id": "HumanEval/1",
+      "n_tokens": 200,
+      "tokens": 200,
+      "tps": 691.5,
+      "avg_accept": 6.931
+    },
+    {
+      "task_id": "HumanEval/2",
+      "n_tokens": 95,
+      "tokens": 95,
+      "tps": 648.8,
+      "avg_accept": 6.857
+    },
+    {
+      "task_id": "HumanEval/3",
+      "n_tokens": 149,
+      "tokens": 149,
+      "tps": 694.2,
+      "avg_accept": 7.143
+    },
+    {
+      "task_id": "HumanEval/4",
+      "n_tokens": 143,
+      "tokens": 143,
+      "tps": 725.8,
+      "avg_accept": 7.474
+    },
+    {
+      "task_id": "HumanEval/5",
+      "n_tokens": 136,
+      "tokens": 136,
+      "tps": 711.3,
+      "avg_accept": 7.211
+    },
+    {
+      "task_id": "HumanEval/6",
+      "n_tokens": 197,
+      "tokens": 197,
+      "tps": 701.1,
+      "avg_accept": 7.0
+    },
+    {
+      "task_id": "HumanEval/7",
+      "n_tokens": 109,
+      "tokens": 109,
+      "tps": 765.6,
+      "avg_accept": 7.857
+    },
+    {
+      "task_id": "HumanEval/8",
+      "n_tokens": 145,
+      "tokens": 145,
+      "tps": 746.3,
+      "avg_accept": 7.684
+    },
+    {
+      "task_id": "HumanEval/9",
+      "n_tokens": 140,
+      "tokens": 140,
+      "tps": 699.9,
+      "avg_accept": 7.0
+    },
+    {
+      "task_id": "HumanEval/10",
+      "n_tokens": 160,
+      "tokens": 160,
+      "tps": 656.1,
+      "avg_accept": 6.708
+    },
+    {
+      "task_id": "HumanEval/11",
+      "n_tokens": 102,
+      "tokens": 102,
+      "tps": 719.3,
+      "avg_accept": 7.357
+    },
+    {
+      "task_id": "HumanEval/12",
+      "n_tokens": 153,
+      "tokens": 153,
+      "tps": 752.7,
+      "avg_accept": 7.7
+    },
+    {
+      "task_id": "HumanEval/13",
+      "n_tokens": 92,
+      "tokens": 92,
+      "tps": 742.6,
+      "avg_accept": 7.667
+    },
+    {
+      "task_id": "HumanEval/14",
+      "n_tokens": 76,
+      "tokens": 76,
+      "tps": 685.5,
+      "avg_accept": 7.0
+    },
+    {
+      "task_id": "HumanEval/15",
+      "n_tokens": 89,
+      "tokens": 89,
+      "tps": 797.6,
+      "avg_accept": 8.0
+    },
+    {
+      "task_id": "HumanEval/16",
+      "n_tokens": 78,
+      "tokens": 78,
+      "tps": 749.3,
+      "avg_accept": 7.9
+    },
+    {
+      "task_id": "HumanEval/17",
+      "n_tokens": 210,
+      "tokens": 210,
+      "tps": 666.0,
+      "avg_accept": 6.806
+    },
+    {
+      "task_id": "HumanEval/18",
+      "n_tokens": 147,
+      "tokens": 147,
+      "tps": 730.7,
+      "avg_accept": 7.3
+    },
+    {
+      "task_id": "HumanEval/19",
+      "n_tokens": 228,
+      "tokens": 228,
+      "tps": 714.4,
+      "avg_accept": 7.094
+    },
+    {
+      "task_id": "HumanEval/20",
+      "n_tokens": 258,
+      "tokens": 258,
+      "tps": 706.8,
+      "avg_accept": 7.194
+    },
+    {
+      "task_id": "HumanEval/21",
+      "n_tokens": 159,
+      "tokens": 159,
+      "tps": 741.3,
+      "avg_accept": 7.571
+    },
+    {
+      "task_id": "HumanEval/22",
+      "n_tokens": 102,
+      "tokens": 102,
+      "tps": 711.7,
+      "avg_accept": 7.357
+    },
+    {
+      "task_id": "HumanEval/23",
+      "n_tokens": 50,
+      "tokens": 50,
+      "tps": 693.8,
+      "avg_accept": 7.286
+    },
+    {
+      "task_id": "HumanEval/24",
+      "n_tokens": 88,
+      "tokens": 88,
+      "tps": 726.1,
+      "avg_accept": 7.417
+    },
+    {
+      "task_id": "HumanEval/25",
+      "n_tokens": 194,
+      "tokens": 194,
+      "tps": 741.7,
+      "avg_accept": 7.5
+    },
+    {
+      "task_id": "HumanEval/26",
+      "n_tokens": 126,
+      "tokens": 126,
+      "tps": 730.0,
+      "avg_accept": 7.471
+    },
+    {
+      "task_id": "HumanEval/27",
+      "n_tokens": 55,
+      "tokens": 55,
+      "tps": 662.1,
+      "avg_accept": 7.0
+    },
+    {
+      "task_id": "HumanEval/28",
+      "n_tokens": 62,
+      "tokens": 62,
+      "tps": 679.8,
+      "avg_accept": 7.0
+    },
+    {
+      "task_id": "HumanEval/29",
+      "n_tokens": 16,
+      "tokens": 16,
+      "tps": 513.1,
+      "avg_accept": 5.667
+    },
+    {
+      "task_id": "HumanEval/30",
+      "n_tokens": 136,
+      "tokens": 136,
+      "tps": 736.9,
+      "avg_accept": 7.556
+    },
+    {
+      "task_id": "HumanEval/31",
+      "n_tokens": 210,
+      "tokens": 210,
+      "tps": 740.3,
+      "avg_accept": 7.536
+    },
+    {
+      "task_id": "HumanEval/32",
+      "n_tokens": 258,
+      "tokens": 258,
+      "tps": 615.5,
+      "avg_accept": 6.317
+    },
+    {
+      "task_id": "HumanEval/33",
+      "n_tokens": 213,
+      "tokens": 213,
+      "tps": 679.5,
+      "avg_accept": 6.903
+    },
+    {
+      "task_id": "HumanEval/34",
+      "n_tokens": 84,
+      "tokens": 84,
+      "tps": 747.3,
+      "avg_accept": 7.636
+    },
+    {
+      "task_id": "HumanEval/35",
+      "n_tokens": 119,
+      "tokens": 119,
+      "tps": 733.8,
+      "avg_accept": 7.5
+    },
+    {
+      "task_id": "HumanEval/36",
+      "n_tokens": 136,
+      "tokens": 136,
+      "tps": 738.3,
+      "avg_accept": 7.611
+    },
+    {
+      "task_id": "HumanEval/37",
+      "n_tokens": 186,
+      "tokens": 186,
+      "tps": 703.1,
+      "avg_accept": 7.192
+    },
+    {
+      "task_id": "HumanEval/38",
+      "n_tokens": 140,
+      "tokens": 140,
+      "tps": 718.1,
+      "avg_accept": 7.421
+    },
+    {
+      "task_id": "HumanEval/39",
+      "n_tokens": 246,
+      "tokens": 246,
+      "tps": 764.7,
+      "avg_accept": 7.719
+    },
+    {
+      "task_id": "HumanEval/40",
+      "n_tokens": 232,
+      "tokens": 232,
+      "tps": 749.0,
+      "avg_accept": 7.733
+    },
+    {
+      "task_id": "HumanEval/41",
+      "n_tokens": 161,
+      "tokens": 161,
+      "tps": 666.6,
+      "avg_accept": 7.043
+    },
+    {
+      "task_id": "HumanEval/42",
+      "n_tokens": 129,
+      "tokens": 129,
+      "tps": 716.0,
+      "avg_accept": 7.222
+    },
+    {
+      "task_id": "HumanEval/43",
+      "n_tokens": 208,
+      "tokens": 208,
+      "tps": 744.5,
+      "avg_accept": 7.741
+    },
+    {
+      "task_id": "HumanEval/44",
+      "n_tokens": 154,
+      "tokens": 154,
+      "tps": 759.6,
+      "avg_accept": 7.7
+    },
+    {
+      "task_id": "HumanEval/45",
+      "n_tokens": 57,
+      "tokens": 57,
+      "tps": 785.0,
+      "avg_accept": 8.0
+    },
+    {
+      "task_id": "HumanEval/46",
+      "n_tokens": 263,
+      "tokens": 263,
+      "tps": 739.2,
+      "avg_accept": 7.543
+    },
+    {
+      "task_id": "HumanEval/47",
+      "n_tokens": 142,
+      "tokens": 142,
+      "tps": 746.9,
+      "avg_accept": 7.526
+    },
+    {
+      "task_id": "HumanEval/48",
+      "n_tokens": 84,
+      "tokens": 84,
+      "tps": 734.6,
+      "avg_accept": 7.727
+    },
+    {
+      "task_id": "HumanEval/49",
+      "n_tokens": 131,
+      "tokens": 131,
+      "tps": 735.5,
+      "avg_accept": 7.765
+    },
+    {
+      "task_id": "HumanEval/50",
+      "n_tokens": 66,
+      "tokens": 66,
+      "tps": 716.5,
+      "avg_accept": 7.444
+    },
+    {
+      "task_id": "HumanEval/51",
+      "n_tokens": 161,
+      "tokens": 161,
+      "tps": 750.4,
+      "avg_accept": 7.714
+    },
+    {
+      "task_id": "HumanEval/52",
+      "n_tokens": 97,
+      "tokens": 97,
+      "tps": 781.1,
+      "avg_accept": 8.0
+    },
+    {
+      "task_id": "HumanEval/53",
+      "n_tokens": 60,
+      "tokens": 60,
+      "tps": 730.4,
+      "avg_accept": 7.625
+    },
+    {
+      "task_id": "HumanEval/54",
+      "n_tokens": 158,
+      "tokens": 158,
+      "tps": 771.4,
+      "avg_accept": 7.95
+    },
+    {
+      "task_id": "HumanEval/55",
+      "n_tokens": 91,
+      "tokens": 91,
+      "tps": 743.8,
+      "avg_accept": 7.667
+    },
+    {
+      "task_id": "HumanEval/56",
+      "n_tokens": 151,
+      "tokens": 151,
+      "tps": 747.1,
+      "avg_accept": 7.6
+    },
+    {
+      "task_id": "HumanEval/57",
+      "n_tokens": 135,
+      "tokens": 135,
+      "tps": 740.0,
+      "avg_accept": 7.556
+    },
+    {
+      "task_id": "HumanEval/58",
+      "n_tokens": 139,
+      "tokens": 139,
+      "tps": 753.3,
+      "avg_accept": 7.778
+    },
+    {
+      "task_id": "HumanEval/59",
+      "n_tokens": 151,
+      "tokens": 151,
+      "tps": 724.3,
+      "avg_accept": 7.238
+    },
+    {
+      "task_id": "HumanEval/60",
+      "n_tokens": 122,
+      "tokens": 122,
+      "tps": 747.4,
+      "avg_accept": 7.688
+    },
+    {
+      "task_id": "HumanEval/61",
+      "n_tokens": 150,
+      "tokens": 150,
+      "tps": 741.3,
+      "avg_accept": 7.55
+    },
+    {
+      "task_id": "HumanEval/62",
+      "n_tokens": 132,
+      "tokens": 132,
+      "tps": 723.3,
+      "avg_accept": 7.278
+    },
+    {
+      "task_id": "HumanEval/63",
+      "n_tokens": 76,
+      "tokens": 76,
+      "tps": 645.6,
+      "avg_accept": 6.25
+    },
+    {
+      "task_id": "HumanEval/64",
+      "n_tokens": 192,
+      "tokens": 192,
+      "tps": 706.6,
+      "avg_accept": 7.148
+    },
+    {
+      "task_id": "HumanEval/65",
+      "n_tokens": 124,
+      "tokens": 124,
+      "tps": 714.3,
+      "avg_accept": 7.294
+    },
+    {
+      "task_id": "HumanEval/66",
+      "n_tokens": 137,
+      "tokens": 137,
+      "tps": 704.7,
+      "avg_accept": 7.263
+    },
+    {
+      "task_id": "HumanEval/67",
+      "n_tokens": 253,
+      "tokens": 253,
+      "tps": 687.3,
+      "avg_accept": 7.056
+    },
+    {
+      "task_id": "HumanEval/68",
+      "n_tokens": 89,
+      "tokens": 89,
+      "tps": 701.5,
+      "avg_accept": 6.923
+    },
+    {
+      "task_id": "HumanEval/69",
+      "n_tokens": 56,
+      "tokens": 56,
+      "tps": 715.3,
+      "avg_accept": 7.125
+    },
+    {
+      "task_id": "HumanEval/70",
+      "n_tokens": 203,
+      "tokens": 203,
+      "tps": 749.5,
+      "avg_accept": 7.556
+    },
+    {
+      "task_id": "HumanEval/71",
+      "n_tokens": 202,
+      "tokens": 202,
+      "tps": 716.2,
+      "avg_accept": 7.25
+    },
+    {
+      "task_id": "HumanEval/72",
+      "n_tokens": 251,
+      "tokens": 251,
+      "tps": 738.3,
+      "avg_accept": 7.636
+    },
+    {
+      "task_id": "HumanEval/73",
+      "n_tokens": 207,
+      "tokens": 207,
+      "tps": 727.5,
+      "avg_accept": 7.393
+    },
+    {
+      "task_id": "HumanEval/74",
+      "n_tokens": 248,
+      "tokens": 248,
+      "tps": 733.9,
+      "avg_accept": 7.545
+    },
+    {
+      "task_id": "HumanEval/75",
+      "n_tokens": 499,
+      "tokens": 499,
+      "tps": 681.4,
+      "avg_accept": 6.743
+    },
+    {
+      "task_id": "HumanEval/76",
+      "n_tokens": 188,
+      "tokens": 188,
+      "tps": 708.2,
+      "avg_accept": 7.269
+    },
+    {
+      "task_id": "HumanEval/77",
+      "n_tokens": 143,
+      "tokens": 143,
+      "tps": 669.4,
+      "avg_accept": 6.857
+    },
+    {
+      "task_id": "HumanEval/78",
+      "n_tokens": 60,
+      "tokens": 60,
+      "tps": 748.7,
+      "avg_accept": 7.5
+    },
+    {
+      "task_id": "HumanEval/79",
+      "n_tokens": 167,
+      "tokens": 167,
+      "tps": 738.6,
+      "avg_accept": 7.636
+    },
+    {
+      "task_id": "HumanEval/80",
+      "n_tokens": 191,
+      "tokens": 191,
+      "tps": 748.9,
+      "avg_accept": 7.6
+    },
+    {
+      "task_id": "HumanEval/81",
+      "n_tokens": 512,
+      "tokens": 512,
+      "tps": 690.8,
+      "avg_accept": 7.254
+    },
+    {
+      "task_id": "HumanEval/82",
+      "n_tokens": 136,
+      "tokens": 136,
+      "tps": 743.8,
+      "avg_accept": 7.556
+    },
+    {
+      "task_id": "HumanEval/83",
+      "n_tokens": 74,
+      "tokens": 74,
+      "tps": 669.3,
+      "avg_accept": 6.818
+    },
+    {
+      "task_id": "HumanEval/84",
+      "n_tokens": 177,
+      "tokens": 177,
+      "tps": 754.5,
+      "avg_accept": 7.652
+    },
+    {
+      "task_id": "HumanEval/85",
+      "n_tokens": 85,
+      "tokens": 85,
+      "tps": 707.3,
+      "avg_accept": 7.083
+    },
+    {
+      "task_id": "HumanEval/86",
+      "n_tokens": 156,
+      "tokens": 156,
+      "tps": 668.9,
+      "avg_accept": 6.826
+    },
+    {
+      "task_id": "HumanEval/87",
+      "n_tokens": 71,
+      "tokens": 71,
+      "tps": 606.5,
+      "avg_accept": 6.0
+    },
+    {
+      "task_id": "HumanEval/88",
+      "n_tokens": 257,
+      "tokens": 257,
+      "tps": 739.6,
+      "avg_accept": 7.588
+    },
+    {
+      "task_id": "HumanEval/89",
+      "n_tokens": 186,
+      "tokens": 186,
+      "tps": 737.1,
+      "avg_accept": 7.44
+    },
+    {
+      "task_id": "HumanEval/90",
+      "n_tokens": 150,
+      "tokens": 150,
+      "tps": 731.5,
+      "avg_accept": 7.55
+    },
+    {
+      "task_id": "HumanEval/91",
+      "n_tokens": 146,
+      "tokens": 146,
+      "tps": 634.0,
+      "avg_accept": 6.391
+    },
+    {
+      "task_id": "HumanEval/92",
+      "n_tokens": 181,
+      "tokens": 181,
+      "tps": 663.2,
+      "avg_accept": 6.741
+    },
+    {
+      "task_id": "HumanEval/93",
+      "n_tokens": 236,
+      "tokens": 236,
+      "tps": 686.2,
+      "avg_accept": 6.743
+    },
+    {
+      "task_id": "HumanEval/94",
+      "n_tokens": 164,
+      "tokens": 164,
+      "tps": 790.9,
+      "avg_accept": 7.857
+    },
+    {
+      "task_id": "HumanEval/95",
+      "n_tokens": 256,
+      "tokens": 256,
+      "tps": 682.1,
+      "avg_accept": 6.946
+    },
+    {
+      "task_id": "HumanEval/96",
+      "n_tokens": 251,
+      "tokens": 251,
+      "tps": 692.3,
+      "avg_accept": 6.972
+    },
+    {
+      "task_id": "HumanEval/97",
+      "n_tokens": 136,
+      "tokens": 136,
+      "tps": 728.2,
+      "avg_accept": 7.556
+    },
+    {
+      "task_id": "HumanEval/98",
+      "n_tokens": 123,
+      "tokens": 123,
+      "tps": 720.6,
+      "avg_accept": 7.294
+    },
+    {
+      "task_id": "HumanEval/99",
+      "n_tokens": 214,
+      "tokens": 214,
+      "tps": 597.9,
+      "avg_accept": 6.143
+    },
+    {
+      "task_id": "HumanEval/100",
+      "n_tokens": 156,
+      "tokens": 156,
+      "tps": 751.2,
+      "avg_accept": 7.85
+    },
+    {
+      "task_id": "HumanEval/101",
+      "n_tokens": 143,
+      "tokens": 143,
+      "tps": 653.5,
+      "avg_accept": 6.545
+    },
+    {
+      "task_id": "HumanEval/102",
+      "n_tokens": 148,
+      "tokens": 148,
+      "tps": 705.4,
+      "avg_accept": 7.095
+    },
+    {
+      "task_id": "HumanEval/103",
+      "n_tokens": 60,
+      "tokens": 60,
+      "tps": 609.4,
+      "avg_accept": 6.1
+    },
+    {
+      "task_id": "HumanEval/104",
+      "n_tokens": 146,
+      "tokens": 146,
+      "tps": 722.8,
+      "avg_accept": 7.3
+    },
+    {
+      "task_id": "HumanEval/105",
+      "n_tokens": 99,
+      "tokens": 99,
+      "tps": 587.5,
+      "avg_accept": 5.882
+    },
+    {
+      "task_id": "HumanEval/106",
+      "n_tokens": 216,
+      "tokens": 216,
+      "tps": 711.7,
+      "avg_accept": 7.233
+    },
+    {
+      "task_id": "HumanEval/107",
+      "n_tokens": 90,
+      "tokens": 90,
+      "tps": 693.4,
+      "avg_accept": 6.923
+    },
+    {
+      "task_id": "HumanEval/108",
+      "n_tokens": 218,
+      "tokens": 218,
+      "tps": 726.9,
+      "avg_accept": 7.267
+    },
+    {
+      "task_id": "HumanEval/109",
+      "n_tokens": 71,
+      "tokens": 71,
+      "tps": 665.6,
+      "avg_accept": 6.545
+    },
+    {
+      "task_id": "HumanEval/110",
+      "n_tokens": 272,
+      "tokens": 272,
+      "tps": 694.1,
+      "avg_accept": 7.184
+    },
+    {
+      "task_id": "HumanEval/111",
+      "n_tokens": 234,
+      "tokens": 234,
+      "tps": 749.5,
+      "avg_accept": 7.516
+    },
+    {
+      "task_id": "HumanEval/112",
+      "n_tokens": 195,
+      "tokens": 195,
+      "tps": 708.0,
+      "avg_accept": 7.259
+    },
+    {
+      "task_id": "HumanEval/113",
+      "n_tokens": 257,
+      "tokens": 257,
+      "tps": 728.5,
+      "avg_accept": 7.371
+    },
+    {
+      "task_id": "HumanEval/114",
+      "n_tokens": 162,
+      "tokens": 162,
+      "tps": 695.9,
+      "avg_accept": 7.0
+    },
+    {
+      "task_id": "HumanEval/115",
+      "n_tokens": 57,
+      "tokens": 57,
+      "tps": 641.6,
+      "avg_accept": 6.333
+    },
+    {
+      "task_id": "HumanEval/116",
+      "n_tokens": 196,
+      "tokens": 196,
+      "tps": 713.7,
+      "avg_accept": 7.296
+    },
+    {
+      "task_id": "HumanEval/117",
+      "n_tokens": 83,
+      "tokens": 83,
+      "tps": 608.5,
+      "avg_accept": 5.929
+    },
+    {
+      "task_id": "HumanEval/118",
+      "n_tokens": 227,
+      "tokens": 227,
+      "tps": 681.3,
+      "avg_accept": 6.909
+    },
+    {
+      "task_id": "HumanEval/119",
+      "n_tokens": 271,
+      "tokens": 271,
+      "tps": 691.0,
+      "avg_accept": 6.949
+    },
+    {
+      "task_id": "HumanEval/120",
+      "n_tokens": 20,
+      "tokens": 20,
+      "tps": 648.9,
+      "avg_accept": 7.0
+    },
+    {
+      "task_id": "HumanEval/121",
+      "n_tokens": 135,
+      "tokens": 135,
+      "tps": 667.9,
+      "avg_accept": 6.75
+    },
+    {
+      "task_id": "HumanEval/122",
+      "n_tokens": 178,
+      "tokens": 178,
+      "tps": 703.5,
+      "avg_accept": 7.16
+    },
+    {
+      "task_id": "HumanEval/123",
+      "n_tokens": 318,
+      "tokens": 318,
+      "tps": 651.2,
+      "avg_accept": 6.625
+    },
+    {
+      "task_id": "HumanEval/124",
+      "n_tokens": 491,
+      "tokens": 491,
+      "tps": 726.3,
+      "avg_accept": 7.455
+    },
+    {
+      "task_id": "HumanEval/125",
+      "n_tokens": 220,
+      "tokens": 220,
+      "tps": 704.8,
+      "avg_accept": 7.129
+    },
+    {
+      "task_id": "HumanEval/126",
+      "n_tokens": 337,
+      "tokens": 337,
+      "tps": 688.6,
+      "avg_accept": 7.042
+    },
+    {
+      "task_id": "HumanEval/127",
+      "n_tokens": 376,
+      "tokens": 376,
+      "tps": 704.8,
+      "avg_accept": 7.25
+    },
+    {
+      "task_id": "HumanEval/128",
+      "n_tokens": 199,
+      "tokens": 199,
+      "tps": 736.3,
+      "avg_accept": 7.407
+    },
+    {
+      "task_id": "HumanEval/129",
+      "n_tokens": 347,
+      "tokens": 347,
+      "tps": 564.4,
+      "avg_accept": 5.524
+    },
+    {
+      "task_id": "HumanEval/130",
+      "n_tokens": 339,
+      "tokens": 339,
+      "tps": 683.0,
+      "avg_accept": 7.042
+    },
+    {
+      "task_id": "HumanEval/131",
+      "n_tokens": 128,
+      "tokens": 128,
+      "tps": 713.7,
+      "avg_accept": 7.167
+    },
+    {
+      "task_id": "HumanEval/132",
+      "n_tokens": 389,
+      "tokens": 389,
+      "tps": 519.5,
+      "avg_accept": 5.052
+    },
+    {
+      "task_id": "HumanEval/133",
+      "n_tokens": 29,
+      "tokens": 29,
+      "tps": 572.6,
+      "avg_accept": 6.0
+    },
+    {
+      "task_id": "HumanEval/134",
+      "n_tokens": 207,
+      "tokens": 207,
+      "tps": 667.1,
+      "avg_accept": 6.71
+    },
+    {
+      "task_id": "HumanEval/135",
+      "n_tokens": 143,
+      "tokens": 143,
+      "tps": 710.1,
+      "avg_accept": 7.2
+    },
+    {
+      "task_id": "HumanEval/136",
+      "n_tokens": 209,
+      "tokens": 209,
+      "tps": 731.9,
+      "avg_accept": 7.464
+    },
+    {
+      "task_id": "HumanEval/137",
+      "n_tokens": 212,
+      "tokens": 212,
+      "tps": 694.6,
+      "avg_accept": 7.1
+    },
+    {
+      "task_id": "HumanEval/138",
+      "n_tokens": 90,
+      "tokens": 90,
+      "tps": 723.7,
+      "avg_accept": 7.583
+    },
+    {
+      "task_id": "HumanEval/139",
+      "n_tokens": 154,
+      "tokens": 154,
+      "tps": 695.2,
+      "avg_accept": 7.045
+    },
+    {
+      "task_id": "HumanEval/140",
+      "n_tokens": 220,
+      "tokens": 220,
+      "tps": 755.9,
+      "avg_accept": 7.586
+    },
+    {
+      "task_id": "HumanEval/141",
+      "n_tokens": 373,
+      "tokens": 373,
+      "tps": 670.9,
+      "avg_accept": 6.8
+    },
+    {
+      "task_id": "HumanEval/142",
+      "n_tokens": 238,
+      "tokens": 238,
+      "tps": 721.4,
+      "avg_accept": 7.469
+    },
+    {
+      "task_id": "HumanEval/143",
+      "n_tokens": 90,
+      "tokens": 90,
+      "tps": 697.2,
+      "avg_accept": 6.846
+    },
+    {
+      "task_id": "HumanEval/144",
+      "n_tokens": 215,
+      "tokens": 215,
+      "tps": 681.2,
+      "avg_accept": 6.968
+    },
+    {
+      "task_id": "HumanEval/145",
+      "n_tokens": 147,
+      "tokens": 147,
+      "tps": 720.2,
+      "avg_accept": 7.3
+    },
+    {
+      "task_id": "HumanEval/146",
+      "n_tokens": 195,
+      "tokens": 195,
+      "tps": 740.6,
+      "avg_accept": 7.538
+    },
+    {
+      "task_id": "HumanEval/147",
+      "n_tokens": 270,
+      "tokens": 270,
+      "tps": 744.8,
+      "avg_accept": 7.5
+    },
+    {
+      "task_id": "HumanEval/148",
+      "n_tokens": 124,
+      "tokens": 124,
+      "tps": 739.9,
+      "avg_accept": 7.353
+    },
+    {
+      "task_id": "HumanEval/149",
+      "n_tokens": 228,
+      "tokens": 228,
+      "tps": 674.9,
+      "avg_accept": 6.939
+    },
+    {
+      "task_id": "HumanEval/150",
+      "n_tokens": 140,
+      "tokens": 140,
+      "tps": 727.1,
+      "avg_accept": 7.421
+    },
+    {
+      "task_id": "HumanEval/151",
+      "n_tokens": 186,
+      "tokens": 186,
+      "tps": 670.0,
+      "avg_accept": 6.926
+    },
+    {
+      "task_id": "HumanEval/152",
+      "n_tokens": 254,
+      "tokens": 254,
+      "tps": 675.2,
+      "avg_accept": 6.865
+    },
+    {
+      "task_id": "HumanEval/153",
+      "n_tokens": 371,
+      "tokens": 371,
+      "tps": 644.1,
+      "avg_accept": 6.643
+    },
+    {
+      "task_id": "HumanEval/154",
+      "n_tokens": 158,
+      "tokens": 158,
+      "tps": 707.2,
+      "avg_accept": 7.182
+    },
+    {
+      "task_id": "HumanEval/155",
+      "n_tokens": 135,
+      "tokens": 135,
+      "tps": 707.1,
+      "avg_accept": 7.158
+    },
+    {
+      "task_id": "HumanEval/156",
+      "n_tokens": 257,
+      "tokens": 257,
+      "tps": 697.1,
+      "avg_accept": 6.973
+    },
+    {
+      "task_id": "HumanEval/157",
+      "n_tokens": 143,
+      "tokens": 143,
+      "tps": 734.6,
+      "avg_accept": 7.474
+    },
+    {
+      "task_id": "HumanEval/158",
+      "n_tokens": 140,
+      "tokens": 140,
+      "tps": 629.5,
+      "avg_accept": 6.409
+    },
+    {
+      "task_id": "HumanEval/159",
+      "n_tokens": 53,
+      "tokens": 53,
+      "tps": 523.1,
+      "avg_accept": 5.3
+    },
+    {
+      "task_id": "HumanEval/160",
+      "n_tokens": 327,
+      "tokens": 327,
+      "tps": 715.2,
+      "avg_accept": 7.289
+    },
+    {
+      "task_id": "HumanEval/161",
+      "n_tokens": 157,
+      "tokens": 157,
+      "tps": 708.0,
+      "avg_accept": 7.136
+    },
+    {
+      "task_id": "HumanEval/162",
+      "n_tokens": 117,
+      "tokens": 117,
+      "tps": 645.5,
+      "avg_accept": 6.556
+    },
+    {
+      "task_id": "HumanEval/163",
+      "n_tokens": 159,
+      "tokens": 159,
+      "tps": 656.7,
+      "avg_accept": 6.667
+    }
+  ]
+}
