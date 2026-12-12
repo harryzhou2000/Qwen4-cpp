@@ -1,6 +1,6 @@
 # Qwen4 coding performance campaign
 
-Proposed 12 December 2026. Measure single-request latency, sustained generation and memory on the 32 GiB RTX 4080. Use two public datasets and one to three fixed tasks from each. No generated-code execution, patch grading, local accuracy claims, new engine development or speculative length sweep.
+Proposed 12 December 2026. Measure single-request latency, sustained generation and memory on the 32 GiB RTX 4080. Use two public datasets and one to three fixed tasks from each. No generated-code execution, patch grading, local accuracy claims, new engine development or full-matrix length sweep.
 
 ## Common matrix
 
@@ -13,17 +13,23 @@ Warm each engine, keep concurrency at one, use greedy decoding, and pin both can
 | Strata | 8-bit if supported | Verify exact GGUF, PLE and prefix reuse | Verify | Verify |
 | llama.cpp | Q8_0 or supported FP8 | Verify 8-bit dispatch | Verify cap | BF16 draft |
 
-Use one cap per method, counting proposed tokens after the anchor.
+## Medium-context speculation pilot
 
-- **DFlash2 up to 7** from the [eight-position trained block](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/blob/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json). Disable suffix lookup, hybrid and fallback drafting. Check the meaning of each CLI flag and the observed block size.
-- **MTP up to 6, provisional** from [Seppia's adaptive default](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/models/qwen4/mtp.cpp#L29) and the [reported Strata coding window](https://github.com/chenwainuo/qwen4_fast/blob/a44fa901c0f0b97e86931e35d5fd399c8128d4fd/docs/BENCHMARKS.md). This is a working choice. Confirm units, support and recommendations on the pinned builds before timing. If necessary lower the cap once to the longest commonly recommended supported value. The existing two-token launcher setting belongs to the previous campaign. Log confidence thresholds, early stopping and any unavoidable lookup or tree behavior separately.
+Use one frozen SWE turn with 64 Ki cached tokens and 8 Ki fresh. Count proposals after the anchor. Start with plain, then measure supported caps on each engine. Restore the same verified prefix for every trial. Keep confidence thresholds and draft weights fixed within each engine.
+
+- **MTP** — try 1, 2, 3 and 4. Include 6 only as an adaptive reference where supported, or if 4 still improves throughput. [Seppia's six-step default](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/models/qwen4/mtp.cpp#L29) uses confidence-based stopping. A fixed six-step draft has different costs.
+- **Pure DFlash2** — try 3, 5 and 7 where configurable. The [trained block](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/blob/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json) has eight positions including the anchor. Distinguish truncating verification from actually shortening draft computation. Run fixed-block implementations once. Disable hybrid, suffix and fallback drafting where possible.
+
+Measure the first 1,024 generated tokens including reasoning for calibration. Flag early EOS. Record actual proposals, acceptance, tokens advanced per round, verification time when available, TTFT and decode TPS. Re-run close contenders three times with alternating order. Choose one common supported cap per method for the matrix using the geometric mean of each engine's speedup over its own plain baseline. Prefer the shorter cap within 3% of the best. Report per-engine winners separately. If no common cap exists, label unmatched settings. Preserve plain even when all speculative caps lose. Exclude calibration runs from final aggregates.
 
 ## Workloads and reasoning
 
 [Qwen4](https://huggingface.co/Qwen/Qwen4-35B-A3B#usage) supports `off`, `low`, `high` (default) and `xhigh`. Set it explicitly. Verify serialized input IDs and reasoning channels on each engine. A nonzero effort can still produce a direct answer. Keep prior reasoning preservation consistent. Avoid inserting engine-specific generated history into later requests.
 
 1. **[HumanEval](https://github.com/openai/human-eval)** — freeze IDs 0, 32 and 161, thinking off, temperature zero, natural stop, maximum 512 new tokens. Use independent fresh prompts on a warm server. Mirror the upstream HTTP wrapper below. Do not score or run the completions.
-2. **[SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified)** — start with one Django issue. Pilot one full coding response at `high` with a 4,096-token combined reasoning and answer budget. Confirm useful generation length, reasoning visibility and room for the answer. If the pilot repeatedly exhausts the budget before code, choose `low` once before freezing all SWE cases. Allow natural EOS. Do not run an effort sweep. Add at most two issues for confirmation.
+2. **[SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified)** — start with one Django issue. Pilot one complete patch request at `high` with up to 16,384 generated tokens including reasoning and natural EOS. Check whether code actually appears and log truncation. For the timed matrix measure a 4,096-token performance window, recording early EOS. This window does not represent task completion. Do not run an effort sweep. Add at most two issues for confirmation.
+
+The [official SWE-bench harness](https://github.com/SWE-bench/SWE-bench) evaluates submitted patches in Docker. Its inference CLI can use [mini-SWE-agent](https://mini-swe-agent.com/latest/usage/swebench/), which makes multiple tool-using calls. A live agent trajectory has separate per-call and cumulative budgets. The matrix uses deterministic single-turn replay without running generated commands or tests. If a real trajectory is needed, replay recorded tool observations at fixed checkpoints and report turn-level timings separately. Keep the longer pilot at medium depth or increase capacity to fit it.
 
 Pin the issue, base commit, eligible file list, ordering and tokenizer. Build nested prefixes from real source, tests and documentation at that revision. Exclude generated files, binaries, duplicates, reference fixes and future commits. Reserve the issue, relevant code and patch instructions for the identical final 8,192-token turn. Select another issue if the repository is too short. Record file boundaries, actual template overhead, input hashes and token counts. This is a custom performance workload using SWE-bench data.
 
@@ -56,8 +62,8 @@ Omit `--all` for the three-task subset. Use `--prepare-only` to validate inputs 
 
 ## Run order and reporting
 
-1. Verify compatibility and one complete SWE response. Freeze task IDs, reasoning, common caps, templates and manifest before comparing engines.
-2. Run all supported profiles on three HumanEval prompts and one SWE issue at six depths. At most 108 timed requests before unsupported cells, warmups and repeats. No length sweep.
+1. Verify compatibility and one complete SWE response. Freeze task IDs, reasoning and templates. Run the 64 Ki calibration above and freeze the chosen caps in the manifest.
+2. Run all supported profiles on three HumanEval prompts and one SWE issue at six depths. At most 108 timed requests before unsupported cells, excluding calibration, warmups and repeats.
 3. Repeat close results and unusual slowdowns. Record missing cells, OOMs, cache misses and budget truncation. Keep optional external reproduction separate.
 
 Report first generated delta including reasoning, first visible answer, total wall time, reasoning and answer token counts when available, aggregate decode TPS, fresh prefill TPS, accepted/proposed counts, tokens advanced per round and peak VRAM. Use server timing if reasoning is hidden and label it separately. Leave unavailable metrics missing. Never divide hidden reasoning tokens by visible-answer time. Record sustained speed at a common generated-token cutoff when token timestamps permit. Preserve engine revisions, flags, placement, hashes, seeds, run order, raw counters and chart-generation scripts. Keep large repository snapshots and prompts out of Git.
