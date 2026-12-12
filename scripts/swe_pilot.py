@@ -69,30 +69,30 @@ def source():
 def pilot():
     issue, files = source()
     messages = [
-        dict(
-            role="user",
-            content="""Investigate this real Django issue at its base revision. You have read-only tools.
+        {
+            "role": "user",
+            "content": """Investigate this real Django issue at its base revision. You have read-only tools.
 On each turn output exactly one line SEARCH literal text, or READ path first_line last_line (1-based, maximum 180 lines), or FINAL followed by a unified diff including a regression test.
 Search uses case-sensitive substrings in Python files. Inspect code before proposing a patch. Do not run tests. You have 12 turns.
 Issue:
 """
             + issue,
-        )
+        }
     ]
     with (D / "trajectory.jsonl").open("x", encoding="utf8") as log:
         for turn in range(12):
-            body = dict(
-                model="qwen4-35b-a3b",
-                messages=messages,
-                temperature=0,
-                max_tokens=16384,
-                reasoning_effort="high",
-                chat_template_kwargs=dict(
-                    enable_thinking=True,
-                    reasoning_effort="high",
-                    preserve_thinking=True,
-                ),
-            )
+            body = {
+                "model": "qwen4-35b-a3b",
+                "messages": messages,
+                "temperature": 0,
+                "max_tokens": 16384,
+                "reasoning_effort": "high",
+                "chat_template_kwargs": {
+                    "enable_thinking": True,
+                    "reasoning_effort": "high",
+                    "preserve_thinking": True,
+                },
+            }
             t = time.monotonic()
             req = urllib.request.Request(
                 "http://127.0.0.1:18921/v1/chat/completions",
@@ -134,15 +134,15 @@ Issue:
                 )
             log.write(
                 json.dumps(
-                    dict(
-                        turn=turn,
-                        seconds=time.monotonic() - t,
-                        usage=result["usage"],
-                        answer=answer,
-                        observation=observation
+                    {
+                        "turn": turn,
+                        "seconds": time.monotonic() - t,
+                        "usage": result["usage"],
+                        "answer": answer,
+                        "observation": observation
                         if not answer.startswith("FINAL")
                         else None,
-                    )
+                    }
                 )
                 + "\n"
             )
@@ -152,11 +152,11 @@ Issue:
             messages.extend(
                 [
                     msg,
-                    dict(
-                        role="user",
-                        content=observation
+                    {
+                        "role": "user",
+                        "content": observation
                         + ("\nRespond FINAL with the patch now." if turn >= 10 else ""),
-                    ),
+                    },
                 ]
             )
     raise RuntimeError("No final patch within 12 turns")

@@ -31,12 +31,12 @@ def pilot():
             )
         )
     assert turns[-1]["action"] == "FINAL"
-    manifest = dict(
-        task=TASK,
-        base_commit=REV,
-        input_sha256={k: digest(v) for k, v in inputs().items()},
-        turns=turns,
-    )
+    manifest = {
+        "task": TASK,
+        "base_commit": REV,
+        "input_sha256": {k: digest(v) for k, v in inputs().items()},
+        "turns": turns,
+    }
     (OUT / "pilot.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf8"
     )
@@ -46,7 +46,7 @@ def read(folder):
     samples = []
     for raw in (folder / "gpu.csv").read_text().splitlines():
         try:
-            stamp, mem, util, power = raw.split(",")
+            stamp, mem, _util, power = raw.split(",")
             samples.append(
                 (
                     datetime.strptime(stamp, "%Y/%m/%d %H:%M:%S.%f").timestamp(),
@@ -59,6 +59,10 @@ def read(folder):
     log = (folder / "server.log").read_text(encoding="utf8", errors="replace")
     stats = re.findall(
         r"reused=(\d+) prefilled=(\d+) generated=(\d+) accept=([\d.]+)/rnd prefill=([\d.]+)s",
+        log,
+    )
+    positions = re.findall(
+        r"draft acceptance = [\d.]+ \(\s*(\d+) accepted /\s*(\d+) generated\), mean len =\s*([\d.]+)\r?\n[^\n]*acc per pos = \(([\d., ]+)\)",
         log,
     )
     for line in (folder / "rows.jsonl").read_text().splitlines():
@@ -77,6 +81,15 @@ def read(folder):
         r["accepted"] = tm.get("draft_n_accepted")
         r["accept_per_round"] = None
         r["advance_per_round"] = tm.get("spec_avg_accept")
+        r["accept_by_position"] = None
+        if r["engine"] == "llama" and r["drafted"]:
+            for i, (accepted, drafted, length, per_pos) in enumerate(positions):
+                if (int(accepted), int(drafted)) == (r["accepted"], r["drafted"]):
+                    r.update(
+                        advance_per_round=float(length), accept_by_position=per_pos
+                    )
+                    positions.pop(i)
+                    break
         r["prefill_s"] = tm["prompt_ms"] / 1000 if "prompt_ms" in tm else None
         if r["engine"] == "seppia":
             for i, (reuse, fresh, gen, acc, sec) in enumerate(stats):
@@ -88,6 +101,11 @@ def read(folder):
                     r.update(accept_per_round=float(acc), prefill_s=float(sec))
                     stats.pop(i)
                     break
+        r["prefill_tps"] = tm.get("prefill_tokens_per_second") or tm.get(
+            "prompt_per_second"
+        )
+        if not r["prefill_tps"] and r["prefill_s"]:
+            r["prefill_tps"] = r["fresh"] / r["prefill_s"]
         yield {k: round(v, 6) if isinstance(v, float) else v for k, v in r.items()}
 
 

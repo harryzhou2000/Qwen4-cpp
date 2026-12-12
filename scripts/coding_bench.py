@@ -79,20 +79,20 @@ def command(engine, method, cap, context, port):
         config = D / f"strata-{method}-{cap}-{context}.json"
         config.write_text(
             json.dumps(
-                dict(
-                    exe=str(D / "strata/strata.exe"),
-                    cwd=str(D),
-                    args=args,
-                    backend="cuda",
-                    arch="qwen4exp_q4_lite",
-                    model_name="Qwen4-35B-A3B-UD-IQ4_XS",
-                    drafting="manual",
-                    answer_room=False,
-                    tokenizer=str(D / "pack/tokenizer"),
-                    parallel=1,
-                    log=str(D / f"strata-{port}.log"),
-                    max_context=context,
-                )
+                {
+                    "exe": str(D / "strata/strata.exe"),
+                    "cwd": str(D),
+                    "args": args,
+                    "backend": "cuda",
+                    "arch": "qwen4exp_q4_lite",
+                    "model_name": "Qwen4-35B-A3B-UD-IQ4_XS",
+                    "drafting": "manual",
+                    "answer_room": False,
+                    "tokenizer": str(D / "pack/tokenizer"),
+                    "parallel": 1,
+                    "log": str(D / f"strata-{port}.log"),
+                    "max_context": context,
+                }
             )
         )
         return [
@@ -198,22 +198,26 @@ def command(engine, method, cap, context, port):
     return [sys.executable, "-X", "utf8", "-u"] + args
 
 
-def stream(base, model, messages, n, thinking):
+def stream(base, model, messages, n, thinking, fresh=False):
     effort = "high" if thinking else "off"
-    body = dict(
-        model=model,
-        messages=messages,
-        temperature=0,
-        top_p=1,
-        seed=42,
-        stream=True,
-        max_tokens=n,
-        reasoning_effort=effort,
-        stream_options=dict(include_usage=True),
-        chat_template_kwargs=dict(
-            enable_thinking=thinking, reasoning_effort=effort, preserve_thinking=True
-        ),
-    )
+    body = {
+        "model": model,
+        "messages": messages,
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42,
+        "stream": True,
+        "max_tokens": n,
+        "reasoning_effort": effort,
+        "stream_options": {"include_usage": True},
+        "chat_template_kwargs": {
+            "enable_thinking": thinking,
+            "reasoning_effort": effort,
+            "preserve_thinking": True,
+        },
+    }
+    if fresh:
+        body["cache_prompt"] = False
     req = Request(
         base + "/chat/completions",
         json.dumps(body).encode(),
@@ -256,26 +260,26 @@ def stream(base, model, messages, n, thinking):
     tokens = usage.get("completion_tokens")
     if not tokens or (n > 1 and not first):
         raise ValueError((usage, finish, first))
-    return dict(
-        prompt=usage["prompt_tokens"],
-        cached=(usage.get("prompt_tokens_details") or {}).get(
+    return {
+        "prompt": usage["prompt_tokens"],
+        "cached": (usage.get("prompt_tokens_details") or {}).get(
             "cached_tokens", timings.get("cache_n", 0)
         ),
-        tokens=tokens,
-        ttft=first,
-        visible=visible,
-        elapsed=elapsed,
-        last=last,
-        tps=(tokens - 1) / (elapsed - first) if first and tokens > 1 else None,
-        rchunks=nr,
-        chunks=nc,
-        finish=finish,
-        timings=timings,
-    )
+        "tokens": tokens,
+        "ttft": first,
+        "visible": visible,
+        "elapsed": elapsed,
+        "last": last,
+        "tps": (tokens - 1) / (elapsed - first) if first and tokens > 1 else None,
+        "rchunks": nr,
+        "chunks": nc,
+        "finish": finish,
+        "timings": timings,
+    }
 
 
 def cases(a):
-    if a.stage in ("main", "match", "he"):
+    if a.stage in ("main", "match", "he", "check"):
         for trial in range(3):
             for i in (0, 32, 161):
                 yield "he" + str(i), 0, trial, 512
@@ -284,7 +288,12 @@ def cases(a):
     for k in (
         a.depths
         if a.depths is not None
-        else dict(main=[0, 32, 64, 128, 256, 512], match=[0, 64], cal=[64])[a.stage]
+        else {
+            "main": [0, 32, 64, 128, 256, 512],
+            "match": [0, 64],
+            "cal": [64],
+            "check": [0],
+        }[a.stage]
     ):
         for t in range(a.repeat):
             yield "swe", k, t, 1024 if a.stage == "cal" else 4096
@@ -292,7 +301,7 @@ def cases(a):
 
 def run(a, profile, data):
     engine, method, cap = profile.split("-")
-    context = a.ctx or (536576 if a.stage == "main" else 81920)
+    context = a.ctx or (536576 if a.stage in ("main", "check") else 81920)
     out = D / (a.tag + "_" + profile)
     out.mkdir(exist_ok=True)
     with socket.socket() as sock:
@@ -300,6 +309,8 @@ def run(a, profile, data):
         port = sock.getsockname()[1]
     base = f"http://127.0.0.1:{port}/v1"
     cmd = command(engine, method, int(cap), context, port)
+    if engine == "llama" and a.stage == "he":
+        cmd += ["--cache-ram", "0"]
     with (out / "server.log").open("ab") as log, (out / "gpu.csv").open("a") as gpu:
         mon = subprocess.Popen(
             [
@@ -339,17 +350,24 @@ def run(a, profile, data):
             else:
                 raise TimeoutError("startup")
             stream(
-                base, model, [dict(role="user", content="Name two colors.")], 8, False
+                base, model, [{"role": "user", "content": "Name two colors."}], 8, False
             )
             for task, k, trial, n in cases(a):
                 prime = None
                 messages = []
                 if k:
-                    messages = [dict(role="user", content=data[str(k)])]
+                    messages = [{"role": "user", "content": data[str(k)]}]
                     prime = stream(base, model, messages, 1, True)
-                    messages.append(dict(role="assistant", content="OK"))
-                messages.append(dict(role="user", content=data[task]))
-                row = stream(base, model, messages, n, task == "swe")
+                    messages.append({"role": "assistant", "content": "OK"})
+                messages.append({"role": "user", "content": data[task]})
+                row = stream(
+                    base,
+                    model,
+                    messages,
+                    n,
+                    task == "swe",
+                    fresh=a.stage == "he" and engine == "llama",
+                )
                 row.update(
                     engine=engine,
                     method=method,
@@ -393,13 +411,15 @@ def run(a, profile, data):
                             "-TERM",
                             "-f",
                             f"^python3 -u .runtime/qwen4_cache/tools/serve.py .*--port {port} ",
-                        ]
+                        ],
+                        check=False,
                     )
                     time.sleep(2)
                 if proc.poll() is None:
                     subprocess.run(
                         ["taskkill", "/T", "/F", "/PID", str(proc.pid)],
                         capture_output=True,
+                        check=False,
                     )
             mon.terminate()
             mon.wait()
@@ -409,16 +429,20 @@ def run(a, profile, data):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("tag")
-    p.add_argument("stage", choices=["cal", "main", "match", "he"])
+    p.add_argument("stage", choices=["cal", "main", "match", "he", "check"])
     p.add_argument("profiles", nargs="+")
     p.add_argument("--ctx", type=int)
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--depths", nargs="*", type=int)
     a = p.parse_args()
     data = inputs()
+    failed = False
     for name in a.profiles:
         print(time.ctime(), name, flush=True)
         try:
             run(a, name, data)
-        except Exception:
+        except Exception:  # noqa: BLE001 - preserve other profiles and fail the batch at the end
+            failed = True
             traceback.print_exc()
+    if failed:
+        sys.exit(1)
