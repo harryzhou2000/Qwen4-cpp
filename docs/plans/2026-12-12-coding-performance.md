@@ -1,0 +1,53 @@
+# Qwen4 coding performance campaign
+
+Proposed 12 December 2026. Measure single-request latency, sustained generation and memory on the 32 GiB RTX 4080. Use two public datasets and one to three fixed tasks from each. No generated-code execution, patch grading, local accuracy claims, new engine development or speculative length sweep.
+
+## Common matrix
+
+Warm each engine, keep concurrency at one, use greedy decoding, and pin both canonical Unsloth UD-IQ4_XS shards, tokenizer, chat template and CPU-resident PLE. Verify provenance for repacks. Use 8-bit K and V and record the actual indexer, scales, placement and draft precision. Mark incompatible configurations unavailable. Keep fallback precision or offload results separate.
+
+| Engine | KV target | Plain | Native MTP | Pure DFlash2 |
+|---|---|---|---|---|
+| qwen4_fast | INT8 | Cached build for SWE | Native pack omits head | Q4 draft |
+| Seppia | FP8 | Yes | Check adaptive policy | INT8 draft |
+| Strata | 8-bit if supported | Verify exact GGUF, PLE and prefix reuse | Verify | Verify |
+| llama.cpp | Q8_0 or supported FP8 | Verify 8-bit dispatch | Verify cap | BF16 draft |
+
+Use one cap per method, counting proposed tokens after the anchor.
+
+- **DFlash2 up to 7** from the [eight-position trained block](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/blob/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/config.json). Disable suffix lookup, hybrid and fallback drafting. Check the meaning of each CLI flag and the observed block size.
+- **MTP up to 6, provisional** from [Seppia's adaptive default](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/models/qwen4/mtp.cpp#L29) and the [reported Strata coding window](https://github.com/chenwainuo/qwen4_fast/blob/a44fa901c0f0b97e86931e35d5fd399c8128d4fd/docs/BENCHMARKS.md). This is a working choice. Confirm units, support and recommendations on the pinned builds before timing. If necessary lower the cap once to the longest commonly recommended supported value. The existing two-token launcher setting belongs to the previous campaign. Log confidence thresholds, early stopping and any unavoidable lookup or tree behavior separately.
+
+## Workloads and reasoning
+
+[Qwen4](https://huggingface.co/Qwen/Qwen4-35B-A3B#usage) supports `off`, `low`, `high` (default) and `xhigh`. Set it explicitly. Verify serialized input IDs and reasoning channels on each engine. A nonzero effort can still produce a direct answer. Keep prior reasoning preservation consistent. Avoid inserting engine-specific generated history into later requests.
+
+1. **[HumanEval](https://github.com/openai/human-eval)** — freeze IDs 0, 32 and 161, thinking off, temperature zero, natural stop, maximum 512 new tokens. Use independent fresh prompts on a warm server. Mirror the upstream HTTP wrapper below. Do not score or run the completions.
+2. **[SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified)** — start with one Django issue. Pilot one full coding response at `high` with a 4,096-token combined reasoning and answer budget. Confirm useful generation length, reasoning visibility and room for the answer. If the pilot repeatedly exhausts the budget before code, choose `low` once before freezing all SWE cases. Allow natural EOS. Do not run an effort sweep. Add at most two issues for confirmation.
+
+Pin the issue, base commit, eligible file list, ordering and tokenizer. Build nested prefixes from real source, tests and documentation at that revision. Exclude generated files, binaries, duplicates, reference fixes and future commits. Reserve the issue, relevant code and patch instructions for the identical final 8,192-token turn. Select another issue if the repository is too short. Record file boundaries, actual template overhead, input hashes and token counts. This is a custom performance workload using SWE-bench data.
+
+Use 0, 32, 64, 128, 256 and 512 Ki cached tokens plus the fresh turn. Size context for the full rendered prompt and output cap. Use 536,576 at the longest depth only if it fits after rendering. Prime a frozen history, branch the timed follow-up, then restore both KV and recurrent state before extending. Confirm actual cache hits from logs. Re-prime independently if rollback fails. Report priming separately and exclude cache misses from warm results.
+
+## Matching qwen4_fast
+
+Keep these measurement protocols distinct. Pin upstream revision [a44fa90](https://github.com/chenwainuo/qwen4_fast/tree/a44fa901c0f0b97e86931e35d5fd399c8128d4fd).
+
+- **Local cross-engine HTTP** follows [eval_accuracy_a2a.py](https://github.com/chenwainuo/qwen4_fast/blob/a44fa901c0f0b97e86931e35d5fd399c8128d4fd/tools/eval_accuracy_a2a.py#L190) for prompt and timing only. Send the exact fenced Python user message with no assistant prefill, temperature 0, top_p 1, seed 42 where supported, thinking disabled, streaming and usage enabled. The script uses `none` as an API alias for off. Verify identical rendered tokens. Aggregate sum(max(completion tokens − 1, 0)) divided by summed seconds from first generated delta to stream end. Strip out grading and execution.
+- **Optional published 4080 comparison** uses the [native harness](https://github.com/chenwainuo/qwen4_fast/blob/a44fa901c0f0b97e86931e35d5fd399c8128d4fd/tools/eval_accuracy.py#L250) for prompt construction and engine timing only. Use the published IQ3_XXS pack, IQ4_NL PLE, Q4 DFlash2, INT8 KV, 8,192 context, tokenizer-compat, off, greedy, 512 new tokens and stop IDs 248044 and 248046. Append the opening Python fence and newline as assistant prefill. Pass token IDs to the native binary in DFlash2 mode. Check binary, flags, power, clocks and expert residency. Report per-task engine TPS and arithmetic mean of positive task TPS. Compare only shared IDs. The published card has 16 GiB. A three-task subset cannot reproduce a 164-task mean.
+- **Other online results** use different settings. [Strata standard-v1](https://github.com/chenwainuo/qwen4_fast/blob/a44fa901c0f0b97e86931e35d5fd399c8128d4fd/tools/bench_standard_v1_a2a.py#L35) uses xhigh and temperature 1. Some [upstream comparisons](https://github.com/chenwainuo/qwen4_fast/blob/a44fa901c0f0b97e86931e35d5fd399c8128d4fd/docs/BENCHMARKS.md) use hybrid lookup versus pure DFlash2. Cite external accuracy with model and protocol metadata only.
+
+| [Published 4080 IQ3 records](https://github.com/chenwainuo/qwen4_fast/blob/a44fa901c0f0b97e86931e35d5fd399c8128d4fd/benchmarks/multi_gpu/rtx4080/iq_acc_humaneval164.json) | Tokens | Native tok/s |
+|---|---:|---:|
+| HumanEval/0 | 165 | 535.3 |
+| HumanEval/32 | 258 | 549.3 |
+| HumanEval/161 | 150 | 646.4 |
+| Three-task arithmetic mean | | 577.0 |
+
+## Run order and reporting
+
+1. Verify compatibility and one complete SWE response. Freeze task IDs, reasoning, common caps, templates and manifest before comparing engines.
+2. Run all supported profiles on three HumanEval prompts and one SWE issue at six depths. At most 108 timed requests before unsupported cells, warmups and repeats. No length sweep.
+3. Repeat close results and unusual slowdowns. Record missing cells, OOMs, cache misses and budget truncation. Keep optional external reproduction separate.
+
+Report first generated delta including reasoning, first visible answer, total wall time, reasoning and answer token counts when available, aggregate decode TPS, fresh prefill TPS, accepted/proposed counts, tokens advanced per round and peak VRAM. Use server timing if reasoning is hidden and label it separately. Leave unavailable metrics missing. Never divide hidden reasoning tokens by visible-answer time. Record sustained speed at a common generated-token cutoff when token timestamps permit. Preserve engine revisions, flags, placement, hashes, seeds, run order, raw counters and chart-generation scripts. Keep large repository snapshots and prompts out of Git.
