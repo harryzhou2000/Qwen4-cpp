@@ -1,0 +1,161 @@
+{
+  "task": "django__django-10554",
+  "base_commit": "14d026cccb144c6877294ba4cd4e03ebf0842498",
+  "input_sha256": {
+    "swe": "380f9f75a71e4ca466c76f1221695d37318758fc4847eb8a1d62bc4f17981ade",
+    "32": "22a155ec0ad5bcca7dddf2c742ac89b896033386d51b09a8e6026931228c1ab9",
+    "64": "bcc7ccd5120326a50a3157441fb47e14b7093f580bcd792bfcfd6f2baa568a1d",
+    "128": "b70340a2017c2af68fe175ca5ffcb123adf3adfc7dff26206ae8b3b2695ab965",
+    "256": "011c4712c7455eebcf35a2de45a6cc4c740f75103995edd6841123af0b9769b9",
+    "512": "ca9a860f8762276de4f95d7cae5c574a11869d22542e13bdafccb1d09e74af67",
+    "he0": "b4301267c6f74d5851f18748dd1c1f51e6f85eff5569906be01a662d96029877",
+    "he32": "e0bce1fff5f5241b801d293102e66d78104e85bfc48e22b276f62c92449d31e0",
+    "he161": "437ce93586b1dd9b56cf3a85882a5b72321b3d3cb1e2bfb5d08fec1b20cc0d53"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "action": "SEARCH get_combinator_sql",
+      "response_sha256": "487b4e558144ef81165b3f9d58504d7b1b6082a0dc5bc8b727798f9078632305",
+      "seconds": 1.6212,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_tokens": 995,
+      "completion_tokens": 247,
+      "total_tokens": 1242
+    },
+    {
+      "turn": 1,
+      "action": "READ django/db/models/sql/compiler.py 400 500",
+      "response_sha256": "ec5f9b2e71e4eacaf3be6b8d4dfce16646d175da4249e0e333cfaa81eeccb7f6",
+      "seconds": 0.2374,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_tokens": 1309,
+      "completion_tokens": 33,
+      "total_tokens": 1342
+    },
+    {
+      "turn": 2,
+      "action": "SEARCH combinator",
+      "response_sha256": "9b2b23ea1bc2c4d9a89f084791098f62fc778bc67cae04720d91abf958b8af78",
+      "seconds": 1.3797,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_tokens": 2836,
+      "completion_tokens": 299,
+      "total_tokens": 3135
+    },
+    {
+      "turn": 3,
+      "action": "SEARCH def add_ordering",
+      "response_sha256": "fc18a6ea76fd37f3c6d02e596ee0d556d77d6acb4252f8600e2bcf6466f562a1",
+      "seconds": 0.611,
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      },
+      "prompt_tokens": 3717,
+      "completion_tokens": 100,
+      "total_tokens": 3817
+    },
+    {
+      "turn": 4,
+      "action": "READ django/db/models/sql/query.py 1780 1900",
+      "response_sha256": "6cceff9a57059ab3e7c4891846690dc414d39f088d6e104c2467362b97ef65b3",
+      "seconds": 0.2884,
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      },
+      "prompt_tokens": 3849,
+      "completion_tokens": 19,
+      "total_tokens": 3868
+    },
+    {
+      "turn": 5,
+      "action": "READ django/db/models/query.py 900 980",
+      "response_sha256": "45f30103cf2eb71ae48272a0f493704c01063723f1603c9c1b81226aac28736f",
+      "seconds": 3.6288,
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      },
+      "prompt_tokens": 5542,
+      "completion_tokens": 1053,
+      "total_tokens": 6595
+    },
+    {
+      "turn": 6,
+      "action": "SEARCH def pre_sql_setup",
+      "response_sha256": "8350e3054172d69841abb404d3c6c9abbf6e98426bac8b8bad9d76c0eac87132",
+      "seconds": 5.0911,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096
+      },
+      "prompt_tokens": 7677,
+      "completion_tokens": 1512,
+      "total_tokens": 9189
+    },
+    {
+      "turn": 7,
+      "action": "READ django/db/models/sql/compiler.py 40 130",
+      "response_sha256": "d9ae1b456182f72c2ac78753fdaa3e65c6512025f5378976b2249787d75b2c5b",
+      "seconds": 0.4769,
+      "prompt_tokens_details": {
+        "cached_tokens": 6144
+      },
+      "prompt_tokens": 9236,
+      "completion_tokens": 16,
+      "total_tokens": 9252
+    },
+    {
+      "turn": 8,
+      "action": "SEARCH def find_ordering_name",
+      "response_sha256": "3b5901949e22d50fb473d0df48c28635ae74750ab1d9d0c625cf15a1f982ab21",
+      "seconds": 3.7652,
+      "prompt_tokens_details": {
+        "cached_tokens": 8192
+      },
+      "prompt_tokens": 10587,
+      "completion_tokens": 1079,
+      "total_tokens": 11666
+    },
+    {
+      "turn": 9,
+      "action": "READ django/db/models/sql/compiler.py 695 800",
+      "response_sha256": "e7f6ff831fcb76dac16111a35e4268954c7017614b0398f1cf77783e9409a9d9",
+      "seconds": 0.2878,
+      "prompt_tokens_details": {
+        "cached_tokens": 10240
+      },
+      "prompt_tokens": 11706,
+      "completion_tokens": 17,
+      "total_tokens": 11723
+    },
+    {
+      "turn": 10,
+      "action": "SEARCH def get_order_by",
+      "response_sha256": "0c7d3ad3da37ffdb4b74da41490ed97668d437d4595a4559ba6fbc211841bc48",
+      "seconds": 0.6089,
+      "prompt_tokens_details": {
+        "cached_tokens": 10240
+      },
+      "prompt_tokens": 13309,
+      "completion_tokens": 43,
+      "total_tokens": 13352
+    },
+    {
+      "turn": 11,
+      "action": "FINAL",
+      "response_sha256": "8f44fe20fae4fae94e39569bbc5c47db2c2ddc8c0bdec367a5c11357a9d58ffa",
+      "seconds": 45.7678,
+      "prompt_tokens_details": {
+        "cached_tokens": 12288
+      },
+      "prompt_tokens": 13388,
+      "completion_tokens": 15142,
+      "total_tokens": 28530
+    }
+  ]
+}
