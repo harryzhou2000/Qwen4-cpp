@@ -1,5 +1,22 @@
 # Qwen4 coding performance campaign
 
+## Follow-up approved for execution · 12 December 2026
+
+The original performance-only run is [complete](../benchmarks/coding/README.md). This extension adds HumanEval grading and a separate single-GPU memory experiment. SWE remains a performance replay. Keep the existing data immutable.
+
+### HumanEval correctness
+
+1. Run all 164 original HumanEval tasks once per supported IQ4 profile on the 32 GiB RTX 4080. Use the same 11 Windows profiles as the coding matrix, plain and DFlash2-7 on all four engines plus MTP-3 where available. Use 8,192 context, the upstream HTTP wrapper, greedy decoding, thinking off, no assistant prefill, fresh prompts and 512 output tokens. Keep target KV and draft formats from the main report. No retry for a wrong answer. Retry transport failures separately.
+2. Grade the first completion against the original tests using the upstream HTTP extraction convention. Run untrusted Python only inside a disposable, non-root, networkless container with no host mounts, read-only root, bounded memory, processes, CPU and wall time. Verify known passing, failing and timeout controls. Separate infrastructure errors from wrong answers. Publish task IDs, response hashes, token counts, failure categories and pass@1 counts without publishing solutions.
+3. Pair tasks across engines and against each engine's plain path. Report wins, losses, common failures, output changes and truncation. Record actual expert formats, dense conversion, KV, indexer, draft type and available dispatch evidence. Distinguish observed execution from source-based inference. This measures combined numerical paths. Attributing a score difference to one kernel requires a controlled ablation.
+4. Review upstream reports for all four engines. Link pinned results and record dataset, scoring, quant, prompt, decoding, cap, hardware and revision where available. Separate protocol matches from contextual references, including IQ3, native assistant-prefill and hybrid runs. Never substitute throughput for pass@1.
+
+### 16 GiB performance
+
+Use GPU 0 only, host PLE and 8-bit target KV. The physical board remains 32 GiB. WDDM offers no reliable per-process hard partition here. Target at most 16,384 MiB total sampled board use including desktop overhead. Use Seppia's VRAM budget, Strata's expert cache, llama.cpp CPU MoE layers and qwen4_fast's memory planner with an explicit planning ceiling if required. Keep kernel math unchanged. Document any patch. Record process placement and sample board memory from startup through shutdown. Exclude over-budget runs, flag shared-memory spill and label this a software budget simulation. Do not claim physical 16 GiB equivalence.
+
+Probe each engine first. Compare the repeated three-task HumanEval subset and the same Django replay at 0 and 64K plus 8K, then extend to 32, 128, 256 and 512K where practical. Use the same speculative settings, timing and cache checks. Start with the full matrix capacity where feasible. Label reduced capacities and compare to matched full-memory controls when needed. Track loading, priming, TTFT, decode, peak memory and actual offload. Record infeasible profiles, cache misses and excessive runtimes explicitly. Keep cold and cached requests separate. Publish reproducible commands, compact data, charts and limitations, then commit and push.
+
 Proposed 12 December 2026. Measure single-request latency, sustained generation and memory on the 32 GiB RTX 4080. Use two public datasets and one to three fixed tasks from each. No generated-code execution, patch grading, local accuracy claims, new engine development or full-matrix length sweep.
 
 ## Common matrix
