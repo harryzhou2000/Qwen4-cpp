@@ -34,6 +34,8 @@ python -m venv .venv
 | --- | ---: | --- |
 | `iq4` (default) | 29.84 GiB | Two Unsloth UD-IQ4_XS GGUF shards. Shard 1 contains the main model and built-in MTP. Keep shard 2 beside it for n-gram lookups. Open shard 1. |
 | `iq3` | 25.15 GiB | qwen4_fast's packed GSQ-RCO-IQ3_XXS main weights, IQ4_NL lookup table, DFlash2 drafter, routing profile and tokenizer. Use on the 3060 when preserving VRAM matters. |
+| `gsq-iq3` | 52.62 GiB | ISTA-DASLab GSQ-RCO IQ3_XXS GGUF with the recommended BF16 n-gram table. |
+| `gsq-iq3-q8` | 34.74 GiB | Same trunk with the smaller Q8_0 n-gram table. |
 | `sc117-iq4` | 29.84 GiB | SC117 abliterated UD-IQ4_XS, two GGUF shards in `models/sc117/UD-IQ4_XS`. |
 | `huihui-iq3` | 26.76 GiB | Huihui abliterated UD-IQ3_XXS, two GGUF shards in `models/huihui/unsloth/UD-IQ3_XXS`. |
 | `huihui-iq4` | 29.84 GiB | Huihui abliterated UD-IQ4_XS, two GGUF shards in `models/huihui/unsloth/UD-IQ4_XS`. |
@@ -86,6 +88,17 @@ All four launch configurations above returned `4` to the smoke request at a 4,09
 The [engine survey and placement plan](docs/inference.md) gives the benchmark evidence, memory budget and scheduling policy for using the GPUs and CPU together.
 
 The [matched IQ4 follow-up benchmark](docs/benchmarks/2026-12-12-cached-iq4.md) compares real code and book excerpts at 32K, 64K and 128K prefix depths plus 8K new input. Use `-Method dflash2` on any prepared engine, adding `-Track ud_iq4_xs -Gpu 0` for qwen4_fast.
+
+## ISTA-DASLab GSQ-RCO IQ3_XXS
+
+Run `.\.venv\Scripts\python scripts/download_model.py gsq-iq3` or select `gsq-iq3-q8`. Add `--dry-run` for the pinned inventory. On NTFS the downloader hardlinks the two correctly named shards under `models/gsq-rco/<choice>/`, sharing the main download across both layouts. Keep the linked files read-only in use. The [model card](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/blob/5ad37d0645bfce69cab202c1077fad1243e25bed/README.md) reports 3.25 bpw excluding token embedding, n-gram table and MTP. Only three of 40 gate/up pairs use IQ3_XXS. The rest include IQ1_M, IQ2 variants and IQ3_S. Published scores use BF16 PLE.
+
+| Pinned engine | Intake based on source and upstream inventory |
+|---|---|
+| llama.cpp b13171 | Open shard 1 in the chosen layout. Both tables and the updated integrated MTP are supported by the upstream recipe. |
+| Strata CUDA 0.1.77 | [Explicit support since 0.1.76](https://github.com/Niko1221/Strata/blob/84b1e8307f54/terminal/strata_control/qwen4_family.py#L894-L899). Use the split, IQ pack and MTP tools in a separate output directory with Q8_0 or BF16 PLE. Strata's catalog pins the earlier shard hash `187f5736…`. Our December 7 MTP update has hash `6c9edd5e…`, so automatic catalog matching may fail. |
+| qwen4_fast IQ | [Repack shard 1](https://github.com/chenwainuo/qwen4_fast/blob/a44fa901c0f0b97e86931e35d5fd399c8128d4fd/tools/pack_gguf_iq.py) into .q4iq. This strips MTP. Use the separate IQ4_NL PLE from `iq3` with this runtime. The existing native pack is already in this model family, with different PLE precision from ISTA's evaluation. |
+| Seppia v0.6.4 | Unsupported. Even IQ3_XXS (GGML type 18) failed intake in the Unsloth run, and the ISTA trunk also needs mixed IQ1 and IQ2 support. |
 
 ## Matched Unsloth IQ3 and 512K campaign
 

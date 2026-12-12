@@ -16,6 +16,20 @@ Strata reached 41–44 tok/s at 512K with the chosen neutral cache ranking. Its 
 
 The [run ledger](attempts.csv) includes startup failures, probes and the discarded 16,460 MiB Seppia run. [Request data](budget.csv) includes 27 extra HumanEval warmup timings from three separate llama.cpp 512K runs. Those repeats are excluded from the summary. See the [memory controls](reproduce.md#memory-controls) for placement, diagnostics and timing limitations.
 
+### Where do the experts run?
+
+At 536,576 tokens both engines keep active target KV on GPU and the IQ4_NL lookup table on the host. The RTX 3060 was idle for inference. The following figures come from successful server startup logs. Cache capacity is not the fraction of routed tokens that hit.
+
+| Engine | GPU expert capacity | Host expert storage | What happens on a miss |
+|---|---|---|---|
+| Seppia plain | 103 per layer × 40, 6.56 GiB | 16.70 GiB pinned | GPU fills missing slots from host memory and computes the experts. |
+| Seppia MTP or DFlash2 | 91 per layer × 40, 5.86 GiB | 16.70 GiB pinned | Same policy, with less space for experts. |
+| qwen4_fast plain or DFlash2 | 3,355 of 10,240 total, 5.32 GiB | 16.25 GiB | Adaptive cache with CPU execution for cold decode rows and double-buffered DMA for bulk prefill. |
+
+Seppia used a 14,848 MiB budget and fixed KV allocation. Its [decode code](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/models/qwen4/qwen4_forward.cpp#L1323-L1332) remaps expert IDs and fills the GPU cache. [Prefill](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/kernels/moe/cache.cu) separates hits and staged misses. Host KV parking was disabled in the DFlash2 log.
+
+qwen4_fast used a 16,384 MiB placement target with 768 MiB reserved. It started round-robin, with 12 AVX2/FMA workers and two 32-expert DMA buffers. [Hybrid execution](https://github.com/boxabirds/qwen4_fast/blob/9f4f8e7915a6c1ba014269e7958241ff3fecb8ea/csrc/engine_iq.cu#L2213-L2310) overlaps CPU and GPU work and merges the partial results. The practical tradeoff is PCIe traffic for moving weights versus CPU latency and synchronization for computing cold rows.
+
 ### Who primes 512K fastest?
 
 Seppia was fastest among the [verified cold primes](cold.csv), with 524,310 prompt tokens, zero reused tokens and one output token. Seconds include the HTTP request on a resident server. Each row uses plain decoding.

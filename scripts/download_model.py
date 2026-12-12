@@ -5,7 +5,6 @@ from pathlib import Path
 
 from huggingface_hub import HfApi, hf_hub_download
 
-
 MODELS = Path(__file__).resolve().parents[1] / "models"
 PACKS = {
     "iq4": (
@@ -59,6 +58,29 @@ for choice, quant in (("huihui-iq3", "UD-IQ3_XXS"), ("huihui-iq4", "UD-IQ4_XS"))
     )
 
 
+GSQ = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS"
+for choice, table in (("gsq-iq3", "BF16"), ("gsq-iq3-q8", "Q8_0")):
+    PACKS[choice] = (
+        MODELS / "gsq-rco",
+        "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+        "5ad37d0645bfce69cab202c1077fad1243e25bed",
+        (f"{GSQ}-00001-of-00002.gguf", f"ngram/Qwen4-35B-A3B-ngram-{table}.gguf"),
+    )
+
+
+def link_gsq(directory, filenames, choice):
+    # Separate layouts let both table precisions share a single downloaded trunk.
+    layout = directory / choice
+    layout.mkdir(exist_ok=True)
+    for i, name in enumerate(filenames, 1):
+        src = directory / name
+        dst = layout / f"{GSQ}-{i:05d}-of-00002.gguf"
+        if dst.exists() and dst.samefile(src):
+            continue
+        dst.hardlink_to(src)
+    print(f"Open {layout / filenames[0]}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pack", nargs="?", choices=PACKS, default="iq4")
@@ -78,6 +100,8 @@ def main():
     if not args.dry_run:
         for name in filenames:
             hf_hub_download(repo, name, revision=revision, local_dir=destination)
+        if args.pack.startswith("gsq-"):
+            link_gsq(destination, filenames, args.pack)
 
 
 if __name__ == "__main__":
