@@ -1,5 +1,6 @@
 """Build the opt-in qwen4_fast prefill worker in a private source copy."""
 
+import argparse
 import shutil
 import subprocess
 from pathlib import Path
@@ -12,7 +13,7 @@ OUT = RUNTIME / "prefill/csrc"
 EXE = RUNTIME / "qwen4_cache/qwen4_fast_iq_tuned.exe"
 
 
-def build():
+def build(controls=False):
     if "saved_tokens_total - reused_before" not in (SOURCE / "engine_iq.cu").read_text(
         encoding="utf8"
     ):
@@ -25,6 +26,16 @@ def build():
     )
     if "--pf-queries" not in (OUT / "engine_iq.cu").read_text(encoding="utf8"):
         raise RuntimeError("Prefill patch was skipped")
+    exe = EXE
+    if controls:
+        subprocess.run(
+            ["git", "apply", "--no-index", ROOT / "scripts/qwen4-control.patch"],
+            cwd=OUT,
+            check=True,
+        )
+        if "verify_pin" not in (OUT / "engine_iq.cu").read_text(encoding="utf8"):
+            raise RuntimeError("Control patch was skipped")
+        exe = EXE.with_name("qwen4_fast_iq_control.exe")
     subprocess.run(
         [
             "nvcc",
@@ -37,7 +48,7 @@ def build():
             "engine_iq.cu",
             "-lcublas",
             "-o",
-            EXE,
+            exe,
         ],
         cwd=OUT,
         check=True,
@@ -45,4 +56,6 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--controls", action="store_true")
+    build(parser.parse_args().controls)

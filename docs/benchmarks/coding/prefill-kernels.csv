@@ -111,6 +111,62 @@ qindex,Other,k_ple_prev_commit_iq,5,0.009216
 qindex,Other,k_logits_topk64_stage2,1,0.007584
 qindex,Other,k_df_plain_rmsnorm_q8,1,0.006592
 qindex,Other,k_out_hc_silu_256,1,0.000896
+qpin,Routed expert GEMMs,k_moe_gu_silu_s8tc_pf_stile,160,225.029922
+qpin,Sparse attention,k_qsa_gqa8_f16tc_iq,50,166.259059
+qpin,Routed expert GEMMs,k_moe_down_s8tc_pf_stile,160,145.779596
+qpin,GEMM and split-K,ampere_h1688gemm_128x128_ldg8__1...,680,78.004034
+qpin,GEMM and split-K,ampere_h1688gemm_128x128_ldg8__2...,120,73.981185
+qpin,Other,k_moe_reduce8_shared_iq,200,41.803811
+qpin,Other,k_hc_combine_cvec_norm_q8,400,39.02153
+qpin,GEMM and split-K,Kernel2,449,35.328012
+qpin,GDN WY,k_pf_gdn_wy_prep_iq,120,32.321113
+qpin,GDN WY,k_pf_gdn_wy_state_and_out_iq,120,31.438999
+qpin,Projection conversions,k_dequant_s8tc_to_half,1205,21.396537
+qpin,Projection conversions,k_half_to_bf16_inplace,1205,20.932181
+qpin,Other,k_hc_mix_finalize_q8,321,20.244712
+qpin,GEMM and split-K,ampere_h1688gemm_256x64_ldg8_s_3...,405,12.777158
+qpin,Index scoring and selection,k_qsa_topk_512grp_iq,330,10.6733
+qpin,Index scoring and selection,k_qsa_idx_score_s8tc_batched,330,10.556819
+qpin,Other,k_gdn_norm_gate_q8,150,7.123971
+qpin,Routed expert GEMMs,k_moe_gu_silu_s8tc_stile,40,6.600931
+qpin,Projection conversions,k_bf16_to_half,1205,6.175562
+qpin,Other,k_qsa_qkv_rope_store_kv_iq,50,5.810433
+qpin,Projection conversions,k_dequant_s8tc_to_bf16,441,5.163658
+qpin,Other,k_qsa_splitkv_stage2_gate_q8,50,4.266829
+qpin,Other,k_pf_gdn_conv1d_silu_par_iq,120,3.755692
+qpin,Other,k_moe_group_tokens_wl,200,3.698922
+qpin,Other,k_s8tc_packed_16r_sk4,131,3.483569
+qpin,Routed expert GEMMs,k_moe_down_s8tc_stile,40,3.117939
+qpin,Other,k_swiglu_512_to_q8,200,2.807191
+qpin,GEMM and split-K,ampere_s16816gemm_bf16_128x64__4...,160,2.718737
+qpin,GEMM and split-K,ampere_bf16_s1688gemm_bf16_128_5...,40,1.770744
+qpin,Other,k_ple_iq4_nl_lookup,5,1.458361
+qpin,Other,k_ple_dilated_conv_add_iq,5,1.284827
+qpin,Other,k_grouped_rmsnorm_2048_iq,20,1.165979
+qpin,Other,k_router_topk8_1bar_iq,200,1.084605
+qpin,Other,k_sh_gate_dot_f32,200,1.049372
+qpin,Other,k_hc_down_silu_q8_inj,320,1.026299
+qpin,Other,k_ple_gate_streams_iq,5,0.973788
+qpin,Other,k_s8tc_packed_dual_16r_sk4,40,0.880762
+qpin,Other,k_s8tc_packed_16r_sk2x4_part,40,0.825469
+qpin,Other,k_gdn_recurrence_iq,30,0.785085
+qpin,Other,k_f32_to_bf16,160,0.696864
+qpin,Other,k_s8tc_packed_16r_sk8x4_part,80,0.621856
+qpin,Other,k_hc_up_mix_q8_fused,80,0.605981
+qpin,Other,k_f32_mmv_1row_128_exact,40,0.383613
+qpin,Other,k_pf_gdn_conv1d_save_halo_iq,120,0.341502
+qpin,Other,k_df_capture_tap_iq,25,0.304156
+qpin,Other,k_bf16_tc_16r_sk4,14,0.297919
+qpin,Other,k_embed_widen_iq,5,0.133502
+qpin,Other,k_hc_down_silu_q8_inj_sk8,80,0.10816
+qpin,Other,k_gdn_conv1d_silu_fast_iq,30,0.103551
+qpin,Other,k_df_store_ctx_kv,5,0.071712
+qpin,Other,k_qsa_idx_tail_commit,50,0.054848
+qpin,Other,k_logits_topk64_stage1,1,0.009696
+qpin,Other,k_logits_topk64_stage2,1,0.007744
+qpin,Other,k_ple_prev_commit_iq,5,0.006848
+qpin,Other,k_df_plain_rmsnorm_q8,1,0.006368
+qpin,Other,k_out_hc_silu_256,1,0.000864
 qselected,Routed expert GEMMs,k_moe_gu_silu_s8tc_pf_stile,160,268.005198
 qselected,Sparse attention,k_qsa_gqa8_f16tc_iq,50,188.367635
 qselected,Routed expert GEMMs,k_moe_down_s8tc_pf_stile,160,170.953034

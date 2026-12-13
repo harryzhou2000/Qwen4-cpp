@@ -210,7 +210,7 @@ def report():
         "",
         "[Method and interpretation](prefill.md) · [Per-request counters](prefill.csv) · [Kernel counters](prefill-kernels.csv)",
         "",
-        "Cases list query limit, prefill expert mode and optional decode mode, chunk size, packed KV conversion and BF16 prefill. A decode field enables frontend token reuse even for mode 0. The default chunk here is 2,048. Medians exclude profiler runs. Text matches compare SHA-256 against the reference at the same depth and output length.",
+        "Cases list query limit, prefill expert mode and optional decode mode, chunk size, packed KV conversion and [projection precision](tuned-reproduction.md#additional-scheduling-and-precision-controls). A decode field enables frontend token reuse even for mode 0. The default chunk here is 2,048. Medians exclude profiler runs. Text matches compare SHA-256 against the reference at the same depth and output length.",
         "",
     ]
     for depth in ("32", "512"):

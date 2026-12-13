@@ -8,6 +8,9 @@ qfusion,47.0877,19.3513,cudaStreamSynchronize_v3020,47,0.9973
 qindex,113.0463,2.5961,cudaGraphLaunch_v10000,88,68.4724
 qindex,113.0463,2.5961,cudaMemcpyAsync_v3020,265,385.8222
 qindex,113.0463,2.5961,cudaStreamSynchronize_v3020,46,0.8253
+qpin,22.4532,44.3424,cudaGraphLaunch_v10000,90,62.0506
+qpin,22.4532,44.3424,cudaMemcpyAsync_v3020,270,2.0924
+qpin,22.4532,44.3424,cudaStreamSynchronize_v3020,47,393.5182
 qselected,23.0985,14.6829,cudaGraphLaunch_v10000,88,61.2295
 qselected,23.0985,14.6829,cudaMemcpyAsync_v3020,265,385.9966
 qselected,23.0985,14.6829,cudaStreamSynchronize_v3020,46,0.9408

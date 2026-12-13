@@ -36,6 +36,8 @@ def setup(case):
                 "scripts/serve_tuned.py"
             )
         exe = "qwen4_fast_iq_tuned.exe"
+        if bf16 > 1 or (decode is not None and decode & 8):
+            exe = "qwen4_fast_iq_control.exe"
         flags = f"--pf-rows {rows} --pf-queries {batch} --pf-moe {moe}"
         if decode is not None:
             flags += f" --decode-opt {decode} --pf-kv {packed} --pf-bf16 {bf16}"
@@ -151,7 +153,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "cases",
         nargs="+",
-        help="reference, seppia, or queries-expert[-decode[-rows[-packed_kv[-bf16]]]]",
+        help="reference, seppia, or queries-expert[-decode[-rows[-packed_kv[-precision]]]]",
     )
     parser.add_argument("--depth", type=int, default=32)
     parser.add_argument("--tag", default="run")

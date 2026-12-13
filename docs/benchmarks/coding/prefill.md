@@ -27,10 +27,27 @@ The [164-task protocol](../followup/README.md) uses the same prompts, 8,192 capa
 | Stock qwen4_fast | 152/164 | 164 | 69.5 | 710.9 |
 | Tuned qwen4_fast | 152/164 | 164 | 71.9 | 714.8 |
 | Tuned with BF16 prefill fallback | 151/164 | 104 | 69.1 | 712.0 |
+| FP16 operands, FP32 compute | 152/164 | 105 | 69.8 | 712.3 |
+| BF16 GDN input projection only | 153/164 | 112 | 70.4 | 705.5 |
 | Seppia BF16 dense, INT8 draft | 154/164 | — | 68.9 | 629.4 |
 | Seppia BF16 dense, BF16 draft | 155/164 | — | 71.5 | 636.3 |
 
 The [reference counters](tuned-he-reference.csv) come from earlier runs matched by prompt and answer hash. The selected profile passed task 130 where both Seppia references failed. It missed 12, 81 and 118 that both passed, plus 132 that the BF16 draft passed. The BF16 prefill control gained 12, 81 and 93 against stock qwen4_fast and lost 75, 108, 147 and 157. That switch routes eligible packed dense prefill projections through BF16 cuBLAS with FP32 compute in place of FP16 compute. PLE projections were already packed as BF16. This switch differs from [Seppia's dense policy](../followup/precision.md).
+
+Retaining FP16 operands and requesting FP32 compute gained 12 and 83 but lost 75 and 130. Restricting the BF16 fallback to the 12,288 × 2,048 Q5_K GDN input projection gained 83 and 132 but lost 108. That is the highest observed qwen4_fast score here. One extra pass after testing several precision choices on the same 164 problems is weak evidence of improved general accuracy. The selected worker preserves every original answer.
+
+### Cost of changing projection precision
+
+These [32K Django controls](prefill-tables.md) change prefill only. Each alternative has three TTFT observations and one 4,096-token decode. The selected row pools the unprofiled repeats. Every run reused 32,768 tokens.
+
+| Prefill precision | HumanEval | Median TTFT (ms) | Output (tok/s) | Tokens/round |
+|---|---:|---:|---:|---:|
+| Selected FP16 path | 152/164 | 1,053 | 400.0 | 3.98 |
+| Eligible projections in BF16 | 151/164 | 1,038 | 350.2 | 3.47 |
+| FP16 operands, FP32 compute | 152/164 | 1,075 | 361.3 | 3.57 |
+| GDN input alone in BF16 | 153/164 | 1,046 | 369.2 | 3.66 |
+
+All three alternatives changed the Django output hash. Dividing tokens per round by tokens per second gives 9.9–10.0 ms per round throughout. The output speed difference tracks speculative acceptance on the new trajectories. The GDN control costs about 8% in output speed on this task for one more HumanEval pass. It remains experimental.
 
 These short problems do not exercise long-context sparse retrieval. Matching Django text and CUDA differential checks add coverage. Neither establishes solution correctness on SWE or equivalence on other prompts.
 
@@ -56,12 +73,29 @@ The 128-token Systems captures end prefill at the first target token selection. 
 
 The host spent 386 ms inside 265 async copy API calls, overlapping GPU execution. The worker reads verification IDs into a pageable host buffer before a stream synchronization and chooses the accepted path on the CPU. The 386 ms includes waiting for device results. Removing it from an end-to-end estimate would double-count GPU work. Tree metadata already travels to pinned memory on the auxiliary stream while verification runs. Moving acceptance and commit selection onto the GPU could address the round boundary. The measured uncovered kernel time is about 22 ms in this trace, including transfers and profiler overhead.
 
+**Pinned verification readback moved the wait.** With decode bit 8 the API time inside async copies fell from 386 to 2.1 ms, while stream synchronization rose from 0.94 to 394 ms. The selected and pinned traces contained 44 and 45 verification rounds respectively. Elapsed GPU span per round was 10.20 versus 10.19 ms. Pinned readback produced the same 4,096-token hash at 399.0 tok/s without profiling. A faster transfer call alone does not eliminate the CPU decision dependency.
+
 - **Fusion.** Decode mode 4 uses the existing combined routed reduction and hyper-connection norm kernel. In `qfusion` the separate reduction disappeared, eliminating 40 launches per verification round. It rereads routed partials across four hyper-connection branches. The control reached 400.8 and 401.3 tok/s. The small gain did not justify making it the default.
 - **Decode specializations.** Mode 1 computes unused expert columns using valid input aliases, then masks stores. Mode 2 specializes eight-row, K=2,048 Q5_K and Q8_0 projections and unrolls the inner loop. Mode 3 combines them. They reached 398.8, 392.5 and 393.7 tok/s. Synthetic NCU measurements put the 12,288-output Q5_K projection at 87% DRAM throughput and 31.4 µs for the original versus 75% and 36.6 µs specialized. Both variants matched the reference outputs bitwise.
 - **Expert staging.** Prefill modes 1 and 2 stage scales separately with a 68-word pitch. Modes 3 and 4 use vector copies and a 76-word pitch with inline scales. Even modes visit adjacent output tiles first. All four matched 33,280 Q8_1 blocks and 4,259,840 FP32 values for sizes 1–64. The vectorized variant improved synthetic gate/up time from 268 to 228 µs in its best layout. It failed to improve 32K HTTP latency consistently when paired with index batching. The selected build keeps stock expert staging.
 - **Larger chunks.** With 4,096 rows the Django output changed and advance dropped to 3.46 tokens/round. Throughput fell to about 350 tok/s even with packed KV. The selected 2,048-row setting kept the faster trajectory. It also preserved full expert residency, with all 10,240 experts on GPU and the IQ4_NL n-gram table in host memory.
 
-NCU profiled reproducible CUDA differential inputs, including repeated expert pointers. The counters characterize kernel resources and sensitivity to layout. Systems profiled the real Django request, and HTTP timings were gathered separately without a profiler. The largest remaining prefill costs are grouped experts and dense GEMMs. The indexer is now a small fraction of the total. The results apply to this 32 GiB board. A Windows display reconfiguration interrupted one worker during weight loading. That startup contributed no request timing. A stale worker remained visible to Windows, and Seppia reported optional host KV parking unavailable. Host pressure and clocks may affect cross-run comparisons.
+NCU profiled reproducible CUDA differential inputs, including repeated expert pointers. The counters characterize kernel resources and sensitivity to layout. Systems profiled the real Django request, and HTTP timings were gathered separately without a profiler. The largest remaining prefill costs are grouped experts and dense GEMMs. The indexer is now a small fraction of the total. The results apply to this 32 GiB board.
+
+## Checking Seppia's verification schedule
+
+The [eight new runs](seppia-schedule.csv) keep BF16 dense, FP8 KV, INT8 draft and the seven-token DFlash2 limit. We alternated the order of the four cases between passes. The same 32K prefix and 4,096-token output limit apply. In [DFlash2](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/models/common/dflash2.cpp#L791-L797), explicitly passing `--min-confidence 0` disables the adaptive cost cutoff. The default algorithm [estimates progress per unit of verification cost](https://github.com/sfumato-ai/seppia/blob/a0e33c296326dffbea5f23d7e76ab29b635fe69f/src/models/common/dflash2_kernels.cu#L1729-L1741). The hybrid option lets a strong suffix match override DFlash2. It still uses the prefix verifier.
+
+| Schedule | TTFT A / B (ms) | Output A / B (tok/s) | Tokens/round |
+|---|---:|---:|---:|
+| Adaptive DFlash2 | 940 / 770 | 310.7 / **338.5** | 3.20 |
+| Fixed DFlash2 | 765 / 761 | 273.4 / 296.3 | 3.20 |
+| Adaptive hybrid | 747 / 777 | 327.9 / 327.9 | 3.09 |
+| Fixed hybrid | 770 / 772 | 292.6 / 292.6 | 3.14 |
+
+**Keep adaptive DFlash2.** Disabling the cutoff cost throughput in both passes. Hybrid failed to beat the faster standard run. Within each schedule the two output hashes agreed, while all four schedules differed from one another. The alternate schedules are performance controls only. The first default prime took 5.54 s versus 2.85–2.87 s for the other runs. This change in backend prefill time precedes verification and cannot be credited to the scheduling options.
+
+A Windows display reconfiguration interrupted an earlier worker during weight loading. It contributed no request timing, but remained visible to Windows during the first comparisons. After the worker was released, the tuned and reference controls repeated at 1,053 ms / 399.7 tok/s and 1,182 ms / 398.9 tok/s. Seppia still reported optional host KV parking unavailable. The CSV includes pageable memory warnings. Host pressure and clocks may affect cross-run comparisons.
 
 ## Reproduce
 

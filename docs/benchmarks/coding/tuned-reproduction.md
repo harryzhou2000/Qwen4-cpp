@@ -45,9 +45,25 @@ Use a clean measurement directory or archive the previous run before collecting 
 & $py -X utf8 scripts/tuned_matrix.py
 ```
 
-Cases specify `queries-moe[-decode[-rows[-packed_kv[-bf16]]]]`. A third field enables frontend token reuse even if its value is zero. Query zero uses stock batching. Expert modes 1–4 change shared staging and traversal. Decode bits 1, 2 and 4 select padded experts, fixed projections and fused reduction. Missing row counts default to 2,048. The last two fields default to zero. The standalone `reference` is the earlier 2,048-row binary. Some early controls used intermediate builds with fewer opt-in modes. The final patch contains all variants. Recompiling can change code generation.
+Cases specify `queries-moe[-decode[-rows[-packed_kv[-precision]]]]`. A third field enables frontend token reuse even if its value is zero. Query zero uses stock batching. Expert modes 1–4 change shared staging and traversal. Decode bits 1, 2 and 4 select padded experts, fixed projections and fused reduction. Missing row counts default to 2,048. The last two fields default to zero. The precision field maps to `--pf-bf16`. Mode 0 keeps the normal FP16 fast path and mode 1 falls back to BF16 on eligible prefill projections. Modes 2 and 3 and decode bit 8 require the control build below. The standalone `reference` is the earlier 2,048-row binary. Some early controls used intermediate builds with fewer opt-in modes. Recompiling can change code generation.
 
 Each main case has one 4,096-token limit and two short 128-token runs, with a fresh prefix request before each. The pair script uses fresh servers for each 4,096-token request. The 512K short control checks exact output equality at fixed length. The separate matrix measures outputs up to 4,096 tokens at all six depths, allowing stops and context limits. Reusing an identical full program hash for grading does not reuse a completion for generation.
+
+## Additional scheduling and precision controls
+
+The control build applies a second patch on top of the tuned sources and writes a separate executable. The selected launcher stays unchanged. Precision mode 2 changes cuBLAS compute to FP32 for the eligible FP16 prefill operations. Mode 3 uses BF16 for the packed Q5_K GDN input projection alone. Decode bit 8 directs the existing verification readback to a 1 KiB page-locked array.
+
+```powershell
+& $py -X utf8 scripts/seppia_schedule.py
+& $py -X utf8 scripts/seppia_schedule.py --tag b --cases hybrid-fixed hybrid fixed default
+& $py -X utf8 scripts/prefill_bench.py --tag repeat --repeats 1 256-0-0-2048-1 reference
+& $py -X utf8 scripts/build_prefill.py --controls
+& $py -X utf8 scripts/tuned_accuracy.py 256-0-0-2048-1 256-0-0-2048-1-1 256-0-0-2048-1-2 256-0-0-2048-1-3
+& $py -X utf8 scripts/prefill_bench.py --tag main 256-0-8-2048-1
+& $py -X utf8 scripts/prefill_bench.py --tag main 256-0-0-2048-1-3 256-0-0-2048-1-2 256-0-0-2048-1-1
+```
+
+The last accuracy command includes the earlier two settings to export all four in one CSV. It reuses existing completion files for an already collected case. Use clean folders to regenerate answers.
 
 ## Profilers
 
@@ -55,10 +71,11 @@ Use Nsight Systems 2026.5.2 with Python `nvtx` and Nsight Compute 2026.4.1 with 
 
 ```powershell
 ./scripts/tuned_replay.ps1 -Stage trace
+nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --cuda-graph-trace=node --capture-range=nvtx '--nvtx-capture=capture32@*' --capture-range-end=stop --export=sqlite --output=.runtime/prefill/qpin $py -X utf8 scripts/prefill_bench.py --trace --tag trace 256-0-8-2048-1
 ncu --kernel-name 'regex:.*s8tc.*' --launch-count 22 --section SpeedOfLight --section Occupancy --section LaunchStats --section SchedulerStats --section WarpStateStats --section MemoryWorkloadAnalysis -o .runtime/prefill/ncu-controls .runtime/prefill/check.exe
 ncu --import .runtime/prefill/ncu-controls.ncu-repz --csv --page details | Set-Content -Encoding utf8 .runtime/prefill/ncu-details.csv
 & $py -X utf8 scripts/prefill_results.py --export
 & $py -I -S scripts/tuned_report.py
 ```
 
-NCU launches 0–9 are paired gate/up and down kernels for prefill modes 0–4. Launches 10–13 compare stock and padded decode experts. Launches 14–17 and 18–21 compare stock and specialized packed projections. The Systems traces are `q2` for the 2,048-row reference, `qindex` for query batching, `qselected` for the selected profile and `qfusion` for decode mode 4 with stock KV conversion. The profile runs use shorter outputs and include tracing overhead.
+NCU launches 0–9 are paired gate/up and down kernels for prefill modes 0–4. Launches 10–13 compare stock and padded decode experts. Launches 14–17 and 18–21 compare stock and specialized packed projections. The Systems traces are `q2` for the 2,048-row reference, `qindex` for query batching, `qselected` for the selected profile, `qfusion` for decode mode 4 with stock KV conversion and `qpin` for pinned verification readback. The profile runs use shorter outputs and include tracing overhead.
