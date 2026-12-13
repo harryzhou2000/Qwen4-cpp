@@ -11,7 +11,7 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from build_branch import PREFAULT
+from build_branch import GDN_CASES, PREFAULT, SPLITS
 from coding_bench import inputs, run, stream
 from hybrid_bench import KEYS, metrics
 from hybrid_copies import CopyStats
@@ -77,6 +77,24 @@ def trial(case, tag, repeats, data):
         log = (folder / "server.log").read_text(errors="replace")
         assert "[ple-ready] 11520258048 11520258048 " in log
         assert f"ring=2048, format={draft}," in log
+        assert "dense=bf16 expert=iq4_xs/q4_k | kv fp8" in log
+        if worker in GDN_CASES:
+            assert "[gdn-packed] 30 519045120" in log
+        if worker in SPLITS:
+            assert "[q8-tiles] 40 356515840" in log
+    if tag.startswith("bmphase") and sep:
+        cmd = json.loads((folder / "settings.json").read_bytes())
+        assert cmd[0].endswith(f"{worker}-replay.exe")
+        assert cmd[cmd.index("--quant") + 1] == f"dense=bf16,kv=fp8,draft={draft}"
+        assert cmd[cmd.index("--draft-tokens") + 1] == "7"
+        assert cmd[cmd.index("--drafter") + 1] == "dflash2"
+        assert "UD-IQ4_XS-00001-of-00002.gguf" in cmd[2]
+    elif tag.startswith("bmphase"):
+        cmd = json.loads((folder / "settings.json").read_bytes())
+        assert cmd[cmd.index("--mode") + 1] == "hybrid"
+        assert cmd[cmd.index("--track") + 1] == "ud_iq4_xs"
+        assert cmd[cmd.index("--kv") + 1] == "int8"
+        assert "q-replay.exe" in cmd[cmd.index("--engine-cmd") + 1]
     assert len(rows) == repeats
     for r in rows:
         for key in ("source", "tokens", "text_sha256", "ids_sha256", "prompt"):
@@ -158,6 +176,8 @@ def live(case, tag, data, *, prefault=False):
     ready = re.findall(r"\[ple-ready\] (\d+) (\d+) ([\d.]+)", log)
     if case in PREFAULT:
         assert ready and ready[-1][0] == ready[-1][1]
+    if case in GDN_CASES:
+        assert "[gdn-packed] 30 519045120" in log
     row["ple_prefault_bytes"] = ready[-1][0] if ready else ""
     row["ple_prefault_ms"] = ready[-1][2] if ready else ""
     launch = re.findall(r"ready in ([\d.]+) s", log)
@@ -190,7 +210,7 @@ def live(case, tag, data, *, prefault=False):
     return row
 
 
-def export():
+def export(phase=False):
     for root, file, dest in (
         (ROOT, "rows.json", "matched"),
         (WORK, "natural.json", "live"),
@@ -199,6 +219,8 @@ def export():
         for path in sorted(root.glob(f"bm*-*_*-dflash2-7/{file}")):
             tag, case = path.parent.name.split("_")[0].split("-")
             if tag.startswith("bmtrace") or tag == "bmrepeat":
+                continue
+            if tag.startswith("bmphase") != phase:
                 continue
             if file == "natural.json":
                 records.append(live(case, tag, None))
@@ -214,7 +236,8 @@ def export():
                     assert int(info["wide"]) == row["lookup_rounds"]
                 records.append({**row, **info})
         if records:
-            write(f"branch-match-{dest}.csv", records)
+            name = "phase" if phase else "match"
+            write(f"branch-{name}-{dest}.csv", records)
 
 
 if __name__ == "__main__":
@@ -240,8 +263,8 @@ if __name__ == "__main__":
         p.error("--prefault requires --live")
     if not args.tag.isalnum() or not all(c.isalnum() for c in args.cases):
         p.error("Use alphanumeric tags and workers")
-    if args.tag == "export":
-        export()
+    if args.tag in ("export", "exportphase"):
+        export(args.tag == "exportphase")
     elif args.tag == "repeat":
         write(
             "branch-match-copies.csv",
@@ -257,7 +280,9 @@ if __name__ == "__main__":
         if not args.export_only:
             controls(problems)
         write(
-            "branch-match-he.csv",
+            "branch-phase-he.csv"
+            if args.tag.startswith("phase")
+            else "branch-match-he.csv",
             [
                 r
                 for case in args.cases

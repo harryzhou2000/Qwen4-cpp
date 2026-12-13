@@ -14,11 +14,20 @@ HEADER = "src/models/qwen4/qwen4_kernels.h"
 DOWN = "src/kernels/moe/down.cu"
 UP = "src/kernels/moe/up.cu"
 INDEX = "src/kernels/attn/qsa_indexer.cu"
+INDEX_TEST = "tests/l0/kernels_gqa_qsa.cpp"
 GDN = "src/kernels/gdn/recurrent.cu"
+DENSE = "src/kernels/dense/gemv.cu"
 DEVICE = "src/gpu/cuda/device.cpp"
 PLE = "src/models/qwen4/ple.cpp"
 UP_CASES = ("pairedload", "aheadup")
-PREFAULT = ("ready", *UP_CASES)
+SHORTLIST = {"short32": 32768, "short16": 16384}
+WIDE_START = {"confirm": 16, "patient": 24}
+SPLITS = {"split4": 4, "split8": 8}
+DRAFT_CASES = ("rank32", "window", "root", "depth")
+HC_CASES = ("groups", "duo", *SPLITS, *DRAFT_CASES)
+GDN_CASES = ("strided", "contiguous", *SHORTLIST, *WIDE_START, *HC_CASES)
+INDEX_CASES = ("index", *GDN_CASES)
+PREFAULT = ("ready", *INDEX_CASES, *UP_CASES)
 COALESCED = ("handoff", "spin", *PREFAULT)
 STASHED = ("register", "shared", *COALESCED)
 PACKED = ("tile", "compact", *STASHED)
@@ -167,6 +176,20 @@ def adaptive(rel, src, scale):
 
 def custom(case):
     def transform(rel, content):
+        if case in HC_CASES and rel == DENSE:
+            from branch_kernels import parallel_hc
+
+            return parallel_hc(
+                content.decode("utf8"), 4 if case == "groups" else 2
+            ).encode("utf8")
+        if case in INDEX_CASES and rel == INDEX_TEST:
+            anchor = "void test_qsa_persistent_grid_stride("
+            code = (HERE / "check_branch_index.cpp").read_text(encoding="utf8")
+            src = replace(content.decode("utf8"), anchor, code + "\n" + anchor)
+            marker = '    test_qsa_fused_topk_exact(gpu, "multi_cta"'
+            return replace(
+                src, marker, "    test_branch_index(gpu);\n" + marker
+            ).encode("utf8")
         if rel not in (
             L0,
             DRAFT,
@@ -249,6 +272,54 @@ def custom(case):
             from branch_kernels import tree_score
 
             src = tree_score(src)
+        if case in INDEX_CASES and rel == INDEX:
+            from branch_kernels import branch_index
+
+            src = branch_index(src)
+        if case in GDN_CASES:
+            from branch_kernels import pack_gdn
+
+            src = pack_gdn(rel, src, case != "contiguous")
+        if case in SPLITS:
+            from branch_kernels import split_projection
+
+            src = split_projection(rel, src, SPLITS[case])
+        if case == "rank32" and rel == DRAFT:
+            src = replace(
+                src,
+                "constexpr int k_min_selector_top_k = 16;",
+                "constexpr int k_min_selector_top_k = 32;",
+            )
+        if case == "window" and rel == DRAFT:
+            # Only the five draft attention layers use a narrower view.
+            # Keep the KV address ring, RoPE positions and target intact.
+            src = replace(
+                src,
+                "const int sliding = cfg.use_sliding_window ? cfg.sliding_window : 0;",
+                "const int sliding = cfg.use_sliding_window ? std::min(1024, cfg.sliding_window) : 0;",
+            )
+        if case in ("root", "depth") and rel == WALK:
+            first, later = (1.0, 0.7) if case == "root" else (0.7, 1.0)
+            src = replace(
+                src,
+                "tree_policy == 3 ? 0.80f : 1.0f",
+                f"tree_policy == 3 ? (slot == 0 ? {first}f : {later}f) : 1.0f",
+            )
+        if case in SHORTLIST and rel == DRAFT_HEADER:
+            # Leave the target vocabulary and selector unchanged. The draft
+            # can still back off to larger tiers on out-of-list observations.
+            src = replace(
+                src,
+                "k_shortlist_tier0 = 65536;",
+                f"k_shortlist_tier0 = {SHORTLIST[case]};",
+            )
+        if case in WIDE_START and rel == SPEC:
+            # A strong match can still take the cheap eight-row direct path.
+            src = replace(
+                src,
+                "if (match < 12) return 0;",
+                f"if (match < {WIDE_START[case]}) return 0;",
+            )
         if case == "pipe" and rel == DOWN:
             from branch_kernels import pipe_down
 

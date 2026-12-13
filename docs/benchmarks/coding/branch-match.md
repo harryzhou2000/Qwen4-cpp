@@ -1,5 +1,7 @@
 # Matching the branch-order Django continuation on the RTX 4080
 
+The [subsequent kernel comparison](branch-phase.md) reduced the gap to 3.49% with Strided and repeated both controls.
+
 [Replay trials](branch-match-matched.csv) · [Live trials](branch-match-live.csv) · [HumanEval](branch-match-he.csv) · [Nsight Systems](branch-match-profile.csv) · [Kernel times](branch-match-kernels.csv) · [Reproduction](branch-match-reproduction.md)
 
 **Seppia Ready averaged 355.7 tok/s on the identical continuation, up 2.5% from Lattice and 4.85% behind qwen4_fast hybrid.** The final controls averaged 347.0 and 373.8 tok/s respectively. We explicitly enabled the CPU n-gram page reader for every Seppia process in [pairing 4](#same-page-reader-settings). Ready passed both gates with **157/164 HumanEval** and **762 / 772 ms live TTFT**. It trails the historical 382.2 tok/s target by 6.9%.

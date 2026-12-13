@@ -3,6 +3,101 @@
 from build_branch import FORWARD, HEADER, HERE, INIT, INTERNAL, KERNEL, replace
 
 
+def parallel_hc(src, groups):
+    """Read four aligned groups in one pass. Keep the original MMA and epilogue."""
+    assert groups in (2, 4)
+    name = "gemv_gated_mix_mma_q6k_16col_kernel"
+    start = src.index(name + "(")
+    end = src.index("\n}", start) + 2
+    f = src[start:end]
+    begin = f.index("    constexpr int k_groups")
+    finish = f.index("    const int half = warp")
+    f = (
+        f[:begin]
+        + """    static_assert(M == 8 && sizeof(BlockQ6_K) == 210);
+    constexpr int k_groups = 4, tiles = TILE_COUNT;
+    __shared__ uint4 s_raw[4][210];
+    __shared__ float s_red[4][4][8][17];
+    __shared__ bool sm_is_last;
+    const int tid = int(threadIdx.x), lane = tid & 31;
+    const int warp = (tid >> 5) & 3, rg = lane >> 2, t = lane & 3;
+    const int bx = int(blockIdx.x), d0 = bx * 16;
+    const uint64_t pol = l2::policy<Evict>();
+    // 16 Q6_K rows fit in exactly 210 vector loads. Each group starts
+    // on a vector boundary, even though an individual Q6_K row does not.
+#pragma unroll
+    for (int i = 0; i < (840 + tiles*128-1)/(tiles*128); ++i) {
+        const int v = tid + i * (tiles * 128);
+        if (v < 840) {
+            const int group = v / 210, local = v % 210;
+            const auto* ptr = static_cast<const uint4*>(w.data) + (group * 128 + bx) * 210;
+            l2::cp_async16<Evict>(&s_raw[group][local], ptr + local, pol);
+        }
+    }
+    cp_async_commit();
+"""
+        + f[finish:]
+    )
+    begin = f.index("    auto issue_stage")
+    finish = f.index("        const uint8_t* pa = base")
+    f = (
+        f[:begin]
+        + """    cp_async_wait<0>();
+    __syncthreads();
+#pragma unroll
+    for (int part = 0; part < 4 / tiles; ++part) {
+        const int st = (tid >> 7) + part * tiles;
+        const auto* base = reinterpret_cast<const uint8_t*>(s_raw[st]);
+"""
+        + f[finish:]
+    )
+    begin = f.index("        __syncthreads();", f.index("s_red[st][warp][m1]"))
+    finish = f.index("            const float gd =", begin)
+    f = (
+        f[:begin]
+        + """    }
+    __syncthreads();
+    const int pm = tid >> 4, pr = tid & 15, d = d0 + pr;
+    float mix = 0.0f;
+#pragma unroll
+    for (int g = 0; g < k_groups; ++g) {
+        const int st = g;
+        if (pm < M) {
+"""
+        + f[finish:]
+    )
+    f = replace(f, name, "branch_hc_kernel").replace("TILE_COUNT", str(groups))
+    # Only eight warps have output work. The pair rendezvous still requires
+    # every thread of both blocks to participate in its barriers.
+    f = replace(
+        f,
+        "gated_mix_pair_emit_q8<M, 2, 4>(bx, tid, warp,",
+        "gated_mix_pair_emit_q8<M, 2, 4 * tiles>(bx, tid, tid >> 5,",
+    )
+    src = (
+        src[:end]
+        + f"\n\ntemplate <int M, l2::Evict Evict>\n__global__ void __launch_bounds__({groups * 128}, 2)\n"
+        + f
+        + src[end:]
+    )
+    start = src.index("                launch_dense(" + name)
+    end = src.index("                return;", start)
+    call = replace(src[start:end], name, "branch_hc_kernel")
+    call = replace(call, "grid16, 128,", f"grid16, {groups * 128},")
+    return (
+        src[:start]
+        + """                if constexpr (M == 8) {
+                    if (spec.group_dim == 2048) {
+"""
+        + call
+        + """                        return;
+                    }
+                }
+"""
+        + src[start:]
+    )
+
+
 def gate_up(src, paired):
     """Stage both IQ4_XS rows or hint the next L2 read. Keep the two DP4A sums."""
     a = src.index("moe_up_q8_multi_cpasync_kernel(")
@@ -231,6 +326,100 @@ def pipe_down(src):
     return src[:a] + f + src[b:]
 
 
+def pack_gdn(rel, src, strided):
+    """Keep the original Q5_K panels for prefill and narrower fallbacks."""
+    if rel == HEADER:
+        return (
+            src
+            + """
+namespace seppia::models::qwen4::kernels_q4 {
+void pack_gdn(const weights::Dense& w, void* dst, cudaStream_t stream);
+void project_gdn(const void* ptr, int rows, const int32_t* x, const float* ds,
+                 __nv_bfloat16* y, bool strided, cudaStream_t stream);
+}
+"""
+        )
+    if rel == KERNEL:
+        return src + "\n" + (HERE / "branch_gdn.cuh").read_text(encoding="utf8")
+    if rel == INTERNAL:
+        anchor = "    cuda::Arena projection_storage;"
+        return replace(
+            src,
+            anchor,
+            anchor
+            + """
+    cuda::Arena gdn_storage;
+    std::unordered_map<const void*, const void*> gdn_tiles;""",
+        )
+    if rel == INIT:
+        anchor = "    cache_fp8_rows();"
+        return replace(
+            src,
+            anchor,
+            anchor
+            + r"""
+    if (state_->gdn_tiles.empty()) {
+        constexpr std::size_t bytes = 12288u * 8 * 176;
+        std::vector<weights::Dense> selected;
+        for (const auto& layer : weights_->layers) {
+            const auto& w = layer.gdn.qkv_z;
+            if (w.data && w.cols == 2048 && w.rows == 12288 &&
+                w.format == weights::DenseFormat::q5_k &&
+                state_->gdn_tiles.emplace(w.data, nullptr).second) selected.push_back(w);
+        }
+        SEPPIA_CHECK(selected.size() == 30, "Expected 30 merged Q5_K GDN projections");
+        state_->gdn_storage.resize(bytes * selected.size());
+        for (std::size_t i = 0; i < selected.size(); ++i) {
+            auto* dst = state_->gdn_storage.at(i * bytes);
+            kernels_q4::pack_gdn(selected[i], dst, stream_.get());
+            state_->gdn_tiles.at(selected[i].data) = dst;
+        }
+        std::fprintf(stderr, "[gdn-packed] %zu %zu\n", selected.size(), bytes * selected.size());
+    }""",
+        )
+    if rel == FORWARD:
+        marker = "        kernels::dense::gemv_bf16_prepared(x.data, x.rows, w.cols, w, out.data, cfg_.facts,"
+        return replace(
+            src,
+            marker,
+            """        if (x.rows == 8 && w.rows == 12288 && w.cols == 2048 &&
+            w.format == weights::DenseFormat::q5_k) {
+            const auto tile = state_->gdn_tiles.find(w.data);
+            if (tile != state_->gdn_tiles.end()) {
+                const auto q8 = kernels::dense::q8_1_scratch(q8_slot);
+                kernels_q4::project_gdn(tile->second, w.rows, q8.qs, q8.ds, out.data, MODE, c.stream);
+                return;
+            }
+        }
+""".replace("MODE", str(strided).lower())
+            + marker,
+        )
+    return src
+
+
+def branch_index(src):
+    """Specialize only the eight-row Qwen4 tree verifier."""
+    marker = "__global__ void __launch_bounds__(k_score_nt)"
+    src = replace(
+        src,
+        marker,
+        (HERE / "branch_index.cuh").read_text(encoding="utf8") + "\n" + marker,
+    )
+    marker = "        } else if (!args.paths && args.m >= k_score_tc_min_m) {"
+    return replace(
+        src,
+        marker,
+        """        } else if (args.paths && args.tree_pool && args.m == 8 && args.q_heads == 4 &&
+                   args.head_dim == 128 && args.compress_ratio == 4) {
+            const int ctas = std::min(256, (grid_blocks + 63) / 64);
+            branch_index_kernel<<<1 + ctas, 128, 0, s>>>(
+                static_cast<const uint16_t*>(args.q_idx), args.k_pool_fp8, args.pos0,
+                args.pos_dev, max_blocks, scores, fused_done_ctas, args.paths, args.tree_pool);
+"""
+        + marker,
+    )
+
+
 def tree_score(src):
     """Use BF16 tensor cores only for groups that precede the whole tree."""
     a = src.index("qsa_score_blocks_tc_kernel(")
@@ -340,6 +529,103 @@ def stripe(src):
     )
 
 
+def split_projection(rel, src, splits):
+    """Spread only the 2048 by 4096 GDN and attention outputs over more CTAs."""
+    assert splits in (4, 8)
+    src = warp(rel, src)
+    if rel == INTERNAL:
+        return replace(
+            src, "    cuda::Arena q8_tiles;", "    cuda::Arena q8_tiles, q8_split;"
+        )
+    if rel == INIT:
+        src = replace(
+            src,
+            """                (w.rows != 2048 && w.rows != 9216) ||
+                (w.cols != 512 && w.cols != 2048 && w.cols != 4096)""",
+            "                w.rows != 2048 || w.cols != 4096",
+        )
+        anchor = "        state_->q8_tiles.resize(bytes);"
+        return replace(
+            src,
+            anchor,
+            anchor
+            + """
+        // Only the main stream uses these projections. The shared expert
+        // stream still uses Seppia's original 512-column kernel and workspace.
+        state_->q8_split.resize(128 * sizeof(uint32_t) + 8 * 2048 * 8 * sizeof(float));
+        CUDA_CHECK(cudaMemsetAsync(state_->q8_split.data(), 0, 128 * sizeof(uint32_t),
+                                   stream_.get()));""",
+        )
+    if rel == FORWARD:
+        return replace(
+            src,
+            "q8.ds, out.data, c.stream);",
+            "q8.ds, out.data, state_->q8_split.data(), c.stream);",
+        )
+    if rel not in (KERNEL, HEADER):
+        return src
+    i = src.index("void project_q8_tiles(")
+    src = src[:i] + replace(
+        src[i:],
+        "__nv_bfloat16* out, cudaStream_t stream)",
+        "__nv_bfloat16* out, void* scratch, cudaStream_t stream)",
+    )
+    if rel == HEADER:
+        return src
+    i = src.index("template<int K>\n__global__ void __launch_bounds__(128, 3)")
+    j = src.index("} // namespace\n", i)
+    f = src[i:j]
+    f = replace(f, "template<int K>", "template<int Parts>")
+    f = replace(
+        f,
+        "__nv_bfloat16* __restrict__ out)",
+        """__nv_bfloat16* __restrict__ out, unsigned* done, volatile float* tmp)""",
+    )
+    f = replace(
+        f,
+        "constexpr int blocks = K / 32;",
+        """constexpr int blocks = 128;
+    const int bx = blockIdx.x / Parts, split = blockIdx.x % Parts;
+    __shared__ int last;""",
+    )
+    f = replace(f, "i < blocks / 4;", "i < blocks / (4 * Parts);")
+    f = replace(
+        f, "const int k = (i >> 2)", "const int k = split * (blocks / Parts) + (i >> 2)"
+    )
+    f = replace(f, "w[blockIdx.x * blocks + k]", "w[bx * blocks + k]")
+    f = replace(
+        f,
+        "    out[(m * gridDim.x + blockIdx.x) * 16 + j] = __float2bfloat16(val);",
+        """    const int base = bx * Parts * 128 + tid;
+    tmp[base + 128 * split] = val;
+    __threadfence();
+    __syncthreads();
+    if (tid == 0) last = atomicAdd(done + bx, 1u) == Parts - 1;
+    __syncthreads();
+    if (!last) return;
+    float total = 0.f;
+#pragma unroll
+    for (int n = 0; n < Parts; ++n) total += tmp[base + 128 * n];
+    out[m * 2048 + bx * 16 + j] = __float2bfloat16(total);
+    __syncthreads();
+    if (tid == 0) done[bx] = 0;""",
+    )
+    src = src[:i] + f + src[j:]
+    i = src.index("    auto launch = [&](auto k)", src.index("void project_q8_tiles("))
+    j = src.index("    CUDA_CHECK(cudaGetLastError());", i)
+    return (
+        src[:i]
+        + f"""    constexpr int parts = {splits};
+    SEPPIA_CHECK(rows == 2048 && cols == 4096, "unexpected split projection");
+    auto* done = static_cast<unsigned*>(scratch);
+    branch_q8_kernel<parts><<<128 * parts,128,0,stream>>>(
+        static_cast<const Q8Tile*>(tiles), reinterpret_cast<const unsigned*>(qs),
+        reinterpret_cast<const float2*>(ds), out, done, reinterpret_cast<float*>(done + 128));
+"""
+        + src[j:]
+    )
+
+
 def warp(rel, src):
     if rel == HEADER:
         return (
@@ -355,9 +641,10 @@ void project_q8_tiles(const void* tiles, int rows, int cols, const int32_t* qs, 
     if rel == KERNEL:
         return src + "\n" + (HERE / "branch_q8.cuh").read_text(encoding="utf8")
     if rel == INTERNAL:
-        src = replace(
-            src, "#include <vector>", "#include <vector>\n#include <unordered_map>"
-        )
+        if "#include <unordered_map>" not in src:
+            src = replace(
+                src, "#include <vector>", "#include <vector>\n#include <unordered_map>"
+            )
         marker = "    cuda::Arena prefill_scratch;"
         src = replace(
             src,

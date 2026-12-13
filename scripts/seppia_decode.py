@@ -37,7 +37,16 @@ HYBRID = (
     "graph",
     "prompt",
 )
-BRANCH_MATCH = ("compact", "trim", "handoff", "shared", "spin", "ready")
+BRANCH_MATCH = (
+    "compact",
+    "trim",
+    "handoff",
+    "shared",
+    "spin",
+    "ready",
+    "index",
+    "strided",
+)
 BUILDS = (
     "release",
     "stock",

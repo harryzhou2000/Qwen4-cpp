@@ -87,7 +87,7 @@ def checks(r):
     assert accepted + wide <= 4095 and int(r["direct"]) >= 0
 
 
-def matched():
+def checked_replays(name):
     (capture,) = [
         r
         for r in read("hybrid-cross")
@@ -99,7 +99,7 @@ def matched():
     assert int(repeat["windows"]) == int(repeat["chars"]) - 511
     assert int(repeat["duplicate_windows"]) == 0
     assert 0 < int(repeat["longest_nonoverlap"]) < 512
-    all_rows = read("branch-match-matched")
+    all_rows = read(name)
     keys = set()
     for r in all_rows:
         key = r["tag"], r["engine"], r["trial"]
@@ -119,6 +119,11 @@ def matched():
             rows = int(r["verified_rows"]) - int(r["wide"]) - int(r["proposed"])
             assert narrow <= rows <= 8 * narrow
     print(len(all_rows), "hash-matched runs")
+    return all_rows
+
+
+def matched():
+    all_rows = checked_replays("branch-match-matched")
     compare(all_rows, "bmpaired", "compact")
     compare(all_rows, "bmfollow", "handoff")
     compare(all_rows, "bmsteady", "ready")
@@ -197,8 +202,8 @@ def breakdown(all_rows):
         )
 
 
-def live():
-    rows = read("branch-match-live")
+def checked_live(name):
+    rows = read(name)
     for r in rows:
         checks(r)
         assert int(r["reasoning_chunks"]) > 0 and r["answer_chunks"] == "0"
@@ -214,6 +219,11 @@ def live():
             <= int(r["windows"])
         )
         assert 0 < int(r["longest_nonoverlap"]) <= int(r["chars"]) // 2
+    return rows
+
+
+def live():
+    rows = checked_live("branch-match-live")
     for prefix, candidate in (("bmnatural", "compact"), ("bmvalidate", "handoff")):
         live_pair(rows, prefix, candidate)
         trials = [r for r in rows if r["engine"] == candidate and not r["ple_override"]]
@@ -281,11 +291,11 @@ def live_pair(rows, prefix, candidate):
         )
 
 
-def gate():
+def gate(name="branch-match-he", candidates=("compact", "handoff", "ready")):
     base = [r for r in read("hybrid-he") if r["case"] == "lattice-int8"]
     assert len(base) == 164
-    suites = group(read("branch-match-he"), "case")
-    assert set(suites) == {"compact-int8", "handoff-int8", "ready-int8"}
+    suites = group(read(name), "case")
+    assert set(suites) == {case + "-int8" for case in candidates}
     for case, rows in suites.items():
         same = 0
         for i, (row, ref) in enumerate(zip(rows, base, strict=True)):
@@ -314,7 +324,75 @@ def gate():
                 )
         score = sum(r["result"] == "pass" for r in rows)
         print(case, score, "/164,", same, "identical to Lattice")
-        assert score >= 155 and same == 164
+        assert score >= 155
+        if name == "branch-match-he":
+            assert same == 164
+
+
+def phase():
+    rows = checked_replays("branch-phase-matched")
+    compare(rows, "bmphasepair", "strided")
+    screens = {
+        "index": {"ready", "index"},
+        "gdn": {"index", "contiguous", "strided"},
+        "policy": {"strided", "patient", "confirm", "short16", "short32"},
+        "hc": {"groups", "strided"},
+        "split": {"duo", "strided", "split4", "split8"},
+        "draft": {"duo", "rank32", "window", "root", "depth"},
+    }
+    by_tag = group(rows, "tag")
+    assert set(by_tag) == {"bmphase" + t for t in (*screens, "paira", "pairb")}
+    for tag, cases in screens.items():
+        trials = by_tag["bmphase" + tag]
+        assert {(r["engine"], r["trial"]) for r in trials} == set(product(cases, "01"))
+        for case, measurements in group(trials, "engine").items():
+            print(
+                tag,
+                case,
+                round(mean(float(r["tps"]) for r in measurements), 2),
+                "tok/s",
+            )
+    paired = group([r for r in rows if r["tag"].startswith("bmphasepair")], "engine")
+    candidate = paired["strided"]
+    duration = mean(4095000 / float(r["tps"]) for r in candidate)
+    for name, ref in (
+        ("paired", mean(4095000 / float(r["tps"]) for r in paired["hybrid"])),
+        ("historical", 4095000 / 382.2),
+    ):
+        print(
+            name,
+            "gap ms",
+            round(duration - ref, 2),
+            "target ms/round",
+            round(ref / mean(int(r["rounds"]) for r in candidate), 4),
+        )
+    live_rows = checked_live("branch-phase-live")
+    live_pair(live_rows, "bmphasenatural", "strided")
+    assert len(live_rows) == 8
+    for row in live_rows:
+        if row["engine"] != "hybrid":
+            assert row["ple_override"] == "1"
+        if row["engine"] in ("strided", "index"):
+            assert row["ple_prefault_bytes"] == "11520258048"
+            assert row["duplicate_windows"] == "0" and float(row["ttft_ms"]) <= 800
+    assert len({r["text_sha256"] for r in live_rows}) == 3
+    gate("branch-phase-he", ("index", "strided"))
+    shapes = group(read("branch-phase-kernels"), "case")
+    stages = read("branch-phase-profile")
+    assert (
+        {r["case"] for r in stages}
+        == set(shapes)
+        >= {"ready", "hybrid", "index", "strided"}
+    )
+    for row in stages:
+        active = float(row["active"])
+        assert int(row["cycles"]) >= 10 and 0 < active <= float(row["period"])
+        work = sum(
+            float(row[name])
+            for name in ("embed_ple", "hc", "gdn", "moe", "qsa", "head", "commit_draft")
+        )
+        assert math.isclose(work, active, abs_tol=0.0005)
+        assert sum(float(k["us"]) for k in shapes[row["case"]]) >= active - 0.01
 
 
 def profile():
@@ -349,3 +427,4 @@ if __name__ == "__main__":
     live()
     gate()
     profile()
+    phase()
