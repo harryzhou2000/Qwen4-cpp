@@ -212,6 +212,7 @@ def stream(
     capture=None,
     on_first=None,
     output_hash=None,
+    qwen4_mode=None,
 ):
     effort = "high" if thinking else "off"
     body = {
@@ -232,6 +233,10 @@ def stream(
     }
     if fresh:
         body["cache_prompt"] = False
+    if qwen4_mode is not None:
+        if qwen4_mode not in ("dflash2", "hybrid"):
+            raise ValueError(qwen4_mode)
+        body["qwen4_mode"] = qwen4_mode
     req = Request(
         base + "/chat/completions",
         json.dumps(body).encode(),

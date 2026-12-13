@@ -14,7 +14,7 @@ WORK = ROOT / ".runtime/prefill"
 DEST = ROOT / "docs/benchmarks/coding"
 
 
-def measurements(tags=None):
+def measurements(tags=None, *, hybrid=False):
     if tags is None:
         tags = (
             "main",
@@ -29,12 +29,22 @@ def measurements(tags=None):
             "denseA",
             "denseB",
         )
-    for folder in sorted(WORK.glob("*-*_*dflash2-7")):
-        tag, depth, case = folder.name.split("_")[0].split("-", 2)
+    for folder in sorted(WORK.glob("*-*_*hybrid-7" if hybrid else "*-*_*dflash2-7")):
+        fields = folder.name.split("_")[0].split("-", 2)
+        if len(fields) != 3:
+            continue
+        tag, depth, case = fields
         if tag not in tags:
             continue
         data = json.loads((folder / "results.json").read_bytes())
         log = (folder / "server.log").read_text(errors="replace")
+        if hybrid:
+            assert "Mode: hybrid" in log and "replay.exe" not in log
+            assert ("attention1.exe" in log) == case.endswith("-ldsm")
+            assert ("mixed.exe" in log) == ("-mix" in case)
+            assert ("dflash2_q8.q4iq" in log) == ("-mix8" in case)
+            expected = "281.5" if "-mix8" in case else "159.0"
+            assert f"Loaded DFlash2 drafter ({expected} MiB" in log
         hits = re.findall(
             r"token-cache\] reused=(\d+) total=(\d+) encode_ms=([\d.]+)", log
         )
@@ -164,7 +174,9 @@ def ncu_rows(source, expected):
             if name not in metrics:
                 continue
             if name == "Duration":
-                assert r["Metric Unit"] == "us"
+                assert r["Metric Unit"] in ("us", "ms")
+                if r["Metric Unit"] == "ms":
+                    r["Metric Value"] = str(round(float(r["Metric Value"]) * 1000, 3))
             rec = data.setdefault(
                 r["ID"],
                 {
@@ -219,6 +231,19 @@ def export_fp8():
         write("fp8-kernels.csv", list(kernels("e4m3", WORK)))
     if (WORK / "ncu-fp8.csv").exists():
         write("fp8-ncu.csv", ncu_rows("ncu-fp8.csv", 5))
+
+
+def export_attention():
+    from profile_32k_export import kernels, write
+
+    rows = list(measurements(("tileA", "tileB"), hybrid=True))
+    assert len(rows) == 8
+    write("attention-pairs.csv", rows)
+    drafts = list(measurements(("mixA", "mixB"), hybrid=True))
+    assert len(drafts) == 8
+    write("mixed-draft-pairs.csv", drafts)
+    write("attention-ncu.csv", ncu_rows("attention/ncu.csv", 3))
+    write("attention-kernels.csv", list(kernels("qldsm", WORK)))
 
 
 def report():
@@ -318,10 +343,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--export", action="store_true")
     parser.add_argument("--export-fp8", action="store_true")
+    parser.add_argument("--export-attention", action="store_true")
     opts = parser.parse_args()
+    if opts.export_attention:
+        export_attention()
     if opts.export_fp8:
         export_fp8()
     if opts.export:
         export()
-    if not opts.export_fp8 or opts.export:
+    if not (opts.export_fp8 or opts.export_attention) or opts.export:
         report()

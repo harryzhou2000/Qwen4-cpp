@@ -130,6 +130,93 @@ def timing():
     )
 
 
+def suffix(guard):
+    """Count the cost of wide rounds, including state replay on partial matches."""
+    if guard:
+        edit(
+            DRAFT,
+            "if (temperature <= 0.0f) return strong_suffix_match(0.0f);",
+            """if (temperature <= 0.0f) {
+            auto match = strong_suffix_match(0.0f);
+            if (match && match->match_len >= 12) return match;
+            return std::nullopt;
+        }""",
+        )
+        marker = "    std::optional<draft::SuffixMatch> lookup_override(float temperature) const noexcept {"
+        edit(
+            DRAFT,
+            marker,
+            """    int wide_draft_tokens(std::span<int32_t> tokens, float temperature) const noexcept override {
+        if (temperature > 0.0f) return 0;
+        const int limit = std::min({wide_max_tokens_, aimd_.window_tokens(),
+                                    static_cast<int>(tokens.size())});
+        if (limit < draft::k_suffix_aimd_min_tokens) return 0;
+        const auto m = suffix_.lookup_wide(tokens.first(static_cast<std::size_t>(limit)));
+        if (m.match_len < 12 || m.count < draft::k_suffix_aimd_min_tokens) return 0;
+        return m.count;
+    }
+
+"""
+            + marker,
+        )
+    edit(
+        SPEC,
+        "#include <cstring>",
+        "#include <chrono>\n#include <cstdio>\n#include <cstring>",
+    )
+    marker = "    const int wide_chunk_cap = prefill_chunk_cap();"
+    edit(
+        SPEC,
+        marker,
+        """    using Timer = std::chrono::steady_clock;
+    int wide_rounds = 0;
+    int wide_proposed = 0;
+    int wide_accepted = 0;
+    int wide_replays = 0;
+    double wide_ms = 0.0;
+    auto start_wide = Timer::now();
+"""
+        + marker,
+    )
+    edit(
+        SPEC,
+        "            k_draft = wide_k;",
+        """            start_wide = Timer::now();
+            k_draft = wide_k;""",
+    )
+    marker = "            accepted = wv.accepted;"
+    edit(
+        SPEC,
+        marker,
+        marker
+        + """
+            ++wide_rounds;
+            wide_proposed += wide_k;
+            wide_accepted += accepted;""",
+    )
+    marker = "                round_taps_ptr = replay_wide_accepted("
+    edit(SPEC, marker, "                ++wide_replays;\n" + marker)
+    marker = "        for (int i = 0; i <= keep_acc; ++i) {"
+    edit(
+        SPEC,
+        marker,
+        """        if (is_wide) {
+            wide_ms += std::chrono::duration<double, std::milli>(Timer::now() - start_wide).count();
+        }
+"""
+        + marker,
+    )
+    marker = "    return stats;\n}\n\n}  // namespace seppia::models::qwen4"
+    edit(
+        SPEC,
+        marker,
+        r"""    std::fprintf(stderr, "[suffix] %d %d %d %d %.3f\n", wide_rounds, wide_proposed,
+                 wide_accepted, wide_replays, wide_ms);
+"""
+        + marker,
+    )
+
+
 def tests():
     def run(*args):
         subprocess.run(args, cwd=SRC, check=True)
@@ -189,13 +276,15 @@ def build(case, test):
     try:
         if case == "clock":
             timing()
-        if case == "curve":
+        if case in ("curve", "guard"):
             curve()
+        if case in ("suffix", "guard"):
+            suffix(case == "guard")
         subprocess.run(
             [sys.executable, "scripts/perf_lint.py", "--strict"], cwd=SRC, check=True
         )
         compile_variant(case)
-        if case == "curve":
+        if case in ("curve", "guard"):
             audit_selector()
         if test:
             tests()
@@ -208,7 +297,9 @@ def build(case, test):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--test", action="store_true")
-    parser.add_argument("cases", nargs="+", choices=("stock", "clock", "curve"))
+    parser.add_argument(
+        "cases", nargs="+", choices=("stock", "clock", "curve", "suffix", "guard")
+    )
     if hashlib.sha256(ARCHIVE.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Unexpected archive. Run build_seppia_controls.py first.")
     args = parser.parse_args()

@@ -14,8 +14,11 @@ param(
     [string]$Method,
     [ValidateSet('iq3_xxs', 'ud_iq4_xs')]
     [string]$Track = 'iq3_xxs',
-    [ValidateSet('auto', 'stock', 'cached', 'tuned', 'wide')]
+    [ValidateSet('auto', 'stock', 'cached', 'tuned', 'wide', 'fp8', 'ldsm', 'mixed')]
     [string]$QwenBuild = 'auto',
+    [switch]$Q8Draft,
+    [ValidateSet('release', 'curve')]
+    [string]$SeppiaBuild = 'release',
     [switch]$Bf16Gdn,
     [ValidateSet('iq4','iq3')]
     [string]$UnslothQuant
@@ -26,17 +29,28 @@ $root = Split-Path $PSScriptRoot -Parent
 $runtime = Join-Path $root '.runtime'
 $models = Join-Path $root 'models'
 $model = Join-Path $models 'UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf'
-if ($Bf16Gdn -and $QwenBuild -ne 'wide') {
-    throw 'The experimental BF16 GDN input projection requires -QwenBuild wide.'
+if ($Q8Draft -and $QwenBuild -ne 'mixed') {
+    throw 'The experimental Q8 draft profile requires -QwenBuild mixed.'
 }
-if ($QwenBuild -in 'tuned', 'wide') {
+if ($Bf16Gdn -and $QwenBuild -notin 'wide', 'fp8', 'mixed') {
+    throw 'The experimental BF16 GDN input projection requires -QwenBuild wide or fp8.'
+}
+if ($QwenBuild -in 'tuned', 'wide', 'fp8', 'ldsm', 'mixed') {
     if ($Engine -ne 'qwen4_fast' -or ($Gpu -and $Gpu -ne '0') -or
-        ($Method -and $Method -ne 'dflash2') -or $UnslothQuant -eq 'iq3' -or
+        ($Method -and $Method -notin 'dflash2', 'hybrid') -or $UnslothQuant -eq 'iq3' -or
         ($PSBoundParameters.ContainsKey('Track') -and $Track -ne 'ud_iq4_xs')) {
-        throw 'The tuned and wide profiles require qwen4_fast IQ4 with DFlash2 on GPU 0.'
+        throw 'Experimental qwen4_fast profiles require IQ4 with DFlash2 or hybrid on GPU 0.'
     }
     $Gpu = '0'
     $Track = 'ud_iq4_xs'
+    if (!$Method) { $Method = 'dflash2' }
+}
+if ($SeppiaBuild -eq 'curve') {
+    if ($Engine -ne 'seppia' -or ($Gpu -and $Gpu -ne '0') -or
+        ($Method -and $Method -ne 'dflash2') -or $UnslothQuant -eq 'iq3' -or
+        ($PSBoundParameters.ContainsKey('Track') -and $Track -ne 'ud_iq4_xs')) {
+        throw 'The Seppia curve profile requires IQ4 with DFlash2 on GPU 0.'
+    }
     $Method = 'dflash2'
 }
 if ($UnslothQuant -eq 'iq3') {
@@ -77,6 +91,11 @@ try {
             $options = @('serve', $model, '--embed-host', '--quant', 'dense=bf16,kv=fp8,draft=int8', '--ctx', $Context,
                 '--drafter', $Method, '--vram-budget', 'auto', '--host', '127.0.0.1', '--port', $Port)
             if ($Method -eq 'dflash2') { $options += '--drafter-path', (Join-Path $models 'dflash2') }
+            if ($SeppiaBuild -eq 'curve') {
+                $program = Join-Path $runtime 'seppia-ab/curve.exe'
+                if (!(Test-Path $program)) { throw 'Build the curve worker with scripts/build_seppia_decode.py first.' }
+                $options += '--draft-tokens', '7'
+            }
             if ($Method -eq 'mtp' -and $PSBoundParameters.ContainsKey('Method')) {
                 $options += '--draft-tokens', '2'
             }
@@ -94,15 +113,27 @@ try {
             $options = @('-X', 'utf8', $server, '--models-dir', $models,
                 '--track', $Track, '--max-seq', $Context, '--kv', 'int8', '--mode', $mode,
                 '--reasoning-effort', 'off', '--host', '127.0.0.1', '--port', $Port)
-            if ($QwenBuild -in 'tuned', 'wide') {
+            if ($QwenBuild -in 'tuned', 'wide', 'fp8', 'ldsm', 'mixed') {
                 $binary = Join-Path $runtime "qwen4_cache/qwen4_fast_iq_${QwenBuild}.exe"
-                $expertMode = if ($QwenBuild -eq 'wide') { '5' } else { '0' }
-                $projectionMode = if ($Bf16Gdn) { '3' } else { '0' }
-                if (!(Test-Path $binary)) { throw "Build $QwenBuild with scripts/build_prefill.py first. Use --wide for the wide worker." }
+                if ($QwenBuild -eq 'ldsm') {
+                    $binary = Join-Path $runtime 'prefill/attention/attention1.exe'
+                    if (!(Test-Path $binary)) { throw 'Run scripts/build_attention.py --mode 1 first.' }
+                }
+                if ($QwenBuild -eq 'mixed') {
+                    $binary = Join-Path $runtime 'prefill/attention/mixed.exe'
+                    if (!(Test-Path $binary)) { throw 'Run scripts/build_attention.py --mode 1 --fp8 first.' }
+                }
+                $expertMode = if ($QwenBuild -eq 'tuned') { '0' } else { '5' }
+                $projectionMode = if ($Bf16Gdn -or $QwenBuild -eq 'mixed') { '3' } else { '0' }
+                if (!(Test-Path $binary)) { throw "Build $QwenBuild with scripts/build_prefill.py first." }
                 $options[2] = Join-Path $PSScriptRoot 'serve_tuned.py'
                 $native = Join-Path $models 'ud_iq4_xs/qwen4_ud_iq4xs.q4iq'
                 $ple = Join-Path $models 'iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf'
                 $draft = Join-Path $models 'iq3_xxs/dflash2_q4.q4iq'
+                if ($Q8Draft) {
+                    $draft = Join-Path $runtime 'prefill/attention/dflash2_q8.q4iq'
+                    if (!(Test-Path $draft)) { throw 'Run scripts/pack_draft_q8.py first.' }
+                }
                 $command = @($binary, '--model', $native, '--ple-gguf', $ple, '--dflash', $draft,
                     '--max-seq', "$Context", '--kv', 'int8', '--serve-stdin', '--allow-sampling',
                     '--pf-rows', '2048', '--pf-queries', '256', '--pf-moe', $expertMode,

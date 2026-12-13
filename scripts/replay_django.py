@@ -1,0 +1,173 @@
+"""Compare actual GPU work on identical continuations. Never use replay for grading."""
+
+import argparse
+import csv
+import hashlib
+import json
+import struct
+from types import SimpleNamespace
+
+from build_replay import WORK
+from coding_bench import inputs, run, stream
+from prefill_bench import CTX, setup
+from profile_32k_export import DEST, write
+from seppia_decode import setup as seppia_setup
+
+WIDE = "256-5-0-2048-1"
+SOURCES = ("wide", "seppia")
+CASES = ("seppia", "wide", "linear", "hybrid", "adaptive", "linear8", "suffix", "guard")
+ACTION = WORK / "request.txt"
+DONE = WORK / "emitted.txt"
+
+
+def original(source):
+    case = WIDE if source == "wide" else "stock-int8"
+    with (DEST / "django-repetition.csv").open() as f:
+        return next(r["text_sha256"] for r in csv.DictReader(f) if r["case"] == case)
+
+
+def idle():
+    ACTION.write_text("idle\n", encoding="ascii")
+
+
+def benchmark(case, tag, sources, data):
+    sep = case in ("seppia", "suffix", "guard")
+    profile = ("seppia" if sep else "qwen4_fast") + "-dflash2-7"
+    config = SimpleNamespace(root=WORK, tag=tag + "-" + case, ctx=CTX, stage="main")
+    folder = WORK / (config.tag + "_" + profile)
+    if (folder / "rows.json").exists():
+        return
+
+    def configure(cmd, out):
+        if sep:
+            seppia_setup(("stock" if case == "seppia" else case) + "-int8")(cmd, out)
+            cmd[0] = str(
+                WORK / ("guard-replay.exe" if case == "guard" else "s-replay.exe")
+            )
+        else:
+            setup(WIDE)(cmd, out)
+            idx = cmd.index("--engine-cmd") + 1
+            cmd[idx] = cmd[idx].replace(
+                ".runtime/qwen4_cache/qwen4_fast_iq_wide.exe",
+                ".runtime/prefill/replay/q-replay.exe",
+            )
+            assert "q-replay.exe" in cmd[idx]
+            if case == "linear":
+                cmd[idx] += " --no-tree"
+            if case == "linear8":
+                cmd[idx] += " --no-tree --df-conf 0"
+            if case == "adaptive":
+                cmd[idx] += " --tree-stop-p 0.22"
+            if case == "hybrid":
+                cmd[cmd.index("--mode") + 1] = "hybrid"
+        (out / "settings.json").write_text(json.dumps(cmd), encoding="utf8")
+
+    def request(base, model, out):
+        rows = []
+        prefix = [{"role": "user", "content": data["32"]}]
+        prompt = [
+            *prefix,
+            {"role": "assistant", "content": "OK"},
+            {"role": "user", "content": data["swe"]},
+        ]
+        for trial, source in enumerate(sources):
+            idle()
+            prime = stream(base, model, prefix, 1, True)
+            assert prime["prompt"] == 32790
+            dest = WORK / (source + ".ids")
+            recording = tag == "capture"
+            tape = "" if recording else dest.read_text(encoding="ascii")
+            mode = "record" if recording else "replay"
+            ACTION.write_text(f"{mode} 4096\n{tape}", encoding="ascii")
+            DONE.write_text("", encoding="ascii")
+            h = hashlib.sha256()
+            r = stream(base, model, prompt, 4096, True, output_hash=h)
+            idle()
+            assert (r["prompt"], r["cached"], r["tokens"], r["finish"]) == (
+                40995,
+                32790 if sep else 32768,
+                4096,
+                "length",
+            )
+            header, ids = DONE.read_text(encoding="ascii").splitlines()
+            rounds, verified, lookups, trees = map(int, header.split())
+            tokens = list(map(int, ids.split()))
+            assert len(tokens) == 4096 and all(0 <= t < 248320 for t in tokens)
+            assert h.hexdigest() == original(source), (source, case, h.hexdigest())
+            if recording:
+                assert case == source
+                dest.write_text(ids, encoding="ascii")
+            else:
+                assert ids == tape
+            row = {
+                "tag": tag,
+                "engine": case,
+                "source": source,
+                "trial": trial,
+                "prompt": r["prompt"],
+                "cached": r["cached"],
+                "tokens": 4096,
+                "rounds": rounds,
+                "verified_rows": verified,
+                "lookup_rounds": lookups,
+                "branched_rounds": trees,
+                "advance": round(4095 / rounds, 5),
+                "ttft_ms": round(1000 * r["ttft"], 3),
+                "tps": round(r["tps"], 3),
+                "ms_per_round": round(1000 * (r["elapsed"] - r["ttft"]) / rounds, 5),
+                "text_sha256": h.hexdigest(),
+                "ids_sha256": hashlib.sha256(
+                    struct.pack("<4096i", *tokens)
+                ).hexdigest(),
+            }
+            rows.append(row)
+            print(
+                tag,
+                case,
+                source,
+                trial,
+                rounds,
+                trees,
+                lookups,
+                row["tps"],
+                row["ms_per_round"],
+                flush=True,
+            )
+        log = (out / "server.log").read_text(errors="replace")
+        if sep:
+            assert ("DFlash2 + Suffix drafter" in log) == (case in ("suffix", "guard"))
+            for s in (
+                "dense=bf16 expert=iq4_xs/q4_k | kv fp8",
+                "ring=2048, format=int8,",
+                "spec_graph=ON",
+            ):
+                assert s in log
+        else:
+            assert "10240/10240" in log and "INT8 KV" in log
+            assert ("Lattice-DDTree ON" in log) == (case not in ("linear", "linear8"))
+        (out / "rows.json").write_text(json.dumps(rows), encoding="utf8")
+
+    idle()
+    try:
+        run(config, profile, data, callback=request, configure=configure)
+    finally:
+        idle()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export-only", action="store_true")
+    opts = parser.parse_args()
+    if not opts.export_only:
+        data = inputs()
+        for source in SOURCES:
+            benchmark(source, "capture", [source], data)
+        for case in CASES:
+            benchmark(case, "cross", [*SOURCES, *reversed(SOURCES)], data)
+    rows = [
+        r
+        for p in sorted(WORK.glob("*_*-dflash2-7/rows.json"))
+        for r in json.loads(p.read_bytes())
+    ]
+    assert len(rows) == 2 + 4 * len(CASES)
+    write("crossed-replay.csv", rows)

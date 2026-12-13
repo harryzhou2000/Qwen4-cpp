@@ -1,0 +1,3 @@
+case,prompt,cached,tokens,ttft_ms,tps,chars,text_sha256,distinct_32_pct,max_32_count,distinct_128_pct,max_128_count,distinct_512_pct,max_512_count
+guard-int8,40995,32790,4096,770.02,649.97,15864,2de0eb5a7bc2eae867769fce31f7df92680cc26d74f13f6567a93680b4cac3d6,32.34,10,35.01,5,36.35,5
+suffix-int8,40995,32790,4096,759.66,282.78,16209,27dda5954e96647bfcf6f6daf5f0636dde888027deb3c23f746edf2c1f1104f2,83.05,5,91.8,3,98.85,2

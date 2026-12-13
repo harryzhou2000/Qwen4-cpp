@@ -1,5 +1,7 @@
 # FP8 prefill and draft scheduling on the RTX 4080
 
+**Follow-up experiments** compare [the same continuation across engines](crossed-replay.md) and [matrix loads in sparse attention with Q4 and Q8 drafts](attention.md).
+
 ![Paired Django timings and full HumanEval results](experiments.svg)
 
 **Keep Seppia BF16 dense as the reference.** It still leads on first-token latency and HumanEval. The [measured-cost selector](verification-cost.md) with an INT8 draft reached 155/164 with 761–763 ms TTFT and 335 tok/s at 32K. The original Seppia BF16 draft also scored 155. The [wide qwen4_fast worker](prefill.md) finished the long request first at 399 tok/s, but scored 152. No configuration in this comparison reaches all three targets together.

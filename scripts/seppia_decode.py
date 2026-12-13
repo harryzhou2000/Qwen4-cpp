@@ -21,7 +21,8 @@ from prefill_bench import setup as qwen_setup
 from profile_32k_export import write
 
 PROFILE = "seppia-dflash2-7"
-BUILDS = ("release", "stock", "clock", "curve")
+SUFFIX = ("suffix", "guard")
+BUILDS = ("release", "stock", "clock", "curve", *SUFFIX)
 
 
 def setup(case):
@@ -34,6 +35,10 @@ def setup(case):
         cmd[cmd.index("--quant") + 1] = f"dense=bf16,kv=fp8,draft={draft}"
         assert cmd[cmd.index("--draft-tokens") + 1] == "7"
         assert cmd[cmd.index("--drafter") + 1] == "dflash2"
+        if build in SUFFIX:
+            cmd[cmd.index("--drafter") + 1] = "hybrid"
+            start = cmd.index("--draft-tokens")
+            del cmd[start : start + 2]
         (out / "settings.json").write_text(json.dumps(cmd), encoding="utf8")
 
     return configure
@@ -46,7 +51,11 @@ def check(folder, case):
     assert cmd[0].endswith(("seppia" if build == "release" else build) + ".exe")
     assert f"ring=2048, format={fmt}," in log
     assert "dense=bf16 expert=iq4_xs/q4_k | kv fp8" in log
-    assert cmd[cmd.index("--draft-tokens") + 1] == "7"
+    if build in SUFFIX:
+        assert "--draft-tokens" not in cmd and "DFlash2 + Suffix drafter" in log
+        assert cmd[cmd.index("--drafter") + 1] == "hybrid"
+    else:
+        assert cmd[cmd.index("--draft-tokens") + 1] == "7"
     assert "spec_graph=ON" in log
     return log
 
@@ -142,9 +151,11 @@ def django(case, data, tag):
         run(config, PROFILE, data, callback=request, configure=setup(case))
 
 
-def speed_rows():
+def speed_rows(suffix=False):
     for f in sorted(WORK.glob("decoder-*_" + PROFILE + "/results.json")):
         _, tag, case = f.parent.name.split("_")[0].split("-", 2)
+        if (case.split("-")[0] in SUFFIX) != suffix:
+            continue
         log = check(f.parent, case)
         r = json.loads(f.read_bytes())
         assert (r["cached"], r["prompt"], r["tokens"]) == (32790, 40995, 4096)
@@ -152,6 +163,16 @@ def speed_rows():
             r"reused=32790 prefilled=8205 generated=4096 accept=([\d.]+)/rnd prefill=([\d.]+)s",
             log,
         )[-1]
+        info = {}
+        if suffix:
+            counts = re.findall(r"\[suffix\] (\d+) (\d+) (\d+) (\d+) ([\d.]+)", log)[-1]
+            info = dict(
+                zip(
+                    ("wide_rounds", "proposed", "accepted", "replays", "wide_host_ms"),
+                    counts,
+                    strict=True,
+                )
+            )
         yield {
             "tag": tag,
             "case": case,
@@ -164,6 +185,7 @@ def speed_rows():
             "tps": round(r["tps"], 2),
             "advance": round(float(accept) + 1, 2),
             "total_s": round(r["elapsed"], 4),
+            **info,
             "text_sha256": r["text_sha256"],
         }
 
@@ -194,6 +216,8 @@ def matrix(case, export):
         assert row["accept_per_round"] is not None and row["prefill_s"] is not None
         assert re.fullmatch("[a-f0-9]{64}", row["text_sha256"])
         row["variant"] = case
+        if case.split("-")[0] in SUFFIX:
+            row.update(method="hybrid", cap=127)
     return rows
 
 
@@ -280,9 +304,13 @@ if __name__ == "__main__":
     modes.add_argument("--inspect-cached", action="store_true")
     p.add_argument("--export-only", action="store_true")
     opts = p.parse_args()
+    suffix = [case.split("-")[0] in SUFFIX for case in opts.cases]
+    if any(suffix) and (not all(suffix) or opts.inspect_zero):
+        p.error("Collect suffix builds separately on the cached workload")
+    stem = "seppia-suffix" if all(suffix) else "seppia-decode"
     if opts.inspect_cached:
         write(
-            "django-repetition.csv",
+            "suffix-repetition.csv" if all(suffix) else "django-repetition.csv",
             [inspect_output(c, opts.export_only, True) for c in opts.cases],
         )
     elif opts.inspect_zero:
@@ -292,7 +320,7 @@ if __name__ == "__main__":
         )
     elif opts.matrix:
         write(
-            "seppia-curve-matrix.csv",
+            "seppia-suffix-matrix.csv" if all(suffix) else "seppia-curve-matrix.csv",
             [row for case in opts.cases for row in matrix(case, opts.export_only)],
         )
     elif opts.accuracy:
@@ -300,7 +328,7 @@ if __name__ == "__main__":
         if not opts.export_only:
             controls(problems)
         write(
-            "seppia-decode-he.csv",
+            stem + "-he.csv",
             [
                 r
                 for case in opts.cases
@@ -312,4 +340,4 @@ if __name__ == "__main__":
             data = inputs()
             for case in opts.cases:
                 django(case, data, opts.tag)
-        write("seppia-decode.csv", list(speed_rows()))
+        write(stem + ".csv", list(speed_rows(all(suffix))))

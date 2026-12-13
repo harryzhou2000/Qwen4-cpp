@@ -12,13 +12,27 @@ from coding_bench import ROOT, inputs, run, stream
 
 WORK = ROOT / ".runtime/prefill"
 CTX = 536576
+COMBINED = ("256-5-0-2048-1-3-mix4-fp8", "256-5-0-2048-1-3-mix8-fp8")
+LAUNCHERS = {
+    "256-5-0-2048-1": "wide",
+    "256-5-0-2048-1-3": "wide",
+    "256-5-0-2048-1-fp8": "fp8",
+    "256-5-0-2048-1-3-fp8": "fp8",
+    "256-5-0-2048-1-ldsm": "ldsm",
+    **dict.fromkeys(COMBINED, "mixed"),
+}
 
 
 def controls(case):
     if case == "reference":
         return -1, 0, None, 2048, 0, 0
     base = (
-        case.removesuffix("-recurrent").removesuffix("-resident").removesuffix("-fp8")
+        case.removesuffix("-recurrent")
+        .removesuffix("-resident")
+        .removesuffix("-fp8")
+        .removesuffix("-mix4")
+        .removesuffix("-mix8")
+        .removesuffix("-ldsm")
     )
     batch, moe, *options = map(int, base.split("-"))
     defaults = [None, 2048, 0, 0]
@@ -35,9 +49,10 @@ def setup(case, *, launcher=False):
             raise FileExistsError(f"Use a fresh --tag for {out}")
         ctx = cmd[cmd.index("--max-seq") + 1]
         if launcher:
-            if case not in ("256-5-0-2048-1", "256-5-0-2048-1-3"):
-                raise ValueError("Launcher test requires the wide profile")
+            if case not in LAUNCHERS:
+                raise ValueError(f"No PowerShell profile for {case}")
             port = cmd[cmd.index("--port") + 1]
+            mode = cmd[cmd.index("--mode") + 1]
             cmd[:] = [
                 "powershell.exe",
                 "-NoProfile",
@@ -45,7 +60,9 @@ def setup(case, *, launcher=False):
                 "scripts/serve.ps1",
                 "qwen4_fast",
                 "-QwenBuild",
-                "wide",
+                LAUNCHERS[case],
+                "-Method",
+                mode,
                 "-Context",
                 ctx,
                 "-Port",
@@ -53,6 +70,8 @@ def setup(case, *, launcher=False):
             ]
             if bf16 == 3:
                 cmd.append("-Bf16Gdn")
+            if case == COMBINED[1]:
+                cmd.append("-Q8Draft")
             return
         if decode is not None:
             cmd[cmd.index(".runtime/qwen4_cache/tools/serve.py")] = (
@@ -77,13 +96,23 @@ def setup(case, *, launcher=False):
                 raise ValueError("Resident controls use the wide FP16 profile")
             exe = "qwen4_fast_iq_resident.exe"
         if case.endswith("-fp8"):
-            if case not in ("256-5-0-2048-1-fp8", "256-5-0-2048-1-3-fp8"):
+            if case not in ("256-5-0-2048-1-fp8", "256-5-0-2048-1-3-fp8", *COMBINED):
                 raise ValueError("Unknown experimental E4M3 profile")
             exe = "qwen4_fast_iq_fp8.exe"
+        binary = f".runtime/qwen4_cache/{exe}"
+        draft = "models/iq3_xxs/dflash2_q4.q4iq"
+        if case in COMBINED:
+            binary = ".runtime/prefill/attention/mixed.exe"
+            if case == COMBINED[1]:
+                draft = ".runtime/prefill/attention/dflash2_q8.q4iq"
+        if case.endswith("-ldsm"):
+            if case != "256-5-0-2048-1-ldsm":
+                raise ValueError("LDSM uses wide IQ4 prefill")
+            binary = ".runtime/prefill/attention/attention1.exe"
         worker = (
-            f".runtime/qwen4_cache/{exe} --model models/ud_iq4_xs/qwen4_ud_iq4xs.q4iq "
+            f"{binary} --model models/ud_iq4_xs/qwen4_ud_iq4xs.q4iq "
             "--ple-gguf models/iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf "
-            f"--dflash models/iq3_xxs/dflash2_q4.q4iq --max-seq {ctx} "
+            f"--dflash {draft} --max-seq {ctx} "
             f"--kv int8 --serve-stdin --allow-sampling {flags}"
         )
         cmd.extend(["--engine-cmd", worker])
@@ -92,7 +121,7 @@ def setup(case, *, launcher=False):
 
 
 def benchmark(data, args, case):
-    seppia = case == "seppia"
+    seppia = case in ("seppia", "seppia-curve")
     if not seppia:
         batch, moe, decode, rows, packed, bf16 = controls(case)
     tag = f"{args.tag}-{args.depth}-{case}"
@@ -165,6 +194,9 @@ def benchmark(data, args, case):
         assert ("qwen4_fast_iq_recurrent.exe" in log) == case.endswith("-recurrent")
         assert ("Resident FP16 projections:" in log) == case.endswith("-resident")
         assert ("Resident E4M3 projections:" in log) == case.endswith("-fp8")
+        assert ("attention1.exe" in log) == case.endswith("-ldsm")
+        assert ("mixed.exe" in log) == (case in COMBINED)
+        assert ("dflash2_q8.q4iq" in log) == (case == COMBINED[1])
         if batch >= 0:
             assert f"Prefill settings: rows={rows} queries={batch} moe={moe}" in log
         if decode is not None:
@@ -181,13 +213,40 @@ def benchmark(data, args, case):
         (out / "results.json").write_text(json.dumps(trials), encoding="utf8")
 
     if seppia:
-        if args.launcher:
-            raise ValueError("Launcher test requires the wide profile")
-        run(config, "seppia-dflash2-7", data, callback=replay)
+        if case == "seppia-curve" and not args.launcher:
+            raise ValueError("Use --launcher to test the Seppia curve profile")
+
+        def launch(cmd, out):
+            if (out / "results.json").exists():
+                raise FileExistsError(out)
+            port = cmd[cmd.index("--port") + 1]
+            cmd[:] = [
+                "powershell.exe",
+                "-NoProfile",
+                "-File",
+                "scripts/serve.ps1",
+                "seppia",
+                "-SeppiaBuild",
+                "curve" if case == "seppia-curve" else "release",
+                "-Method",
+                "dflash2",
+                "-Context",
+                str(CTX),
+                "-Port",
+                port,
+            ]
+
+        run(
+            config,
+            "seppia-dflash2-7",
+            data,
+            callback=replay,
+            configure=launch if args.launcher else None,
+        )
     else:
         run(
             config,
-            "qwen4_fast-dflash2-7",
+            "qwen4_fast-hybrid-7" if args.hybrid else "qwen4_fast-dflash2-7",
             data,
             callback=replay,
             configure=setup(case, launcher=args.launcher),
@@ -206,8 +265,11 @@ if __name__ == "__main__":
     parser.add_argument("--tokens", type=int, default=4096)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--trace", action="store_true")
+    parser.add_argument("--hybrid", action="store_true")
     parser.add_argument(
-        "--launcher", action="store_true", help="Exercise the PowerShell wide launcher"
+        "--launcher",
+        action="store_true",
+        help="Exercise the PowerShell serving profile",
     )
     opts = parser.parse_args()
     WORK.mkdir(exist_ok=True)

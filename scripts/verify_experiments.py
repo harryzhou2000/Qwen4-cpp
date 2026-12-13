@@ -17,7 +17,7 @@ def read(name):
         return list(csv.DictReader(f))
 
 
-def check_accuracy():
+def check_accuracy(extra=False):
     prompts = {r["task"]: r["prompt_sha256"] for r in read("coding/tuned-humaneval")}
     refs = {
         ("qwen", r["task"]): r
@@ -33,7 +33,18 @@ def check_accuracy():
             refs[key] = r
     assert len(refs) == 3 * 164
     grades = {}
-    for name, cases in (("seppia-decode-he", SEP), ("fp8-humaneval", FP8)):
+    runs = [("seppia-decode-he", SEP), ("fp8-humaneval", FP8)]
+    if extra:
+        runs.extend(
+            [
+                ("seppia-suffix-he", {"suffix-int8", "guard-int8"}),
+                ("hybrid-humaneval", {WIDE, WIDE + "-3-fp8"}),
+                ("attention-humaneval", {WIDE + "-ldsm"}),
+                ("mixed-draft-he", {WIDE + "-3-mix4-fp8", WIDE + "-3-mix8-fp8"}),
+            ]
+        )
+    for name, cases in runs:
+        is_sep = name.startswith("seppia-")
         groups = defaultdict(list)
         for r in read("coding/" + name):
             case, i = r["case"], r["task"]
@@ -58,27 +69,25 @@ def check_accuracy():
             for ref in ("int8", "bf16", "qwen"):
                 base = refs[ref, i]
                 assert r["prompt"] == base["prompt"]
-                if ref == "qwen" and case in SEP:
+                if ref == "qwen" and is_sep:
                     continue
                 key = (
                     (ref + "_result")
-                    if case in SEP
+                    if is_sep
                     else ("qwen" if ref == "qwen" else "seppia_" + ref)
                 )
                 assert r[key] == base["result"]
                 same = base["sha256"] == r["sha256"]
                 if same:
                     assert r["result"] == base["result"]
-                if case in SEP or ref == "qwen":
-                    assert int(
-                        r["same_" + ref if case in SEP else "same_answer"]
-                    ) == int(same)
+                if is_sep or ref == "qwen":
+                    assert int(r["same_" + ref if is_sep else "same_answer"]) == int(
+                        same
+                    )
         assert set(groups) == cases
         for case, group in sorted(groups.items()):
             assert sorted(int(r["task"]) for r in group) == list(range(164))
-            ref = (
-                "qwen" if case in FP8 else "bf16" if case.endswith("-bf16") else "int8"
-            )
+            ref = "qwen" if not is_sep else "bf16" if case.endswith("-bf16") else "int8"
             gains, losses = [], []
             for r in group:
                 before = refs[ref, r["task"]]["result"] == "pass"
@@ -265,4 +274,4 @@ def check_profile():
 if __name__ == "__main__":
     check_profile()
     check_sweeps(check_django())
-    check_accuracy()
+    check_accuracy(extra=True)

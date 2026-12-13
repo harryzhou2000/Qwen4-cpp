@@ -9,7 +9,7 @@ from statistics import median
 from he_collect import ROOT, WORK, collect, sha, tasks, user
 from he_grade import CACHE, extract, save
 from he_grade import controls as grade_controls
-from prefill_bench import controls, setup
+from prefill_bench import COMBINED, controls, setup
 from profile_32k_export import write
 
 PROFILE = "qwen4_fast-dflash2-7"
@@ -72,16 +72,35 @@ def export_reference_timings(problems):
     write("tuned-he-reference.csv", rows)
 
 
-def evaluate(case, problems, run):
+def evaluate(case, problems, run, *, hybrid=False):
     q, m, d, rows, kv, bf16 = controls(case)
-    tag = f"tuned-{case}"
-    if run:
-        collect(PROFILE, problems, tag, setup(case))
+    tag = f"hybrid-{case}" if hybrid else f"tuned-{case}"
     folder = WORK / (tag + "_" + PROFILE)
+
+    def configure(cmd, out):
+        setup(case)(cmd, out)
+        if hybrid:
+            cmd[cmd.index("--mode") + 1] = "hybrid"
+            (out / "settings.json").write_text(json.dumps(cmd), encoding="utf8")
+
+    if run:
+        collect(PROFILE, problems, tag, configure)
+    if hybrid:
+        cmd = json.loads((folder / "settings.json").read_bytes())
+        assert (
+            cmd[cmd.index("--mode") + 1] == "hybrid"
+            and "replay" not in cmd[cmd.index("--engine-cmd") + 1]
+        )
     log = (folder / "server.log").read_text(errors="replace")
     assert ("qwen4_fast_iq_recurrent.exe" in log) == case.endswith("-recurrent")
     assert ("Resident FP16 projections:" in log) == case.endswith("-resident")
     assert ("Resident E4M3 projections:" in log) == case.endswith("-fp8")
+    assert ("attention1.exe" in log) == case.endswith("-ldsm")
+    assert ("mixed.exe" in log) == (case in COMBINED)
+    assert ("dflash2_q8.q4iq" in log) == (case == COMBINED[1])
+    if case in COMBINED:
+        expected = "281.5" if case == COMBINED[1] else "159.0"
+        assert f"Loaded DFlash2 drafter ({expected} MiB" in log
     for sig in (
         "10240/10240",
         "Lattice-DDTree ON",
@@ -162,7 +181,16 @@ if __name__ == "__main__":
     parser.add_argument("cases", nargs="+")
     parser.add_argument("--export-only", action="store_true")
     parser.add_argument("--reference-timings", action="store_true")
+    parser.add_argument("--hybrid", action="store_true")
     args = parser.parse_args()
+    ldsm = any(case.endswith("-ldsm") for case in args.cases)
+    combined = any(case in COMBINED for case in args.cases)
+    if combined and (not args.hybrid or tuple(args.cases) != COMBINED):
+        parser.error(
+            "Run both mixed attention drafts together in Q4, Q8 order with --hybrid"
+        )
+    if ldsm and (len(args.cases) != 1 or not args.hybrid):
+        parser.error("Export the attention worker separately with --hybrid")
     problems = tasks()
     if args.reference_timings:
         export_reference_timings(problems)
@@ -171,8 +199,15 @@ if __name__ == "__main__":
         grade_controls(problems)
     evidence = []
     for case in args.cases:
-        evidence.extend(evaluate(case, problems, not args.export_only))
+        evidence.extend(
+            evaluate(case, problems, not args.export_only, hybrid=args.hybrid)
+        )
     fp8 = [case.endswith("-fp8") for case in args.cases]
-    if any(fp8) and not all(fp8):
+    if not args.hybrid and any(fp8) and not all(fp8):
         raise ValueError("Export E4M3 separately to preserve the original comparison")
-    write("fp8-humaneval.csv" if all(fp8) else "tuned-humaneval.csv", evidence)
+    name = "fp8-humaneval.csv" if all(fp8) else "tuned-humaneval.csv"
+    if args.hybrid:
+        name = "attention-humaneval.csv" if ldsm else "hybrid-humaneval.csv"
+    if combined:
+        name = "mixed-draft-he.csv"
+    write(name, evidence)
