@@ -1,0 +1,90 @@
+{
+  "source": "fork-controltape1",
+  "trace_sha256": "5fe34de999e5b62f309ffaa3d79acba0dfd50f3ad4a89107e0b19ce1a6040d76",
+  "results": [
+    {
+      "mode": "fixed",
+      "cap": 1,
+      "inputs": 995,
+      "groups": 995,
+      "emitted": 3388,
+      "partial_reads": 0,
+      "us_per_step": 13.5,
+      "first_p95": 25.4,
+      "gaps": 0,
+      "gap_p95": 0.0,
+      "cancels": 0,
+      "cancel_p95": 0.0
+    },
+    {
+      "mode": "fixed",
+      "cap": 2,
+      "inputs": 995,
+      "groups": 503,
+      "emitted": 3388,
+      "partial_reads": 503,
+      "us_per_step": 9.6,
+      "first_p95": 13.3,
+      "gaps": 492,
+      "gap_p95": 4.8,
+      "cancels": 40,
+      "cancel_p95": 5.6
+    },
+    {
+      "mode": "fixed",
+      "cap": 4,
+      "inputs": 995,
+      "groups": 257,
+      "emitted": 3388,
+      "partial_reads": 751,
+      "us_per_step": 7.075,
+      "first_p95": 12.9,
+      "gaps": 737,
+      "gap_p95": 4.8,
+      "cancels": 40,
+      "cancel_p95": 9.2
+    },
+    {
+      "mode": "while",
+      "cap": 1,
+      "inputs": 995,
+      "groups": 995,
+      "emitted": 3388,
+      "partial_reads": 0,
+      "us_per_step": 32.4,
+      "first_p95": 36.6,
+      "gaps": 0,
+      "gap_p95": 0.0,
+      "cancels": 0,
+      "cancel_p95": 0.0
+    },
+    {
+      "mode": "while",
+      "cap": 2,
+      "inputs": 995,
+      "groups": 503,
+      "emitted": 3388,
+      "partial_reads": 502,
+      "us_per_step": 20.75,
+      "first_p95": 39.0,
+      "gaps": 491,
+      "gap_p95": 7.2,
+      "cancels": 40,
+      "cancel_p95": 10.0
+    },
+    {
+      "mode": "while",
+      "cap": 4,
+      "inputs": 995,
+      "groups": 257,
+      "emitted": 3388,
+      "partial_reads": 751,
+      "us_per_step": 12.275,
+      "first_p95": 51.2,
+      "gaps": 737,
+      "gap_p95": 7.3,
+      "cancels": 40,
+      "cancel_p95": 9.9
+    }
+  ]
+}

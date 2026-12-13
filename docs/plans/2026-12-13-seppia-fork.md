@@ -1,6 +1,6 @@
 # Fork Seppia for Qwen4 inference on GeForce
 
-Decision recorded on 13 December 2026. The [isolated fork branch](https://github.com/harryzhou2000/seppia/tree/codex/qwen4-geforce) now has migrated paths. Follow the [measurements and reproduction instructions](../benchmarks/coding/fork.md) for implementation status. The original archive builders remain available.
+Decision recorded on 13 December 2026. The [isolated fork branch](https://github.com/harryzhou2000/seppia/tree/codex/qwen4-geforce) now has opt-in TreeConv and FullTree paths. Both passed the migration gate. The [measurements and reproduction instructions](../benchmarks/coding/fork.md) cover the model runs, the bounded control graphs and the isolated heterogeneous expert tests. Serving keeps one round of host supervision and a single GPU. The original archive builders remain available.
 
 ## Decision and scope
 
@@ -41,7 +41,7 @@ Seppia already uses a [conditional switch helper](https://github.com/sfumato-ai/
 
 Keep the full 11,520,258,048-byte IQ4_NL Engram table in host memory for both 32 and 16 GiB targets, including dual-GPU tests. Only selected rows, temporary buffers and an optional bounded hot-row cache belong in VRAM. The current CPU path hashes each node along its own ancestor path, gathers file-backed rows into pinned staging and uploads them. Prefaulting the file alone does not make its address device-accessible on this machine.
 
-On 13 December 2026 the Windows CUDA driver reported mapped host memory and read-only registration support on both cards, with pageable memory access disabled. A 4080 smoke check mapped 64 KiB at file offset 65,536 of the canonical UD-IQ4_XS second GGUF shard read-only, registered it with `CU_MEMHOSTREGISTER_DEVICEMAP | CU_MEMHOSTREGISTER_READ_ONLY` and obtained a distinct device pointer with `cuMemHostGetDevicePointer`. A kernel read one 32-bit word every 256 bytes. All 256 matched CPU reads. This establishes small-range access only. Full-table registration, row hashing and performance remain untested.
+On 13 December 2026 the Windows CUDA driver reported mapped host memory and read-only registration support on both cards, with pageable memory access disabled. A 4080 smoke check mapped 64 KiB at file offset 65,536 of the canonical UD-IQ4_XS second GGUF shard read-only, registered it with `CU_MEMHOSTREGISTER_DEVICEMAP | CU_MEMHOSTREGISTER_READ_ONLY` and obtained a distinct device pointer with `cuMemHostGetDevicePointer`. A kernel read one 32-bit word every 256 bytes. All 256 matched CPU reads. The [follow-up experiment](../benchmarks/coding/fork.md#host-backed-engram) checked full-table access in isolation and partial registration with the model loaded.
 
 Compare CPU gather and upload, coalesced GPU reads from mapped host rows, and the same GPU path with a bounded cache. Test progressively larger registrations within available host headroom. Fall back safely on registration failure or an unmapped row. Compare hashing, row bytes and PLE outputs with the CPU baseline across sibling branches, accepted prefixes and session restores. Measure PCIe traffic, CPU waits, host locked memory, first-token latency and tokens/s alongside expert offload. Keep the existing bulk prefill path as a separate control.
 

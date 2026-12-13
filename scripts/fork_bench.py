@@ -199,14 +199,11 @@ def main():
     if not re.fullmatch(r"[a-z0-9-]+", args.tag) or args.repeat < 1:
         p.error("Use a unique lowercase run tag and positive repeat count")
     if args.test != "live" and (
-        args.budget
-        or args.fixed
-        or args.depth != [32]
-        or args.tokens != 4096
-        or args.trace
-        or args.ctx != 536576
+        args.depth != [32] or args.tokens != 4096 or args.trace or args.ctx != 536576
     ):
-        p.error("Capacity options apply only to live Django")
+        p.error("Depth, tracing and custom lengths apply only to live Django")
+    if args.budget is not None and args.budget <= 0:
+        p.error("Use a positive budget in MiB")
     if args.revision and not re.fullmatch("[0-9a-f]{40}", args.revision):
         p.error("Use a full source commit")
     if args.trace and (len(args.depth) != 1 or args.repeat != 1):
@@ -226,6 +223,8 @@ def main():
     }
     if args.revision:
         meta["revision"] = args.revision
+    if args.budget or args.fixed:
+        meta.update(budget=args.budget, fixed=args.fixed)
     if args.test == "live":
         meta.update(
             ctx=args.ctx,
@@ -260,6 +259,8 @@ def main():
             TAPES,
             seppia_variant=True,
             seppia_executable=args.exe,
+            seppia_budget=args.budget,
+            seppia_fixed=args.fixed,
         )
         dst, rows = folder, json.loads((folder / "rows.json").read_bytes())
         assert all(
@@ -275,6 +276,18 @@ def main():
     if config.get("SEPPIA_TREE_DECISION", "host") != "host":
         assert "[tree-decision] mode=" + config["SEPPIA_TREE_DECISION"] in log
         assert "tree_decision_host" not in log
+    if config.get("SEPPIA_TREE_PACK_PATHS", "0") == "1":
+        assert re.search(r"\[tree-packet\] rounds=[1-9]", log)
+    if config.get("SEPPIA_TREE_HEAD_ARGMAX", "0") == "1":
+        assert re.search(r"\[tree-head\] rounds=[1-9]", log)
+    if config.get("SEPPIA_TREE_MEMORY_STATS", "0") == "1":
+        assert "[tree-memory] phase=decode" in log
+    if config.get("SEPPIA_TREE_OVERLAP_STAGE", "0") == "1":
+        assert re.search(r"\[tree-stage\] submissions=[1-9]", log)
+        assert "tree_stage_idle" not in log
+    if config.get("SEPPIA_TREE_COMMIT", "host") != "host":
+        assert re.search(r"\[tree-commit\] rounds=[1-9]", log)
+        assert "tree_commit_host" not in log
     if config.get("SEPPIA_TREE_PLE", "host") != "host":
         assert "[tree-ple] registered=" in log and "tree_ple_host" not in log
         matches = re.findall(r"\[tree-ple\] rows=(\d+) checked=(\d+) hits=(\d+)", log)
@@ -285,11 +298,11 @@ def main():
         assert f"qwen4 tree={args.policy}" in log
     else:
         assert "qwen4 tree=" not in log and "[hybrid]" not in log
-    peak = max(
-        int(r.split(",")[1])
-        for r in (dst / "gpu.csv").read_text().splitlines()
-        if r.strip()
-    )
+    samples = (dst / "gpu.csv").read_text().splitlines(keepends=True)
+    # Stopping nvidia-smi can interrupt the last write mid-row.
+    if samples and not samples[-1].endswith("\n") and samples[-1].count(",") < 3:
+        samples.pop()
+    peak = max(int(r.split(",")[1]) for r in samples if r.strip())
     meta.update(peak_mib=peak, rows=rows)
     (dst / "summary.json").write_text(json.dumps(meta, indent=2), encoding="utf8")
     print(json.dumps(meta), flush=True)

@@ -1,0 +1,81 @@
+[
+  {
+    "tag": "fork-ple16shadow1",
+    "policy": "fulltree",
+    "test": "live",
+    "options": {
+      "SEPPIA_TREE_MEMORY_STATS": "1",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0",
+      "SEPPIA_TREE_PLE": "shadow",
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "exe_sha256": "1ff07ae90dde5c5f0c975b133db147f40233c11780e426779c4d0f5f1fe5c236",
+    "revision": "3c789e3d7fbfb6ad7bafff111239813ddfba2f5c",
+    "budget": 14848,
+    "fixed": true,
+    "ctx": 49152,
+    "trace": false,
+    "request_tokens": 256,
+    "depths": [
+      32
+    ],
+    "repeat": 1,
+    "expert_slots": [
+      166,
+      256,
+      40
+    ],
+    "diagnostics": [
+      "tier_host_disabled",
+      "tree_ple_host"
+    ],
+    "requested_mib": 686.6,
+    "available_mib": 357.9,
+    "reserve_mib": 2048.0,
+    "sha256": "3223624bcab84f0717af40ac457234af2b0b62a80d93c3560e4213e8d558a1dc",
+    "tokens": 256,
+    "cached": 32790
+  },
+  {
+    "tag": "fork-ple16shadow2",
+    "policy": "fulltree",
+    "test": "live",
+    "options": {
+      "SEPPIA_TREE_MEMORY_STATS": "1",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0",
+      "SEPPIA_TREE_PLE": "shadow",
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "exe_sha256": "d3aa3ef3f499b35dc73db98fa0bfbdd6e19600bdfb4fabafc42ae22891b60aea",
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "budget": 14848,
+    "fixed": true,
+    "ctx": 49152,
+    "trace": false,
+    "request_tokens": 256,
+    "depths": [
+      32
+    ],
+    "repeat": 1,
+    "expert_slots": [
+      166,
+      256,
+      40
+    ],
+    "diagnostics": [
+      "tier_host_disabled",
+      "tree_ple_host",
+      "unpinned_host"
+    ],
+    "requested_mib": 686.6,
+    "available_mib": 230.7,
+    "reserve_mib": 2048.0,
+    "sha256": "3223624bcab84f0717af40ac457234af2b0b62a80d93c3560e4213e8d558a1dc",
+    "tokens": 256,
+    "cached": 32790
+  }
+]

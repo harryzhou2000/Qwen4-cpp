@@ -11,6 +11,20 @@ struct ReplayIds {
     std::vector<int32_t> produced;
     int rounds = 0, verified = 0, lookups = 0, trees = 0;
     bool active = false;
+#ifdef SEPPIA_TREE_RECORD_INPUTS
+    std::ofstream tree_log;
+    void record_tree(int pos, const int32_t* tokens, const uint32_t* paths,
+                     const int32_t* targets, bool carry) {
+        if (!tree_log.is_open()) tree_log.open(REPLAY_ROOT "narrow.txt", std::ios::trunc);
+        tree_log << pos;
+        for (int i = 0; i < 8; ++i) tree_log << ' ' << tokens[i];
+        for (int i = 0; i < 8; ++i)
+            tree_log << ' ' << (paths[i] | ((i == 0 && carry) ? 0x80000000u : 0u));
+        for (int i = 0; i < 8; ++i) tree_log << ' ' << targets[i];
+        tree_log << '\n';
+        if (!tree_log) std::abort();
+    }
+#endif
 
     ReplayIds(int limit, int vocab) {
         std::ifstream file(REPLAY_ROOT "request.txt");

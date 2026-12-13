@@ -11,6 +11,53 @@ from pathlib import Path
 DOC = Path(__file__).resolve().parents[1] / "docs/benchmarks/coding"
 
 
+def measure_stage(path):
+    """Intersect CUDA execution intervals, excluding graph setup and token delivery."""
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        (end,) = db.execute(
+            "SELECT start FROM NVTX_EVENTS JOIN StringIds ON id=textId WHERE value='decode'"
+        ).fetchone()
+        kernels = db.execute(
+            "SELECT start,end,value,streamId FROM CUPTI_ACTIVITY_KIND_KERNEL "
+            "JOIN StringIds ON id=shortName WHERE start<? "
+            "AND (value LIKE 'wgemm_%' OR value='stage_fill_kernel') ORDER BY start",
+            (end,),
+        ).fetchall()
+    fills = [k for k in kernels if k[2] == "stage_fill_kernel"]
+    gemms = [k for k in kernels if k[2].startswith("wgemm_")]
+    assert fills and gemms
+    assert all(k[1] >= k[0] for k in kernels)
+    assert len({k[3] for k in gemms}) == 1
+    cross = [k for k in fills if k[3] != gemms[0][3]]
+    overlaps = []
+    j = 0
+    for start, stop, _, _ in cross:
+        while j < len(gemms) and gemms[j][1] <= start:
+            j += 1
+        total = 0
+        for idx in range(j, len(gemms)):
+            a, b, _, _ = gemms[idx]
+            if a >= stop:
+                break
+            total += max(0, min(b, stop) - max(a, start))
+        overlaps.append(total)
+
+    def duration(rows):
+        return round(sum(k[1] - k[0] for k in rows) / 1e6, 3)
+
+    return {
+        "tag": path.stem,
+        "fills": len(fills),
+        "gemms": len(gemms),
+        "auxiliary_fills": len(cross),
+        "overlapping_fills": sum(t > 0 for t in overlaps),
+        "fill_ms": duration(fills),
+        "gemm_ms": duration(gemms),
+        "auxiliary_fill_ms": duration(cross),
+        "overlap_ms": round(sum(overlaps) / 1e6, 3),
+    }
+
+
 def measure(path):
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         (start,) = db.execute(
@@ -94,10 +141,15 @@ def measure(path):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("trace", nargs="+", type=Path)
-    p.add_argument("--out", type=Path, default=DOC / "fork-profile.csv")
+    p.add_argument("--out", type=Path)
+    p.add_argument(
+        "--stage", action="store_true", help="Measure prefill expert staging"
+    )
     args = p.parse_args()
-    rows = [measure(x) for x in args.trace]
-    with args.out.open("w", encoding="utf8", newline="") as f:
+    fn = measure_stage if args.stage else measure
+    dest = args.out or DOC / ("fork-stage.csv" if args.stage else "fork-profile.csv")
+    rows = [fn(x) for x in args.trace]
+    with dest.open("w", encoding="utf8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)

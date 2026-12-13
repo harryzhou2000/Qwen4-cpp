@@ -53,6 +53,34 @@ def reference(policy):
         )
 
 
+def telemetry(log):
+    r = {}
+    if m := re.search(r"moe-cache (\d+)/(\d+) slots x (\d+) layers", log):
+        r["expert_slots"] = list(map(int, m.groups()))
+    if m := re.search(
+        r"\[tree-ple\] registered=(\d+) cache=(\d+) heads=(\d+) setup_ms=([\d.]+)", log
+    ):
+        r["ple"] = {
+            "registered": int(m[1]),
+            "cache": int(m[2]),
+            "heads": int(m[3]),
+            "setup_ms": float(m[4]),
+        }
+    for name, rx in [
+        ("decision_counts", r"\[tree-decision\] mode=\w+ device=(\d+) total=(\d+)"),
+        ("ple_counts", r"\[tree-ple\] rows=(\d+) checked=(\d+) hits=(\d+)"),
+        ("packet_counts", r"\[tree-packet\] rounds=(\d+)"),
+        ("head_counts", r"\[tree-head\] rounds=(\d+)"),
+        ("stage_counts", r"\[tree-stage\] submissions=(\d+)"),
+        ("commit_counts", r"\[tree-commit\] rounds=(\d+)"),
+    ]:
+        values = [list(map(int, m.groups())) for m in re.finditer(rx, log)]
+        if values:
+            r[name] = [sum(col) for col in zip(*values, strict=True)]
+    r["diagnostics"] = sorted(set(re.findall(r"\b([a-z_]+)\(x\d+:", log)))
+    return r
+
+
 def collect(tag):
     if not re.fullmatch("fork-[a-z0-9-]+", tag):
         raise ValueError(tag)
@@ -95,26 +123,16 @@ def collect(tag):
             for t in tasks
             if t["changed"]
         ]
-    if m := re.search(r"moe-cache (\d+)/(\d+) slots x (\d+) layers", log):
-        r["expert_slots"] = list(map(int, m.groups()))
-    if m := re.search(
-        r"\[tree-ple\] registered=(\d+) cache=(\d+) heads=(\d+) setup_ms=([\d.]+)", log
-    ):
-        r["ple"] = {
-            "registered": int(m[1]),
-            "cache": int(m[2]),
-            "heads": int(m[3]),
-            "setup_ms": float(m[4]),
-        }
+    r.update(telemetry(log))
     if r["test"] != "he":
         lines = re.split(r"start id=chatcmpl-[a-z0-9]+ prompt=", log)[1:]
         groups = [
-            g
-            for g in lines
+            (index, g)
+            for index, g in enumerate(lines)
             if re.search(r"\[seppia:perf\].*?generated=(?:[1-9]\d+)\b", g)
         ]
         assert len(groups) == len(r["rows"]), (tag, len(groups))
-        for row, group in zip(r["rows"], groups, strict=True):
+        for row, (index, group) in zip(r["rows"], groups, strict=True):
             assert int(group.split()[0]) == row["prompt"]
             perf = re.search(
                 r"reused=(\d+) prefilled=(\d+) generated=(\d+) accept=([\d.]+)/rnd",
@@ -126,6 +144,25 @@ def collect(tag):
                 and int(perf[3]) == row["tokens"]
             )
             row["accepted_per_round"] = float(perf[4])
+            if r["options"].get("SEPPIA_TREE_MEMORY_STATS") == "1":
+                phases = {}
+                if row["cached"]:
+                    assert index > 0
+                    prior = lines[index - 1]
+                    assert int(prior.split()[0]) == row["cached"]
+                    m = re.search(r"\[tree-memory\] phase=prefill ([^\n]+)", prior)
+                    phases["prime"] = {
+                        k: float(v) if "." in v else int(v)
+                        for k, v in re.findall(r"(\w+)=([\d.]+)", m[1])
+                    }
+                for phase, values in re.findall(
+                    r"\[tree-memory\] phase=(\w+) ([^\n]+)", group
+                ):
+                    phases[phase] = {
+                        k: float(v) if "." in v else int(v)
+                        for k, v in re.findall(r"(\w+)=([\d.]+)", values)
+                    }
+                row["memory"] = phases
             row["graphs"] = [
                 list(map(int, x))
                 for x in re.findall(
@@ -145,15 +182,7 @@ def collect(tag):
                 )
             if r["test"] == "live":
                 row.pop("timings", None)
-    for name, rx in [
-        ("decision_counts", r"\[tree-decision\] mode=\w+ device=(\d+) total=(\d+)"),
-        ("ple_counts", r"\[tree-ple\] rows=(\d+) checked=(\d+) hits=(\d+)"),
-        ("pipeline_counts", r"\[tree-pipeline\] rounds=(\d+)"),
-    ]:
-        values = [list(map(int, m.groups())) for m in re.finditer(rx, log)]
-        if values:
-            r[name] = [sum(col) for col in zip(*values, strict=True)]
-    r["diagnostics"] = sorted(set(re.findall(r"\b([a-z_]+)\(x\d+:", log)))
+    assert "tree_commit_host" not in log and "tree_decision_host" not in log
     return r
 
 
@@ -161,6 +190,25 @@ def verify(r):
     assert re.fullmatch("[a-f0-9]{40}", r["revision"])
     assert re.fullmatch("[a-f0-9]{64}", r["exe_sha256"])
     assert r["options"]["SEPPIA_QWEN4_TREE"] == r["policy"]
+    if r["options"].get("SEPPIA_TREE_DECISION", "host") != "host":
+        device, total = r["decision_counts"]
+        assert 0 < device <= total
+    ple = r["options"].get("SEPPIA_TREE_PLE", "host")
+    if ple != "host":
+        assert 0 < r["ple"]["heads"] <= 16 and r["ple"]["registered"] > 0
+        assert "tree_ple_host" not in r["diagnostics"]
+        total, checked, hits = r["ple_counts"]
+        assert 0 <= hits <= total and total > 0
+        assert checked == (total if ple == "shadow" else 0)
+    if r["options"].get("SEPPIA_TREE_COMMIT", "host") != "host":
+        assert r["commit_counts"][0] == r["decision_counts"][0] > 0
+    if r["options"].get("SEPPIA_TREE_PACK_PATHS", "0") == "1":
+        assert r["packet_counts"][0] > 0
+    if r["options"].get("SEPPIA_TREE_HEAD_ARGMAX") == "1":
+        assert r["head_counts"][0] > 0
+    if r["options"].get("SEPPIA_TREE_OVERLAP_STAGE") == "1":
+        assert r["stage_counts"][0] > 0
+        assert "tree_stage_idle" not in r["diagnostics"]
     if r["vram"] != "auto":
         assert r["peak_mib"] <= 16384
     if r["test"] == "he":
@@ -177,12 +225,24 @@ def verify(r):
             int(t["tokens"]) for t in ref
         )
         assert r["digest"] == digest(ref)
-        if r["tag"].startswith("fork-migrate-") or r["tag"] == "fork-stock0":
+        if r["tag"].startswith(("fork-migrate-", "fork-final")) or r["tag"] in {
+            "fork-stock0",
+            "fork-stagehe1",
+            "fork-combohe1",
+        }:
             assert not r["changes"] and len(now) == (
                 154 if r["policy"] == "off" else 157
             )
         return
     for row in r["rows"]:
+        if r["options"].get("SEPPIA_TREE_MEMORY_STATS") == "1":
+            pre, post = (row["memory"][k] for k in ("prefill", "decode"))
+            assert pre["ctx"] >= row["prompt"]
+            assert post["ctx"] >= row["prompt"] + row["tokens"] - 1
+            for k in ("hits", "misses", "payload", "maps", "map_ms"):
+                assert post[k] >= pre[k]
+            for snapshot in row["memory"].values():
+                assert snapshot["payload"] == snapshot["misses"] * 1703936
         if r["test"] == "replay":
             assert (
                 row["ids_sha256"]
@@ -208,12 +268,6 @@ def verify(r):
             assert row["prompt"] + row["tokens"] <= r["ctx"]
             assert re.fullmatch("[a-f0-9]{64}", row["sha256"])
         assert all(x[5] == 0 for x in row["graphs"])
-    if r.get("ple_counts"):
-        total, checked, hits = r["ple_counts"]
-        assert 0 <= hits <= total and total > 0
-        assert checked == (
-            total if r["options"].get("SEPPIA_TREE_PLE") == "shadow" else 0
-        )
 
 
 def main():

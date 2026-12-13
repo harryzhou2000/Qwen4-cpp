@@ -51,6 +51,8 @@ def benchmark(
     seppia_draft="int8",
     seppia_binary=None,
     seppia_executable=None,
+    seppia_budget=None,
+    seppia_fixed=False,
 ):
     sep = seppia_variant or case in (
         "seppia",
@@ -76,6 +78,11 @@ def benchmark(
             seppia_setup(base + "-" + seppia_draft)(cmd, out)
             name = seppia_binary or ("s" if case in ("seppia", "suffix") else case)
             cmd[0] = str(seppia_executable or WORK / (name + "-replay.exe"))
+            if seppia_budget is not None:
+                cmd[cmd.index("--vram-budget") + 1] = f"{seppia_budget}mb"
+                config.sample_ms = 100
+            if seppia_fixed:
+                cmd.append("--no-kv-grow")
         else:
             setup(WIDE)(cmd, out)
             idx = cmd.index("--engine-cmd") + 1

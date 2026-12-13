@@ -1,0 +1,1093 @@
+{
+  "devices": [
+    "NVIDIA GeForce RTX 4080",
+    "NVIDIA GeForce RTX 3060"
+  ],
+  "peers": [
+    0,
+    0
+  ],
+  "threads": 8,
+  "repeats": 200,
+  "shard_sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+  "ggml": {
+    "base": "98b61e5f1fa447c1805d7599ab1ddcccd70251c82079d5c3f27f7fbef0a7cac9",
+    "cuda": "7004162334c173f78375801ef0ad1bc2ab1d9abdc143bef66d7c01cd1464a8df",
+    "cpu-zen4": "b64fe9d85be2c679e486901a8149afee27fbbaa636b49f540908c91d5f3c30bc"
+  },
+  "fixture": "blk.0 and blk.1, experts 0..7, synthetic activations and mixture weights",
+  "results": [
+    {
+      "tokens": 1,
+      "components": {
+        "4080-8": {
+          "compute": {
+            "median_us": 27.5,
+            "p95_us": 29.305
+          },
+          "upload": {
+            "median_us": 7.8,
+            "p95_us": 19.005
+          },
+          "download": {
+            "median_us": 12.7,
+            "p95_us": 21.41
+          },
+          "weights": {
+            "median_us": 760.6,
+            "p95_us": 934.815
+          }
+        },
+        "4080-4": {
+          "compute": {
+            "median_us": 20.3,
+            "p95_us": 25.985
+          },
+          "upload": {
+            "median_us": 9.0,
+            "p95_us": 22.715
+          },
+          "download": {
+            "median_us": 10.55,
+            "p95_us": 22.805
+          },
+          "weights": {
+            "median_us": 446.8,
+            "p95_us": 515.705
+          }
+        },
+        "4080-1": {
+          "compute": {
+            "median_us": 17.7,
+            "p95_us": 24.91
+          },
+          "upload": {
+            "median_us": 8.1,
+            "p95_us": 21.305
+          },
+          "download": {
+            "median_us": 10.3,
+            "p95_us": 22.52
+          },
+          "weights": {
+            "median_us": 161.8,
+            "p95_us": 181.12
+          }
+        },
+        "3060-8": {
+          "compute": {
+            "median_us": 72.95,
+            "p95_us": 89.84
+          },
+          "upload": {
+            "median_us": 11.1,
+            "p95_us": 27.755
+          },
+          "download": {
+            "median_us": 23.4,
+            "p95_us": 60.305
+          },
+          "weights": {
+            "median_us": 2448.9,
+            "p95_us": 3557.765
+          }
+        },
+        "3060-4": {
+          "compute": {
+            "median_us": 46.0,
+            "p95_us": 49.95
+          },
+          "upload": {
+            "median_us": 11.0,
+            "p95_us": 33.605
+          },
+          "download": {
+            "median_us": 16.8,
+            "p95_us": 22.22
+          },
+          "weights": {
+            "median_us": 1297.25,
+            "p95_us": 2049.375
+          }
+        },
+        "3060-1": {
+          "compute": {
+            "median_us": 24.6,
+            "p95_us": 44.41
+          },
+          "upload": {
+            "median_us": 11.0,
+            "p95_us": 33.53
+          },
+          "download": {
+            "median_us": 11.4,
+            "p95_us": 30.705
+          },
+          "weights": {
+            "median_us": 385.95,
+            "p95_us": 533.74
+          }
+        },
+        "cpu-8": {
+          "compute": {
+            "median_us": 170.25,
+            "p95_us": 253.23
+          },
+          "upload": {
+            "median_us": 1.7,
+            "p95_us": 3.1
+          },
+          "download": {
+            "median_us": 2.2,
+            "p95_us": 2.36
+          },
+          "weights": {
+            "median_us": 587.05,
+            "p95_us": 662.51
+          }
+        },
+        "cpu-4": {
+          "compute": {
+            "median_us": 90.8,
+            "p95_us": 176.335
+          },
+          "upload": {
+            "median_us": 1.7,
+            "p95_us": 2.505
+          },
+          "download": {
+            "median_us": 1.7,
+            "p95_us": 1.9
+          },
+          "weights": {
+            "median_us": 265.85,
+            "p95_us": 303.68
+          }
+        },
+        "cpu-1": {
+          "compute": {
+            "median_us": 31.65,
+            "p95_us": 54.405
+          },
+          "upload": {
+            "median_us": 1.7,
+            "p95_us": 2.605
+          },
+          "download": {
+            "median_us": 1.4,
+            "p95_us": 1.52
+          },
+          "weights": {
+            "median_us": 33.8,
+            "p95_us": 43.725
+          }
+        },
+        "ordered_merge": {
+          "median_us": 14.1,
+          "p95_us": 17.51
+        },
+        "activation_d2h": {
+          "median_us": 9.5,
+          "p95_us": 23.91
+        }
+      },
+      "cases": {
+        "resident": {
+          "latency": {
+            "median_us": 74.6,
+            "p95_us": 97.74
+          },
+          "wait_after_local": {
+            "median_us": 0.1,
+            "p95_us": 0.3
+          },
+          "worker_overlap": {
+            "median_us": 0.0,
+            "p95_us": 0.0
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008937601000070572,
+            "max_abs": 8.480064570903778e-05,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 73728,
+          "partition": [
+            [
+              0,
+              0,
+              8
+            ]
+          ]
+        },
+        "refill-1": {
+          "latency": {
+            "median_us": 261.7,
+            "p95_us": 352.565
+          },
+          "wait_after_local": {
+            "median_us": 0.1,
+            "p95_us": 0.4
+          },
+          "worker_overlap": {
+            "median_us": 0.0,
+            "p95_us": 0.0
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008937601000070572,
+            "max_abs": 8.480064570903778e-05,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "cold_bytes": 1703936,
+          "host_transfer_bytes": 73728,
+          "partition": [
+            [
+              0,
+              0,
+              8
+            ]
+          ]
+        },
+        "3060-1": {
+          "latency": {
+            "median_us": 222.75,
+            "p95_us": 449.075
+          },
+          "wait_after_local": {
+            "median_us": 59.4,
+            "p95_us": 304.665
+          },
+          "worker_overlap": {
+            "median_us": 45.05,
+            "p95_us": 103.655
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008937601000070572,
+            "max_abs": 8.480064570903778e-05,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 90112,
+          "partition": [
+            [
+              0,
+              0,
+              7
+            ],
+            [
+              1,
+              7,
+              8
+            ]
+          ]
+        },
+        "cpu-1": {
+          "latency": {
+            "median_us": 193.1,
+            "p95_us": 319.28
+          },
+          "wait_after_local": {
+            "median_us": 38.2,
+            "p95_us": 89.375
+          },
+          "worker_overlap": {
+            "median_us": 46.65,
+            "p95_us": 71.135
+          },
+          "vs_4080": {
+            "relative_l2": 0.01003322098404169,
+            "max_abs": 0.00013790122466161847,
+            "sha256": "414d5fba81b232594a4ea35e3be621ca7e3ee7b0af928be070113130ab02832a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.011283472180366516,
+            "max_abs": 0.0001484239473938942,
+            "sha256": "414d5fba81b232594a4ea35e3be621ca7e3ee7b0af928be070113130ab02832a"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 73728,
+          "partition": [
+            [
+              0,
+              0,
+              7
+            ],
+            [
+              2,
+              7,
+              8
+            ]
+          ]
+        },
+        "refill-4": {
+          "latency": {
+            "median_us": 556.9,
+            "p95_us": 777.235
+          },
+          "wait_after_local": {
+            "median_us": 0.2,
+            "p95_us": 0.4
+          },
+          "worker_overlap": {
+            "median_us": 0.0,
+            "p95_us": 0.0
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008937601000070572,
+            "max_abs": 8.480064570903778e-05,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "cold_bytes": 6815744,
+          "host_transfer_bytes": 73728,
+          "partition": [
+            [
+              0,
+              0,
+              8
+            ]
+          ]
+        },
+        "3060-4": {
+          "latency": {
+            "median_us": 265.9,
+            "p95_us": 468.04
+          },
+          "wait_after_local": {
+            "median_us": 95.15,
+            "p95_us": 285.205
+          },
+          "worker_overlap": {
+            "median_us": 41.0,
+            "p95_us": 104.09
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008937601000070572,
+            "max_abs": 8.480064570903778e-05,
+            "sha256": "5fad9cd0ff1966ba7ae4900d8c5154a3b7b295a08f6c55a3df8589f441e4d91a"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 90112,
+          "partition": [
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              4,
+              8
+            ]
+          ]
+        },
+        "cpu-4": {
+          "latency": {
+            "median_us": 292.1,
+            "p95_us": 422.71
+          },
+          "wait_after_local": {
+            "median_us": 132.2,
+            "p95_us": 197.245
+          },
+          "worker_overlap": {
+            "median_us": 41.4,
+            "p95_us": 90.65
+          },
+          "vs_4080": {
+            "relative_l2": 0.014671022072434425,
+            "max_abs": 0.0001673828810453415,
+            "sha256": "3b8f4bbc5de99d1b55dd31e5abcc302c82806f0028daa28b7a264608f0cc5356"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.013748636469244957,
+            "max_abs": 0.00012990034883841872,
+            "sha256": "3b8f4bbc5de99d1b55dd31e5abcc302c82806f0028daa28b7a264608f0cc5356"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 49152,
+          "partition": [
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              2,
+              4,
+              8
+            ]
+          ]
+        },
+        "triple-serial": {
+          "latency": {
+            "median_us": 246.1,
+            "p95_us": 511.455
+          },
+          "wait_after_local": {
+            "median_us": 137.65,
+            "p95_us": 353.5
+          },
+          "worker_overlap": {
+            "median_us": 0.0,
+            "p95_us": 0.0
+          },
+          "vs_4080": {
+            "relative_l2": 0.01003322098404169,
+            "max_abs": 0.00013790122466161847,
+            "sha256": "414d5fba81b232594a4ea35e3be621ca7e3ee7b0af928be070113130ab02832a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.011283472180366516,
+            "max_abs": 0.0001484239473938942,
+            "sha256": "414d5fba81b232594a4ea35e3be621ca7e3ee7b0af928be070113130ab02832a"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 81920,
+          "partition": [
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              4,
+              7
+            ],
+            [
+              2,
+              7,
+              8
+            ]
+          ]
+        },
+        "triple": {
+          "latency": {
+            "median_us": 345.5,
+            "p95_us": 909.355
+          },
+          "wait_after_local": {
+            "median_us": 141.9,
+            "p95_us": 699.66
+          },
+          "worker_overlap": {
+            "median_us": 48.95,
+            "p95_us": 74.11
+          },
+          "vs_4080": {
+            "relative_l2": 0.01003322098404169,
+            "max_abs": 0.00013790122466161847,
+            "sha256": "414d5fba81b232594a4ea35e3be621ca7e3ee7b0af928be070113130ab02832a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.011283472180366516,
+            "max_abs": 0.0001484239473938942,
+            "sha256": "414d5fba81b232594a4ea35e3be621ca7e3ee7b0af928be070113130ab02832a"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 81920,
+          "partition": [
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              4,
+              7
+            ],
+            [
+              2,
+              7,
+              8
+            ]
+          ]
+        },
+        "two-local": {
+          "latency": {
+            "median_us": 180.75,
+            "p95_us": 247.055
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.010462428443133831,
+            "max_abs": 6.569968536496162e-05,
+            "sha256": "8e6a232eb25e073f4c6b7d7d43a6c117d7aa8943410f711671e3335a727338d1"
+          }
+        },
+        "contiguous-split": {
+          "latency": {
+            "median_us": 236.3,
+            "p95_us": 652.03
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.010462428443133831,
+            "max_abs": 6.569968536496162e-05,
+            "sha256": "8e6a232eb25e073f4c6b7d7d43a6c117d7aa8943410f711671e3335a727338d1"
+          }
+        }
+      }
+    },
+    {
+      "tokens": 8,
+      "components": {
+        "4080-8": {
+          "compute": {
+            "median_us": 77.9,
+            "p95_us": 80.915
+          },
+          "upload": {
+            "median_us": 13.5,
+            "p95_us": 25.51
+          },
+          "download": {
+            "median_us": 51.0,
+            "p95_us": 55.615
+          },
+          "weights": {
+            "median_us": 750.4,
+            "p95_us": 867.025
+          }
+        },
+        "4080-4": {
+          "compute": {
+            "median_us": 42.9,
+            "p95_us": 44.1
+          },
+          "upload": {
+            "median_us": 15.75,
+            "p95_us": 28.505
+          },
+          "download": {
+            "median_us": 28.4,
+            "p95_us": 32.75
+          },
+          "weights": {
+            "median_us": 422.3,
+            "p95_us": 447.31
+          }
+        },
+        "4080-1": {
+          "compute": {
+            "median_us": 22.5,
+            "p95_us": 24.005
+          },
+          "upload": {
+            "median_us": 14.5,
+            "p95_us": 25.9
+          },
+          "download": {
+            "median_us": 13.2,
+            "p95_us": 21.5
+          },
+          "weights": {
+            "median_us": 157.95,
+            "p95_us": 173.01
+          }
+        },
+        "3060-8": {
+          "compute": {
+            "median_us": 233.2,
+            "p95_us": 657.52
+          },
+          "upload": {
+            "median_us": 25.05,
+            "p95_us": 44.505
+          },
+          "download": {
+            "median_us": 113.0,
+            "p95_us": 230.12
+          },
+          "weights": {
+            "median_us": 2462.15,
+            "p95_us": 3551.14
+          }
+        },
+        "3060-4": {
+          "compute": {
+            "median_us": 131.0,
+            "p95_us": 298.17
+          },
+          "upload": {
+            "median_us": 24.35,
+            "p95_us": 43.71
+          },
+          "download": {
+            "median_us": 61.0,
+            "p95_us": 140.305
+          },
+          "weights": {
+            "median_us": 1295.85,
+            "p95_us": 1953.41
+          }
+        },
+        "3060-1": {
+          "compute": {
+            "median_us": 46.85,
+            "p95_us": 52.605
+          },
+          "upload": {
+            "median_us": 23.7,
+            "p95_us": 41.91
+          },
+          "download": {
+            "median_us": 22.5,
+            "p95_us": 28.465
+          },
+          "weights": {
+            "median_us": 389.15,
+            "p95_us": 652.89
+          }
+        },
+        "cpu-8": {
+          "compute": {
+            "median_us": 635.45,
+            "p95_us": 718.62
+          },
+          "upload": {
+            "median_us": 2.5,
+            "p95_us": 2.7
+          },
+          "download": {
+            "median_us": 9.8,
+            "p95_us": 10.1
+          },
+          "weights": {
+            "median_us": 506.4,
+            "p95_us": 587.015
+          }
+        },
+        "cpu-4": {
+          "compute": {
+            "median_us": 323.95,
+            "p95_us": 407.24
+          },
+          "upload": {
+            "median_us": 2.5,
+            "p95_us": 2.605
+          },
+          "download": {
+            "median_us": 6.0,
+            "p95_us": 6.2
+          },
+          "weights": {
+            "median_us": 254.7,
+            "p95_us": 286.03
+          }
+        },
+        "cpu-1": {
+          "compute": {
+            "median_us": 62.7,
+            "p95_us": 99.235
+          },
+          "upload": {
+            "median_us": 3.2,
+            "p95_us": 3.3
+          },
+          "download": {
+            "median_us": 2.8,
+            "p95_us": 2.9
+          },
+          "weights": {
+            "median_us": 37.25,
+            "p95_us": 43.825
+          }
+        },
+        "ordered_merge": {
+          "median_us": 43.35,
+          "p95_us": 56.82
+        },
+        "activation_d2h": {
+          "median_us": 13.3,
+          "p95_us": 20.005
+        }
+      },
+      "cases": {
+        "resident": {
+          "latency": {
+            "median_us": 235.55,
+            "p95_us": 295.18
+          },
+          "wait_after_local": {
+            "median_us": 0.2,
+            "p95_us": 0.3
+          },
+          "worker_overlap": {
+            "median_us": 0.0,
+            "p95_us": 0.0
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008750746957957745,
+            "max_abs": 0.00012605264782905579,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 589824,
+          "partition": [
+            [
+              0,
+              0,
+              8
+            ]
+          ]
+        },
+        "refill-1": {
+          "latency": {
+            "median_us": 409.0,
+            "p95_us": 563.655
+          },
+          "wait_after_local": {
+            "median_us": 0.2,
+            "p95_us": 0.3
+          },
+          "worker_overlap": {
+            "median_us": 0.0,
+            "p95_us": 0.0
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008750746957957745,
+            "max_abs": 0.00012605264782905579,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "cold_bytes": 1703936,
+          "host_transfer_bytes": 589824,
+          "partition": [
+            [
+              0,
+              0,
+              8
+            ]
+          ]
+        },
+        "3060-1": {
+          "latency": {
+            "median_us": 337.95,
+            "p95_us": 643.29
+          },
+          "wait_after_local": {
+            "median_us": 20.7,
+            "p95_us": 284.41
+          },
+          "worker_overlap": {
+            "median_us": 120.15,
+            "p95_us": 159.82
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008750746957957745,
+            "max_abs": 0.00012605264782905579,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 720896,
+          "partition": [
+            [
+              0,
+              0,
+              7
+            ],
+            [
+              1,
+              7,
+              8
+            ]
+          ]
+        },
+        "cpu-1": {
+          "latency": {
+            "median_us": 400.25,
+            "p95_us": 564.235
+          },
+          "wait_after_local": {
+            "median_us": 47.4,
+            "p95_us": 125.565
+          },
+          "worker_overlap": {
+            "median_us": 130.05,
+            "p95_us": 159.34
+          },
+          "vs_4080": {
+            "relative_l2": 0.0062466212548315525,
+            "max_abs": 0.00011881673708558083,
+            "sha256": "108486daf2b8bbf1e10260e06d5bc57e47ea92c35f212b1d0c794a0c2781e36a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.009654966183006763,
+            "max_abs": 0.00016310997307300568,
+            "sha256": "108486daf2b8bbf1e10260e06d5bc57e47ea92c35f212b1d0c794a0c2781e36a"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 589824,
+          "partition": [
+            [
+              0,
+              0,
+              7
+            ],
+            [
+              2,
+              7,
+              8
+            ]
+          ]
+        },
+        "refill-4": {
+          "latency": {
+            "median_us": 715.4,
+            "p95_us": 897.935
+          },
+          "wait_after_local": {
+            "median_us": 0.3,
+            "p95_us": 0.5
+          },
+          "worker_overlap": {
+            "median_us": 0.0,
+            "p95_us": 0.0
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008750746957957745,
+            "max_abs": 0.00012605264782905579,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "cold_bytes": 6815744,
+          "host_transfer_bytes": 589824,
+          "partition": [
+            [
+              0,
+              0,
+              8
+            ]
+          ]
+        },
+        "3060-4": {
+          "latency": {
+            "median_us": 424.05,
+            "p95_us": 804.165
+          },
+          "wait_after_local": {
+            "median_us": 173.85,
+            "p95_us": 538.82
+          },
+          "worker_overlap": {
+            "median_us": 82.3,
+            "p95_us": 126.425
+          },
+          "vs_4080": {
+            "relative_l2": 0.0,
+            "max_abs": 0.0,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.008750746957957745,
+            "max_abs": 0.00012605264782905579,
+            "sha256": "2e8e3071ec56ae2fdf8e2d751555fe4e2b905b747cff9e504f1a0b408ed2d4a5"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 720896,
+          "partition": [
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              4,
+              8
+            ]
+          ]
+        },
+        "cpu-4": {
+          "latency": {
+            "median_us": 599.3,
+            "p95_us": 732.535
+          },
+          "wait_after_local": {
+            "median_us": 316.15,
+            "p95_us": 406.25
+          },
+          "worker_overlap": {
+            "median_us": 89.95,
+            "p95_us": 111.705
+          },
+          "vs_4080": {
+            "relative_l2": 0.010195882059633732,
+            "max_abs": 0.00013104151003062725,
+            "sha256": "2849912e126f1a65485b3c152b522b4575be18726373865caf4bf587c7bf4e09"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.011038344353437424,
+            "max_abs": 0.00014835200272500515,
+            "sha256": "2849912e126f1a65485b3c152b522b4575be18726373865caf4bf587c7bf4e09"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 393216,
+          "partition": [
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              2,
+              4,
+              8
+            ]
+          ]
+        },
+        "triple-serial": {
+          "latency": {
+            "median_us": 554.7,
+            "p95_us": 1017.38
+          },
+          "wait_after_local": {
+            "median_us": 328.95,
+            "p95_us": 712.62
+          },
+          "worker_overlap": {
+            "median_us": 0.0,
+            "p95_us": 0.0
+          },
+          "vs_4080": {
+            "relative_l2": 0.0062466212548315525,
+            "max_abs": 0.00011881673708558083,
+            "sha256": "108486daf2b8bbf1e10260e06d5bc57e47ea92c35f212b1d0c794a0c2781e36a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.009654966183006763,
+            "max_abs": 0.00016310997307300568,
+            "sha256": "108486daf2b8bbf1e10260e06d5bc57e47ea92c35f212b1d0c794a0c2781e36a"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 655360,
+          "partition": [
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              4,
+              7
+            ],
+            [
+              2,
+              7,
+              8
+            ]
+          ]
+        },
+        "triple": {
+          "latency": {
+            "median_us": 478.2,
+            "p95_us": 935.25
+          },
+          "wait_after_local": {
+            "median_us": 177.5,
+            "p95_us": 660.03
+          },
+          "worker_overlap": {
+            "median_us": 76.7,
+            "p95_us": 98.56
+          },
+          "vs_4080": {
+            "relative_l2": 0.0062466212548315525,
+            "max_abs": 0.00011881673708558083,
+            "sha256": "108486daf2b8bbf1e10260e06d5bc57e47ea92c35f212b1d0c794a0c2781e36a"
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.009654966183006763,
+            "max_abs": 0.00016310997307300568,
+            "sha256": "108486daf2b8bbf1e10260e06d5bc57e47ea92c35f212b1d0c794a0c2781e36a"
+          },
+          "cold_bytes": 0,
+          "host_transfer_bytes": 655360,
+          "partition": [
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              4,
+              7
+            ],
+            [
+              2,
+              7,
+              8
+            ]
+          ]
+        },
+        "two-local": {
+          "latency": {
+            "median_us": 482.95,
+            "p95_us": 632.255
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.010525122284889221,
+            "max_abs": 8.502858690917492e-05,
+            "sha256": "a6f02192d933783b1a2107b53d7ec218ddbcbedba827000d2cdb0ea75647850f"
+          }
+        },
+        "contiguous-split": {
+          "latency": {
+            "median_us": 709.75,
+            "p95_us": 1111.355
+          },
+          "vs_dequantized": {
+            "relative_l2": 0.010525122284889221,
+            "max_abs": 8.502858690917492e-05,
+            "sha256": "a6f02192d933783b1a2107b53d7ec218ddbcbedba827000d2cdb0ea75647850f"
+          }
+        }
+      }
+    }
+  ]
+}

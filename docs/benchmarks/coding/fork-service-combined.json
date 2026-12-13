@@ -1,0 +1,439 @@
+{
+  "tag": "fork-combosvc1",
+  "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+  "sha256": "d3aa3ef3f499b35dc73db98fa0bfbdd6e19600bdfb4fabafc42ae22891b60aea",
+  "options": {
+    "SEPPIA_TREE_COMMIT": "switch",
+    "SEPPIA_TREE_DECISION": "device",
+    "SEPPIA_TREE_HEAD_ARGMAX": "1",
+    "SEPPIA_TREE_PACK_PATHS": "1",
+    "SEPPIA_TREE_PLE": "shadow"
+  },
+  "queue": [
+    {
+      "clients": 2,
+      "trial": 0,
+      "requests": [
+        {
+          "prompt": 40995,
+          "cached": 32790,
+          "tokens": 256,
+          "ttft": 0.7561334999918472,
+          "visible": null,
+          "elapsed": 1.583997499983525,
+          "last": 1.5836062000016682,
+          "tps": 308.0216074168746,
+          "rchunks": 85,
+          "chunks": 0,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 10.6771,
+          "hash": "3223624bcab84f0717af40ac457234af2b0b62a80d93c3560e4213e8d558a1dc",
+          "queued_ms": 0.0
+        },
+        {
+          "prompt": 182,
+          "cached": 0,
+          "tokens": 64,
+          "ttft": 1.5900235000008252,
+          "visible": 1.5900235000008252,
+          "elapsed": 1.6697076999989804,
+          "last": 1.6694129000243265,
+          "tps": 790.6209763222635,
+          "rchunks": 0,
+          "chunks": 7,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 26.4748,
+          "hash": "99d17252a565adcd82dda83a9324337f226cce306ab174aaa0497bf670073480",
+          "queued_ms": 1532.0
+        }
+      ]
+    },
+    {
+      "clients": 2,
+      "trial": 1,
+      "requests": [
+        {
+          "prompt": 40995,
+          "cached": 32790,
+          "tokens": 256,
+          "ttft": 0.7773373000090942,
+          "visible": null,
+          "elapsed": 1.6068552000215277,
+          "last": 1.6062234000128228,
+          "tps": 307.40747125068407,
+          "rchunks": 85,
+          "chunks": 0,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 10.7788,
+          "hash": "3223624bcab84f0717af40ac457234af2b0b62a80d93c3560e4213e8d558a1dc",
+          "queued_ms": 0.0
+        },
+        {
+          "prompt": 182,
+          "cached": 0,
+          "tokens": 64,
+          "ttft": 1.6136489000055008,
+          "visible": 1.6136489000055008,
+          "elapsed": 1.6949282999848947,
+          "last": 1.6943140999937896,
+          "tps": 775.104147126724,
+          "rchunks": 0,
+          "chunks": 7,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 27.8269,
+          "hash": "99d17252a565adcd82dda83a9324337f226cce306ab174aaa0497bf670073480",
+          "queued_ms": 1556.0
+        }
+      ]
+    },
+    {
+      "clients": 2,
+      "trial": 2,
+      "requests": [
+        {
+          "prompt": 40995,
+          "cached": 32790,
+          "tokens": 256,
+          "ttft": 0.7424337000120431,
+          "visible": null,
+          "elapsed": 1.5711051000107545,
+          "last": 1.5704123000032268,
+          "tps": 307.72149250040064,
+          "rchunks": 85,
+          "chunks": 0,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 10.6637,
+          "hash": "3223624bcab84f0717af40ac457234af2b0b62a80d93c3560e4213e8d558a1dc",
+          "queued_ms": 0.0
+        },
+        {
+          "prompt": 182,
+          "cached": 0,
+          "tokens": 64,
+          "ttft": 1.5800311999919359,
+          "visible": 1.5800311999919359,
+          "elapsed": 1.6620366999995895,
+          "last": 1.6615906000079121,
+          "tps": 768.2411544850063,
+          "rchunks": 0,
+          "chunks": 7,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 27.5904,
+          "hash": "99d17252a565adcd82dda83a9324337f226cce306ab174aaa0497bf670073480",
+          "queued_ms": 1501.0
+        }
+      ]
+    },
+    {
+      "clients": 4,
+      "trial": 0,
+      "requests": [
+        {
+          "prompt": 40995,
+          "cached": 32790,
+          "tokens": 256,
+          "ttft": 0.7671664000081364,
+          "visible": null,
+          "elapsed": 1.5966124999977183,
+          "last": 1.5961127000045963,
+          "tps": 307.4340816156745,
+          "rchunks": 85,
+          "chunks": 0,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 10.7458,
+          "hash": "3223624bcab84f0717af40ac457234af2b0b62a80d93c3560e4213e8d558a1dc",
+          "queued_ms": 0.0
+        },
+        {
+          "prompt": 182,
+          "cached": 0,
+          "tokens": 64,
+          "ttft": 1.6067875000007916,
+          "visible": 1.6067875000007916,
+          "elapsed": 1.6875904999906197,
+          "last": 1.6870572000043467,
+          "tps": 779.674022102283,
+          "rchunks": 0,
+          "chunks": 7,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 27.2125,
+          "hash": "99d17252a565adcd82dda83a9324337f226cce306ab174aaa0497bf670073480",
+          "queued_ms": 1545.0
+        },
+        {
+          "prompt": 324,
+          "cached": 0,
+          "tokens": 64,
+          "ttft": 1.7456554000091273,
+          "visible": 1.7456554000091273,
+          "elapsed": 1.837094500020612,
+          "last": 1.836707300011767,
+          "tps": 688.9831591965279,
+          "rchunks": 0,
+          "chunks": 8,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 26.8129,
+          "hash": "0d30371f252b4322bce78718c508bd3bce9ae3f8431f12ff24b216d95a011974",
+          "queued_ms": 1686.0
+        },
+        {
+          "prompt": 172,
+          "cached": 0,
+          "tokens": 51,
+          "ttft": 1.8875947000051383,
+          "visible": 1.8875947000051383,
+          "elapsed": 1.9647726000112016,
+          "last": 1.9644146999926306,
+          "tps": 647.8538544851814,
+          "rchunks": 0,
+          "chunks": 9,
+          "finish": "stop",
+          "timings": {},
+          "chunk_p95_ms": 10.2325,
+          "hash": "593b3e16cc99292661b7cd5b37fa851301a1163f4fd2dbfd9bb38221a02b8392",
+          "queued_ms": 1818.0
+        }
+      ]
+    },
+    {
+      "clients": 4,
+      "trial": 1,
+      "requests": [
+        {
+          "prompt": 40995,
+          "cached": 32790,
+          "tokens": 256,
+          "ttft": 0.7460528000083286,
+          "visible": null,
+          "elapsed": 1.5755292999965604,
+          "last": 1.5750746999983676,
+          "tps": 307.4228142733613,
+          "rchunks": 85,
+          "chunks": 0,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 10.6524,
+          "hash": "3223624bcab84f0717af40ac457234af2b0b62a80d93c3560e4213e8d558a1dc",
+          "queued_ms": 0.0
+        },
+        {
+          "prompt": 182,
+          "cached": 0,
+          "tokens": 64,
+          "ttft": 1.728871999977855,
+          "visible": 1.728871999977855,
+          "elapsed": 1.8078376999765169,
+          "last": 1.807515099993907,
+          "tps": 797.8147474291695,
+          "rchunks": 0,
+          "chunks": 7,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 26.0972,
+          "hash": "99d17252a565adcd82dda83a9324337f226cce306ab174aaa0497bf670073480",
+          "queued_ms": 1679.0
+        },
+        {
+          "prompt": 324,
+          "cached": 0,
+          "tokens": 64,
+          "ttft": 1.589817200001562,
+          "visible": 1.589817200001562,
+          "elapsed": 1.6803930999885779,
+          "last": 1.6799949999840464,
+          "tps": 695.5492576836785,
+          "rchunks": 0,
+          "chunks": 8,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 26.0008,
+          "hash": "0d30371f252b4322bce78718c508bd3bce9ae3f8431f12ff24b216d95a011974",
+          "queued_ms": 1524.0
+        },
+        {
+          "prompt": 172,
+          "cached": 0,
+          "tokens": 51,
+          "ttft": 1.8555567000003066,
+          "visible": 1.8555567000003066,
+          "elapsed": 1.9337375999893993,
+          "last": 1.9336244000005536,
+          "tps": 639.542394715022,
+          "rchunks": 0,
+          "chunks": 9,
+          "finish": "stop",
+          "timings": {},
+          "chunk_p95_ms": 10.5222,
+          "hash": "593b3e16cc99292661b7cd5b37fa851301a1163f4fd2dbfd9bb38221a02b8392",
+          "queued_ms": 1807.0
+        }
+      ]
+    },
+    {
+      "clients": 4,
+      "trial": 2,
+      "requests": [
+        {
+          "prompt": 40995,
+          "cached": 32790,
+          "tokens": 256,
+          "ttft": 0.7626852999965195,
+          "visible": null,
+          "elapsed": 1.5918811000010464,
+          "last": 1.5916101999755483,
+          "tps": 307.5268832748644,
+          "rchunks": 85,
+          "chunks": 0,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 10.6844,
+          "hash": "3223624bcab84f0717af40ac457234af2b0b62a80d93c3560e4213e8d558a1dc",
+          "queued_ms": 0.0
+        },
+        {
+          "prompt": 182,
+          "cached": 0,
+          "tokens": 64,
+          "ttft": 1.724490299995523,
+          "visible": 1.724490299995523,
+          "elapsed": 1.8035414000041783,
+          "last": 1.8032104000158142,
+          "tps": 796.9528569887339,
+          "rchunks": 0,
+          "chunks": 7,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 26.3252,
+          "hash": "99d17252a565adcd82dda83a9324337f226cce306ab174aaa0497bf670073480",
+          "queued_ms": 1675.0
+        },
+        {
+          "prompt": 324,
+          "cached": 0,
+          "tokens": 64,
+          "ttft": 1.8609868000203278,
+          "visible": 1.8609868000203278,
+          "elapsed": 1.9510975000157487,
+          "last": 1.9504409000219312,
+          "tps": 699.1400577645213,
+          "rchunks": 0,
+          "chunks": 8,
+          "finish": "length",
+          "timings": {},
+          "chunk_p95_ms": 25.6608,
+          "hash": "0d30371f252b4322bce78718c508bd3bce9ae3f8431f12ff24b216d95a011974",
+          "queued_ms": 1791.0
+        },
+        {
+          "prompt": 172,
+          "cached": 0,
+          "tokens": 51,
+          "ttft": 1.5980943000176921,
+          "visible": 1.5980943000176921,
+          "elapsed": 1.675983199995244,
+          "last": 1.675629300007131,
+          "tps": 641.9399942021316,
+          "rchunks": 0,
+          "chunks": 9,
+          "finish": "stop",
+          "timings": {},
+          "chunk_p95_ms": 10.4426,
+          "hash": "593b3e16cc99292661b7cd5b37fa851301a1163f4fd2dbfd9bb38221a02b8392",
+          "queued_ms": 1541.0
+        }
+      ]
+    }
+  ],
+  "recovery": [
+    {
+      "chunks": 1,
+      "probe_ttft_ms": 86.91389998421073,
+      "probe_done_ms": 167.65349998604506,
+      "output_match": true,
+      "reused": 32790
+    },
+    {
+      "chunks": 4,
+      "probe_ttft_ms": 77.69790000747889,
+      "probe_done_ms": 158.07619999395683,
+      "output_match": true,
+      "reused": 32790
+    },
+    {
+      "chunks": 16,
+      "probe_ttft_ms": 71.23900001170114,
+      "probe_done_ms": 151.26849999069236,
+      "output_match": true,
+      "reused": 32790
+    }
+  ],
+  "control": {
+    "prompt": 40995,
+    "cached": 32790,
+    "tokens": 256,
+    "ttft": 0.7571964999951888,
+    "visible": null,
+    "elapsed": 1.5906063000147697,
+    "last": 1.5903547999914736,
+    "tps": 305.9719240090635,
+    "rchunks": 85,
+    "chunks": 0,
+    "finish": "length",
+    "timings": {},
+    "chunk_p95_ms": 10.821,
+    "hash": "3223624bcab84f0717af40ac457234af2b0b62a80d93c3560e4213e8d558a1dc"
+  },
+  "short": {
+    "prompt": 182,
+    "cached": 0,
+    "tokens": 64,
+    "ttft": 0.08800200000405312,
+    "visible": 0.08800200000405312,
+    "elapsed": 0.17448680000961758,
+    "last": 0.1740734000049997,
+    "tps": 728.4517047613749,
+    "rchunks": 0,
+    "chunks": 7,
+    "finish": "length",
+    "timings": {},
+    "chunk_p95_ms": 27.3805,
+    "hash": "99d17252a565adcd82dda83a9324337f226cce306ab174aaa0497bf670073480"
+  },
+  "ple": {
+    "registered": 1440010240,
+    "cache": 4980800,
+    "heads": 2,
+    "setup_ms": 0.279
+  },
+  "decision_counts": [
+    933,
+    971
+  ],
+  "ple_counts": [
+    15004,
+    15004,
+    12422
+  ],
+  "packet_counts": [
+    920
+  ],
+  "head_counts": [
+    933
+  ],
+  "commit_counts": [
+    933
+  ],
+  "diagnostics": [
+    "tier_host_disabled",
+    "tree_ple_partial"
+  ]
+}

@@ -55,9 +55,16 @@ def audit_tree(ordered=False, *, path_order=False, hybrid=False, fork_build=None
                 "pack_hc_down",
                 "panel_silu_kernel",
             ),
-            "gemv": ("hybrid_q6_head_kernel",),
+            "gemv": ("hybrid_q6_head_kernel", "TreeMaxEpi", "tree_max_final_kernel"),
             "gdn_panel": ("pack_gdn_panel", "gdn_project_kernel"),
             "tree_decision": ("decide_tree_kernel",),
+            "tree_ple": ("gather_tree_ple_kernel",),
+            "qwen4_rounds": ("step_kernel",),
+            "dflash2_kernels": (
+                "selector_walk_kernel",
+                "select_width_kernel",
+                "fused_kv_norm_rope_store_kernel",
+            ),
         }
     for obj, keys in objects.items():
         (path,) = ((fork_build or root / "build") / "CMakeFiles").rglob(
@@ -72,7 +79,7 @@ def audit_tree(ordered=False, *, path_order=False, hybrid=False, fork_build=None
         if obj == "gemv":
             symbols = re.findall(r"Function (\S+):\s*\n\s*REG:", stats)
             names = [s for s in symbols if any(re.search(k, s) for k in keys)]
-            assert len(names) == (2 if fork_build else 5)
+            assert len(names) == (4 if fork_build else 5)
             filters = ["--function", ",".join(names)]
         asm = dump("--dump-sass", *filters).split("Function : ")[1:]
         for key in keys:
