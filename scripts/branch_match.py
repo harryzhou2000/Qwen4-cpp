@@ -11,7 +11,7 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from build_branch import GDN_CASES, PREFAULT, SPLITS
+from build_branch import GDN_CASES, MIX_CASES, PANEL_CASES, PREFAULT, SPLITS
 from coding_bench import inputs, run, stream
 from hybrid_bench import KEYS, metrics
 from hybrid_copies import CopyStats
@@ -73,28 +73,41 @@ def trial(case, tag, repeats, data):
             hashlib.sha256(struct.pack("<4096i", *ids)).hexdigest() == ref["ids_sha256"]
         )
     rows = json.loads((folder / "rows.json").read_bytes())
-    if worker in PREFAULT:
+    phase = tag.startswith(("bmphase", "bmtracephase"))
+    if phase or worker in PREFAULT:
         log = (folder / "server.log").read_text(errors="replace")
-        assert "[ple-ready] 11520258048 11520258048 " in log
+    if sep and (phase or worker in PREFAULT):
         assert f"ring=2048, format={draft}," in log
         assert "dense=bf16 expert=iq4_xs/q4_k | kv fp8" in log
+        assert "spec_graph=ON" in log
+    if worker in PREFAULT:
+        assert "[ple-ready] 11520258048 11520258048 " in log
         if worker in GDN_CASES:
             assert "[gdn-packed] 30 519045120" in log
         if worker in SPLITS:
             assert "[q8-tiles] 40 356515840" in log
-    if tag.startswith("bmphase") and sep:
+        if worker in PANEL_CASES:
+            assert "[hc-packed] 80 189480960" in log
+        if worker in MIX_CASES:
+            assert "[mix-packed] 80 179568640" in log
+    if phase:
         cmd = json.loads((folder / "settings.json").read_bytes())
+        assert "RTX 4080" in log and "sm_89" in log
+        assert cmd[cmd.index("--ctx" if sep else "--max-seq") + 1] == str(CTX)
+    if phase and sep:
         assert cmd[0].endswith(f"{worker}-replay.exe")
         assert cmd[cmd.index("--quant") + 1] == f"dense=bf16,kv=fp8,draft={draft}"
         assert cmd[cmd.index("--draft-tokens") + 1] == "7"
         assert cmd[cmd.index("--drafter") + 1] == "dflash2"
         assert "UD-IQ4_XS-00001-of-00002.gguf" in cmd[2]
-    elif tag.startswith("bmphase"):
-        cmd = json.loads((folder / "settings.json").read_bytes())
+    elif phase:
         assert cmd[cmd.index("--mode") + 1] == "hybrid"
         assert cmd[cmd.index("--track") + 1] == "ud_iq4_xs"
         assert cmd[cmd.index("--kv") + 1] == "int8"
         assert "q-replay.exe" in cmd[cmd.index("--engine-cmd") + 1]
+        assert all(
+            key in log for key in ("10240/10240", "INT8 KV", "Lattice-DDTree ON")
+        )
     assert len(rows) == repeats
     for r in rows:
         for key in ("source", "tokens", "text_sha256", "ids_sha256", "prompt"):
@@ -178,6 +191,8 @@ def live(case, tag, data, *, prefault=False):
         assert ready and ready[-1][0] == ready[-1][1]
     if case in GDN_CASES:
         assert "[gdn-packed] 30 519045120" in log
+    if case in PANEL_CASES:
+        assert "[hc-packed] 80 189480960" in log
     row["ple_prefault_bytes"] = ready[-1][0] if ready else ""
     row["ple_prefault_ms"] = ready[-1][2] if ready else ""
     launch = re.findall(r"ready in ([\d.]+) s", log)

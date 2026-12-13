@@ -173,6 +173,108 @@ def phase_plot():
     return data
 
 
+def carry_plot():
+    """Show the paired controls again beside each candidate as the clock rate varies."""
+    with (ROOT / "branch-phase-matched.csv").open(encoding="utf8") as f:
+        runs = list(csv.DictReader(f))
+    with (ROOT / "branch-phase-live.csv").open(encoding="utf8") as f:
+        live = [
+            r for r in csv.DictReader(f) if r["tag"].startswith("bmphasefulltreelive")
+        ]
+    svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 688" role="img">',
+        "<title>Four fixed Django replay comparisons and separate natural generations</title>",
+        '<rect width="830" height="688" rx="12" fill="#f7f9fc"/>',
+        '<g font-family="system-ui,sans-serif" font-size="14" fill="#16283e">',
+    ]
+
+    def label(x, y, value, attr=""):
+        svg.append(f'<text x="{x}" y="{y}"{attr}>{value}</text>')
+
+    def x(rate):
+        return round(180 + (rate - 320) * 6.6, 1)
+
+    title = ' font-size="19" font-weight="700"'
+    bold = ' font-weight="700"'
+    label(
+        22, 31, "Cached 32K + 8K Django · 4,096 identical tokens on the RTX 4080", title
+    )
+    label(
+        22,
+        55,
+        "Four trials per worker in the first two groups, eight below. Dashed line at historical 382.2 tok/s.",
+    )
+    for tick in range(320, 401, 20):
+        svg.append(f'<path stroke="#d1d9e4" d="M{x(tick)} 86v395"/>')
+        label(x(tick), 79, tick, ' text-anchor="middle"')
+    svg.append(
+        f'<path d="M{x(382.2)} 86v395" stroke="#995022" stroke-dasharray="4 4"/>'
+    )
+    label(731, 79, "Mean tok/s")
+    colors = ("#6b788d", "#03766a", "#3154af")
+    names = {
+        "treeconv": "TreeConv",
+        "fulltree": "FullTree",
+        "hybrid": "qwen4_fast hybrid",
+    }
+    for i, worker in enumerate(("delta", "carry", "treeconv", "fulltree")):
+        prefix = "bmphase" + worker + "pair"
+        tags = {prefix + "a", prefix + "b"}
+        if worker == "treeconv":
+            tags.update(("bmphaseconfirmtreea", "bmphaseconfirmtreeb"))
+        elif worker == "fulltree":
+            tags.update(("bmphaseconfirmfulla", "bmphaseconfirmfullb"))
+        pair = [r for r in runs if r["tag"] in tags]
+        if i:
+            svg.append(f'<path d="M22 {82 + i * 102}h782" stroke="#d1d9e4"/>')
+        for j, case in enumerate(("lattice", worker, "hybrid")):
+            y = 102 + i * 102 + j * 30
+            vals = [float(r["tps"]) for r in pair if r["engine"] == case]
+            assert 320 <= min(vals) <= max(vals) <= 400
+            label(
+                22,
+                y + 5,
+                names.get(case, case.title()),
+                bold if j == 1 else "",
+            )
+            label(744, y + 5, f"{mean(vals):.2f}", bold if j == 1 else "")
+            offsets = (
+                (-10, -7, -4, -1, 2, 5, 8, 11) if len(tags) == 4 else (-9, -3, 3, 9)
+            )
+            dots = "".join(
+                f"M{x(rate)} {y + dy}h.1"
+                for rate, dy in zip(vals, offsets, strict=True)
+            )
+            svg.append(
+                f'<path stroke="{colors[j]}" stroke-width="{4 if len(tags) == 4 else 5.5}" stroke-linecap="round" d="{dots}"/>'
+            )
+    label(22, 513, "Live generation · different text, same prompt", title)
+    for x0, name in zip(
+        (22, 210, 418, 602),
+        ("Worker", "TTFT range, ms", "Mean tok/s", "Longest repeat, chars"),
+        strict=True,
+    ):
+        label(x0, 541, name, bold)
+    for j, case in enumerate(("lattice", "fulltree", "hybrid")):
+        pair = [r for r in live if r["engine"] == case]
+        assert len(pair) == 2
+        lo, hi = sorted(float(r["ttft_ms"]) for r in pair)
+        y = 570 + j * 30
+        label(22, y, names.get(case, case.title()))
+        label(210, y, f"{lo:.0f}–{hi:.0f}")
+        label(418, y, f"{mean(float(r['tps']) for r in pair):.1f}")
+        label(602, y, f"{int(pair[0]['longest_nonoverlap']):,}")
+    label(
+        22,
+        665,
+        "All live streams ended in reasoning. Repeated passages make these live rates hard to compare.",
+    )
+    data = ("".join(svg) + "</g></svg>").encode("utf8")
+    assert len(data) < 5000
+    return data
+
+
 if __name__ == "__main__":
     (ROOT / "branch-match.svg").write_bytes(plot())
     (ROOT / "branch-phase.svg").write_bytes(phase_plot())
+    (ROOT / "branch-carry.svg").write_bytes(carry_plot())

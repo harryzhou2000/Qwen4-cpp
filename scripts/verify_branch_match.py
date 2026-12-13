@@ -68,6 +68,39 @@ def parents():
     )
 
 
+def conv_history():
+    """Compare path-indexed input rows with serial snapshots for every ordered tree."""
+    checked = 0
+    for edges in product(*(range(i) for i in range(1, 8))):
+        # Columns 0..2 are the incoming history. Columns 3..10 are the eight inputs.
+        paths = [1 << 31]
+        snapshots = []
+        for t, parent in enumerate((-1, *edges)):
+            if t:
+                depth = ((paths[parent] >> 24) & 7) + 1
+                paths.append(
+                    (paths[parent] & 0xFFFFFF)
+                    | (t << (3 * depth))
+                    | (depth << 24)
+                    | (parent << 27)
+                )
+                if parent != t - 1:
+                    paths[parent] |= 1 << 30
+            head = (0, 1, 2) if t == 0 else snapshots[parent]
+            snapshots.append((*head[1:], 3 + t))
+        for t, path in enumerate(paths):
+            depth = (path >> 24) & 7
+            history = tuple(
+                3 + (d if d < 0 else (path >> (3 * d)) & 7)
+                for d in range(depth - 3, depth)
+            )
+            ref = (0, 1, 2) if t == 0 else snapshots[edges[t - 1]]
+            assert history == ref and (*history[1:], t + 3) == snapshots[t]
+        checked += 1
+    assert checked == math.factorial(7)
+    print(checked, "eight-row convolution trees match serial snapshots")
+
+
 def checks(r):
     assert (r["prompt"], r["tokens"]) == ("40995", "4096")
     assert r["cached"] == ("32768" if r["engine"] == "hybrid" else "32790")
@@ -325,13 +358,51 @@ def gate(name="branch-match-he", candidates=("compact", "handoff", "ready")):
         score = sum(r["result"] == "pass" for r in rows)
         print(case, score, "/164,", same, "identical to Lattice")
         assert score >= 155
-        if name == "branch-match-he":
-            assert same == 164
+        assert same == 164
+
+
+def confirmed(rows, worker, second):
+    prefixes = ("bmphase" + worker + "pair", "bmphaseconfirm" + second)
+    for prefix in prefixes:
+        compare(rows, prefix, worker)
+    pooled = group(
+        [r for r in rows if r["tag"].startswith(prefixes)],
+        "engine",
+    )
+    rates = {case: [float(r["tps"]) for r in trials] for case, trials in pooled.items()}
+    for case, vals in rates.items():
+        assert len(vals) == 8
+        print(
+            worker,
+            "combined",
+            case,
+            "mean / median / mean decode ms",
+            round(mean(vals), 3),
+            round(median(vals), 3),
+            round(mean(4095000 / v for v in vals), 2),
+        )
+    for case in ("lattice", "hybrid"):
+        wins = sum(a > b for a, b in zip(rates[worker], rates[case], strict=True))
+        print(
+            worker,
+            "vs",
+            case,
+            wins,
+            "/8 wins, difference of means (%)",
+            round(100 * (mean(rates[worker]) / mean(rates[case]) - 1), 2),
+        )
+    print(
+        worker, "vs historical (%)", round(100 * (mean(rates[worker]) / 382.2 - 1), 2)
+    )
 
 
 def phase():
     rows = checked_replays("branch-phase-matched")
     compare(rows, "bmphasepair", "strided")
+    compare(rows, "bmphasedeltapair", "delta")
+    compare(rows, "bmphasecarrypair", "carry")
+    confirmed(rows, "treeconv", "tree")
+    confirmed(rows, "fulltree", "full")
     screens = {
         "index": {"ready", "index"},
         "gdn": {"index", "contiguous", "strided"},
@@ -339,9 +410,75 @@ def phase():
         "hc": {"groups", "strided"},
         "split": {"duo", "strided", "split4", "split8"},
         "draft": {"duo", "rank32", "window", "root", "depth"},
+        "updates": {"strided", "duo", "delta"},
+        "panel": {"delta", "panel"},
+        "mix": {"delta", "mix", "dual"},
+        "static": {"panel", "unroll", "four", "eight"},
+        "held": {"panel", "held", "roll"},
+        "schedule": {"carry", "route2", "route1", "warps16", "warps24"},
+        "boundary": {"carry", "conv", "inlineple", "fixed"},
+        "serial": {"carry", "serialhc"},
+        "graph": {"treeconv", "graphin", "graphio", "graphseven", "fulltree"},
     }
     by_tag = group(rows, "tag")
-    assert set(by_tag) == {"bmphase" + t for t in (*screens, "paira", "pairb")}
+    audits = {
+        "audit": "deltaaudit",
+        **{
+            n + "audit": n + "audit"
+            for n in ("panel", "mix", "roll", "carry", "treeconv", "fulltree")
+        },
+    }
+    pairs = {
+        "pair",
+        "deltapair",
+        "carrypair",
+        "treeconvpair",
+        "confirmtree",
+        "fulltreepair",
+        "confirmfull",
+    }
+    assert set(by_tag) == {
+        "bmphase" + t
+        for t in (*screens, *audits, *(p + s for p in pairs for s in "ab"))
+    }
+    for tag, engine in audits.items():
+        (audit,) = by_tag["bmphase" + tag]
+        assert audit["engine"] == engine and audit["trial"] == "0"
+    counts = (
+        "rounds",
+        "verified_rows",
+        "branched_rounds",
+        "grafts",
+        "first_hits",
+        "wide",
+        "proposed",
+        "accepted",
+        "repairs",
+        "retained",
+        "direct",
+    )
+    fixed = {"fixed", "fulltree", "fulltreeaudit", "graphseven"}
+    equivalent = {"duo", "strided", "carry", "treeconv", *audits.values()} - fixed
+    for name in (
+        "updates",
+        "panel",
+        "mix",
+        "static",
+        "held",
+        "schedule",
+        "boundary",
+        "serial",
+        "graph",
+    ):
+        equivalent.update(screens[name] - fixed)
+    for label, workers in (("adaptive", equivalent), ("fixed", fixed)):
+        work = {tuple(r[key] for key in counts) for r in rows if r["engine"] in workers}
+        assert len(work) == 1
+        print(
+            label,
+            "state audit and timed workers agree on",
+            dict(zip(counts, work.pop(), strict=True)),
+        )
     for tag, cases in screens.items():
         trials = by_tag["bmphase" + tag]
         assert {(r["engine"], r["trial"]) for r in trials} == set(product(cases, "01"))
@@ -352,41 +489,78 @@ def phase():
                 round(mean(float(r["tps"]) for r in measurements), 2),
                 "tok/s",
             )
-    paired = group([r for r in rows if r["tag"].startswith("bmphasepair")], "engine")
-    candidate = paired["strided"]
-    duration = mean(4095000 / float(r["tps"]) for r in candidate)
-    for name, ref in (
-        ("paired", mean(4095000 / float(r["tps"]) for r in paired["hybrid"])),
-        ("historical", 4095000 / 382.2),
-    ):
-        print(
-            name,
-            "gap ms",
-            round(duration - ref, 2),
-            "target ms/round",
-            round(ref / mean(int(r["rounds"]) for r in candidate), 4),
-        )
+    for worker in ("strided", "delta", "carry", "treeconv", "fulltree"):
+        prefix = "bmphase" + ("" if worker == "strided" else worker) + "pair"
+        paired = group([r for r in rows if r["tag"].startswith(prefix)], "engine")
+        candidate = paired[worker]
+        duration = mean(4095000 / float(r["tps"]) for r in candidate)
+        for name, ref in (
+            ("paired", mean(4095000 / float(r["tps"]) for r in paired["hybrid"])),
+            ("historical", 4095000 / 382.2),
+        ):
+            print(
+                worker,
+                name,
+                "gap ms",
+                round(duration - ref, 2),
+                "target ms/round",
+                round(ref / mean(int(r["rounds"]) for r in candidate), 4),
+            )
     live_rows = checked_live("branch-phase-live")
     live_pair(live_rows, "bmphasenatural", "strided")
-    assert len(live_rows) == 8
+    live_pair(live_rows, "bmphasedeltalive", "delta")
+    live_pair(live_rows, "bmphasecarrylive", "carry")
+    live_pair(live_rows, "bmphasetreeconvlive", "treeconv")
+    live_pair(live_rows, "bmphasefulltreelive", "fulltree")
+    assert len(live_rows) == 32
+    qualified = ("index", "strided", "delta", "carry", "treeconv", "fulltree")
     for row in live_rows:
         if row["engine"] != "hybrid":
             assert row["ple_override"] == "1"
-        if row["engine"] in ("strided", "index"):
+        if row["engine"] in qualified:
             assert row["ple_prefault_bytes"] == "11520258048"
-            assert row["duplicate_windows"] == "0" and float(row["ttft_ms"]) <= 800
-    assert len({r["text_sha256"] for r in live_rows}) == 3
-    gate("branch-phase-he", ("index", "strided"))
+            assert float(row["ttft_ms"]) <= 800
+            if row["engine"] == "fulltree":
+                assert (
+                    row["longest_nonoverlap"],
+                    row["duplicate_windows"],
+                    row["windows"],
+                ) == ("544", "57", "14738")
+            else:
+                assert row["duplicate_windows"] == "0"
+    assert len({r["text_sha256"] for r in live_rows}) == 4
+    gate("branch-phase-he", qualified)
     shapes = group(read("branch-phase-kernels"), "case")
     stages = read("branch-phase-profile")
     assert (
         {r["case"] for r in stages}
         == set(shapes)
-        >= {"ready", "hybrid", "index", "strided"}
+        >= {"ready", "hybrid", "duo", *qualified}
     )
+    expected = {
+        "branch_eight_kernel",
+        "panel_silu_kernel",
+        "rollback_recurrent_batched_kernel",
+        "moe_down_q4k_bf16_mma_kernel",
+        "branch_index_kernel",
+    }
+    assert {r["kernel"] for r in shapes["carry"]} >= expected | {"branch_hc_kernel"}
+    for worker in ("treeconv", "fulltree"):
+        assert {r["kernel"] for r in shapes[worker]} >= expected | {
+            "branch_conv_kernel",
+            "gemv_gated_mix_mma_q6k_16col_kernel",
+        }
     for row in stages:
         active = float(row["active"])
         assert int(row["cycles"]) >= 10 and 0 < active <= float(row["period"])
+        assert 0 <= float(row["after_selector"]) <= float(row["period"]) - active
+        if row["case"] == "hybrid":
+            assert not row["ple_on_target"] and not row["expert_overlap"]
+        else:
+            assert row["ple_on_target"] == (
+                row["cycles"] if row["case"] in ("treeconv", "fulltree") else "0"
+            )
+            assert 0 < float(row["expert_overlap"]) < float(row["moe"])
         work = sum(
             float(row[name])
             for name in ("embed_ple", "hc", "gdn", "moe", "qsa", "head", "commit_draft")
@@ -423,6 +597,7 @@ def profile():
 
 if __name__ == "__main__":
     parents()
+    conv_history()
     matched()
     live()
     gate()

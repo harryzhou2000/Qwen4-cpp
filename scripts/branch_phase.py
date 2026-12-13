@@ -7,7 +7,7 @@ from contextlib import closing
 from itertools import pairwise
 
 from branch_match import trial
-from build_branch import HC_CASES
+from build_branch import HC_CASES, MIX_CASES, PANEL_CASES
 from decode_cycles import union
 from profile_32k_export import WORK, write
 
@@ -24,8 +24,16 @@ def profile(case):
             )
         )
         kernels = db.execute(
-            "select start,end,value,gridX,gridY from CUPTI_ACTIVITY_KIND_KERNEL "
+            "select start,end,value,gridX,gridY,streamId from CUPTI_ACTIVITY_KIND_KERNEL "
             "join StringIds on id=shortName where start>=? order by start",
+            (marks["decode"],),
+        ).fetchall()
+        # In an eight-row Qwen4 tree the 9,216-byte H2D transfer is the PLE
+        # gather. Its stream and the gap to the next kernel are diagnostics,
+        # independent of the non-overlapping stage partition.
+        ple = db.execute(
+            "select start,streamId from CUPTI_ACTIVITY_KIND_MEMCPY "
+            "where start>=? and copyKind=1 and bytes=9216 order by start",
             (marks["decode"],),
         ).fetchall()
     hybrid = case == "hybrid"
@@ -34,10 +42,15 @@ def profile(case):
     mix = "k_hc_up_mix_q8_fused" if hybrid else "gemv_gated_mix_mma_q6k_16col_kernel"
     if case in HC_CASES:
         mix = "branch_hc_kernel"
+    if case in MIX_CASES:
+        mix = "panel_mix_kernel"
     combine = "k_hc_combine_cvec_norm_q8" if hybrid else "hc_post_combine_vec8_kernel"
     begin = "k_s8tc_packed_16r_sk8x4_part" if hybrid else "gemv_silu_q8_mma_16_kernel"
+    if case in PANEL_CASES:
+        begin = "panel_silu_kernel"
     starts = [i for i, k in enumerate(kernels) if k[2] == selector]
     n = 0
+    same_stream = overlap_ns = 0
     totals, detail = Counter(), Counter()
     for i, j in pairwise(starts[2:]):
         seq = kernels[i + 1 : j + 1]
@@ -74,15 +87,46 @@ def profile(case):
         assert sum(durations.values()) == active, (case, i, durations, active)
         durations["active"] = active
         durations["period"] = kernels[j][1] - kernels[i][1]
+        durations["after_selector"] = seq[0][0] - kernels[i][1]
+        if not hybrid:
+            (stream,) = [s for a, s in ple if kernels[i][1] <= a < seq[0][0]]
+            same_stream += stream == seq[0][5]
+            # Count only concurrent GPU work between routed and shared
+            # experts, excluding unrelated kernels on the target stream.
+            shared_streams = {
+                k[5] for k in seq if k[2] == "gemv_swiglu_q8_mma_split_kernel"
+            }
+            (shared_stream,) = shared_streams
+            shared = [
+                (k[0], k[1])
+                for k in seq
+                if k[5] == shared_stream
+                and k[2]
+                in ("gemv_swiglu_q8_mma_split_kernel", "gemv_mma_q8_split_kernel")
+            ]
+            routed = [
+                (k[0], k[1])
+                for k in seq
+                if k[2]
+                in (
+                    "router_softmax_256_fused_kernel",
+                    "moe_up_q8_multi_cpasync_kernel",
+                    "moe_down_q4k_bf16_mma_kernel",
+                )
+            ]
+            assert len(shared) == 80 and len(routed) == 120
+            overlap_ns += union(shared) + union(routed) - union(shared + routed)
         totals.update(durations)
         n += 1
-        for a, b, name, x, y in seq:
+        for a, b, name, x, y, _ in seq:
             detail[name, x, y] += b - a
     assert n >= 10
     summary = {
         "case": case,
         "cycles": n,
         **{k: round(v / (n * 1000), 4) for k, v in totals.items()},
+        "ple_on_target": "" if hybrid else same_stream,
+        "expert_overlap": "" if hybrid else round(overlap_ns / (n * 1000), 4),
     }
     print(summary)
     rows = [

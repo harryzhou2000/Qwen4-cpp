@@ -46,6 +46,10 @@ BRANCH_MATCH = (
     "ready",
     "index",
     "strided",
+    "delta",
+    "carry",
+    "treeconv",
+    "fulltree",
 )
 BUILDS = (
     "release",

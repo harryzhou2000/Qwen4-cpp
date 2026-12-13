@@ -1,5 +1,7 @@
 # Seppia IQ4 on the fixed Django continuation
 
+The follow-up [FullTree and TreeConv comparison](branch-carry.md) uses the same capture with new pairs and full HumanEval passes. The results below describe the earlier Strided and Index experiments.
+
 [Matched trials](branch-phase-matched.csv) · [Live responses](branch-phase-live.csv) · [HumanEval](branch-phase-he.csv) · [Nsight Systems stages](branch-phase-profile.csv) · [Kernels](branch-phase-kernels.csv) · [Reproduction](branch-phase-reproduction.md)
 
 **Strided reached 360.0 tok/s, 3.96% above Lattice and 3.49% below qwen4_fast hybrid.** Strided is an opt-in Seppia build with a new sparse scorer and a different in-memory layout for recurrent input projections. It passed the primary accuracy gate at **157/164 HumanEval** and reached the first token in **762–767 ms** in three live trials. The throughput target remains open.
