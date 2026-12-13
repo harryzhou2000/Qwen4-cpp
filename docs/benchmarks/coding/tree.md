@@ -1,5 +1,7 @@
 # Tree verification in Seppia on the 32 GiB RTX 4080
 
+The [follow-up kernel](branch-order.md) reproduced linear expert addition order per branch and scored 156/164. It passed all 128 state comparisons. The [profiler control](graph-overhead.md) measures the cost of tracing individual CUDA graph nodes.
+
 [Reproduce the tests](tree-reproduction.md) · [Live timings](tree-live.csv) · [HumanEval](tree-he.csv) · [Matched continuations](tree-replay.csv) · [Repetition](tree-repetition.csv)
 
 **Keep the [two-stream linear worker](qsa-tail.md) for the accuracy and latency target.** The adaptive tree scored the same 155/164 on HumanEval but slowed live Django decoding by 4.0%. On two prescribed continuations it gained 3.0% and 3.6%. Those gains measure verifier efficiency on the same text. Neither tree matched qwen4_fast hybrid throughput. Release Seppia with BF16 dense remains the reference.

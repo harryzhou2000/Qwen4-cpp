@@ -17,7 +17,7 @@ param(
     [ValidateSet('auto', 'stock', 'cached', 'tuned', 'wide', 'fp8', 'ldsm', 'mixed')]
     [string]$QwenBuild = 'auto',
     [switch]$Q8Draft,
-    [ValidateSet('release', 'curve', 'tail', 'tailcurve', 'tailfork', 'tree', 'treecost')]
+    [ValidateSet('release', 'curve', 'tail', 'tailcurve', 'tailfork', 'tree', 'treecost', 'path')]
     [string]$SeppiaBuild = 'release',
     [switch]$Bf16Gdn,
     [ValidateSet('iq4','iq3')]
@@ -96,13 +96,13 @@ try {
                 if (!(Test-Path -LiteralPath $program)) {
                     $builder = switch ($SeppiaBuild) {
                         'curve' { 'build_seppia_decode.py' }
-                        { $_ -in 'tree', 'treecost' } { 'build_seppia_tree.py' }
+                        { $_ -in 'tree', 'treecost', 'path' } { 'build_seppia_tree.py' }
                         default { 'build_qsa_tail.py' }
                     }
                     throw "Build the worker with python scripts/$builder $SeppiaBuild first."
                 }
                 $options += '--draft-tokens', '7'
-                if ($SeppiaBuild -in 'tree', 'treecost') {
+                if ($SeppiaBuild -in 'tree', 'treecost', 'path') {
                     Write-Warning 'Experimental tree verification requires greedy requests with temperature 0, no penalties and no grammar.'
                 }
             }

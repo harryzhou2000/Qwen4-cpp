@@ -26,7 +26,7 @@ OBJECTS = {
 }
 
 
-def audit_tree(ordered=False):
+def audit_tree(ordered=False, *, path_order=False):
     rows = []
     objects = OBJECTS if not ordered else {"down": ("moe_down_q4k_bf16_mma_kernel",)}
     for obj, keys in objects.items():
@@ -61,7 +61,13 @@ def audit_tree(ordered=False):
     with (
         Path(__file__).resolve().parents[1]
         / "docs/benchmarks/coding"
-        / ("tree-ordered-resources.csv" if ordered else "tree-resources.csv")
+        / (
+            "tree-path-resources.csv"
+            if path_order
+            else "tree-ordered-resources.csv"
+            if ordered
+            else "tree-resources.csv"
+        )
     ).open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()

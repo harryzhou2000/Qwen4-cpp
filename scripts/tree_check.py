@@ -44,13 +44,14 @@ def instrument():
     edit(SPEC, marker, indent(source, " " * 12) + "\n" + marker)
 
 
-def check(tag, export, ordered):
+def check(tag, export, ordered, path_order=False):
+    worker = "pathcheck" if path_order else "orderedcheck" if ordered else "treecheck"
     config = SimpleNamespace(root=WORK, tag=tag, ctx=CTX, stage="main")
     log = WORK / (tag + "_" + PROFILE) / "server.log"
 
     def configure(cmd, out):
         setup("tree-int8")(cmd, out)
-        cmd[0] = str(SRC / ("orderedcheck.exe" if ordered else "treecheck.exe"))
+        cmd[0] = str(SRC / (worker + ".exe"))
         (out / "worker.txt").write_text(Path(cmd[0]).name, encoding="ascii")
 
     if not export:
@@ -105,20 +106,31 @@ def check(tag, export, ordered):
         }
     mismatches = sum(any(r[k] for k in fields[5:]) for r in rows)
     print("Differing retained paths", mismatches, "of", len(rows))
-    if ordered:
-        assert log.with_name("worker.txt").read_text() == "orderedcheck.exe"
+    if ordered or path_order:
+        assert log.with_name("worker.txt").read_text() == worker + ".exe"
         assert mismatches == 0
-    write("tree-paths-ordered.csv" if ordered else "tree-paths.csv", rows)
+    suffix = "-linear" if path_order else "-ordered" if ordered else ""
+    write(f"tree-paths{suffix}.csv", rows)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--tag")
-    p.add_argument("--ordered", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--ordered", action="store_true")
+    mode.add_argument("--path-order", action="store_true")
     p.add_argument("--export-only", action="store_true")
     opts = p.parse_args()
     check(
-        opts.tag or ("orderedcheck" if opts.ordered else "treecheck"),
+        opts.tag
+        or (
+            "pathcheck"
+            if opts.path_order
+            else "orderedcheck"
+            if opts.ordered
+            else "treecheck"
+        ),
         opts.export_only,
         opts.ordered,
+        opts.path_order,
     )

@@ -1,6 +1,8 @@
 # IQ4 and ISTA IQ3 coding performance on one 32 GiB RTX 4080
 
-The [Seppia tree experiment](tree.md) improves throughput on two identical continuations but loses speed in live generation. The [two-stream linear worker](qsa-tail.md) remains the preferred 155/164 HumanEval build with a 758 ms first token and 367 tok/s at 32K cached. [qwen4_fast hybrid](attention.md) still leads live decode at 445 tok/s.
+The [latest branch-specific expert kernel](branch-order.md) scored 156/164 on HumanEval. At 32K cached + 8K Django it reached 754 ms TTFT and 343.5 tok/s. The [two-stream linear worker](qsa-tail.md) reached 367.4 tok/s at 155/164. [qwen4_fast hybrid](attention.md) still leads live decode at 445.2 tok/s and 152/164. [Reproduce the measurements](branch-order-reproduction.md) or [inspect CUDA graph overhead](graph-overhead.md).
+
+![Paired Django timings and full HumanEval results](tree-path.svg)
 
 The [tuned IQ4 follow-up](prefill.md) includes [new paired runs and kernel measurements](prefill-tables.md), [all six Django depths](tuned.md) and [reproduction commands](tuned-reproduction.md).
 

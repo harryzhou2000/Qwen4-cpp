@@ -1,6 +1,7 @@
 """Replay the cached Django request, with optional Nsight Systems markers."""
 
 import argparse
+import hashlib
 import json
 import time
 from contextlib import nullcontext
@@ -26,6 +27,7 @@ def main():
             "tailfork",
             "tree",
             "treecost",
+            "path",
             "ordered",
             "orderline",
         ],
@@ -68,6 +70,7 @@ def main():
             {"role": "assistant", "content": "OK"},
             {"role": "user", "content": data["swe"]},
         ]
+        digest = hashlib.sha256()
         with nvtx.annotate("capture32") if args.trace else nullcontext():
             if args.trace:
                 time.sleep(1)
@@ -78,13 +81,16 @@ def main():
                 messages,
                 args.tokens,
                 True,
+                output_hash=digest,
                 on_first=(lambda: nvtx.mark("first32")) if args.trace else None,
             )
             if args.trace:
                 nvtx.mark("end32")
                 time.sleep(1)
         assert row["prompt"] == 40995 and row["cached"] >= 32768, row
-        result = json.dumps(dict(prime=prime, request=row, **vars(args)))
+        result = json.dumps(
+            dict(prime=prime, request=row, sha256=digest.hexdigest(), **vars(args))
+        )
         (out / "request.json").write_text(result, encoding="utf8")
         print(result, flush=True)
 

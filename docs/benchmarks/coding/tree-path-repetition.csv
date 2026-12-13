@@ -1,0 +1,2 @@
+case,prompt,cached,tokens,ttft_ms,tps,chars,text_sha256,distinct_32_pct,max_32_count,distinct_128_pct,max_128_count,distinct_512_pct,max_512_count
+path-int8,40995,32790,4096,762.03,342.23,16137,856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46,84.68,8,91.56,7,100.0,1

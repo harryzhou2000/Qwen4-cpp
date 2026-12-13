@@ -24,7 +24,7 @@ PROFILE = "seppia-dflash2-7"
 SUFFIX = ("suffix", "guard")
 TAIL = ("observe", "tail", "tailcurve", "tailfork")
 TREE = ("tree", "treecost", "orderline", "ordered")
-BUILDS = ("release", "stock", "clock", "curve", *SUFFIX, *TAIL, *TREE)
+BUILDS = ("release", "stock", "clock", "curve", *SUFFIX, *TAIL, *TREE, "path")
 
 
 def setup(case):
@@ -153,12 +153,17 @@ def django(case, data, tag):
         run(config, PROFILE, data, callback=request, configure=setup(case))
 
 
-def speed_rows(suffix=False, tail=False, *, tree_campaign=False):
+def speed_rows(suffix=False, tail=False, *, tree_campaign=False, path_campaign=False):
     for f in sorted(WORK.glob("decoder-*_" + PROFILE + "/results.json")):
         _, tag, case = f.parent.name.split("_")[0].split("-", 2)
+        if (tag in ("pa", "pb")) != path_campaign:
+            continue
         if (tag in ("ta", "tb", "tc", "td")) != tree_campaign:
             continue
-        if not tree_campaign and (case.split("-")[0] in TAIL) != tail:
+        if (
+            not (tree_campaign or path_campaign)
+            and (case.split("-")[0] in TAIL) != tail
+        ):
             continue
         if (case.split("-")[0] in SUFFIX) != suffix:
             continue

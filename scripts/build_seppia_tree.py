@@ -22,9 +22,10 @@ from build_seppia_decode import (
 )
 from seppia_tree_verify import TOUCHED, verify
 from tree_order import DOWN, slot_order
+from tree_path_order import MOE_HEADER, path_order
 
 SHARED = "include/seppia/draft.h"
-TREE_FILES = tuple(dict.fromkeys((*FILES, SHARED, *TOUCHED, DOWN)))
+TREE_FILES = tuple(dict.fromkeys((*FILES, SHARED, *TOUCHED, DOWN, MOE_HEADER)))
 
 
 def between(path, start, end, new):
@@ -231,7 +232,9 @@ def build(case, test):
         if case == "orderline":
             curve()
         else:
-            selector(1 if case in ("canopy", "treecost", "ordered") else 2)
+            selector(1 if case in ("canopy", "treecost", "ordered", "path") else 2)
+        if case in ("path", "pathcheck"):
+            path_order()
         if case in ("ordered", "orderedcheck", "orderline"):
             slot_order()
         if test and case != "orderline":
@@ -244,7 +247,7 @@ def build(case, test):
         else:
             if case != "orderline":
                 verify()
-            if case in ("treecheck", "orderedcheck"):
+            if case in ("treecheck", "orderedcheck", "pathcheck"):
                 from tree_check import instrument
 
                 instrument()
@@ -256,13 +259,15 @@ def build(case, test):
             compile_variant(case)
         audit_selector()
         audit()
-        if case in ("tree", "treecost", "treecheck", "ordered", "orderedcheck"):
+        if case.startswith(("tree", "ordered", "path")):
             from tree_resources import audit_tree
 
-            audit_tree(case.startswith("ordered"))
+            audit_tree(
+                case.startswith(("ordered", "path")), path_order=case.startswith("path")
+            )
         if test:
             tests()
-            if case.startswith(("tree", "ordered")):
+            if case.startswith(("tree", "ordered", "path")):
                 subprocess.run(
                     [
                         "cmake",
@@ -279,7 +284,7 @@ def build(case, test):
                 subprocess.run(
                     [SRC / "build/test_kernels_gqa_qsa.exe"], cwd=SRC, check=True
                 )
-                if case.startswith("ordered"):
+                if case.startswith(("ordered", "path")):
                     subprocess.run(
                         [
                             "cmake",
@@ -295,7 +300,8 @@ def build(case, test):
                     )
                     exe = SRC / "build/test_kernels_moe_experts.exe"
                     subprocess.run([exe], cwd=SRC, check=True)
-                    shutil.copy2(exe, SRC / "ordered-moe.exe")
+                    if case.startswith("ordered"):
+                        shutil.copy2(exe, SRC / "ordered-moe.exe")
 
 
 if __name__ == "__main__":
@@ -316,6 +322,9 @@ if __name__ == "__main__":
             "ordered-replay",
             "orderline",
             "orderline-replay",
+            "pathcheck",
+            "path",
+            "path-replay",
         ],
     )
     p.add_argument("--test", action="store_true")

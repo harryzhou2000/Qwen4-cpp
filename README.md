@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+**[Latest IQ4 comparison on the 32 GiB RTX 4080](docs/benchmarks/coding/branch-order.md)** · At 32K cached + 8K Django, two-stream Seppia reached 754 ms TTFT, 367.4 tok/s and 155/164 HumanEval. The branch-specific expert reduction reached 754 ms, 343.5 tok/s and 156/164. qwen4_fast still led decode at 445.2 tok/s and 152/164. [Reproduce the runs](docs/benchmarks/coding/branch-order-reproduction.md) or [inspect the profiling overhead](docs/benchmarks/coding/graph-overhead.md).
+
 **[Seppia DFlash2 tree verification](docs/benchmarks/coding/tree.md)** scored 155/164 on HumanEval. Branching gained 3.0–3.6% on matched continuations but lost 4.0% on live Django. The [state tests](docs/benchmarks/coding/tree.md#implementation-and-state-checks) show how expert addition order can change a greedy answer.
 
 Seppia and its modifications are covered by the [Seppia Business Source License 1.1](scripts/Seppia-LICENSE.txt), copyright © 2026 ScrapeGraphAI Inc. See its terms for limits on production use.
