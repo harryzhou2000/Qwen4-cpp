@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from statistics import mean, quantiles
 
-from fork_results import DOC, OUTPUT, PROFILE, RUNTIME, STOCK, telemetry
+from fork_results import DOC, OUTPUT, PROFILE, RUNTIME, STOCK, UPSTREAM_MAIN, telemetry
 
 
 def save(name, data):
@@ -276,6 +276,50 @@ def check_upstream(runs):
     assert all(
         row["sha256"] == runs["fork-finallive1"]["rows"][0]["sha256"] for row in ft32
     )
+    tip = runs["fork-tiphe"]
+    assert tip["revision"] == UPSTREAM_MAIN
+    assert tip["policy"] == "off" and tip["test"] == "he"
+    grown_tags = ["tip32a", "tip32b", "tip32c"]
+    capped_tags = ["tipcap32", "tipcap32b", "tipcap32c"]
+    tip32 = live(grown_tags, tip)
+    tip16 = live(capped_tags, tip, True)
+    for tag in (*grown_tags, *capped_tags, "tipgrow", "tipcaplong", "tiphe", "tipheb"):
+        run = runs["fork-" + tag]
+        assert run["revision"] == tip["revision"]
+        assert run["exe_sha256"] == tip["exe_sha256"]
+        assert run["ple_io"] == "ram" and run["ple_uva"]
+        assert run["ple_pinned_gib"] == 10.73
+    repeat = runs["fork-tipheb"]
+    assert repeat["test"] == "he" and repeat["policy"] == "off"
+    assert repeat["digest"] == tip["digest"]
+    print(
+        f"Upstream {tip['revision'][:7]}, HumanEval {tip['rows'][0]['passed']}/164, "
+        f"{tip['rows'][0]['tps']:.2f} and {repeat['rows'][0]['tps']:.2f} tok/s"
+    )
+    for gib, trials in ((32, tip32), (16, tip16)):
+        assert len(trials) == 3 and all(r["depth"] == 32 for r in trials)
+        ms = [1000 * r["ttft"] for r in trials]
+        rates = [r["tps"] for r in trials]
+        print(
+            f"Upstream {tip['revision'][:7]}, {gib} GiB, 32K live, "
+            f"{mean(ms):.1f} ms ({min(ms):.1f} to {max(ms):.1f}), "
+            f"{mean(rates):.2f} tok/s ({min(rates):.2f} to {max(rates):.2f})"
+        )
+    keys = ("sha256", "rounds", "accepted", "tokens", "prompt", "cached")
+    for row in tip32 + tip16:
+        assert all(row[k] == tip32[0][k] for k in keys)
+    for depth, a, b in zip(
+        (64, 128, 256, 512),
+        live(["tipgrow"], tip),
+        live(["tipcaplong"], tip, True),
+        strict=True,
+    ):
+        assert a["depth"] == b["depth"] == depth
+        assert all(a[k] == b[k] for k in keys)
+        print(
+            f"Upstream {tip['revision'][:7]}, {depth}K live, "
+            f"{a['tps']:.2f} and {b['tps']:.2f} tok/s"
+        )
     for label, pair in (("v0.6.4", up32), ("FullTree", ft32)):
         print(
             f"{label}, 32K live, {1000 * mean(r['ttft'] for r in pair):.1f} ms, "

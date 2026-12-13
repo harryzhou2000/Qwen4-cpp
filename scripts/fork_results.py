@@ -14,6 +14,7 @@ OUTPUT = DOC / "fork-runs.json"
 RUNTIME = ROOT / ".runtime"
 PROFILE = "_seppia-dflash2-7"
 STOCK = "a0e33c296326dffbea5f23d7e76ab29b635fe69f"
+UPSTREAM_MAIN = "48f951d294d93f1acb1d93a2e8ab03cae82e7c53"
 PORT = "d24d511843420c284e21273a2a8e3a7d75a43c45"
 REPLAY_FIX = "9b48b0956a7638c88d7466d6f7d4e4bc1a301be3"
 DECISION = "f2cd0536d8bc92743af897cd29b720d1d1e72dbf"
@@ -57,6 +58,11 @@ def telemetry(log):
     r = {}
     if m := re.search(r"moe-cache (\d+)/(\d+) slots x (\d+) layers", log):
         r["expert_slots"] = list(map(int, m.groups()))
+    if m := re.search(r"qwen4: PLE io=(ram|mmap|direct) \(([^\n)]+)\)", log):
+        r["ple_io"] = m[1]
+        r["ple_uva"] = "zero-copy GPU gather" in m[2]
+        if size := re.search(r"UVA pinned ([\d.]+) GiB", m[2]):
+            r["ple_pinned_gib"] = float(size[1])
     if m := re.search(
         r"\[tree-ple\] registered=(\d+) cache=(\d+) heads=(\d+) setup_ms=([\d.]+)", log
     ):
@@ -97,6 +103,12 @@ def collect(tag):
     log = (folder / "server.log").read_text(encoding="utf8", errors="replace")
     if "revision" not in r:
         r["revision"] = EARLY[r["exe_sha256"][:10]]
+    if r["revision"] == UPSTREAM_MAIN:
+        # A board-wide peak can come from VRAM already in use at process start.
+        with (folder / "gpu.csv").open(encoding="utf8") as f:
+            samples = [int(row[1]) for row in csv.reader(f) if len(row) == 4]
+        assert max(samples) == r["peak_mib"]
+        r["board_mib"] = {"first": samples[0], "min": min(samples), "last": samples[-1]}
     r["ctx"] = int(cmd[cmd.index("--ctx") + 1])
     r["fixed"] = "--no-kv-grow" in cmd
     r["vram"] = cmd[cmd.index("--vram-budget") + 1]
@@ -181,7 +193,13 @@ def collect(tag):
                     repair_ms=float(m[4]),
                 )
             if r["test"] == "live":
-                row.pop("timings", None)
+                timings = row.pop("timings", None) or {}
+                if "spec_rounds" in timings:
+                    assert timings["cache_n"] == row["cached"]
+                    assert timings["prompt_n"] == row["prompt"] - row["cached"]
+                    assert timings["predicted_n"] == row["tokens"]
+                    row["rounds"] = timings["spec_rounds"]
+                    row["accepted"] = timings["draft_n_accepted"]
     assert "tree_commit_host" not in log and "tree_decision_host" not in log
     return r
 
@@ -190,6 +208,11 @@ def verify(r):
     assert re.fullmatch("[a-f0-9]{40}", r["revision"])
     assert re.fullmatch("[a-f0-9]{64}", r["exe_sha256"])
     assert r["options"]["SEPPIA_QWEN4_TREE"] == r["policy"]
+    if r["revision"] == UPSTREAM_MAIN:
+        board = r["board_mib"]
+        assert all(
+            0 <= board["min"] <= board[k] <= r["peak_mib"] for k in ("first", "last")
+        )
     if r["options"].get("SEPPIA_TREE_DECISION", "host") != "host":
         device, total = r["decision_counts"]
         assert 0 < device <= total
@@ -267,6 +290,13 @@ def verify(r):
             )
             assert row["prompt"] + row["tokens"] <= r["ctx"]
             assert re.fullmatch("[a-f0-9]{64}", row["sha256"])
+            if "accepted" in row:
+                assert 0 < row["rounds"] < row["tokens"]
+                assert math.isclose(
+                    row["accepted"] / row["rounds"],
+                    row["accepted_per_round"],
+                    abs_tol=0.005,
+                )
         assert all(x[5] == 0 for x in row["graphs"])
 
 

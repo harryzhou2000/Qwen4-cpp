@@ -2,23 +2,45 @@
 
 The [experimental engine branch](https://github.com/harryzhou2000/seppia/tree/codex/qwen4-geforce) starts at [upstream v0.6.4](https://github.com/sfumato-ai/seppia/tree/a0e33c296326dffbea5f23d7e76ab29b635fe69f). Its [BSL 1.1 license](../../../scripts/Seppia-LICENSE.txt) applies. This repository remains the workload and measurement harness. See the [plan](../../plans/2026-12-13-seppia-fork.md), [individual measurements](fork-runs.json), [GPU profiles](fork-profile.csv) and [register audit](fork-resources.csv).
 
-**FullTree gained 12.4% live and 22.2% on identical output tokens against its upstream base on the 32 GiB 4080.** Cached TTFT remained close. Under the [16 GiB software ceiling](#long-context-with-a-constrained-board), the live comparison changed direction. The [earlier qwen4_fast hybrid](branch-carry.md) achieved 436.6 live and 376.65 fixed. The live continuations differ. The experimental paths below remain opt-in.
+**At 32K + 8K on the 32 GiB 4080, FullTree gained 12.4% live and 22.2% on identical output tokens against its upstream base.** The newer [upstream main](#upstream-main-at-48f951d) narrowed the live gap to 4.6% and led at three of the four longer contexts. Under the [16 GiB software ceiling](#long-context-with-a-constrained-board), both upstream builds beat FullTree at 32K. The [earlier qwen4_fast hybrid](branch-carry.md) achieved 436.6 live and 376.65 fixed. The live continuations differ. The experimental paths below remain opt-in.
 
 ## Upstream and fork comparison
 
-The modified 32 GiB GeForce RTX 4080 ran the Unsloth UD-IQ4_XS GGUF, Q4_K expert down, BF16 dense policy, FP8 KV, host Engram and token embeddings, INT8 DFlash2 and seven proposal slots. The HumanEval column uses all 164 prompts once with greedy decoding, thinking off, 8,192 context and a 512-token limit. This is nearly deterministic. For Django, thinking is enabled and the rate counts all generated tokens after the first one. The pass counts reuse isolated grading only when the generated program hash matches. All four migration runs matched every response hash in their respective [stock](seppia-decode-he.csv) or [tree](branch-phase-he.csv) references.
+The modified 32 GiB GeForce RTX 4080 ran the Unsloth UD-IQ4_XS GGUF, Q4_K expert down, BF16 dense policy, FP8 KV, host Engram and token embeddings, INT8 DFlash2 and seven proposal slots. The HumanEval column uses one completion per task across all 164 prompts with greedy decoding, thinking off, 8,192 context and a 512-token limit. This is nearly deterministic. For Django, thinking is enabled and the rate counts all generated tokens after the first one. The pass counts reuse isolated grading only when the generated program hash matches. All four migration runs matched every response hash in their respective [stock](seppia-decode-he.csv) or [tree](branch-phase-he.csv) references.
 
 | 32K cached + 8K new | HumanEval | Live TTFT | Live tok/s | Accepted per round | Fixed tok/s |
 |---|---:|---:|---:|---:|---:|
 | Upstream v0.6.4 | 154/164 | 768 ms | 331.6 | 2.20 | 311.8 |
+| [Upstream main at 48f951d](#upstream-main-at-48f951d) | 154/164 | 793 ms | 356.4 | 2.35 | — |
 | Fork, tree mode off | 154/164 | 758 ms | 333.8 | 2.20 | — |
 | FullTree | 157/164 | 758 ms | 372.9 | 2.79 | 380.8 |
 
-The live trials ran upstream → FullTree → fork off → FullTree → upstream, each in a fresh process. The [upstream source](https://github.com/sfumato-ai/seppia/tree/a0e33c296326dffbea5f23d7e76ab29b635fe69f) was unmodified. The executable hash matches the original upstream HumanEval run. Both fork modes used the same [final engine binary](https://github.com/harryzhou2000/seppia/commit/973629b90e31354250baa7895b6e56dbeafc5c34). All five reused 32,790 tokens, processed 8,205 new tokens and generated 4,096. The two upstream TTFTs were 754 and 781 ms versus 764 and 751 ms for FullTree. The 10 ms difference in means is smaller than the upstream spread. Total follow-up time averaged 13.12 versus 11.74 seconds.
+The original live trials ran v0.6.4 → FullTree → fork off → FullTree → v0.6.4, each in a fresh process. The [upstream base](https://github.com/sfumato-ai/seppia/tree/a0e33c296326dffbea5f23d7e76ab29b635fe69f) was unmodified. The executable hash matches the original upstream HumanEval run. Both fork modes used the same [final engine binary](https://github.com/harryzhou2000/seppia/commit/973629b90e31354250baa7895b6e56dbeafc5c34). All five reused 32,790 tokens, processed 8,205 new tokens and generated 4,096. The two v0.6.4 TTFTs were 754 and 781 ms versus 764 and 751 ms for FullTree. The 10 ms difference in means is smaller than the upstream spread. Total follow-up time averaged 13.12 versus 11.74 seconds.
 
 The fork with tree mode off matched the upstream live output byte for byte. FullTree followed a different trajectory. Its longest repeated substring was 544 characters versus 736 upstream. Both responses consisted of reasoning through the token cap. HumanEval is the correctness check. The original HumanEval run yielded 642.4 aggregate decode tok/s upstream, compared with 647.8 for fork off and 906.2 for FullTree in the final checks. These rates exclude each request's first token and TTFT.
 
-The fixed column uses separate test builds with a [replay adapter](../../../scripts/build_replay.py) for v0.6.4 and a [test header](../../../scripts/replay_ids.h) for the fork. Two runs per engine matched all 4,096 [branch-order IDs and streamed bytes](branch-phase-reproduction.md). FullTree required **1,037 rounds versus 1,355**, a reduction of 23.5%. Each round took 10.37 ms versus 9.69 ms. The gain came from advancing farther per round, 3.95 versus 3.02 tokens. Only the upstream and FullTree algorithms were replayed in this comparison. Forced replay cannot grade a response.
+The fixed column covers only the v0.6.4 base and FullTree. It uses separate test builds with a [replay adapter](../../../scripts/build_replay.py) for v0.6.4 and a [test header](../../../scripts/replay_ids.h) for the fork. Two runs per engine matched all 4,096 [branch-order IDs and streamed bytes](branch-phase-reproduction.md). FullTree required **1,037 rounds versus 1,355**, a reduction of 23.5%. Each round took 10.37 ms versus 9.69 ms. The gain came from advancing farther per round, 3.95 versus 3.02 tokens. Forced replay cannot grade a response.
+
+### Upstream main at 48f951d
+
+The [December 13 upstream snapshot](https://github.com/sfumato-ai/seppia/commit/48f951d294d93f1acb1d93a2e8ab03cae82e7c53) was 60 commits ahead of the fork base. Both builds identify themselves as v0.6.4. We built this snapshot unmodified in a separate directory and checked the remote revision again before repeating the live tests. There was no forced replay for this revision.
+
+At 32K + 8K, upstream main averaged **7.5% higher live throughput than the base** on the 32 GiB card. FullTree led main by **4.6%**. Under the 16 GiB software ceiling, main averaged 178.4 tok/s against 175.8 for FullTree and 184.2 for the base. The latter two had one capped trial each. All three builds produced distinct continuations.
+
+| Upstream main, 32K + 8K | First launch | Repeat 1 | Repeat 2 | Mean |
+|---|---:|---:|---:|---:|
+| 32 GiB TTFT, ms | 798.8 | 780.1 | 799.6 | 792.8 |
+| 32 GiB decode, tok/s | 353.31 | 357.90 | 357.94 | 356.38 |
+| 16 GiB TTFT, ms | 2,466.5 | 2,455.5 | 2,452.8 | 2,458.3 |
+| 16 GiB decode, tok/s | 177.74 | 178.70 | 178.62 | 178.36 |
+
+Each launch used a fresh process. All six had 32,790 cached tokens, 8,205 new tokens and byte-identical 4,096-token responses. Each accepted 2,875 proposals in 1,222 rounds. The longest repeated passage was 156 characters. The first 32 GiB run began with 22,826 MiB already in use on the board. That dropped to 1,389 MiB before the server was ready. We retained its timing in the mean. The two repeats started at 217 MiB and both peaked at 20,752 MiB. All three capped launches peaked at 14,952 MiB.
+
+HumanEval remained at **154/164**. Compared with the base, 59 response hashes changed. Tasks 93 and 132 started passing. Task 12 produced a syntax error and 118 raised an exception. The harness saved all 164 verdicts and then returned a nonzero exit because the score fell below the fork's experimental threshold of 155. This result is included as an upstream reference.
+
+The first HumanEval run measured 711.7 decode tok/s and 76.0 ms median TTFT. Board memory briefly reached 31,503 MiB, so we repeated the timing in a fresh process. The repeat measured **733.3 tok/s** and **74.3 ms** with a peak of 20,342 MiB. Both runs produced identical hashes, verdicts and 26,990 output tokens. They count as one accuracy result. Board telemetry alone cannot identify the source of the first peak.
+
+The loader reported all 10.73 GiB of Engram pinned in host RAM for zero-copy GPU reads. The harness passes `off` for the fork's tree switch, which upstream ignores. Upstream has its own [tree eligibility checks](https://github.com/sfumato-ai/seppia/blob/48f951d294d93f1acb1d93a2e8ab03cae82e7c53/src/models/qwen4/spec.cpp#L473-L486). The logs give proposal counts and rounds but do not identify which rounds used tree verification.
 
 ### Migration
 
@@ -59,23 +81,38 @@ All packs disabled also reproduced 157/164 with all hashes intact. The constrain
 
 ## Long context with a constrained board
 
-These live trials use the same cached Django prompts. Each cell shows **cached TTFT in milliseconds / output tok/s**. The 32 GiB runs grow KV. FullTree also uses all three packs there. Both 16 GiB runs reserve fixed KV with a 14,848 MiB engine budget and 90 of 256 experts cached per layer. FullTree disables its optional packs under that ceiling.
+Each cell shows **cached TTFT in milliseconds / output tok/s** on the same Django prompts. The 32 GiB runs grow KV. FullTree also uses all three packs there. The 16 GiB runs reserve fixed KV with a 14,848 MiB engine budget and 90 of 256 experts cached per layer. FullTree disables its optional packs under that ceiling.
 
-| Cached + new | 32 GiB upstream v0.6.4 | 32 GiB FullTree | 16 GiB upstream v0.6.4 | 16 GiB FullTree |
+| VRAM | Cached + new | Upstream base | Upstream main at 48f951d | FullTree |
+|---|---|---:|---:|---:|
+| 32 GiB | 32K + 8K | 768 / 331.6 | 793 / 356.4 | 758 / 372.9 |
+| 32 GiB | 64K + 8K | 778 / 296.0 | 811 / 384.8 | 788 / 335.2 |
+| 32 GiB | 128K + 8K | 816 / 293.7 | 841 / 379.6 | 799 / 348.0 |
+| 32 GiB | 256K + 8K | 911 / 313.5 | 930 / 341.4 | 894 / 365.6 |
+| 32 GiB | 512K + 8K | 1,065 / 282.7 | 1,161 / 341.8 | 1,043 / 331.2 |
+| 16 GiB | 32K + 8K | 2,414 / 184.2 | 2,458 / 178.4 | 2,432 / 175.8 |
+| 16 GiB | 64K + 8K | 2,438 / 176.1 | 2,473 / 172.8 | 2,422 / 161.1 |
+| 16 GiB | 128K + 8K | 2,401 / 176.2 | 2,441 / 169.4 | 2,390 / 168.3 |
+| 16 GiB | 256K + 8K | 2,489 / 182.3 | 2,521 / 173.7 | 2,490 / 159.1 |
+| 16 GiB | 512K + 8K | 2,649 / 171.0 | 2,717 / 175.2 | 2,660 / 171.1 |
+
+At 32K, upstream main uses three fresh launches per budget. The 32 GiB base and FullTree figures average two launches each. All other cells are single trials. The longer FullTree measurements come from the earlier migration and decision-control builds recorded in `fork-long1`, `fork-budget32` and `fork-budgetlong1`. The 32K FullTree run with growing KV from that earlier series was 751 ms and 370.0 tok/s.
+
+**On the 32 GiB card, main led live decode at 64K, 128K and 512K. FullTree led at 32K and 256K.** Main took longer to reach the first token at all five depths. Under the software ceiling, the base led live decode through 256K and main led at 512K. Main was ahead of FullTree by only 1.1 tok/s at 128K under the ceiling. The trial counts are too small to establish a reliable advantage for small differences.
+
+Each build returned identical bytes at both budgets at every depth. The three builds generated different continuations from one another, so these rates include differences in how many draft tokens the model accepted. At 64K main accepted 2.71 proposals per round against FullTree's 2.44. At 256K the rates were 2.32 and 3.12 respectively. Acceptance alone does not predict throughput with expert offloading.
+
+All 512K follow-ups reused 524,310 tokens, processed 8,205 new tokens and hit the 536,576-token context cap at 4,053 generated tokens. The other follow-ups generated 4,096. The newer upstream build reported evictions of older conversations from host KV parking during the capped run. The measured prefix still hit in full.
+
+| Build | 512K prime, 32 GiB | 512K prime, 16 GiB | Long run peak MiB, 32 GiB | Long run peak MiB, 16 GiB |
 |---|---:|---:|---:|---:|
-| 32K + 8K | 768 / 331.6 | 758 / 372.9 | 2,414 / 184.2 | 2,432 / 175.8 |
-| 64K + 8K | 778 / 296.0 | 788 / 335.2 | 2,438 / 176.1 | 2,422 / 161.1 |
-| 128K + 8K | 816 / 293.7 | 799 / 348.0 | 2,401 / 176.2 | 2,390 / 168.3 |
-| 256K + 8K | 911 / 313.5 | 894 / 365.6 | 2,489 / 182.3 | 2,490 / 159.1 |
-| 512K + 8K | 1,065 / 282.7 | 1,043 / 331.2 | 2,649 / 171.0 | 2,660 / 171.1 |
+| Upstream base | 52.9 s | 149.1 s | 25,563 | 14,845 |
+| Upstream main at 48f951d | 54.3 s | 151.2 s | 25,672 | 14,952 |
+| FullTree | 51.7 s | 149.6 s | 27,761 | 14,853 |
 
-The resident 32K pair uses the two-launch averages above. All other cells are individual trials. The longer FullTree measurements come from the earlier migration and decision-control builds recorded in `fork-long1`, `fork-budget32` and `fork-budgetlong1`. The 32K FullTree run with growing KV from that earlier series was 751 ms and 370.0 tok/s. Comparisons across depths are descriptive because the model generates a different continuation at each depth.
+Prime time includes the first request that builds the prefix. TTFT in the first table starts with the follow-up. Some host allocations used pageable memory under the ceiling.
 
-Each engine returned identical bytes at both budgets at all five depths. The engines generated different answers from each other. All 512K follow-ups hit the 536,576-token context cap at 4,053 generated tokens. The others generated 4,096. The separate 512K primes took 52.9 s upstream and 51.7 s for FullTree on the resident board, then 149.1 and 149.6 s under the ceiling. Sampled peaks were 25,563 and 27,761 MiB resident, then 14,845 and 14,853 MiB capped. Some host allocations used pageable memory under the ceiling.
-
-**Stock v0.6.4 delivered higher live throughput at 32K through 256K under the ceiling.** The difference at 512K was just 0.1 tok/s. A higher acceptance rate alone cannot predict throughput with expert offloading.
-
-In a single fixed 32K + 8K pair under the same ceiling, upstream reached **176.15 tok/s** and FullTree **173.64 tok/s**. Both emitted the same 4,096 IDs and bytes. Upstream took 17.16 ms per round and FullTree 22.74 ms. The latter verified 9,200 rows across 1,037 rounds versus 6,043 across 1,355 upstream. The cost per round grew enough to offset the drop in round count. A 1.4% rate difference in one pair is too small to claim a reliable winner. We did not measure per-expert transfers in the unmodified upstream build.
+In a single fixed 32K + 8K pair under the same ceiling, the v0.6.4 base reached **176.15 tok/s** and FullTree **173.64 tok/s**. Both emitted the same 4,096 IDs and bytes. Upstream took 17.16 ms per round and FullTree 22.74 ms. The latter verified 9,200 rows across 1,037 rounds versus 6,043 across 1,355 upstream. The cost per round grew enough to offset the drop in round count. A 1.4% rate difference in one pair is too small to claim a reliable winner. We did not measure per-expert transfers in the unmodified upstream build.
 
 ## Host-backed Engram
 
@@ -205,7 +242,7 @@ python -I -S scripts/fork_results.py
 python -S scripts/fork_evidence.py
 ~~~
 
-The public export contains 82 runs including 20 HumanEval suites. The checker reconstructs each suite digest from historical task hashes, verdicts and any listed changes. It checks the service, memory, worker and staging comparisons separately. Graph arrays in the JSON give width, snapshots, sparse mode, hits, captures, fallbacks and invalidations, in order. Process peaks apply to the entire run. Run-level counters include warmup. Each executable digest refers to the binary tested here. Use the recorded source revision for rebuilding.
+The public export contains 92 runs including 22 HumanEval suites. The checker reconstructs each suite digest from historical task hashes, verdicts and any listed changes. It checks the service, memory, worker and staging comparisons separately. Graph arrays in the JSON give width, snapshots, sparse mode, hits, captures, fallbacks and invalidations, in order. Memory peaks cover the entire board from launch through the last sample, including other allocations. For the newer upstream build, `board_mib` also gives the first, lowest and last samples. Run-level counters include warmup. Each executable digest refers to the binary tested here. Use the recorded source revision for rebuilding.
 
 Prepare the [workloads, tokenizer, local environment and tapes](branch-phase-reproduction.md). Use a separate Seppia clone, a VS 2022 x64 developer shell, Ninja and CUDA 13.5. Build the pinned revision in its own directory. The optional head test was added at `2e99ee28289db0d40c55863505cea0330ae50b3c` with the same engine sources. Substitute unique tags for every run and keep GPU workloads sequential.
 
@@ -264,7 +301,29 @@ $baseExe = "$baseBuild/seppia.exe"
 & $py scripts/fork_bench.py live off fork-newbasecaplong $baseExe --revision $baseRev --fixed --budget 14848 --depth 64 128 256 512
 ~~~
 
-For forced output, prepare the [separate pinned archive and diagnostic builds](replay-reproduction.md) and the [branch-order tape](branch-match-reproduction.md#prepare-the-runs). The stock replay adapter instruments the archive in the benchmark workspace. It never edits either checkout. Its only purpose is to force token choices and record acceptance while the real models run. Keep the three packs enabled for the resident fork replay. Disable them for the capped fork replay.
+To reproduce the later upstream snapshot, use the same build settings and a separate source and build directory. Each 32K trial starts a new server. The HumanEval commands come last because `--experiment` reports a failure after writing the summary if fewer than 155 tasks pass. Inspect the summary and the grading log before collecting a below-threshold run.
+
+~~~powershell
+$tipRev = '48f951d294d93f1acb1d93a2e8ab03cae82e7c53'
+$tipSrc = 'C:/src/seppia-48f951d'
+$tipBuild = 'C:/build/seppia-48f951d'
+git clone https://github.com/sfumato-ai/seppia.git $tipSrc
+git -C $tipSrc switch --detach $tipRev
+cmake -S $tipSrc -B $tipBuild -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=89 -DSEPPIA_BUILD_TESTS=ON
+cmake --build $tipBuild --target seppia -j 6
+$tipExe = "$tipBuild/seppia.exe"
+foreach ($trial in '32a', 'cap32a', 'cap32b', '32b', '32c', 'cap32c') {
+    $extra = @()
+    if ($trial.StartsWith('cap')) { $extra = @('--fixed', '--budget', '14848') }
+    & $py scripts/fork_bench.py live off "fork-newtip$trial" $tipExe --revision $tipRev @extra
+}
+& $py scripts/fork_bench.py live off fork-newtipgrow $tipExe --revision $tipRev --depth 64 128 256 512
+& $py scripts/fork_bench.py live off fork-newtipcaplong $tipExe --revision $tipRev --fixed --budget 14848 --depth 64 128 256 512
+& $py scripts/fork_bench.py he off fork-newtiphe $tipExe --revision $tipRev --experiment
+& $py scripts/fork_bench.py he off fork-newtipheb $tipExe --revision $tipRev --experiment
+~~~
+
+For forced output on the original v0.6.4 base and FullTree, prepare the [separate pinned archive and diagnostic builds](replay-reproduction.md) and the [branch-order tape](branch-match-reproduction.md#prepare-the-runs). The stock replay adapter instruments the archive in the benchmark workspace. It never edits either checkout. Its only purpose is to force token choices and record acceptance while the real models run. Keep the three packs enabled for the resident fork replay. Disable them for the capped fork replay.
 
 ~~~powershell
 & $py scripts/build_replay.py seppia
