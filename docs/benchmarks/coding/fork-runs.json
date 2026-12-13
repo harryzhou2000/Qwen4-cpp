@@ -10826,5 +10826,6455 @@
     "tag": "fork-upreplay",
     "test": "replay",
     "vram": "auto"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "b2b6e8b06eae01aff086ed9da479742bad3a3203b8b5fabd6b2eacd05188e395",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23257,
+    "policy": "fulltree",
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 10.46261,
+        "prompt": 40995,
+        "repair_ms": 3.239,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xbase1",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 377.429,
+        "trial": 0,
+        "ttft_ms": 748.366,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 673.289,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xbase1",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "b2b6e8b06eae01aff086ed9da479742bad3a3203b8b5fabd6b2eacd05188e395",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23257,
+    "policy": "fulltree",
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 10.45695,
+        "prompt": 40995,
+        "repair_ms": 3.252,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xbase2",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 377.633,
+        "trial": 0,
+        "ttft_ms": 743.07,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 660.543,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xbase2",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "b2b6e8b06eae01aff086ed9da479742bad3a3203b8b5fabd6b2eacd05188e395",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15271,
+    "policy": "fulltree",
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 22.88326,
+        "prompt": 40995,
+        "repair_ms": 3.772,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xbasecap",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 172.567,
+        "trial": 0,
+        "ttft_ms": 2422.555,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 2788.618,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xbasecap",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "b2b6e8b06eae01aff086ed9da479742bad3a3203b8b5fabd6b2eacd05188e395",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15271,
+    "policy": "fulltree",
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 22.84281,
+        "prompt": 40995,
+        "repair_ms": 3.55,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xctrlcap",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 172.872,
+        "trial": 0,
+        "ttft_ms": 2419.735,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 2784.843,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xctrlcap",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23589,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.44,
+        "advance": 3.4354,
+        "branched_rounds": 1084,
+        "cached": 65558,
+        "direct": 20,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1180,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 9,
+        "ms_per_round": 10.21783,
+        "prompt": 73763,
+        "repair_ms": 1.812,
+        "repairs": 9,
+        "rounds": 1192,
+        "source": "tree64",
+        "tag": "fork-xdff",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 336.217,
+        "trial": 0,
+        "ttft_ms": 758.584,
+        "verified_rows": 10032,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 352.081,
+        "wide_proposed": 567
+      }
+    ],
+    "tag": "fork-xdff",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.44,
+        "advance": 3.4354,
+        "branched_rounds": 1084,
+        "cached": 65558,
+        "direct": 20,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1180,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 9,
+        "ms_per_round": 21.32626,
+        "prompt": 73763,
+        "repair_ms": 1.768,
+        "repairs": 9,
+        "rounds": 1192,
+        "source": "tree64",
+        "tag": "fork-xdffcap",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 161.088,
+        "trial": 0,
+        "ttft_ms": 2422.317,
+        "verified_rows": 10032,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 1451.149,
+        "wide_proposed": 567
+      }
+    ],
+    "tag": "fork-xdffcap",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23577,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.87,
+        "advance": 3.87051,
+        "branched_rounds": 905,
+        "cached": 65558,
+        "direct": 36,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1037,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "3b582c66a33c14025bebb76a4fd5174c30577794261c90478a46c7a3a22fae1c",
+        "lookup_rounds": 19,
+        "ms_per_round": 10.56959,
+        "prompt": 73763,
+        "repair_ms": 3.475,
+        "repairs": 18,
+        "rounds": 1058,
+        "source": "guard64",
+        "tag": "fork-xdfguard",
+        "text_sha256": "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+        "tokens": 4096,
+        "tps": 366.193,
+        "trial": 0,
+        "ttft_ms": 756.516,
+        "verified_rows": 9493,
+        "wide": 19,
+        "wide_accepted": 366,
+        "wide_ms": 754.973,
+        "wide_proposed": 1165
+      }
+    ],
+    "tag": "fork-xdfguard",
+    "tape": "guard64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15255,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.87,
+        "advance": 3.87051,
+        "branched_rounds": 905,
+        "cached": 65558,
+        "direct": 36,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1037,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "3b582c66a33c14025bebb76a4fd5174c30577794261c90478a46c7a3a22fae1c",
+        "lookup_rounds": 19,
+        "ms_per_round": 23.37801,
+        "prompt": 73763,
+        "repair_ms": 4.449,
+        "repairs": 18,
+        "rounds": 1058,
+        "source": "guard64",
+        "tag": "fork-xdfguardcap",
+        "text_sha256": "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+        "tokens": 4096,
+        "tps": 165.562,
+        "trial": 0,
+        "ttft_ms": 2433.125,
+        "verified_rows": 9493,
+        "wide": 19,
+        "wide_accepted": 366,
+        "wide_ms": 3120.104,
+        "wide_proposed": 1165
+      }
+    ],
+    "tag": "fork-xdfguardcap",
+    "tape": "guard64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "budget": 14848,
+    "changes": [],
+    "ctx": 8192,
+    "diagnostics": [
+      "host_pin_pageable",
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "digest": "db860d62de1feb974151cb983bf77485b971989faf40f2e759f9db93fe658e4c",
+    "exe_sha256": "ca911a61508516d8934133be585509ab4892e25a1c14cddfcbe80f7142731a0c",
+    "expert_slots": [
+      172,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15285,
+    "policy": "fulltree",
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "changed": [],
+        "elapsed": 70.15842939997674,
+        "gained": [],
+        "lost": [],
+        "median_ttft_ms": 147.9084500024328,
+        "passed": 157,
+        "tokens": 27418,
+        "tps": 595.4914645101497
+      }
+    ],
+    "tag": "fork-xdfhecap",
+    "test": "he",
+    "vram": "14848mb"
+  },
+  {
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "ca911a61508516d8934133be585509ab4892e25a1c14cddfcbe80f7142731a0c",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23589,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.79,
+        "cached": 32790,
+        "chars": 15249,
+        "chunk_max_ms": 41.80949999135919,
+        "chunk_p95_ms": 10.825400002067909,
+        "chunks": 0,
+        "depth": 32,
+        "direct": 16,
+        "duplicate_windows": 57,
+        "duplicates_in_input": 0,
+        "elapsed": 11.73680549999699,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1070,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 11.736292500019772,
+        "longest_nonoverlap": 544,
+        "prime_cached": 0,
+        "prime_s": 2.880039499985287,
+        "prompt": 40995,
+        "rchunks": 1076,
+        "repair_ms": 1.506,
+        "repairs": 6,
+        "sha256": "8d7b6f0bc429ae5c888fa9bf092408d2d95e271b47dc0ede0ea21989e2806499",
+        "tokens": 4096,
+        "tps": 372.8136256165435,
+        "trial": 0,
+        "ttft": 0.7527649000112433,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 334,
+        "wide_ms": 355.948,
+        "wide_proposed": 567,
+        "windows": 14738
+      },
+      {
+        "accepted_per_round": 2.44,
+        "cached": 65558,
+        "chars": 16175,
+        "chunk_max_ms": 41.74809998949058,
+        "chunk_p95_ms": 10.801249998621643,
+        "chunks": 0,
+        "depth": 64,
+        "direct": 20,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 12.964949999994133,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1181,
+            0,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 12.964326399989659,
+        "longest_nonoverlap": 173,
+        "prime_cached": 0,
+        "prime_s": 5.732408899988513,
+        "prompt": 73763,
+        "rchunks": 1192,
+        "repair_ms": 2.017,
+        "repairs": 9,
+        "sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 336.21912245077806,
+        "trial": 0,
+        "ttft": 0.7853928999975324,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 362.362,
+        "wide_proposed": 567,
+        "windows": 15664
+      }
+    ],
+    "tag": "fork-xdflive",
+    "test": "live",
+    "trace": false,
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "ca911a61508516d8934133be585509ab4892e25a1c14cddfcbe80f7142731a0c",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.79,
+        "cached": 32790,
+        "chars": 15249,
+        "chunk_max_ms": 179.11749999620952,
+        "chunk_p95_ms": 34.3123300030129,
+        "chunks": 0,
+        "depth": 32,
+        "direct": 16,
+        "duplicate_windows": 57,
+        "duplicates_in_input": 0,
+        "elapsed": 25.749328900012188,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1070,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 25.74896530000842,
+        "longest_nonoverlap": 544,
+        "prime_cached": 0,
+        "prime_s": 9.251926099997945,
+        "prompt": 40995,
+        "rchunks": 1076,
+        "repair_ms": 1.322,
+        "repairs": 6,
+        "sha256": "8d7b6f0bc429ae5c888fa9bf092408d2d95e271b47dc0ede0ea21989e2806499",
+        "tokens": 4096,
+        "tps": 175.60713691071703,
+        "trial": 0,
+        "ttft": 2.4302311000064947,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 334,
+        "wide_ms": 1437.925,
+        "wide_proposed": 567,
+        "windows": 14738
+      },
+      {
+        "accepted_per_round": 2.44,
+        "cached": 65558,
+        "chars": 16175,
+        "chunk_max_ms": 183.42809999012388,
+        "chunk_p95_ms": 31.797099989489652,
+        "chunks": 0,
+        "depth": 64,
+        "direct": 20,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 27.7664819000056,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1181,
+            0,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 27.76584829998319,
+        "longest_nonoverlap": 173,
+        "prime_cached": 0,
+        "prime_s": 18.01464490001672,
+        "prompt": 73763,
+        "rchunks": 1192,
+        "repair_ms": 2.546,
+        "repairs": 9,
+        "sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 161.31304453538658,
+        "trial": 0,
+        "ttft": 2.381058099999791,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 1455.322,
+        "wide_proposed": 567,
+        "windows": 15664
+      }
+    ],
+    "tag": "fork-xdflivecap",
+    "test": "live",
+    "trace": false,
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23589,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 3.05,
+        "advance": 4.04644,
+        "branched_rounds": 886,
+        "cached": 65558,
+        "direct": 16,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            978,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 31,
+        "ms_per_round": 10.93988,
+        "prompt": 73763,
+        "repair_ms": 6.173,
+        "repairs": 30,
+        "rounds": 1012,
+        "source": "main64",
+        "tag": "fork-xdfm",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 369.88,
+        "trial": 0,
+        "ttft_ms": 777.075,
+        "verified_rows": 9567,
+        "wide": 31,
+        "wide_accepted": 620,
+        "wide_ms": 1201.942,
+        "wide_proposed": 1697
+      }
+    ],
+    "tag": "fork-xdfm",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 3.05,
+        "advance": 4.04644,
+        "branched_rounds": 886,
+        "cached": 65558,
+        "direct": 16,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            978,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 31,
+        "ms_per_round": 24.98176,
+        "prompt": 73763,
+        "repair_ms": 6.301,
+        "repairs": 30,
+        "rounds": 1012,
+        "source": "main64",
+        "tag": "fork-xdfmcap",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 161.976,
+        "trial": 0,
+        "ttft_ms": 2432.298,
+        "verified_rows": 9567,
+        "wide": 31,
+        "wide_accepted": 620,
+        "wide_ms": 4926.468,
+        "wide_proposed": 1697
+      }
+    ],
+    "tag": "fork-xdfmcap",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23257,
+    "policy": "fulltree",
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 10.42633,
+        "prompt": 40995,
+        "repair_ms": 3.156,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xdfpath",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 378.742,
+        "trial": 0,
+        "ttft_ms": 763.128,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 681.369,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xdfpath",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15271,
+    "policy": "fulltree",
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 22.86833,
+        "prompt": 40995,
+        "repair_ms": 4.856,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xdfpathcap",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 172.679,
+        "trial": 0,
+        "ttft_ms": 2404.842,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 2833.347,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xdfpathcap",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "b2b6e8b06eae01aff086ed9da479742bad3a3203b8b5fabd6b2eacd05188e395",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23577,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.44,
+        "advance": 3.4354,
+        "branched_rounds": 1084,
+        "cached": 65558,
+        "direct": 20,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1180,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 9,
+        "ms_per_round": 10.28097,
+        "prompt": 73763,
+        "repair_ms": 2.038,
+        "repairs": 9,
+        "rounds": 1192,
+        "source": "tree64",
+        "tag": "fork-xff",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 334.152,
+        "trial": 0,
+        "ttft_ms": 760.721,
+        "verified_rows": 10032,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 354.268,
+        "wide_proposed": 567
+      }
+    ],
+    "tag": "fork-xff",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "b2b6e8b06eae01aff086ed9da479742bad3a3203b8b5fabd6b2eacd05188e395",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.44,
+        "advance": 3.4354,
+        "branched_rounds": 1084,
+        "cached": 65558,
+        "direct": 20,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1180,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 9,
+        "ms_per_round": 21.40072,
+        "prompt": 73763,
+        "repair_ms": 2.133,
+        "repairs": 9,
+        "rounds": 1192,
+        "source": "tree64",
+        "tag": "fork-xffcap",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 160.527,
+        "trial": 0,
+        "ttft_ms": 2433.482,
+        "verified_rows": 10032,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 1453.291,
+        "wide_proposed": 567
+      }
+    ],
+    "tag": "fork-xffcap",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "b2b6e8b06eae01aff086ed9da479742bad3a3203b8b5fabd6b2eacd05188e395",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23589,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 3.05,
+        "advance": 4.04644,
+        "branched_rounds": 886,
+        "cached": 65558,
+        "direct": 16,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            978,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 31,
+        "ms_per_round": 11.01024,
+        "prompt": 73763,
+        "repair_ms": 6.483,
+        "repairs": 30,
+        "rounds": 1012,
+        "source": "main64",
+        "tag": "fork-xfm",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 367.516,
+        "trial": 0,
+        "ttft_ms": 773.534,
+        "verified_rows": 9567,
+        "wide": 31,
+        "wide_accepted": 620,
+        "wide_ms": 1212.415,
+        "wide_proposed": 1697
+      }
+    ],
+    "tag": "fork-xfm",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "b2b6e8b06eae01aff086ed9da479742bad3a3203b8b5fabd6b2eacd05188e395",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 3.05,
+        "advance": 4.04644,
+        "branched_rounds": 886,
+        "cached": 65558,
+        "direct": 16,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            978,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 31,
+        "ms_per_round": 25.03955,
+        "prompt": 73763,
+        "repair_ms": 7.504,
+        "repairs": 30,
+        "rounds": 1012,
+        "source": "main64",
+        "tag": "fork-xfmcap",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 161.602,
+        "trial": 0,
+        "ttft_ms": 2420.32,
+        "verified_rows": 9567,
+        "wide": 31,
+        "wide_accepted": 620,
+        "wide_ms": 4917.332,
+        "wide_proposed": 1697
+      }
+    ],
+    "tag": "fork-xfmcap",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "changes": [],
+    "ctx": 8192,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "digest": "db860d62de1feb974151cb983bf77485b971989faf40f2e759f9db93fe658e4c",
+    "exe_sha256": "ca911a61508516d8934133be585509ab4892e25a1c14cddfcbe80f7142731a0c",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 22833,
+    "policy": "fulltree",
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "changed": [],
+        "elapsed": 40.925149899878306,
+        "gained": [],
+        "lost": [],
+        "median_ttft_ms": 66.23240000044461,
+        "passed": 157,
+        "tokens": 27418,
+        "tps": 896.9195214404114
+      }
+    ],
+    "tag": "fork-xgdefault",
+    "test": "he",
+    "vram": "auto"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "fixed": false,
+    "history_counts": [
+      9,
+      1
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1"
+    },
+    "peak_mib": 23577,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.4,
+        "advance": 3.40399,
+        "branched_rounds": 1091,
+        "cached": 65558,
+        "deferred": 9,
+        "direct": 29,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            4,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            7,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1195,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 4,
+        "ms_per_round": 10.10553,
+        "prompt": 73763,
+        "repair_ms": 1.312,
+        "repairs": 4,
+        "resumed": 1,
+        "rounds": 1203,
+        "source": "tree64",
+        "tag": "fork-xgff",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 336.844,
+        "trial": 0,
+        "ttft_ms": 813.727,
+        "verified_rows": 9837,
+        "wide": 4,
+        "wide_accepted": 34,
+        "wide_ms": 157.856,
+        "wide_proposed": 252
+      }
+    ],
+    "tag": "fork-xgff",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "history_counts": [
+      9,
+      1
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15271,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.4,
+        "advance": 3.40399,
+        "branched_rounds": 1091,
+        "cached": 65558,
+        "deferred": 9,
+        "direct": 29,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            4,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            7,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1195,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 4,
+        "ms_per_round": 20.72836,
+        "prompt": 73763,
+        "repair_ms": 0.833,
+        "repairs": 4,
+        "resumed": 1,
+        "rounds": 1203,
+        "source": "tree64",
+        "tag": "fork-xgffcap",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 164.219,
+        "trial": 0,
+        "ttft_ms": 2459.228,
+        "verified_rows": 9837,
+        "wide": 4,
+        "wide_accepted": 34,
+        "wide_ms": 664.923,
+        "wide_proposed": 252
+      }
+    ],
+    "tag": "fork-xgffcap",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "fixed": false,
+    "history_counts": [
+      51,
+      1
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1"
+    },
+    "peak_mib": 23577,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.91,
+        "advance": 3.91117,
+        "branched_rounds": 884,
+        "cached": 65558,
+        "deferred": 51,
+        "direct": 62,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            4,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            6,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1027,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 16,
+        "ms_per_round": 10.47364,
+        "prompt": 73763,
+        "repair_ms": 3.163,
+        "repairs": 15,
+        "resumed": 1,
+        "rounds": 1047,
+        "source": "main64",
+        "tag": "fork-xgfm",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 373.43,
+        "trial": 0,
+        "ttft_ms": 765.853,
+        "verified_rows": 9067,
+        "wide": 16,
+        "wide_accepted": 346,
+        "wide_ms": 607.13,
+        "wide_proposed": 816
+      }
+    ],
+    "tag": "fork-xgfm",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "history_counts": [
+      51,
+      1
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15271,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.91,
+        "advance": 3.91117,
+        "branched_rounds": 884,
+        "cached": 65558,
+        "deferred": 51,
+        "direct": 62,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            4,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            6,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1027,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 16,
+        "ms_per_round": 23.45235,
+        "prompt": 73763,
+        "repair_ms": 4.262,
+        "repairs": 15,
+        "resumed": 1,
+        "rounds": 1047,
+        "source": "main64",
+        "tag": "fork-xgfmcap",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 166.771,
+        "trial": 0,
+        "ttft_ms": 2437.248,
+        "verified_rows": 9067,
+        "wide": 16,
+        "wide_accepted": 346,
+        "wide_ms": 2326.487,
+        "wide_proposed": 816
+      }
+    ],
+    "tag": "fork-xgfmcap",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "fixed": false,
+    "history_counts": [
+      13,
+      4
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1"
+    },
+    "peak_mib": 23583,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.83,
+        "advance": 3.83068,
+        "branched_rounds": 903,
+        "cached": 65558,
+        "deferred": 13,
+        "direct": 49,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1052,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "3b582c66a33c14025bebb76a4fd5174c30577794261c90478a46c7a3a22fae1c",
+        "lookup_rounds": 15,
+        "ms_per_round": 10.44893,
+        "prompt": 73763,
+        "repair_ms": 3.388,
+        "repairs": 14,
+        "resumed": 4,
+        "rounds": 1069,
+        "source": "guard64",
+        "tag": "fork-xgguard",
+        "text_sha256": "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+        "tokens": 4096,
+        "tps": 366.61,
+        "trial": 0,
+        "ttft_ms": 755.926,
+        "verified_rows": 9357,
+        "wide": 15,
+        "wide_accepted": 289,
+        "wide_ms": 599.297,
+        "wide_proposed": 913
+      }
+    ],
+    "tag": "fork-xgguard",
+    "tape": "guard64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "history_counts": [
+      13,
+      4
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15255,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.83,
+        "advance": 3.83068,
+        "branched_rounds": 903,
+        "cached": 65558,
+        "deferred": 13,
+        "direct": 49,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1052,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "3b582c66a33c14025bebb76a4fd5174c30577794261c90478a46c7a3a22fae1c",
+        "lookup_rounds": 15,
+        "ms_per_round": 22.90159,
+        "prompt": 73763,
+        "repair_ms": 4.649,
+        "repairs": 14,
+        "resumed": 4,
+        "rounds": 1069,
+        "source": "guard64",
+        "tag": "fork-xgguardcap",
+        "text_sha256": "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+        "tokens": 4096,
+        "tps": 167.267,
+        "trial": 0,
+        "ttft_ms": 2423.31,
+        "verified_rows": 9357,
+        "wide": 15,
+        "wide_accepted": 289,
+        "wide_ms": 2497.64,
+        "wide_proposed": 913
+      }
+    ],
+    "tag": "fork-xgguardcap",
+    "tape": "guard64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "changes": [],
+    "ctx": 8192,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "digest": "db860d62de1feb974151cb983bf77485b971989faf40f2e759f9db93fe658e4c",
+    "exe_sha256": "ca911a61508516d8934133be585509ab4892e25a1c14cddfcbe80f7142731a0c",
+    "fixed": false,
+    "history_counts": [
+      0,
+      0
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1"
+    },
+    "peak_mib": 22833,
+    "policy": "fulltree",
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "changed": [],
+        "elapsed": 41.049763600021834,
+        "gained": [],
+        "lost": [],
+        "median_ttft_ms": 66.66990001394879,
+        "passed": 157,
+        "tokens": 27418,
+        "tps": 897.9304672929517
+      }
+    ],
+    "tag": "fork-xghe",
+    "test": "he",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "changes": [],
+    "ctx": 8192,
+    "diagnostics": [
+      "host_pin_pageable",
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "digest": "db860d62de1feb974151cb983bf77485b971989faf40f2e759f9db93fe658e4c",
+    "exe_sha256": "ca911a61508516d8934133be585509ab4892e25a1c14cddfcbe80f7142731a0c",
+    "expert_slots": [
+      172,
+      256,
+      40
+    ],
+    "fixed": true,
+    "history_counts": [
+      0,
+      0
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15285,
+    "policy": "fulltree",
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "changed": [],
+        "elapsed": 70.36747980007203,
+        "gained": [],
+        "lost": [],
+        "median_ttft_ms": 149.38175000133924,
+        "passed": 157,
+        "tokens": 27418,
+        "tps": 595.2248521944011
+      }
+    ],
+    "tag": "fork-xghecap",
+    "test": "he",
+    "vram": "14848mb"
+  },
+  {
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "ca911a61508516d8934133be585509ab4892e25a1c14cddfcbe80f7142731a0c",
+    "fixed": false,
+    "history_counts": [
+      20,
+      5
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1"
+    },
+    "peak_mib": 23589,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.93,
+        "cached": 32790,
+        "chars": 15594,
+        "chunk_max_ms": 42.364299995824695,
+        "chunk_p95_ms": 10.814524997840635,
+        "chunks": 0,
+        "deferred": 7,
+        "depth": 32,
+        "direct": 29,
+        "duplicate_windows": 142,
+        "duplicates_in_input": 0,
+        "elapsed": 11.355266800004756,
+        "finish": "length",
+        "graphs": [
+          [
+            4,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1032,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 11.354843900015112,
+        "longest_nonoverlap": 596,
+        "prime_cached": 0,
+        "prime_s": 2.9204547999834176,
+        "prompt": 40995,
+        "rchunks": 1041,
+        "repair_ms": 1.412,
+        "repairs": 6,
+        "resumed": 1,
+        "sha256": "68b87bdb04a095d8d3426b8a432424d43bf878d17923166a94a2e2f29aab488a",
+        "tokens": 4096,
+        "tps": 386.385565427842,
+        "trial": 0,
+        "ttft": 0.7570448000042234,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 380,
+        "wide_ms": 360.827,
+        "wide_proposed": 567,
+        "windows": 15083
+      },
+      {
+        "accepted_per_round": 2.83,
+        "cached": 65558,
+        "chars": 16222,
+        "chunk_max_ms": 44.88679999485612,
+        "chunk_p95_ms": 10.876659984933212,
+        "chunks": 0,
+        "deferred": 13,
+        "depth": 64,
+        "direct": 49,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 11.927108600008069,
+        "finish": "length",
+        "graphs": [
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1053,
+            0,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 11.926512500009267,
+        "longest_nonoverlap": 295,
+        "prime_cached": 0,
+        "prime_s": 5.729301300016232,
+        "prompt": 73763,
+        "rchunks": 1070,
+        "repair_ms": 3.052,
+        "repairs": 14,
+        "resumed": 4,
+        "sha256": "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+        "tokens": 4096,
+        "tps": 367.1964763334224,
+        "trial": 0,
+        "ttft": 0.7750407999847084,
+        "visible": null,
+        "wide": 15,
+        "wide_accepted": 289,
+        "wide_ms": 606.329,
+        "wide_proposed": 913,
+        "windows": 15711
+      }
+    ],
+    "tag": "fork-xglive",
+    "test": "live",
+    "trace": false,
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "ca911a61508516d8934133be585509ab4892e25a1c14cddfcbe80f7142731a0c",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "history_counts": [
+      20,
+      5
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.93,
+        "cached": 32790,
+        "chars": 15594,
+        "chunk_max_ms": 200.04820000031032,
+        "chunk_p95_ms": 34.23675499361707,
+        "chunks": 0,
+        "deferred": 7,
+        "depth": 32,
+        "direct": 29,
+        "duplicate_windows": 142,
+        "duplicates_in_input": 0,
+        "elapsed": 25.147664099989925,
+        "finish": "length",
+        "graphs": [
+          [
+            4,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1032,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 25.147125399991637,
+        "longest_nonoverlap": 596,
+        "prime_cached": 0,
+        "prime_s": 9.275812999985646,
+        "prompt": 40995,
+        "rchunks": 1041,
+        "repair_ms": 2.002,
+        "repairs": 6,
+        "resumed": 1,
+        "sha256": "68b87bdb04a095d8d3426b8a432424d43bf878d17923166a94a2e2f29aab488a",
+        "tokens": 4096,
+        "tps": 180.16554164321653,
+        "trial": 0,
+        "ttft": 2.4185674999898765,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 380,
+        "wide_ms": 1545.458,
+        "wide_proposed": 567,
+        "windows": 15083
+      },
+      {
+        "accepted_per_round": 2.83,
+        "cached": 65558,
+        "chars": 16222,
+        "chunk_max_ms": 195.17150000319816,
+        "chunk_p95_ms": 35.31353999278508,
+        "chunks": 0,
+        "deferred": 13,
+        "depth": 64,
+        "direct": 49,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 26.805066100001568,
+        "finish": "length",
+        "graphs": [
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1053,
+            0,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 26.804442400025437,
+        "longest_nonoverlap": 295,
+        "prime_cached": 0,
+        "prime_s": 18.15287819999503,
+        "prompt": 73763,
+        "rchunks": 1070,
+        "repair_ms": 5.283,
+        "repairs": 14,
+        "resumed": 4,
+        "sha256": "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+        "tokens": 4096,
+        "tps": 167.58301838672858,
+        "trial": 0,
+        "ttft": 2.3694160000013653,
+        "visible": null,
+        "wide": 15,
+        "wide_accepted": 289,
+        "wide_ms": 2508.264,
+        "wide_proposed": 913,
+        "windows": 15711
+      }
+    ],
+    "tag": "fork-xglivecap",
+    "test": "live",
+    "trace": false,
+    "vram": "14848mb"
+  },
+  {
+    "changes": [],
+    "ctx": 8192,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "digest": "6c5d79c44a0e3084ed590b51391d5300c3d534aebdc5f1a30b25f69bed3b1e2f",
+    "exe_sha256": "ca911a61508516d8934133be585509ab4892e25a1c14cddfcbe80f7142731a0c",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 20663,
+    "policy": "off",
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "changed": [],
+        "elapsed": 55.0616219000367,
+        "gained": [],
+        "lost": [],
+        "median_ttft_ms": 71.79739999992307,
+        "passed": 154,
+        "tokens": 28261,
+        "tps": 644.6594887438781
+      }
+    ],
+    "tag": "fork-xgoff",
+    "test": "he",
+    "vram": "auto"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "fixed": false,
+    "history_counts": [
+      7,
+      2
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1"
+    },
+    "peak_mib": 23237,
+    "policy": "fulltree",
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.94,
+        "advance": 3.94129,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "deferred": 7,
+        "direct": 26,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1020,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 15,
+        "ms_per_round": 10.34194,
+        "prompt": 40995,
+        "repair_ms": 2.585,
+        "repairs": 13,
+        "resumed": 2,
+        "rounds": 1039,
+        "source": "path",
+        "tag": "fork-xgpath",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 381.098,
+        "trial": 0,
+        "ttft_ms": 743.75,
+        "verified_rows": 9104,
+        "wide": 15,
+        "wide_accepted": 482,
+        "wide_ms": 589.885,
+        "wide_proposed": 913
+      }
+    ],
+    "tag": "fork-xgpath",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "history_counts": [
+      7,
+      2
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15271,
+    "policy": "fulltree",
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.94,
+        "advance": 3.94129,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "deferred": 7,
+        "direct": 26,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1020,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 15,
+        "ms_per_round": 22.60859,
+        "prompt": 40995,
+        "repair_ms": 3.133,
+        "repairs": 13,
+        "resumed": 2,
+        "rounds": 1039,
+        "source": "path",
+        "tag": "fork-xgpathcap",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 174.327,
+        "trial": 0,
+        "ttft_ms": 2422.007,
+        "verified_rows": 9104,
+        "wide": 15,
+        "wide_accepted": 482,
+        "wide_ms": 2473.032,
+        "wide_proposed": 913
+      }
+    ],
+    "tag": "fork-xgpathcap",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "c9947b4a5c5203caf7cc7cbf347c9e5845300a80c89a7ece4cb0972839cf3385",
+    "fixed": false,
+    "history_counts": [
+      13,
+      4
+    ],
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_GUARD_HISTORY": "1"
+    },
+    "peak_mib": 23583,
+    "policy": "fulltree",
+    "record": true,
+    "revision": "a8eb7e60263749b3e9e32a75bc5e7632d1895467",
+    "rows": [
+      {
+        "accepted_per_round": 2.83,
+        "advance": 3.83068,
+        "branched_rounds": 903,
+        "cached": 65558,
+        "deferred": 13,
+        "direct": 49,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1052,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "3b582c66a33c14025bebb76a4fd5174c30577794261c90478a46c7a3a22fae1c",
+        "lookup_rounds": 15,
+        "ms_per_round": 10.43024,
+        "prompt": 73763,
+        "repair_ms": 3.398,
+        "repairs": 14,
+        "resumed": 4,
+        "rounds": 1069,
+        "source": "guard64",
+        "tag": "fork-xgrec",
+        "text_sha256": "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+        "tokens": 4096,
+        "tps": 367.267,
+        "trial": 0,
+        "ttft_ms": 791.405,
+        "verified_rows": 9357,
+        "wide": 15,
+        "wide_accepted": 289,
+        "wide_ms": 604.177,
+        "wide_proposed": 913
+      }
+    ],
+    "tag": "fork-xgrec",
+    "tape": "guard64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "changes": [],
+    "ctx": 8192,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "digest": "db860d62de1feb974151cb983bf77485b971989faf40f2e759f9db93fe658e4c",
+    "exe_sha256": "d5f796e203a9346d4fa91fd639aa58ddcb5e27b31532a185258b7a5011b6acf5",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 22833,
+    "policy": "fulltree",
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "changed": [],
+        "elapsed": 40.71068080011173,
+        "gained": [],
+        "lost": [],
+        "median_ttft_ms": 65.76605000009295,
+        "passed": 157,
+        "tokens": 27418,
+        "tps": 901.657520380809
+      }
+    ],
+    "tag": "fork-xhe",
+    "test": "he",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "changes": [],
+    "ctx": 8192,
+    "diagnostics": [
+      "host_pin_pageable",
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "digest": "db860d62de1feb974151cb983bf77485b971989faf40f2e759f9db93fe658e4c",
+    "exe_sha256": "d5f796e203a9346d4fa91fd639aa58ddcb5e27b31532a185258b7a5011b6acf5",
+    "expert_slots": [
+      172,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15285,
+    "policy": "fulltree",
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "changed": [],
+        "elapsed": 70.5716838997323,
+        "gained": [],
+        "lost": [],
+        "median_ttft_ms": 148.44185000401922,
+        "passed": 157,
+        "tokens": 27418,
+        "tps": 591.9855731568723
+      }
+    ],
+    "tag": "fork-xhecap",
+    "test": "he",
+    "vram": "14848mb"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21185,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21185,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.59,
+        "advance": 3.58896,
+        "branched_rounds": 1141,
+        "cached": 32790,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.57022,
+        "prompt": 40995,
+        "rounds": 1141,
+        "source": "path",
+        "tag": "fork-xmaina",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 375.013,
+        "trial": 0,
+        "ttft_ms": 812.235,
+        "verified_rows": 9128
+      }
+    ],
+    "tag": "fork-xmaina",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21185,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21185,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.59,
+        "advance": 3.58896,
+        "branched_rounds": 1141,
+        "cached": 32790,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.62173,
+        "prompt": 40995,
+        "rounds": 1141,
+        "source": "path",
+        "tag": "fork-xmainb",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 373.005,
+        "trial": 0,
+        "ttft_ms": 803.221,
+        "verified_rows": 9128
+      }
+    ],
+    "tag": "fork-xmainb",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 15385,
+      "min": 650
+    },
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 15385,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.59,
+        "advance": 3.58896,
+        "branched_rounds": 1141,
+        "cached": 32790,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 0,
+        "ms_per_round": 20.55283,
+        "prompt": 40995,
+        "rounds": 1141,
+        "source": "path",
+        "tag": "fork-xmaincap",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 174.621,
+        "trial": 0,
+        "ttft_ms": 2466.907,
+        "verified_rows": 9128
+      }
+    ],
+    "tag": "fork-xmaincap",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21525,
+      "min": 650
+    },
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [],
+    "exe_sha256": "8f16ae0133580a7e2fdb5be9b799ab3376ca5f48e7cbdbcd8184d0e98f1a3f16",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21525,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted": 2875,
+        "accepted_per_round": 2.35,
+        "cached": 32790,
+        "chars": 15770,
+        "chunk_max_ms": 22.15730000170879,
+        "chunk_p95_ms": 10.341099987272173,
+        "chunks": 0,
+        "depth": 32,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 12.471956299996236,
+        "finish": "length",
+        "graphs": [],
+        "in_input": 0,
+        "last": 12.471568300010404,
+        "longest_nonoverlap": 156,
+        "prime_cached": 0,
+        "prime_s": 2.960976500005927,
+        "prompt": 40995,
+        "rchunks": 1222,
+        "rounds": 1222,
+        "sha256": "f19147bd3b758685bd96199aae06475749e94db85da9e22eb8113624f465ce3d",
+        "tokens": 4096,
+        "tps": 350.9539708829234,
+        "trial": 0,
+        "ttft": 0.803759500005981,
+        "visible": null,
+        "windows": 15259
+      },
+      {
+        "accepted": 2992,
+        "accepted_per_round": 2.71,
+        "cached": 65558,
+        "chars": 15559,
+        "chunk_max_ms": 19.22829999239184,
+        "chunk_p95_ms": 10.835830002906732,
+        "chunks": 0,
+        "depth": 64,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 11.571464399981778,
+        "finish": "length",
+        "graphs": [],
+        "in_input": 0,
+        "last": 11.570767700002762,
+        "longest_nonoverlap": 163,
+        "prime_cached": 0,
+        "prime_s": 5.987648300011642,
+        "prompt": 73763,
+        "rchunks": 1103,
+        "rounds": 1103,
+        "sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 380.7253491962776,
+        "trial": 0,
+        "ttft": 0.8156793999951333,
+        "visible": null,
+        "windows": 15048
+      }
+    ],
+    "tag": "fork-xmainlive",
+    "test": "live",
+    "trace": false,
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 15385,
+      "min": 650
+    },
+    "budget": 14848,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [],
+    "exe_sha256": "8f16ae0133580a7e2fdb5be9b799ab3376ca5f48e7cbdbcd8184d0e98f1a3f16",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 15385,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted": 2875,
+        "accepted_per_round": 2.35,
+        "cached": 32790,
+        "chars": 15770,
+        "chunk_max_ms": 49.68130000634119,
+        "chunk_p95_ms": 29.028699995251372,
+        "chunks": 0,
+        "depth": 32,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 25.574029100011103,
+        "finish": "length",
+        "graphs": [],
+        "in_input": 0,
+        "last": 25.573184800014133,
+        "longest_nonoverlap": 156,
+        "prime_cached": 0,
+        "prime_s": 9.36615359998541,
+        "prompt": 40995,
+        "rchunks": 1222,
+        "rounds": 1222,
+        "sha256": "f19147bd3b758685bd96199aae06475749e94db85da9e22eb8113624f465ce3d",
+        "tokens": 4096,
+        "tps": 177.1854308490201,
+        "trial": 0,
+        "ttft": 2.46264810001594,
+        "visible": null,
+        "windows": 15259
+      },
+      {
+        "accepted": 2992,
+        "accepted_per_round": 2.71,
+        "cached": 65558,
+        "chars": 15559,
+        "chunk_max_ms": 55.05500000435859,
+        "chunk_p95_ms": 38.25319001043681,
+        "chunks": 0,
+        "depth": 64,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 26.122551300009945,
+        "finish": "length",
+        "graphs": [],
+        "in_input": 0,
+        "last": 26.12194070001715,
+        "longest_nonoverlap": 163,
+        "prime_cached": 0,
+        "prime_s": 18.382475099992007,
+        "prompt": 73763,
+        "rchunks": 1103,
+        "rounds": 1103,
+        "sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 172.68469380723886,
+        "trial": 0,
+        "ttft": 2.4088109000003897,
+        "visible": null,
+        "windows": 15048
+      }
+    ],
+    "tag": "fork-xmainlivecap",
+    "test": "live",
+    "trace": false,
+    "vram": "14848mb"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 20919,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "fixed": false,
+    "options": {
+      "SEPPIA_PRUNED_UNEMBED": "0",
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 20919,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.59,
+        "advance": 3.58896,
+        "branched_rounds": 1141,
+        "cached": 32790,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.80765,
+        "prompt": 40995,
+        "rounds": 1141,
+        "source": "path",
+        "tag": "fork-xmainplaina",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 365.934,
+        "trial": 0,
+        "ttft_ms": 808.919,
+        "verified_rows": 9128
+      }
+    ],
+    "tag": "fork-xmainplaina",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 20919,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "fixed": false,
+    "options": {
+      "SEPPIA_PRUNED_UNEMBED": "0",
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 20919,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.59,
+        "advance": 3.58896,
+        "branched_rounds": 1141,
+        "cached": 32790,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.78386,
+        "prompt": 40995,
+        "rounds": 1141,
+        "source": "path",
+        "tag": "fork-xmainplainb",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 366.824,
+        "trial": 0,
+        "ttft_ms": 798.988,
+        "verified_rows": 9128
+      }
+    ],
+    "tag": "fork-xmainplainb",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21525,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21525,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.31,
+        "advance": 3.30775,
+        "branched_rounds": 1238,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.61774,
+        "prompt": 73763,
+        "rounds": 1238,
+        "source": "tree64",
+        "tag": "fork-xmf",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 343.922,
+        "trial": 0,
+        "ttft_ms": 836.026,
+        "verified_rows": 9904
+      }
+    ],
+    "tag": "fork-xmf",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 15385,
+      "min": 650
+    },
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off",
+      "SEPPIA_TREE_PACK_FP8": "",
+      "SEPPIA_TREE_PACK_GDN": "",
+      "SEPPIA_TREE_PACK_HC": ""
+    },
+    "peak_mib": 15385,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.31,
+        "advance": 3.30775,
+        "branched_rounds": 1238,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 0,
+        "ms_per_round": 19.58377,
+        "prompt": 73763,
+        "rounds": 1238,
+        "source": "tree64",
+        "tag": "fork-xmfcap",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 168.903,
+        "trial": 0,
+        "ttft_ms": 2474.66,
+        "verified_rows": 9904
+      }
+    ],
+    "tag": "fork-xmfcap",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21525,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21525,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.62,
+        "advance": 3.62069,
+        "branched_rounds": 1131,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "3b582c66a33c14025bebb76a4fd5174c30577794261c90478a46c7a3a22fae1c",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.64071,
+        "prompt": 73763,
+        "rounds": 1131,
+        "source": "guard64",
+        "tag": "fork-xmguard",
+        "text_sha256": "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+        "tokens": 4096,
+        "tps": 375.563,
+        "trial": 0,
+        "ttft_ms": 846.364,
+        "verified_rows": 9048
+      }
+    ],
+    "tag": "fork-xmguard",
+    "tape": "guard64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 15385,
+      "min": 650
+    },
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off",
+      "SEPPIA_TREE_PACK_FP8": "",
+      "SEPPIA_TREE_PACK_GDN": "",
+      "SEPPIA_TREE_PACK_HC": ""
+    },
+    "peak_mib": 15385,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.62,
+        "advance": 3.62069,
+        "branched_rounds": 1131,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "3b582c66a33c14025bebb76a4fd5174c30577794261c90478a46c7a3a22fae1c",
+        "lookup_rounds": 0,
+        "ms_per_round": 20.75271,
+        "prompt": 73763,
+        "rounds": 1131,
+        "source": "guard64",
+        "tag": "fork-xmguardcap",
+        "text_sha256": "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+        "tokens": 4096,
+        "tps": 174.468,
+        "trial": 0,
+        "ttft_ms": 2478.805,
+        "verified_rows": 9048
+      }
+    ],
+    "tag": "fork-xmguardcap",
+    "tape": "guard64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21525,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21525,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.71,
+        "advance": 3.7126,
+        "branched_rounds": 1103,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.70566,
+        "prompt": 73763,
+        "rounds": 1103,
+        "source": "main64",
+        "tag": "fork-xmm",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 382.519,
+        "trial": 0,
+        "ttft_ms": 809.659,
+        "verified_rows": 8824
+      }
+    ],
+    "tag": "fork-xmm",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 15385,
+      "min": 650
+    },
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off",
+      "SEPPIA_TREE_PACK_FP8": "",
+      "SEPPIA_TREE_PACK_GDN": "",
+      "SEPPIA_TREE_PACK_HC": ""
+    },
+    "peak_mib": 15385,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.71,
+        "advance": 3.7126,
+        "branched_rounds": 1103,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 0,
+        "ms_per_round": 21.53176,
+        "prompt": 73763,
+        "rounds": 1103,
+        "source": "main64",
+        "tag": "fork-xmmcap",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 172.424,
+        "trial": 0,
+        "ttft_ms": 2480.001,
+        "verified_rows": 8824
+      }
+    ],
+    "tag": "fork-xmmcap",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "6bdfa9c967709fb1a3b30e2f558242985b2d0d5cf5bf3da8129eb71be5f73304",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23257,
+    "policy": "fulltree",
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 10.44003,
+        "prompt": 40995,
+        "repair_ms": 3.009,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xnew1",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 378.245,
+        "trial": 0,
+        "ttft_ms": 755.207,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 673.707,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xnew1",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "6bdfa9c967709fb1a3b30e2f558242985b2d0d5cf5bf3da8129eb71be5f73304",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23257,
+    "policy": "fulltree",
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 10.39877,
+        "prompt": 40995,
+        "repair_ms": 4.139,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xnew2",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 379.746,
+        "trial": 0,
+        "ttft_ms": 771.121,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 674.265,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xnew2",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "host_pin_pageable",
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "6bdfa9c967709fb1a3b30e2f558242985b2d0d5cf5bf3da8129eb71be5f73304",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15271,
+    "policy": "fulltree",
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 22.82854,
+        "prompt": 40995,
+        "repair_ms": 4.35,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xnewcap",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 172.98,
+        "trial": 0,
+        "ttft_ms": 2425.821,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 2791.657,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xnewcap",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "6bdfa9c967709fb1a3b30e2f558242985b2d0d5cf5bf3da8129eb71be5f73304",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23577,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.44,
+        "advance": 3.4354,
+        "branched_rounds": 1084,
+        "cached": 65558,
+        "direct": 20,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1180,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 9,
+        "ms_per_round": 10.23073,
+        "prompt": 73763,
+        "repair_ms": 1.855,
+        "repairs": 9,
+        "rounds": 1192,
+        "source": "tree64",
+        "tag": "fork-xnewff",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 335.793,
+        "trial": 0,
+        "ttft_ms": 779.062,
+        "verified_rows": 10032,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 355.862,
+        "wide_proposed": 567
+      }
+    ],
+    "tag": "fork-xnewff",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "6bdfa9c967709fb1a3b30e2f558242985b2d0d5cf5bf3da8129eb71be5f73304",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.44,
+        "advance": 3.4354,
+        "branched_rounds": 1084,
+        "cached": 65558,
+        "direct": 20,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1180,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 9,
+        "ms_per_round": 21.33862,
+        "prompt": 73763,
+        "repair_ms": 2.853,
+        "repairs": 9,
+        "rounds": 1192,
+        "source": "tree64",
+        "tag": "fork-xnewffcap",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 160.995,
+        "trial": 0,
+        "ttft_ms": 2456.557,
+        "verified_rows": 10032,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 1453.011,
+        "wide_proposed": 567
+      }
+    ],
+    "tag": "fork-xnewffcap",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "6bdfa9c967709fb1a3b30e2f558242985b2d0d5cf5bf3da8129eb71be5f73304",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23589,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 3.05,
+        "advance": 4.04644,
+        "branched_rounds": 886,
+        "cached": 65558,
+        "direct": 16,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            978,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 31,
+        "ms_per_round": 10.9694,
+        "prompt": 73763,
+        "repair_ms": 7.942,
+        "repairs": 30,
+        "rounds": 1012,
+        "source": "main64",
+        "tag": "fork-xnewfm",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 368.885,
+        "trial": 0,
+        "ttft_ms": 774.003,
+        "verified_rows": 9567,
+        "wide": 31,
+        "wide_accepted": 620,
+        "wide_ms": 1224.75,
+        "wide_proposed": 1697
+      }
+    ],
+    "tag": "fork-xnewfm",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "6bdfa9c967709fb1a3b30e2f558242985b2d0d5cf5bf3da8129eb71be5f73304",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 3.05,
+        "advance": 4.04644,
+        "branched_rounds": 886,
+        "cached": 65558,
+        "direct": 16,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            978,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 31,
+        "ms_per_round": 24.98449,
+        "prompt": 73763,
+        "repair_ms": 7.93,
+        "repairs": 30,
+        "rounds": 1012,
+        "source": "main64",
+        "tag": "fork-xnewfmcap",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 161.958,
+        "trial": 0,
+        "ttft_ms": 2459.898,
+        "verified_rows": 9567,
+        "wide": 31,
+        "wide_accepted": 620,
+        "wide_ms": 4917.524,
+        "wide_proposed": 1697
+      }
+    ],
+    "tag": "fork-xnewfmcap",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "d5f796e203a9346d4fa91fd639aa58ddcb5e27b31532a185258b7a5011b6acf5",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23589,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.79,
+        "cached": 32790,
+        "chars": 15249,
+        "chunk_max_ms": 40.62600000179373,
+        "chunk_p95_ms": 10.772930009989068,
+        "chunks": 0,
+        "depth": 32,
+        "direct": 16,
+        "duplicate_windows": 57,
+        "duplicates_in_input": 0,
+        "elapsed": 11.721599899989087,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1070,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 11.721232899988536,
+        "longest_nonoverlap": 544,
+        "prime_cached": 0,
+        "prime_s": 2.882879499986302,
+        "prompt": 40995,
+        "rchunks": 1076,
+        "repair_ms": 1.233,
+        "repairs": 6,
+        "sha256": "8d7b6f0bc429ae5c888fa9bf092408d2d95e271b47dc0ede0ea21989e2806499",
+        "tokens": 4096,
+        "tps": 373.2818302248332,
+        "trial": 0,
+        "ttft": 0.7513364999904297,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 334,
+        "wide_ms": 344.947,
+        "wide_proposed": 567,
+        "windows": 14738
+      },
+      {
+        "accepted_per_round": 2.44,
+        "cached": 65558,
+        "chars": 16175,
+        "chunk_max_ms": 41.70689999591559,
+        "chunk_p95_ms": 10.79709998157341,
+        "chunks": 0,
+        "depth": 64,
+        "direct": 20,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 12.973006599990185,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1181,
+            0,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 12.972197600000072,
+        "longest_nonoverlap": 173,
+        "prime_cached": 0,
+        "prime_s": 5.706463400012581,
+        "prompt": 73763,
+        "rchunks": 1192,
+        "repair_ms": 1.982,
+        "repairs": 9,
+        "sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 335.9540649145753,
+        "trial": 0,
+        "ttft": 0.7838401999906637,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 353.082,
+        "wide_proposed": 567,
+        "windows": 15664
+      }
+    ],
+    "tag": "fork-xnewlive",
+    "test": "live",
+    "trace": false,
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "d5f796e203a9346d4fa91fd639aa58ddcb5e27b31532a185258b7a5011b6acf5",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.79,
+        "cached": 32790,
+        "chars": 15249,
+        "chunk_max_ms": 180.12130001443438,
+        "chunk_p95_ms": 34.48793998686597,
+        "chunks": 0,
+        "depth": 32,
+        "direct": 16,
+        "duplicate_windows": 57,
+        "duplicates_in_input": 0,
+        "elapsed": 25.7454353000212,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1070,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 25.744942600023933,
+        "longest_nonoverlap": 544,
+        "prime_cached": 0,
+        "prime_s": 9.282746199984103,
+        "prompt": 40995,
+        "rchunks": 1076,
+        "repair_ms": 1.645,
+        "repairs": 6,
+        "sha256": "8d7b6f0bc429ae5c888fa9bf092408d2d95e271b47dc0ede0ea21989e2806499",
+        "tokens": 4096,
+        "tps": 175.549258369391,
+        "trial": 0,
+        "ttft": 2.4186492000008,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 334,
+        "wide_ms": 1451.524,
+        "wide_proposed": 567,
+        "windows": 14738
+      },
+      {
+        "accepted_per_round": 2.44,
+        "cached": 65558,
+        "chars": 16175,
+        "chunk_max_ms": 184.9414999887813,
+        "chunk_p95_ms": 31.759200006490573,
+        "chunks": 0,
+        "depth": 64,
+        "direct": 20,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 27.733257499989122,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1181,
+            0,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 27.732469299982768,
+        "longest_nonoverlap": 173,
+        "prime_cached": 0,
+        "prime_s": 18.02095529998769,
+        "prompt": 73763,
+        "rchunks": 1192,
+        "repair_ms": 2.292,
+        "repairs": 9,
+        "sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 161.3941102642047,
+        "trial": 0,
+        "ttft": 2.360584399983054,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 1454.033,
+        "wide_proposed": 567,
+        "windows": 15664
+      }
+    ],
+    "tag": "fork-xnewlivecap",
+    "test": "live",
+    "trace": false,
+    "vram": "14848mb"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "6bdfa9c967709fb1a3b30e2f558242985b2d0d5cf5bf3da8129eb71be5f73304",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_WIDE": "0"
+    },
+    "peak_mib": 23589,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.38,
+        "advance": 3.3815,
+        "branched_rounds": 1098,
+        "cached": 65558,
+        "direct": 37,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1208,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.98978,
+        "prompt": 73763,
+        "repair_ms": 0.0,
+        "repairs": 0,
+        "rounds": 1211,
+        "source": "tree64",
+        "tag": "fork-xnff",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 338.496,
+        "trial": 0,
+        "ttft_ms": 772.695,
+        "verified_rows": 9680,
+        "wide": 0,
+        "wide_accepted": 0,
+        "wide_ms": 0.0,
+        "wide_proposed": 0
+      }
+    ],
+    "tag": "fork-xnff",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "6bdfa9c967709fb1a3b30e2f558242985b2d0d5cf5bf3da8129eb71be5f73304",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_WIDE": "0"
+    },
+    "peak_mib": 23577,
+    "policy": "fulltree",
+    "record": false,
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.75,
+        "advance": 3.75,
+        "branched_rounds": 892,
+        "cached": 65558,
+        "direct": 116,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            7,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1088,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 0,
+        "ms_per_round": 10.03664,
+        "prompt": 73763,
+        "repair_ms": 0.0,
+        "repairs": 0,
+        "rounds": 1092,
+        "source": "main64",
+        "tag": "fork-xnfm",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 373.631,
+        "trial": 0,
+        "ttft_ms": 770.033,
+        "verified_rows": 8726,
+        "wide": 0,
+        "wide_accepted": 0,
+        "wide_ms": 0.0,
+        "wide_proposed": 0
+      }
+    ],
+    "tag": "fork-xnfm",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "changes": [
+      {
+        "finish": "stop",
+        "program_sha256": "a709d6e114aab12ad6bbf0b9374a2d2998675e7bb20dda1d25a25a0f2bd37ece",
+        "result": "pass",
+        "sha256": "6a3413e6dd210fa71e84cfcab47e04af797497348b79fe7286e090826238945c",
+        "task": 1,
+        "tokens": 203
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "d328c864582b89e344d58987097d55e2a7e4245e32ef33e8d2808c27eb0aebbe",
+        "result": "pass",
+        "sha256": "020db15821ce85d0cc9bd72db7388875041939bb4a5a5791e0aa6b7e179a9445",
+        "task": 8,
+        "tokens": 134
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "6e13e9ea63085ee61db9386957bf90d3c9932fdb5f47138aa0c196c51895007b",
+        "result": "pass",
+        "sha256": "bff3f2ddd534b2ec401ab668168ad47446149043a88d4c993e50744fabd64616",
+        "task": 10,
+        "tokens": 179
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "9622a2f41ff92b0f1dba6d003b6285534f9f4197e92a5efc56ddf548de5a89ce",
+        "result": "pass",
+        "sha256": "eca22747b39c3992c9d14c3dcf50ed203f9a11d339628649f33488b605897225",
+        "task": 12,
+        "tokens": 153
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "ec075627273b187ff23c4b80e8df886f2c164d57e6e58201c1562412df4a273b",
+        "result": "pass",
+        "sha256": "7ad26401ea73f35f41ea9293fd8249ccffb5ba78844a58020bd324981c25e899",
+        "task": 22,
+        "tokens": 106
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "69f17146e054cf5529a3bce818bdad7ec6db625a0d36955a29964d334b3e3a7e",
+        "result": "pass",
+        "sha256": "da73ea7f1aefc1ad528f7416a36d68679d9e647ef9782882fb5c3dbfe4ad207f",
+        "task": 32,
+        "tokens": 273
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "b7916f43aaad57fbe6ee0d3fa8d6817b32d5d47b0db99f27340699ab6b0ac1f7",
+        "result": "pass",
+        "sha256": "86a4ce7249cc8082160e887a1da5a38f525e15264aecfdb8a04ea9ae0ff9f3dc",
+        "task": 33,
+        "tokens": 226
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "a96230e4b837f20d7cbdcbcd6a61c93cf80e52644cc3cfdfe8709eba9d5303b6",
+        "result": "pass",
+        "sha256": "c3be05d52dfe1749c7c297dcd776ebcdf29ba1ea4ef1ff7ba42af0a37a6b5c9d",
+        "task": 39,
+        "tokens": 269
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "8aa205f827066edb8085b53b2ee4d29df78e84a11ec7dc1da7258d9ee2823767",
+        "result": "pass",
+        "sha256": "c87ca770b42cfb13e5a77d1e02a33d9181c74cdfb765adcafdead03503239569",
+        "task": 46,
+        "tokens": 266
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "d8067b132b72213a680e874942e4d987418691b06c0d90a590456cf6a7402e4c",
+        "result": "pass",
+        "sha256": "3fd3bb63c1b160428188c68c4d92afaf04450aad1c6c7b2e8923da4904f92313",
+        "task": 47,
+        "tokens": 145
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "4f13f79ee0b64ea375989ed47286a631e7d1b09c609afd0f315dde3098776de3",
+        "result": "pass",
+        "sha256": "ffe0128653e2fdcbb89309561443aafcf22a9d6acd6f012d2130ec696835bd6a",
+        "task": 54,
+        "tokens": 161
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "15672f0347fe9fa36fd60cd1d4b8d1c7ca57ecc863ffde35e4a6d6dfa31f6717",
+        "result": "pass",
+        "sha256": "d4eed74c7f5134223a6e54a80300751c5ada26ecedbc7835bce8e4670d1c22d9",
+        "task": 61,
+        "tokens": 153
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "70639864f6653b6179b926630facc1a2a8ede2244d9d91eacad24323621ab86c",
+        "result": "pass",
+        "sha256": "6cf4946f90efd18bba164bdfe9b5c668c348ade72eee163485496c3020551491",
+        "task": 62,
+        "tokens": 136
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "7c15212ea9f81d813dbf3244489cb9f685ca91657a6942293e7f553788e77846",
+        "result": "pass",
+        "sha256": "8deff903c53724f1d45a0ac62c8ac86f015d07fb7df400e7251cf9e5df071977",
+        "task": 70,
+        "tokens": 225
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "4d07d633d8a986e1204aac986129deee4e71473016c0e442bc9bb5441e921957",
+        "result": "pass",
+        "sha256": "8776de57c2f075275477865d1d3febde0e4e8a9cabc735bccf5e9525ae475b05",
+        "task": 74,
+        "tokens": 255
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "0ea41666b159bc091e2c764547d199999c6f8dfbeed37340cada55f4a3ac8e83",
+        "result": "pass",
+        "sha256": "0fc5715f9908efaf893086a555f83f39d639bc8bc6aa85911c29d82417cb9ea4",
+        "task": 75,
+        "tokens": 218
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "4ee8aa116bd8a01415151d26f11db64a2be31982d05718b1c53f0a72a37e6744",
+        "result": "assertion",
+        "sha256": "9285442ac8912169c5e64e2813edc25c8402aca7637478505b1928e4a1e9c676",
+        "task": 83,
+        "tokens": 75
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "4eb0264b529ebcc3a223fd3da6a1b74d2b6b8510c9f4d89082d9e3999d6affe2",
+        "result": "pass",
+        "sha256": "e63241436e53dc8969e5fa269d830806e632f8ebf45cafd4e9f34084c15a77da",
+        "task": 89,
+        "tokens": 194
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "2c30580084a7bffc969dc31b29fcab25e76f89c383ae5de89c5e26783163a008",
+        "result": "pass",
+        "sha256": "e1ed2a8d4812689b2dec1935c5b7a19901233439092c20151d88bbcdb62dad25",
+        "task": 93,
+        "tokens": 236
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "957a3082acc83e8fe95fd4c96455ab16ac9b80cc758c744b8c3ea0ab8a66ad97",
+        "result": "pass",
+        "sha256": "b18b110b77cea6b0540af3ad47cac693547a8f2981b7171a154a52b57df00ec6",
+        "task": 95,
+        "tokens": 253
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "788040db96a293e0433dfe72e2ea13421261cecb0eda5a9eafd83f79c4711d9f",
+        "result": "pass",
+        "sha256": "a3d5c9227c75ee6c25203841ebc18eed8c473f43679942d40d0025b4d09f7776",
+        "task": 96,
+        "tokens": 254
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "38d1c841d55ca8b0e116c45ae1cd04df87d9172e0860c44149cbd1a6749e9435",
+        "result": "pass",
+        "sha256": "e2501df2bf1b3b17e43fedce1f1aa32ed27e018a8921fff0ebc3e80fdfe43cc9",
+        "task": 101,
+        "tokens": 131
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "fe4073ed1cf1ce7cb986e4c1e70936c6751090a40c461187d8890efbc5dc2011",
+        "result": "pass",
+        "sha256": "92d5a09a58b32eeb57b05e0c02e2c12fcf1d5634c9c666bf618d773ffebe446c",
+        "task": 102,
+        "tokens": 152
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "91934cc46e3f5bda00e1c83c68162182477d6b30a486dc46a9af0b5babf631f3",
+        "result": "pass",
+        "sha256": "78b3c372a2f6327417f102934f066cdbae63d2e4190a346c41b27685c2d9bfab",
+        "task": 108,
+        "tokens": 217
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "a94c1f2028a1f3145bca85b3fd1e98bd16ac11ff11f7e91046e6458810028635",
+        "result": "pass",
+        "sha256": "702786113676be4a21dd16c95dda63f4f6e8547d58e639d47600ad1738657b40",
+        "task": 110,
+        "tokens": 275
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "ea3040859677b57adefbe8ef77b528369493ad85df59547ad43cdd27bcc4e67c",
+        "result": "pass",
+        "sha256": "207404909210cabe769942aa47210df722c7b44ee8ae4b1581b8f9d9bf8de286",
+        "task": 111,
+        "tokens": 237
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "cef3fb2793e5ae68b6c349faf484dc557327329c1be800a17991b7500902d86d",
+        "result": "pass",
+        "sha256": "33f8c29d7437f0c6fa2baf7e4777ada8f4cadd7c02def1ca74b5f07e13459057",
+        "task": 116,
+        "tokens": 198
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "76bd5985b3e2e4548b34d7e45e9e39e738ddd8c13e819fae4241bcc72f865fd3",
+        "result": "pass",
+        "sha256": "3e78e76b1628dbf36d60b3bc3ed37122b898f339912c2b2ef6c5d93fe51aef1f",
+        "task": 122,
+        "tokens": 186
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "f104c9296820800c282585dbc0ae4a8dbe82c5b28ce96192d5214cc47dc71514",
+        "result": "pass",
+        "sha256": "9e4a4a0df2fbe6daf27a2aefa46d38a203c3dcd0a3f9efb50c8d4411786129d1",
+        "task": 123,
+        "tokens": 321
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "4cc6d4834784ed5dbacda97059fb5177bf19b7af46d8fc06696bf6ac35def252",
+        "result": "pass",
+        "sha256": "a63c75f815fbd7c4014a0bde8ea002e7adddb6b9f91aee5ac4f799050e8959e3",
+        "task": 126,
+        "tokens": 308
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "f9af16c041240c95b5022be9b311229a9fa9df52ff206b877c5822d30b7e6c69",
+        "result": "pass",
+        "sha256": "6347a78d7da163d470552fdb5dc9f8ad7b829ff2fbe9971ffd337bb034824dc5",
+        "task": 128,
+        "tokens": 202
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "5f17a1a4912a7031ae1c2f36f953b5093e07df9b3360292026293d8616612124",
+        "result": "assertion",
+        "sha256": "4d66abf40c91c819a01818e9ff3c666e7b2f01f102c92ba0ee49b70c5fc7135d",
+        "task": 130,
+        "tokens": 331
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "76e1f9b639b1841568527ba1a9c4d874bd4ba412a2c2f227ef97a2fa824b0a7f",
+        "result": "pass",
+        "sha256": "16f262b0db517072fca79c34add5cf4b0b69800745138ceed5e7145cf0c8db89",
+        "task": 131,
+        "tokens": 138
+      },
+      {
+        "finish": "length",
+        "program_sha256": "81c2ae09f8b49dd87fea270fc5c19814c9b6af34fc9f01e026861781ad8459cb",
+        "result": "assertion",
+        "sha256": "1d96359f7071b6da1402150e9f2e062ee87c6697e01777d60719e60a826d9f2b",
+        "task": 132,
+        "tokens": 512
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "9a9f0deb6763dcacd00d637255c86d9371529418b3bbf2f88e95c44b5bbbb9f4",
+        "result": "pass",
+        "sha256": "6c0dc42aeff01fa37c263032d4ff1920541e5f86daa35fa75fd960d9480165cd",
+        "task": 134,
+        "tokens": 228
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "93a9a255418f167c4d1addb6e8e385753e1b695fcfa8281b28f8d0a6c8b12234",
+        "result": "pass",
+        "sha256": "018a1192f259faf43c74cf64693c3fb2fe1d6511722e86b18d0ba2f32e5b222e",
+        "task": 137,
+        "tokens": 213
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "69e033ea7e7cfb62e07f38f5c0bd93fd4db404fe4f7c7105e65610b75795501f",
+        "result": "pass",
+        "sha256": "513b2e0bcf370b0a40cfea140ebbcadb21f10ece0ddb94cc3f604b18d9326e36",
+        "task": 141,
+        "tokens": 378
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "1d2eb9d225b2ae63ff859aba7e3e58af642cd7c5509c6bd4384fb8db025557d7",
+        "result": "pass",
+        "sha256": "1034dda1b4a8e53b84b14c064000dce058711263d21cda1806d2783e82485881",
+        "task": 144,
+        "tokens": 218
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "2888f1e376b93c0dd94d86ebb3e6c0f632b897545a74e846e35a7204dd8a2eb6",
+        "result": "assertion",
+        "sha256": "b7d2e771f00d36297230d736da891422e90fb9d4d143b1478076e53b613f7309",
+        "task": 145,
+        "tokens": 165
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "34237e31b7220bf0c39502f10285cb324e51516811b66cd730e7970bee3477aa",
+        "result": "pass",
+        "sha256": "e801d048dd70ff3bdfbfb3cde8563fe7c3ada3de94ae3999eb509c4d219372ad",
+        "task": 156,
+        "tokens": 284
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "3e9598e11fe509b67a58d6d9523152ed6988cf60701eb8c1bea3002b7694d32a",
+        "result": "pass",
+        "sha256": "4f96610ce8ad15027f7bd1a283577dcaa933a1ef7c638c2b1e98dfeae9a5d61e",
+        "task": 157,
+        "tokens": 152
+      },
+      {
+        "finish": "stop",
+        "program_sha256": "d0e3a1569c852ecad395c93056e9409b8bb926bbf6989b00aefa1fa09372e2a2",
+        "result": "pass",
+        "sha256": "659591db13937bbead614ece909c5429f0c1feef6ff85aee3dbba96b0d79ea3d",
+        "task": 163,
+        "tokens": 164
+      }
+    ],
+    "ctx": 8192,
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "digest": "88100b6831c7552216e1e9438cd777223bba7149585bab733ccff7937bfafd3f",
+    "exe_sha256": "d5f796e203a9346d4fa91fd639aa58ddcb5e27b31532a185258b7a5011b6acf5",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_WIDE": "0"
+    },
+    "peak_mib": 22839,
+    "policy": "fulltree",
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "changed": [
+          1,
+          8,
+          10,
+          12,
+          22,
+          32,
+          33,
+          39,
+          46,
+          47,
+          54,
+          61,
+          62,
+          70,
+          74,
+          75,
+          83,
+          89,
+          93,
+          95,
+          96,
+          101,
+          102,
+          108,
+          110,
+          111,
+          116,
+          122,
+          123,
+          126,
+          128,
+          130,
+          131,
+          132,
+          134,
+          137,
+          141,
+          144,
+          145,
+          156,
+          157,
+          163
+        ],
+        "elapsed": 48.13947100014775,
+        "gained": [
+          101
+        ],
+        "lost": [
+          83,
+          130
+        ],
+        "median_ttft_ms": 65.09425000695046,
+        "passed": 156,
+        "tokens": 27679,
+        "tps": 730.5280237709577
+      }
+    ],
+    "tag": "fork-xnhe",
+    "test": "he",
+    "vram": "auto"
+  },
+  {
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host"
+    ],
+    "exe_sha256": "d5f796e203a9346d4fa91fd639aa58ddcb5e27b31532a185258b7a5011b6acf5",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_WIDE": "0"
+    },
+    "peak_mib": 23605,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "accepted_per_round": 2.69,
+        "cached": 32790,
+        "chars": 16065,
+        "chunk_max_ms": 19.64309997856617,
+        "chunk_p95_ms": 10.685269998793956,
+        "chunks": 0,
+        "depth": 32,
+        "direct": 81,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 11.710115299996687,
+        "finish": "length",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            4,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            6,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1105,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 11.709776499978034,
+        "longest_nonoverlap": 295,
+        "prime_cached": 0,
+        "prime_s": 2.8414666000171565,
+        "prompt": 40995,
+        "rchunks": 1109,
+        "repair_ms": 0.0,
+        "repairs": 0,
+        "sha256": "a63e37d405375900d366419fe9ec71b8f2f56e4ddcde9db92b68db7f8af37411",
+        "tokens": 4096,
+        "tps": 373.3168299642724,
+        "trial": 0,
+        "ttft": 0.7408804000006057,
+        "visible": null,
+        "wide": 0,
+        "wide_accepted": 0,
+        "wide_ms": 0.0,
+        "wide_proposed": 0,
+        "windows": 15554
+      },
+      {
+        "accepted_per_round": 2.51,
+        "cached": 65558,
+        "chars": 15870,
+        "chunk_max_ms": 20.806599990464747,
+        "chunk_p95_ms": 10.774460004176944,
+        "chunks": 0,
+        "depth": 64,
+        "direct": 70,
+        "duplicate_windows": 6,
+        "duplicates_in_input": 0,
+        "elapsed": 12.434080400009407,
+        "finish": "length",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1166,
+            0,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 12.433488000009675,
+        "longest_nonoverlap": 517,
+        "prime_cached": 0,
+        "prime_s": 5.743352000019513,
+        "prompt": 73763,
+        "rchunks": 1166,
+        "repair_ms": 0.0,
+        "repairs": 0,
+        "sha256": "42fef2001565564ae8d0a29341054c23f80c67b626feae67e94b785515ec3aff",
+        "tokens": 4096,
+        "tps": 351.2717809844826,
+        "trial": 0,
+        "ttft": 0.7764403000182938,
+        "visible": null,
+        "wide": 0,
+        "wide_accepted": 0,
+        "wide_ms": 0.0,
+        "wide_proposed": 0,
+        "windows": 15359
+      }
+    ],
+    "tag": "fork-xnreal",
+    "test": "live",
+    "trace": false,
+    "vram": "auto"
+  },
+  {
+    "changes": [],
+    "ctx": 8192,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "digest": "6c5d79c44a0e3084ed590b51391d5300c3d534aebdc5f1a30b25f69bed3b1e2f",
+    "exe_sha256": "d5f796e203a9346d4fa91fd639aa58ddcb5e27b31532a185258b7a5011b6acf5",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 20663,
+    "policy": "off",
+    "revision": "c9ec929fa607d04ca8324d9897bf153522932ec4",
+    "rows": [
+      {
+        "changed": [],
+        "elapsed": 54.54592319985386,
+        "gained": [],
+        "lost": [],
+        "median_ttft_ms": 70.1540999871213,
+        "passed": 154,
+        "tokens": 28261,
+        "tps": 646.6548342009655
+      }
+    ],
+    "tag": "fork-xoffhe",
+    "test": "he",
+    "vram": "auto"
+  },
+  {
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "d3aa3ef3f499b35dc73db98fa0bfbdd6e19600bdfb4fabafc42ae22891b60aea",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23589,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.79,
+        "cached": 32790,
+        "chars": 15249,
+        "chunk_max_ms": 47.26019999361597,
+        "chunk_p95_ms": 10.931909995269962,
+        "chunks": 0,
+        "depth": 32,
+        "direct": 16,
+        "duplicate_windows": 57,
+        "duplicates_in_input": 0,
+        "elapsed": 11.874302900017938,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1070,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 11.873785400006454,
+        "longest_nonoverlap": 544,
+        "prime_cached": 0,
+        "prime_s": 2.8670746999850962,
+        "prompt": 40995,
+        "rchunks": 1076,
+        "repair_ms": 1.281,
+        "repairs": 6,
+        "sha256": "8d7b6f0bc429ae5c888fa9bf092408d2d95e271b47dc0ede0ea21989e2806499",
+        "tokens": 4096,
+        "tps": 368.5508495092046,
+        "trial": 0,
+        "ttft": 0.763217400002759,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 334,
+        "wide_ms": 356.814,
+        "wide_proposed": 567,
+        "windows": 14738
+      },
+      {
+        "accepted_per_round": 2.44,
+        "cached": 65558,
+        "chars": 16175,
+        "chunk_max_ms": 41.67460001190193,
+        "chunk_p95_ms": 10.934249992715195,
+        "chunks": 0,
+        "depth": 64,
+        "direct": 20,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 13.091285300004529,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1181,
+            0,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 13.090816400013864,
+        "longest_nonoverlap": 173,
+        "prime_cached": 0,
+        "prime_s": 5.729572599986568,
+        "prompt": 73763,
+        "rchunks": 1192,
+        "repair_ms": 1.744,
+        "repairs": 9,
+        "sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 333.2169826973284,
+        "trial": 0,
+        "ttft": 0.8019957000215072,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 351.244,
+        "wide_proposed": 567,
+        "windows": 15664
+      }
+    ],
+    "tag": "fork-xoldlive",
+    "test": "live",
+    "trace": false,
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "depths": [
+      32,
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled",
+      "unpinned_host",
+      "uploader_unpinned"
+    ],
+    "exe_sha256": "d3aa3ef3f499b35dc73db98fa0bfbdd6e19600bdfb4fabafc42ae22891b60aea",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15261,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.79,
+        "cached": 32790,
+        "chars": 15249,
+        "chunk_max_ms": 182.88659999961965,
+        "chunk_p95_ms": 34.56438000721391,
+        "chunks": 0,
+        "depth": 32,
+        "direct": 16,
+        "duplicate_windows": 57,
+        "duplicates_in_input": 0,
+        "elapsed": 25.842590599990217,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1070,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 25.842131799989147,
+        "longest_nonoverlap": 544,
+        "prime_cached": 0,
+        "prime_s": 9.268273499998031,
+        "prompt": 40995,
+        "rchunks": 1076,
+        "repair_ms": 1.998,
+        "repairs": 6,
+        "sha256": "8d7b6f0bc429ae5c888fa9bf092408d2d95e271b47dc0ede0ea21989e2806499",
+        "tokens": 4096,
+        "tps": 174.90658344031587,
+        "trial": 0,
+        "ttft": 2.430092800001148,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 334,
+        "wide_ms": 1458.569,
+        "wide_proposed": 567,
+        "windows": 14738
+      },
+      {
+        "accepted_per_round": 2.44,
+        "cached": 65558,
+        "chars": 16175,
+        "chunk_max_ms": 183.95659999805503,
+        "chunk_p95_ms": 31.998400008887984,
+        "chunks": 0,
+        "depth": 64,
+        "direct": 20,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 27.875940599973546,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1181,
+            0,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 27.875292499986244,
+        "longest_nonoverlap": 173,
+        "prime_cached": 0,
+        "prime_s": 18.020630399987567,
+        "prompt": 73763,
+        "rchunks": 1192,
+        "repair_ms": 2.208,
+        "repairs": 9,
+        "sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 160.6432080298886,
+        "trial": 0,
+        "ttft": 2.3846667999750935,
+        "visible": null,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 1454.788,
+        "wide_proposed": 567,
+        "windows": 15664
+      }
+    ],
+    "tag": "fork-xoldlivecap2",
+    "test": "live",
+    "trace": false,
+    "vram": "14848mb"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21505,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "draft_repacks_disabled": true,
+    "exe_sha256": "9a293a57638d7be95727c766356b1a8a3cd4babf5f3faa6b0b0350883b65ecba",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21505,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.37,
+        "advance": 3.3676,
+        "branched_rounds": 1216,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 0,
+        "ms_per_round": 10.11901,
+        "prompt": 73763,
+        "rounds": 1216,
+        "source": "tree64",
+        "tag": "fork-xplainf",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 332.799,
+        "trial": 0,
+        "ttft_ms": 842.246,
+        "verified_rows": 9728
+      }
+    ],
+    "tag": "fork-xplainf",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21505,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "draft_repacks_disabled": true,
+    "exe_sha256": "9a293a57638d7be95727c766356b1a8a3cd4babf5f3faa6b0b0350883b65ecba",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21505,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.78,
+        "advance": 3.78116,
+        "branched_rounds": 1083,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 0,
+        "ms_per_round": 10.17758,
+        "prompt": 73763,
+        "rounds": 1083,
+        "source": "main64",
+        "tag": "fork-xplainm",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 371.519,
+        "trial": 0,
+        "ttft_ms": 837.278,
+        "verified_rows": 8664
+      }
+    ],
+    "tag": "fork-xplainm",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21417,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "draft_q6_shortlist": true,
+    "exe_sha256": "f5aa5000915e94537267e82540a6af531a29930cba9cea274f12dc54bd1fca54",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21417,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.31,
+        "advance": 3.31311,
+        "branched_rounds": 1236,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.97098,
+        "prompt": 73763,
+        "rounds": 1236,
+        "source": "tree64",
+        "tag": "fork-xq6f",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 332.275,
+        "trial": 0,
+        "ttft_ms": 807.359,
+        "verified_rows": 9888
+      }
+    ],
+    "tag": "fork-xq6f",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21417,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "draft_q6_shortlist": true,
+    "exe_sha256": "f5aa5000915e94537267e82540a6af531a29930cba9cea274f12dc54bd1fca54",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21417,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": false,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.73,
+        "advance": 3.72951,
+        "branched_rounds": 1098,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 0,
+        "ms_per_round": 10.06295,
+        "prompt": 73763,
+        "rounds": 1098,
+        "source": "main64",
+        "tag": "fork-xq6m",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 370.618,
+        "trial": 0,
+        "ttft_ms": 824.333,
+        "verified_rows": 8784
+      }
+    ],
+    "tag": "fork-xq6m",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "b2b6e8b06eae01aff086ed9da479742bad3a3203b8b5fabd6b2eacd05188e395",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23577,
+    "policy": "fulltree",
+    "record": true,
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.44,
+        "advance": 3.4354,
+        "branched_rounds": 1084,
+        "cached": 65558,
+        "direct": 20,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1180,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "lookup_rounds": 9,
+        "ms_per_round": 10.28633,
+        "prompt": 73763,
+        "repair_ms": 2.086,
+        "repairs": 9,
+        "rounds": 1192,
+        "source": "tree64",
+        "tag": "fork-xrecf",
+        "text_sha256": "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+        "tokens": 4096,
+        "tps": 333.977,
+        "trial": 0,
+        "ttft_ms": 758.185,
+        "verified_rows": 10032,
+        "wide": 9,
+        "wide_accepted": 87,
+        "wide_ms": 352.39,
+        "wide_proposed": 567
+      }
+    ],
+    "tag": "fork-xrecf",
+    "tape": "tree64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21525,
+      "min": 650
+    },
+    "ctx": 536576,
+    "diagnostics": [],
+    "exe_sha256": "8a9c0a2a6fa0c61b68443e66b72484588605c4f2a947318c56041e68fae8bb81",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21525,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "record": true,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted_per_round": 2.71,
+        "advance": 3.7126,
+        "branched_rounds": 1103,
+        "cached": 65558,
+        "engine": "off",
+        "graphs": [],
+        "ids_sha256": "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "lookup_rounds": 0,
+        "ms_per_round": 9.69287,
+        "prompt": 73763,
+        "rounds": 1103,
+        "source": "main64",
+        "tag": "fork-xrecm",
+        "text_sha256": "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+        "tokens": 4096,
+        "tps": 383.024,
+        "trial": 0,
+        "ttft_ms": 800.183,
+        "verified_rows": 8824
+      }
+    ],
+    "tag": "fork-xrecm",
+    "tape": "main64",
+    "test": "replay",
+    "vram": "auto"
+  },
+  {
+    "budget": 14848,
+    "ctx": 536576,
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "8e78415b6a14dcde0dbd8da165a54ada04aebe0c9e2f43f8c13cd07509749488",
+    "expert_slots": [
+      90,
+      256,
+      40
+    ],
+    "fixed": true,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree",
+      "SEPPIA_TREE_PACK_FP8": "0",
+      "SEPPIA_TREE_PACK_GDN": "0",
+      "SEPPIA_TREE_PACK_HC": "0"
+    },
+    "peak_mib": 15271,
+    "policy": "fulltree",
+    "revision": "acce4815981e66c8797c68aea254e88f8954b16b",
+    "rows": [
+      {
+        "accepted_per_round": 2.95,
+        "advance": 3.94889,
+        "branched_rounds": 936,
+        "cached": 32790,
+        "direct": 22,
+        "engine": "fulltree",
+        "graphs": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            5,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            1016,
+            1,
+            0,
+            0
+          ]
+        ],
+        "ids_sha256": "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "lookup_rounds": 17,
+        "ms_per_round": 22.78151,
+        "prompt": 40995,
+        "repair_ms": 3.313,
+        "repairs": 15,
+        "rounds": 1037,
+        "source": "path",
+        "tag": "fork-xsplitcap",
+        "text_sha256": "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+        "tokens": 4096,
+        "tps": 173.338,
+        "trial": 0,
+        "ttft_ms": 2421.994,
+        "verified_rows": 9200,
+        "wide": 17,
+        "wide_accepted": 527,
+        "wide_ms": 2787.282,
+        "wide_proposed": 1039
+      }
+    ],
+    "tag": "fork-xsplitcap",
+    "test": "replay",
+    "vram": "14848mb"
+  },
+  {
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "d3aa3ef3f499b35dc73db98fa0bfbdd6e19600bdfb4fabafc42ae22891b60aea",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23621,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 512,
+    "revision": "973629b90e31354250baa7895b6e56dbeafc5c34",
+    "rows": [
+      {
+        "accepted_per_round": 2.28,
+        "cached": 65558,
+        "chars": 2034,
+        "chunk_max_ms": 3516.9547999976203,
+        "chunk_p95_ms": 12.03172501118388,
+        "chunks": 0,
+        "depth": 64,
+        "direct": 0,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 5.53629990000627,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            4,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            152,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 5.536129099986283,
+        "longest_nonoverlap": 70,
+        "prime_cached": 0,
+        "prime_s": 5.722892899997532,
+        "prompt": 73763,
+        "rchunks": 157,
+        "repair_ms": 0.187,
+        "repairs": 1,
+        "sha256": "8e17d2424aba3acb264bfdb2bfdf77ebc3950386496bf52d66f92633bd8f00a5",
+        "tokens": 512,
+        "tps": 107.22293561941613,
+        "trial": 0,
+        "ttft": 0.7705284999974538,
+        "visible": null,
+        "wide": 1,
+        "wide_accepted": 0,
+        "wide_ms": 34.666,
+        "wide_proposed": 31,
+        "windows": 1523
+      }
+    ],
+    "tag": "fork-xtraceft",
+    "test": "live",
+    "trace": true,
+    "vram": "auto"
+  },
+  {
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      64
+    ],
+    "diagnostics": [
+      "tier_host_disabled"
+    ],
+    "exe_sha256": "965070986f3f1fe44551cc2dc0c00c3d4c80cfbcf73db04b2e8d0dd6b117fb31",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "fulltree"
+    },
+    "peak_mib": 23621,
+    "policy": "fulltree",
+    "repeat": 1,
+    "request_tokens": 512,
+    "revision": "acce4815981e66c8797c68aea254e88f8954b16b",
+    "rows": [
+      {
+        "accepted_per_round": 2.28,
+        "cached": 65558,
+        "chars": 2034,
+        "chunk_max_ms": 3369.0451000002213,
+        "chunk_p95_ms": 12.349624994385522,
+        "chunks": 0,
+        "depth": 64,
+        "direct": 0,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 5.388022600003751,
+        "finish": "length",
+        "graphs": [
+          [
+            3,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            4,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            1,
+            152,
+            1,
+            0,
+            0
+          ]
+        ],
+        "in_input": 0,
+        "last": 5.387850500002969,
+        "longest_nonoverlap": 70,
+        "prime_cached": 0,
+        "prime_s": 5.767084899998736,
+        "prompt": 73763,
+        "rchunks": 157,
+        "repair_ms": 0.584,
+        "repairs": 1,
+        "sha256": "8e17d2424aba3acb264bfdb2bfdf77ebc3950386496bf52d66f92633bd8f00a5",
+        "tokens": 512,
+        "tps": 110.70367632827157,
+        "trial": 0,
+        "ttft": 0.7720964000036474,
+        "visible": null,
+        "wide": 1,
+        "wide_accepted": 0,
+        "wide_ms": 35.125,
+        "wide_proposed": 31,
+        "windows": 1523
+      }
+    ],
+    "tag": "fork-xtracesplit",
+    "test": "live",
+    "trace": true,
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21553,
+      "min": 650
+    },
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      64
+    ],
+    "diagnostics": [],
+    "exe_sha256": "8f16ae0133580a7e2fdb5be9b799ab3376ca5f48e7cbdbcd8184d0e98f1a3f16",
+    "fixed": false,
+    "options": {
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21553,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "repeat": 1,
+    "request_tokens": 512,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted": 338,
+        "accepted_per_round": 1.95,
+        "cached": 65558,
+        "chars": 2107,
+        "chunk_max_ms": 3415.783600008581,
+        "chunk_p95_ms": 10.79842000035569,
+        "chunks": 0,
+        "depth": 64,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 5.4915753999957815,
+        "finish": "length",
+        "graphs": [],
+        "in_input": 0,
+        "last": 5.49127940001199,
+        "longest_nonoverlap": 69,
+        "prime_cached": 0,
+        "prime_s": 5.996079299977282,
+        "prompt": 73763,
+        "rchunks": 174,
+        "rounds": 173,
+        "sha256": "b27f3d7f94fe902a26388cb641c31295219c49767ba91acc36100389caf6a158",
+        "tokens": 512,
+        "tps": 109.30828731815647,
+        "trial": 0,
+        "ttft": 0.8167240000038873,
+        "visible": null,
+        "windows": 1596
+      }
+    ],
+    "tag": "fork-xtraceup",
+    "test": "live",
+    "trace": true,
+    "vram": "auto"
+  },
+  {
+    "board_mib": {
+      "first": 650,
+      "last": 21259,
+      "min": 650
+    },
+    "budget": null,
+    "ctx": 536576,
+    "depths": [
+      64
+    ],
+    "diagnostics": [],
+    "exe_sha256": "8f16ae0133580a7e2fdb5be9b799ab3376ca5f48e7cbdbcd8184d0e98f1a3f16",
+    "fixed": false,
+    "options": {
+      "SEPPIA_PRUNED_UNEMBED": "0",
+      "SEPPIA_QWEN4_TREE": "off"
+    },
+    "peak_mib": 21259,
+    "ple_io": "ram",
+    "ple_pinned_gib": 10.73,
+    "ple_uva": true,
+    "policy": "off",
+    "repeat": 1,
+    "request_tokens": 4096,
+    "revision": "48f951d294d93f1acb1d93a2e8ab03cae82e7c53",
+    "rows": [
+      {
+        "accepted": 2927,
+        "accepted_per_round": 2.5,
+        "cached": 65558,
+        "chars": 15630,
+        "chunk_max_ms": 20.315500005381182,
+        "chunk_p95_ms": 10.720575017330702,
+        "chunks": 0,
+        "depth": 64,
+        "duplicate_windows": 0,
+        "duplicates_in_input": 0,
+        "elapsed": 12.340602799988119,
+        "finish": "length",
+        "graphs": [],
+        "in_input": 138,
+        "last": 12.340160399995511,
+        "longest_nonoverlap": 226,
+        "prime_cached": 0,
+        "prime_s": 5.978987499984214,
+        "prompt": 73763,
+        "rchunks": 1167,
+        "rounds": 1169,
+        "sha256": "82e174e66e2d8863462b1a375bc0bc20cf08123897bf4044903a5956ecbef4f5",
+        "tokens": 4096,
+        "tps": 355.6071682377062,
+        "trial": 0,
+        "ttft": 0.8250868999748491,
+        "visible": null,
+        "windows": 15119
+      }
+    ],
+    "tag": "fork-xunpruned",
+    "test": "live",
+    "trace": false,
+    "vram": "auto"
   }
 ]

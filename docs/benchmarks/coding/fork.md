@@ -2,7 +2,7 @@
 
 The [experimental engine branch](https://github.com/harryzhou2000/seppia/tree/codex/qwen4-geforce) starts at [upstream v0.6.4](https://github.com/sfumato-ai/seppia/tree/a0e33c296326dffbea5f23d7e76ab29b635fe69f). Its [BSL 1.1 license](../../../scripts/Seppia-LICENSE.txt) applies. This repository remains the workload and measurement harness. See the [plan](../../plans/2026-12-13-seppia-fork.md), [individual measurements](fork-runs.json), [GPU profiles](fork-profile.csv) and [register audit](fork-resources.csv).
 
-**At 32K + 8K on the 32 GiB 4080, FullTree gained 12.4% live and 22.2% on identical output tokens against its upstream base.** The newer [upstream main](#upstream-main-at-48f951d) narrowed the live gap to 4.6% and led at three of the four longer contexts. Under the [16 GiB software ceiling](#long-context-with-a-constrained-board), both upstream builds beat FullTree at 32K. The [earlier qwen4_fast hybrid](branch-carry.md) achieved 436.6 live and 376.65 fixed. The live continuations differ. The experimental paths below remain opt-in.
+**At 32K + 8K on the 32 GiB 4080, FullTree gained 12.4% live and 22.2% on identical output tokens against its upstream base.** The newer [upstream main](#upstream-main-at-48f951d) narrowed the live gap to 4.6% and led at three of the four longer contexts. Under the [16 GiB software ceiling](#long-context-with-a-constrained-board), both upstream builds beat FullTree at 32K. The [earlier qwen4_fast hybrid](branch-carry.md) achieved 436.6 live and 376.65 fixed. The live continuations differ. The experimental paths below remain opt-in. The [matched decode investigation](fork-decode.md) replays both 64K continuations on both engines and breaks down the gap at both budgets.
 
 ## Upstream and fork comparison
 
@@ -23,7 +23,7 @@ The fixed column covers only the v0.6.4 base and FullTree. It uses separate test
 
 ### Upstream main at 48f951d
 
-The [December 13 upstream snapshot](https://github.com/sfumato-ai/seppia/commit/48f951d294d93f1acb1d93a2e8ab03cae82e7c53) was 60 commits ahead of the fork base. Both builds identify themselves as v0.6.4. We built this snapshot unmodified in a separate directory and checked the remote revision again before repeating the live tests. There was no forced replay for this revision.
+The [December 13 upstream snapshot](https://github.com/sfumato-ai/seppia/commit/48f951d294d93f1acb1d93a2e8ab03cae82e7c53) was 60 commits ahead of the fork base. Both builds identify themselves as v0.6.4. We built this snapshot unmodified in a separate directory and checked the remote revision again before repeating the live tests. The original live series used ordinary serving binaries. The [subsequent replay](fork-decode.md#crossover-at-64k--8k) used a separate diagnostic export.
 
 At 32K + 8K, upstream main averaged **7.5% higher live throughput than the base** on the 32 GiB card. FullTree led main by **4.6%**. Under the 16 GiB software ceiling, main averaged 178.4 tok/s against 175.8 for FullTree and 184.2 for the base. The latter two had one capped trial each. All three builds produced distinct continuations.
 
@@ -40,7 +40,7 @@ HumanEval remained at **154/164**. Compared with the base, 59 response hashes ch
 
 The first HumanEval run measured 711.7 decode tok/s and 76.0 ms median TTFT. Board memory briefly reached 31,503 MiB, so we repeated the timing in a fresh process. The repeat measured **733.3 tok/s** and **74.3 ms** with a peak of 20,342 MiB. Both runs produced identical hashes, verdicts and 26,990 output tokens. They count as one accuracy result. Board telemetry alone cannot identify the source of the first peak.
 
-The loader reported all 10.73 GiB of Engram pinned in host RAM for zero-copy GPU reads. The harness passes `off` for the fork's tree switch, which upstream ignores. Upstream has its own [tree eligibility checks](https://github.com/sfumato-ai/seppia/blob/48f951d294d93f1acb1d93a2e8ab03cae82e7c53/src/models/qwen4/spec.cpp#L473-L486). The logs give proposal counts and rounds but do not identify which rounds used tree verification.
+The loader reported all 10.73 GiB of Engram pinned in host RAM for zero-copy GPU reads. The harness passes `off` for the fork's tree switch, which upstream ignores. Upstream has its own [tree eligibility checks](https://github.com/sfumato-ai/seppia/blob/48f951d294d93f1acb1d93a2e8ab03cae82e7c53/src/models/qwen4/spec.cpp#L473-L486). The logs give proposal counts and rounds. A [later GPU trace](fork-decode.md#where-the-time-goes) confirmed that the native tree verifier ran at 64K.
 
 ### Migration
 
@@ -240,9 +240,10 @@ Run the public checker without CUDA, weights or private responses.
 ~~~powershell
 python -I -S scripts/fork_results.py
 python -S scripts/fork_evidence.py
+python -S scripts/fork_decode.py
 ~~~
 
-The public export contains 92 runs including 22 HumanEval suites. The checker reconstructs each suite digest from historical task hashes, verdicts and any listed changes. It checks the service, memory, worker and staging comparisons separately. Graph arrays in the JSON give width, snapshots, sparse mode, hits, captures, fallbacks and invalidations, in order. Memory peaks cover the entire board from launch through the last sample, including other allocations. For the newer upstream build, `board_mib` also gives the first, lowest and last samples. Run-level counters include warmup. Each executable digest refers to the binary tested here. Use the recorded source revision for rebuilding.
+The verifier prints the current number of runs and HumanEval suites, including the [decode crossover](fork-decode.md). The checker reconstructs each suite digest from historical task hashes, verdicts and any listed changes. It checks the service, memory, worker and staging comparisons separately. Graph arrays in the JSON give width, snapshots, sparse mode, hits, captures, fallbacks and invalidations, in order. Memory peaks cover the entire board from launch through the last sample, including other allocations. For the newer upstream build, `board_mib` also gives the first, lowest and last samples. Run-level counters include warmup. Each executable digest refers to the binary tested here. Use the recorded source revision for rebuilding.
 
 Prepare the [workloads, tokenizer, local environment and tapes](branch-phase-reproduction.md). Use a separate Seppia clone, a VS 2022 x64 developer shell, Ninja and CUDA 13.5. Build the pinned revision in its own directory. The optional head test was added at `2e99ee28289db0d40c55863505cea0330ae50b3c` with the same engine sources. Substitute unique tags for every run and keep GPU workloads sequential.
 

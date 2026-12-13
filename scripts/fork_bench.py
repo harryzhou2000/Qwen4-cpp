@@ -17,7 +17,7 @@ from he_collect import WORK, collect, sha, tasks, user
 from he_grade import CACHE, extract, save
 from hybrid_copies import CopyStats
 from hybrid_cross import ROOT as TAPES
-from replay_django import benchmark
+from replay_django import TRANSFER_TAPES, benchmark
 from seppia_decode import PROFILE, setup
 
 DOC = ROOT / "docs/benchmarks/coding"
@@ -189,12 +189,30 @@ def main():
     )
     p.add_argument("--revision", help="Source commit of the supplied binary")
     p.add_argument("--fixed", action="store_true")
+    p.add_argument("--tape", choices=["path", *TRANSFER_TAPES], default="path")
+    p.add_argument(
+        "--record",
+        action="store_true",
+        help="Capture a 64K reference with a diagnostic executable",
+    )
     p.add_argument(
         "--experiment",
         action="store_true",
         help="Allow changed hashes above the 155-task gate",
     )
     args = p.parse_args()
+    if args.tape != "path" and (args.test != "replay" or args.repeat != 1):
+        p.error("Run each 64K replay in a fresh process")
+    if args.record and (args.tape, args.policy) not in {
+        ("main64", "off"),
+        ("tree64", "fulltree"),
+        ("guard64", "fulltree"),
+    }:
+        p.error("Capture a 64K tape with its originating policy")
+    if args.record and (args.tape == "guard64") != (
+        os.environ.get("SEPPIA_TREE_GUARD_HISTORY") == "1"
+    ):
+        p.error("Use history backoff only when recording the guard64 source")
     args.exe = args.exe.resolve(strict=True)
     if not re.fullmatch(r"[a-z0-9-]+", args.tag) or args.repeat < 1:
         p.error("Use a unique lowercase run tag and positive repeat count")
@@ -212,7 +230,9 @@ def main():
         p.error("Reserve replay binaries for replay and identify them by name")
     os.environ.update(SEPPIA_PLE_PREFAULT="1", SEPPIA_QWEN4_TREE=args.policy)
     config = {
-        k: v for k, v in os.environ.items() if k.startswith(("SEPPIA_TREE_", TREE))
+        k: v
+        for k, v in os.environ.items()
+        if k.startswith(("SEPPIA_TREE_", TREE)) or k == "SEPPIA_PRUNED_UNEMBED"
     }
     meta = {
         "tag": args.tag,
@@ -223,6 +243,8 @@ def main():
     }
     if args.revision:
         meta["revision"] = args.revision
+    if args.tape != "path":
+        meta.update(tape=args.tape, record=args.record)
     if args.budget or args.fixed:
         meta.update(budget=args.budget, fixed=args.fixed)
     if args.test == "live":
@@ -254,16 +276,18 @@ def main():
         benchmark(
             args.policy,
             args.tag,
-            ["path"] * args.repeat,
+            [args.tape] * args.repeat,
             inputs(),
             TAPES,
             seppia_variant=True,
             seppia_executable=args.exe,
             seppia_budget=args.budget,
             seppia_fixed=args.fixed,
+            capture_tape=args.record,
         )
         dst, rows = folder, json.loads((folder / "rows.json").read_bytes())
-        assert all(
+        assert all(r["source"] == args.tape for r in rows)
+        assert args.tape in TRANSFER_TAPES or all(
             r["ids_sha256"]
             == "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597"
             for r in rows
@@ -278,6 +302,8 @@ def main():
         assert "tree_decision_host" not in log
     if config.get("SEPPIA_TREE_PACK_PATHS", "0") == "1":
         assert re.search(r"\[tree-packet\] rounds=[1-9]", log)
+    if config.get("SEPPIA_TREE_GUARD_HISTORY", "0") == "1":
+        assert re.search(r"\[tree-history\] deferred=\d+ resumed=\d+", log)
     if config.get("SEPPIA_TREE_HEAD_ARGMAX", "0") == "1":
         assert re.search(r"\[tree-head\] rounds=[1-9]", log)
     if config.get("SEPPIA_TREE_MEMORY_STATS", "0") == "1":

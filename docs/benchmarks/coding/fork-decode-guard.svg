@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 350" role="img" aria-labelledby="title desc">
+<title id="title">Decode throughput change with guarded history</title>
+<desc id="desc">All rows compare guard on against guard off. Only the live rows can change the response.</desc>
+<rect width="840" height="350" fill="#f7f9fc" rx="10"/>
+<g fill="#182d48" font-family="Segoe UI,Arial,sans-serif" font-size="14">
+<text x="22" y="30" font-weight="bold" font-size="18">How much faster is guarded FullTree?</text>
+<text x="22" y="52">Change in output tok/s with the same build and prompt · Live generation can change the answer</text>
+<path d="M22 171H818" stroke="#c4ccd7"/>
+<text x="22" y="116">Live · 32K</text>
+<text x="254" y="84" font-weight="bold">32 GiB resident</text>
+<rect x="254.0" y="101" width="69.2" height="19" rx="1" fill="#254b78"/>
+<text x="456" y="116" fill="#254b78" font-weight="bold">+3.64%</text>
+<text x="576" y="84" font-weight="bold">16 GiB ceiling</text>
+<rect x="576.0" y="101" width="49.3" height="19" rx="1" fill="#254b78"/>
+<text x="778" y="116" fill="#254b78" font-weight="bold">+2.60%</text>
+<text x="22" y="152">Live · 64K</text>
+<rect x="254.0" y="137" width="175.1" height="19" rx="1" fill="#254b78"/>
+<text x="456" y="152" fill="#254b78" font-weight="bold">+9.21%</text>
+<rect x="576.0" y="137" width="73.8" height="19" rx="1" fill="#254b78"/>
+<text x="778" y="152" fill="#254b78" font-weight="bold">+3.89%</text>
+<text x="22" y="198">Fixed · 32K branch order</text>
+<rect x="254.0" y="183" width="11.8" height="19" rx="1" fill="#12806b"/>
+<text x="456" y="198" fill="#12806b" font-weight="bold">+0.62%</text>
+<rect x="576.0" y="183" width="18.1" height="19" rx="1" fill="#12806b"/>
+<text x="778" y="198" fill="#12806b" font-weight="bold">+0.95%</text>
+<text x="22" y="234">Fixed · 64K main</text>
+<rect x="254.0" y="219" width="18.2" height="19" rx="1" fill="#12806b"/>
+<text x="456" y="234" fill="#12806b" font-weight="bold">+0.96%</text>
+<rect x="576.0" y="219" width="56.2" height="19" rx="1" fill="#12806b"/>
+<text x="778" y="234" fill="#12806b" font-weight="bold">+2.96%</text>
+<text x="22" y="270">Fixed · 64K FullTree</text>
+<rect x="254.0" y="255" width="3.5" height="19" rx="1" fill="#12806b"/>
+<text x="456" y="270" fill="#12806b" font-weight="bold">+0.19%</text>
+<rect x="576.0" y="255" width="36.9" height="19" rx="1" fill="#12806b"/>
+<text x="778" y="270" fill="#12806b" font-weight="bold">+1.94%</text>
+<text x="22" y="306">Fixed · 64K guarded</text>
+<rect x="254.0" y="291" width="2.2" height="19" rx="1" fill="#12806b"/>
+<text x="456" y="306" fill="#12806b" font-weight="bold">+0.11%</text>
+<rect x="576.0" y="291" width="19.6" height="19" rx="1" fill="#12806b"/>
+<text x="778" y="306" fill="#12806b" font-weight="bold">+1.03%</text>
+<path d="M254 94V320M576 94V320" stroke="#93a4b6"/>
+<text x="22" y="338" fill="#435d79">Single trials · Each fixed row uses identical 4,096 output IDs on both policies</text>
+</g></svg>

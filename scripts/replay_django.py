@@ -15,12 +15,21 @@ from seppia_decode import setup as seppia_setup
 
 WIDE = "256-5-0-2048-1"
 SOURCES = ("wide", "seppia")
+TRANSFER_TAPES = {
+    "main64": "fork-tipgrow",
+    "tree64": "fork-long1",
+    "guard64": "fork-xglive",
+}
 CASES = ("seppia", "wide", "linear", "hybrid", "adaptive", "linear8", "suffix", "guard")
 ACTION = WORK / "request.txt"
 DONE = WORK / "emitted.txt"
 
 
 def original(source):
+    if source in TRANSFER_TAPES:
+        runs = json.loads((DEST / "fork-runs.json").read_bytes())
+        run = next(r for r in runs if r["tag"] == TRANSFER_TAPES[source])
+        return next(row["sha256"] for row in run["rows"] if row["depth"] == 64)
     if source in ("path", "lattice"):
         with (DEST / "hybrid-repetition.csv").open() as f:
             return next(
@@ -53,7 +62,9 @@ def benchmark(
     seppia_executable=None,
     seppia_budget=None,
     seppia_fixed=False,
+    capture_tape=False,
 ):
+    sources = tuple(sources)
     sep = seppia_variant or case in (
         "seppia",
         "suffix",
@@ -103,7 +114,9 @@ def benchmark(
 
     def request(base, model, out):
         rows = []
-        prefix = [{"role": "user", "content": data["32"]}]
+        depth = 64 if sources[0] in TRANSFER_TAPES else 32
+        assert all((s in TRANSFER_TAPES) == (depth == 64) for s in sources)
+        prefix = [{"role": "user", "content": data[str(depth)]}]
         prompt = [
             *prefix,
             {"role": "assistant", "content": "OK"},
@@ -112,9 +125,9 @@ def benchmark(
         for trial, source in enumerate(sources):
             idle()
             prime = stream(base, model, prefix, 1, True)
-            assert prime["prompt"] == 32790
+            assert prime["prompt"] == 1024 * depth + 22
             dest = (WORK if source in SOURCES else root) / (source + ".ids")
-            recording = tag == "capture"
+            recording = tag == "capture" or capture_tape
             tape = "" if recording else dest.read_text(encoding="ascii")
             mode = "record" if recording else "replay"
             ACTION.write_text(f"{mode} 4096\n{tape}", encoding="ascii")
@@ -128,8 +141,8 @@ def benchmark(
             r = stream(base, model, prompt, 4096, True, output_hash=h)
             idle()
             assert (r["prompt"], r["cached"], r["tokens"], r["finish"]) == (
-                40995,
-                32790 if sep else 32768,
+                1024 * depth + 8227,
+                1024 * depth + (22 if sep else 0),
                 4096,
                 "length",
             )
@@ -139,7 +152,7 @@ def benchmark(
             assert len(tokens) == 4096 and all(0 <= t < 248320 for t in tokens)
             assert h.hexdigest() == original(source), (source, case, h.hexdigest())
             if recording:
-                assert case == source
+                assert case == source or (capture_tape and source in TRANSFER_TAPES)
                 if dest.exists():
                     assert dest.read_text(encoding="ascii") == ids
                 else:

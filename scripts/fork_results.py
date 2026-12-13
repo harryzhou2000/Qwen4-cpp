@@ -18,6 +18,28 @@ UPSTREAM_MAIN = "48f951d294d93f1acb1d93a2e8ab03cae82e7c53"
 PORT = "d24d511843420c284e21273a2a8e3a7d75a43c45"
 REPLAY_FIX = "9b48b0956a7638c88d7466d6f7d4e4bc1a301be3"
 DECISION = "f2cd0536d8bc92743af897cd29b720d1d1e72dbf"
+TAPES = {
+    "path": (
+        32790,
+        "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597",
+        "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46",
+    ),
+    "main64": (
+        65558,
+        "8af52be4c83790c8759163c7ca12f939ed8e464222a8f6e653220074b626467b",
+        "97d4ff68e9346eb61c78e122e50d0986b4c1d9f9447afe80273b6fe9f5cacc0f",
+    ),
+    "guard64": (
+        65558,
+        "3b582c66a33c14025bebb76a4fd5174c30577794261c90478a46c7a3a22fae1c",
+        "5418fafd36f53a05e1c0559ae59e5dc029b2925e247c1172ab71df370017d820",
+    ),
+    "tree64": (
+        65558,
+        "291a75239851c84cf95a00315051f85ad6754a03d3808d4511eff7837ff81d9d",
+        "f458a1332449be1645133d695ea7373f9e9f061bf5c11a24f61696ddc6087629",
+    ),
+}
 EARLY = {
     "4780a605bb": STOCK,
     "d8ff772570": PORT,
@@ -56,6 +78,10 @@ def reference(policy):
 
 def telemetry(log):
     r = {}
+    if "[replay-draft] projections=int8 shortlist=q6_k" in log:
+        r["draft_repacks_disabled"] = True
+    if "[replay-draft] projections=int4_g32 shortlist=q6_k" in log:
+        r["draft_q6_shortlist"] = True
     if m := re.search(r"moe-cache (\d+)/(\d+) slots x (\d+) layers", log):
         r["expert_slots"] = list(map(int, m.groups()))
     if m := re.search(r"qwen4: PLE io=(ram|mmap|direct) \(([^\n)]+)\)", log):
@@ -79,6 +105,7 @@ def telemetry(log):
         ("head_counts", r"\[tree-head\] rounds=(\d+)"),
         ("stage_counts", r"\[tree-stage\] submissions=(\d+)"),
         ("commit_counts", r"\[tree-commit\] rounds=(\d+)"),
+        ("history_counts", r"\[tree-history\] deferred=(\d+) resumed=(\d+)"),
     ]:
         values = [list(map(int, m.groups())) for m in re.finditer(rx, log)]
         if values:
@@ -192,6 +219,17 @@ def collect(tag):
                     wide_ms=float(m[3]),
                     repair_ms=float(m[4]),
                 )
+            if tag.startswith("fork-x") and r["policy"] != "off":
+                m = re.search(r"\[direct\] (\d+) (\d+)", group)
+                assert int(m[1]) == row["tokens"]
+                row["direct"] = int(m[2])
+                wide = re.search(r"\[hybrid\] \d+ \d+ \d+ \d+ (\d+) (\d+)", group)
+                row["wide_proposed"], row["wide_accepted"] = map(int, wide.groups())
+            if r["options"].get("SEPPIA_TREE_GUARD_HISTORY") == "1":
+                guard = re.search(
+                    r"\[tree-history\] deferred=(\d+) resumed=(\d+)", group
+                )
+                row["deferred"], row["resumed"] = map(int, guard.groups())
             if r["test"] == "live":
                 timings = row.pop("timings", None) or {}
                 if "spec_rounds" in timings:
@@ -232,6 +270,13 @@ def verify(r):
     if r["options"].get("SEPPIA_TREE_OVERLAP_STAGE") == "1":
         assert r["stage_counts"][0] > 0
         assert "tree_stage_idle" not in r["diagnostics"]
+    if r["options"].get("SEPPIA_TREE_GUARD_HISTORY") == "1":
+        assert r["policy"] != "off" and len(r["history_counts"]) == 2
+        if r["test"] != "he":
+            for i, key in enumerate(("deferred", "resumed")):
+                assert sum(row[key] for row in r["rows"]) <= r["history_counts"][i]
+    else:
+        assert "history_counts" not in r
     if r["vram"] != "auto":
         assert r["peak_mib"] <= 16384
     if r["test"] == "he":
@@ -267,15 +312,25 @@ def verify(r):
             for snapshot in row["memory"].values():
                 assert snapshot["payload"] == snapshot["misses"] * 1703936
         if r["test"] == "replay":
-            assert (
-                row["ids_sha256"]
-                == "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597"
+            assert row["source"] == r.get("tape", "path")
+            cached, ids, text = TAPES[row["source"]]
+            assert (row["ids_sha256"], row["text_sha256"]) == (ids, text)
+            assert (row["cached"], row["prompt"], row["tokens"]) == (
+                cached,
+                cached + 8205,
+                4096,
             )
-            assert (
-                row["text_sha256"]
-                == "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46"
-            )
-            assert (row["cached"], row["prompt"], row["tokens"]) == (32790, 40995, 4096)
+            assert 0 < row["rounds"] <= row["verified_rows"]
+            assert math.isclose(row["advance"], 4095 / row["rounds"], abs_tol=0.000005)
+            if r["tag"].startswith("fork-x"):
+                # Server telemetry prints accepted draft tokens to two decimals.
+                assert math.isclose(
+                    row["accepted_per_round"], 4095 / row["rounds"] - 1, abs_tol=0.005
+                )
+                if r["policy"] == "fulltree":
+                    assert row["wide"] == row["lookup_rounds"]
+                    assert 0 <= row["wide_accepted"] <= row["wide_proposed"]
+                    assert row["wide"] + row["direct"] <= row["rounds"]
             assert math.isclose(
                 row["tps"],
                 4095000 / (row["ms_per_round"] * row["rounds"]),

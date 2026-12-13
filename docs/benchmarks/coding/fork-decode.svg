@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 326" role="img" aria-labelledby="title desc">
+<title id="title">64K Django decode time, old FullTree minus upstream</title>
+<desc id="desc">Negative values save time for FullTree. Round cost is the largest penalty with offloaded experts.</desc>
+<rect width="840" height="326" fill="#f7f9fc" rx="10"/>
+<g fill="#182d48" font-family="Segoe UI,Arial,sans-serif" font-size="14">
+<text x="22" y="30" font-weight="bold" font-size="18">Where the 64K decode gap comes from</text>
+<text x="22" y="52">Seconds for 4,095 tokens after the first · Original FullTree minus upstream main</text>
+<text x="270" y="88" font-weight="bold">32 GiB resident</text>
+<path d="M370 104v174" stroke="#a2b2c6"/>
+<rect x="370.0" y="113" width="53.2" height="20" rx="2" fill="#be551d"/>
+<text x="262" y="128" text-anchor="end" fill="#be551d" font-weight="bold">+1.157</text>
+<rect x="337.8" y="157" width="32.2" height="20" rx="2" fill="#12806b"/>
+<text x="262" y="172" text-anchor="end" fill="#12806b" font-weight="bold">-0.700</text>
+<rect x="370.0" y="201" width="50.3" height="20" rx="2" fill="#be551d"/>
+<text x="262" y="216" text-anchor="end" fill="#be551d" font-weight="bold">+1.093</text>
+<rect x="370.0" y="245" width="71.3" height="20" rx="2" fill="#254b78"/>
+<text x="262" y="260" text-anchor="end" fill="#254b78" font-weight="bold">+1.550</text>
+<text x="596" y="88" font-weight="bold">16 GiB ceiling</text>
+<path d="M696 104v174" stroke="#a2b2c6"/>
+<rect x="696.0" y="113" width="15.3" height="20" rx="2" fill="#be551d"/>
+<text x="588" y="128" text-anchor="end" fill="#be551d" font-weight="bold">+0.332</text>
+<rect x="625.6" y="157" width="70.4" height="20" rx="2" fill="#12806b"/>
+<text x="588" y="172" text-anchor="end" fill="#12806b" font-weight="bold">-1.531</text>
+<rect x="696.0" y="201" width="136.1" height="20" rx="2" fill="#be551d"/>
+<text x="588" y="216" text-anchor="end" fill="#be551d" font-weight="bold">+2.959</text>
+<rect x="696.0" y="245" width="81.0" height="20" rx="2" fill="#254b78"/>
+<text x="588" y="260" text-anchor="end" fill="#254b78" font-weight="bold">+1.760</text>
+<text x="22" y="128">Continuation</text>
+<text x="22" y="172">Round count</text>
+<text x="22" y="216">Cost per round</text>
+<text x="22" y="260">Net time gap</text>
+<text x="22" y="305" fill="#435d79">Left of zero saves time for FullTree. Each budget uses both engines on both continuations.</text>
+</g></svg>
