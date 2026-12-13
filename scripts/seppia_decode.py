@@ -24,7 +24,20 @@ PROFILE = "seppia-dflash2-7"
 SUFFIX = ("suffix", "guard")
 TAIL = ("observe", "tail", "tailcurve", "tailfork")
 TREE = ("tree", "treecost", "orderline", "ordered")
-BUILDS = ("release", "stock", "clock", "curve", *SUFFIX, *TAIL, *TREE, "path")
+HYBRID = (
+    "graft",
+    "lookup",
+    "repair",
+    "batch",
+    "budget",
+    "bridge",
+    "lattice",
+    "resident",
+    "packed",
+    "graph",
+    "prompt",
+)
+BUILDS = ("release", "stock", "clock", "curve", *SUFFIX, *TAIL, *TREE, "path", *HYBRID)
 
 
 def setup(case):
@@ -137,7 +150,12 @@ def django(case, data, tag):
             {"role": "assistant", "content": "OK"},
             {"role": "user", "content": data["swe"]},
         ]
-        digest = hashlib.sha256()
+        if tag.startswith("hxfinal"):
+            from hybrid_copies import CopyStats
+
+            digest = CopyStats()
+        else:
+            digest = hashlib.sha256()
         r = stream(base, model, prompt, 4096, True, output_hash=digest)
         assert (r["cached"], r["prompt"], r["tokens"], r["finish"]) == (
             32790,
@@ -146,6 +164,8 @@ def django(case, data, tag):
             "length",
         )
         r.update(prime_s=prime["elapsed"], text_sha256=digest.hexdigest())
+        if tag.startswith("hxfinal"):
+            r["copies"] = digest.summarize(prompt)
         (out / "results.json").write_text(json.dumps(r), encoding="utf8")
         print(tag, case, r["ttft"], r["tps"], r["text_sha256"][:12], flush=True)
 
@@ -153,15 +173,24 @@ def django(case, data, tag):
         run(config, PROFILE, data, callback=request, configure=setup(case))
 
 
-def speed_rows(suffix=False, tail=False, *, tree_campaign=False, path_campaign=False):
+def speed_rows(
+    suffix=False,
+    tail=False,
+    *,
+    tree_campaign=False,
+    path_campaign=False,
+    hybrid_campaign=False,
+):
     for f in sorted(WORK.glob("decoder-*_" + PROFILE + "/results.json")):
         _, tag, case = f.parent.name.split("_")[0].split("-", 2)
+        if tag.startswith("hx") != hybrid_campaign:
+            continue
         if (tag in ("pa", "pb")) != path_campaign:
             continue
         if (tag in ("ta", "tb", "tc", "td")) != tree_campaign:
             continue
         if (
-            not (tree_campaign or path_campaign)
+            not (tree_campaign or path_campaign or hybrid_campaign)
             and (case.split("-")[0] in TAIL) != tail
         ):
             continue

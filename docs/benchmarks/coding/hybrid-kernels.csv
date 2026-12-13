@@ -1,0 +1,124 @@
+case,kernel,class,launches,total_ms
+lattice,wgemm_q8_kernel,Routed expert GEMMs,1680,416.966308
+lattice,dequant_tile_fp8_rows_kernel,Projection conversions,7760,96.497419
+lattice,hybrid_q6_head_kernel,Other,21,33.506519
+lattice,gqa_prefill_sparse_tc_kernel,Sparse attention,210,29.005547
+lattice,sm89_xmma_gemm_e4m3bf16_e4m3f3_3...,GEMM and split-K,5380,28.248555
+lattice,sm89_xmma_gemm_e4m3bf16_e4m3f3_7...,GEMM and split-K,2180,16.459776
+lattice,prefill_chunk32_kernel,Other,630,13.947107
+lattice,Kernel2,GEMM and split-K,1690,10.087673
+lattice,scale_bf16_kernel,Projection conversions,6180,8.575484
+lattice,quantize_act_8bit_kernel,Projection conversions,1600,7.408708
+lattice,hc_post_combine_vec8_kernel,Other,1680,7.032868
+lattice,quantize_act_8bit_fast_kernel,Projection conversions,4780,5.564525
+lattice,hc_pre_mix_vec8_kernel,Other,1680,5.53976
+lattice,dequant_tile_rows_kernel,Other,409,3.856599
+lattice,conv1d_prefill_kernel,Other,609,3.799315
+lattice,sm89_xmma_gemm_e4m3bf16_e4m3f3_1...,GEMM and split-K,200,3.146482
+lattice,topk_generic_kernel,Other,840,2.96028
+lattice,qsa_select_topk_fused_kernel,Index scoring and selection,210,2.905938
+lattice,qsa_score_blocks_tc_prefill_kernel,Index scoring and selection,200,2.521618
+lattice,quantize_q8_kernel,Other,1680,2.394391
+lattice,hc_silu_div_and_inject_kernel,Other,1680,2.149433
+lattice,kernel,Other,840,1.919639
+lattice,splitKreduce_kernel,GEMM and split-K,1449,1.785527
+lattice,combine_vec_top8_kernel,Other,840,1.759294
+lattice,route_smem_kernel,Other,840,1.596348
+lattice,scale_unpad_vec4_kernel,Projection conversions,1580,1.568919
+lattice,save_delta_kernel,Other,630,1.287163
+lattice,rms_norm_gated_sigmoid_128_kernel,Other,630,1.030492
+lattice,swiglu_split_kernel,Other,840,0.883231
+lattice,qsa_qkv_prep_bf16_kernel,Other,210,0.775613
+lattice,gdn_compute_gates_strided_kernel,Other,609,0.700989
+lattice,conv1d_state_epilogue_kernel,Other,609,0.581631
+lattice,qsa_append_blocks_kernel,Other,210,0.440703
+lattice,qsa_idx_prep_bf16_kernel,Other,210,0.330175
+lattice,ple_dilated_conv_k4d3_kernel,Other,21,0.261184
+lattice,grouped_rms_norm_bf16_vec8_kernel,Other,105,0.252832
+lattice,qsa_save_tail_kernel,Other,210,0.231296
+lattice,pack_gqa_fp8_kernel,Other,210,0.220287
+lattice,qsa_score_blocks_tc_kernel,Index scoring and selection,10,0.071328
+lattice,ple_gate_value_kernel,Other,21,0.05264
+lattice,quantize_x_q8_1_flat_kernel,Other,21,0.036928
+resident,wgemm_q8_kernel,Routed expert GEMMs,1680,415.799003
+resident,dequant_tile_fp8_rows_kernel,Projection conversions,7760,96.537564
+resident,hybrid_q6_head_kernel,Other,21,33.440817
+resident,gqa_prefill_sparse_tc_kernel,Sparse attention,210,29.002877
+resident,sm89_xmma_gemm_e4m3bf16_e4m3f3_3...,GEMM and split-K,5380,28.258214
+resident,sm89_xmma_gemm_e4m3bf16_e4m3f3_7...,GEMM and split-K,2180,16.477125
+resident,prefill_chunk32_kernel,Other,630,13.965606
+resident,Kernel2,GEMM and split-K,1690,12.869703
+resident,scale_bf16_kernel,Projection conversions,6180,8.578105
+resident,quantize_act_8bit_kernel,Projection conversions,1600,7.407173
+resident,hc_post_combine_vec8_kernel,Other,1680,7.004687
+resident,quantize_act_8bit_fast_kernel,Projection conversions,4780,5.568198
+resident,hc_pre_mix_vec8_kernel,Other,1680,5.505415
+resident,conv1d_prefill_kernel,Other,609,3.802739
+resident,sm89_xmma_gemm_e4m3bf16_e4m3f3_1...,GEMM and split-K,200,3.14418
+resident,topk_generic_kernel,Other,840,2.938197
+resident,qsa_select_topk_fused_kernel,Index scoring and selection,210,2.919735
+resident,qsa_score_blocks_tc_prefill_kernel,Index scoring and selection,200,2.535542
+resident,quantize_q8_kernel,Other,1680,2.395258
+resident,hc_silu_div_and_inject_kernel,Other,1680,2.103986
+resident,kernel,Other,840,1.918552
+resident,splitKreduce_kernel,GEMM and split-K,1449,1.785851
+resident,combine_vec_top8_kernel,Other,840,1.757047
+resident,route_smem_kernel,Other,840,1.596183
+resident,scale_unpad_vec4_kernel,Projection conversions,1580,1.569048
+resident,save_delta_kernel,Other,630,1.287101
+resident,rms_norm_gated_sigmoid_128_kernel,Other,630,1.031868
+resident,swiglu_split_kernel,Other,840,0.882141
+resident,qsa_qkv_prep_bf16_kernel,Other,210,0.776029
+resident,gdn_compute_gates_strided_kernel,Other,609,0.70019
+resident,conv1d_state_epilogue_kernel,Other,609,0.58134
+resident,qsa_append_blocks_kernel,Other,210,0.441951
+resident,qsa_idx_prep_bf16_kernel,Other,210,0.329052
+resident,ple_dilated_conv_k4d3_kernel,Other,21,0.26099
+resident,grouped_rms_norm_bf16_vec8_kernel,Other,105,0.250944
+resident,qsa_save_tail_kernel,Other,210,0.231103
+resident,pack_gqa_fp8_kernel,Other,210,0.220479
+resident,qsa_score_blocks_tc_kernel,Index scoring and selection,10,0.071008
+resident,ple_gate_value_kernel,Other,21,0.052512
+resident,quantize_x_q8_1_flat_kernel,Other,21,0.036832
+resident,dequant_tile_rows_kernel,Other,23,0.0352
+packed,wgemm_q8_kernel,Routed expert GEMMs,1680,393.681227
+packed,sm89_xmma_gemm_e4m3bf16_e4m3f3_3...,GEMM and split-K,5380,35.949249
+packed,hybrid_q6_head_kernel,Other,21,33.496271
+packed,sm89_xmma_gemm_e4m3bf16_e4m3f3_7...,GEMM and split-K,2180,33.395696
+packed,gqa_prefill_sparse_tc_kernel,Sparse attention,210,28.934723
+packed,dequant_tile_fp8_rows_kernel,Projection conversions,1620,17.061195
+packed,prefill_chunk32_kernel,Other,630,13.278825
+packed,Kernel2,GEMM and split-K,1690,10.075314
+packed,scale_bf16_kernel,Projection conversions,6180,9.252198
+packed,quantize_act_8bit_kernel,Projection conversions,1600,7.408963
+packed,hc_post_combine_vec8_kernel,Other,1680,6.928122
+packed,sm89_xmma_gemm_e4m3bf16_e4m3f3_1...,GEMM and split-K,200,6.521639
+packed,quantize_act_8bit_fast_kernel,Projection conversions,4780,5.558636
+packed,hc_pre_mix_vec8_kernel,Other,1680,5.516069
+packed,dequant_tile_rows_kernel,Other,409,3.854544
+packed,conv1d_prefill_kernel,Other,609,3.748715
+packed,topk_generic_kernel,Other,840,2.947957
+packed,qsa_select_topk_fused_kernel,Index scoring and selection,210,2.917616
+packed,qsa_score_blocks_tc_prefill_kernel,Index scoring and selection,200,2.529908
+packed,quantize_q8_kernel,Other,1680,2.392758
+packed,hc_silu_div_and_inject_kernel,Other,1680,2.09279
+packed,kernel,Other,840,1.813974
+packed,splitKreduce_kernel,GEMM and split-K,1449,1.784217
+packed,combine_vec_top8_kernel,Other,840,1.759418
+packed,route_smem_kernel,Other,840,1.596598
+packed,scale_unpad_vec4_kernel,Projection conversions,1580,1.568952
+packed,save_delta_kernel,Other,630,1.281176
+packed,rms_norm_gated_sigmoid_128_kernel,Other,630,1.024476
+packed,swiglu_split_kernel,Other,840,0.881855
+packed,qsa_qkv_prep_bf16_kernel,Other,210,0.781343
+packed,gdn_compute_gates_strided_kernel,Other,609,0.700703
+packed,conv1d_state_epilogue_kernel,Other,609,0.580732
+packed,qsa_append_blocks_kernel,Other,210,0.439583
+packed,qsa_idx_prep_bf16_kernel,Other,210,0.32992
+packed,ple_dilated_conv_k4d3_kernel,Other,21,0.262144
+packed,grouped_rms_norm_bf16_vec8_kernel,Other,105,0.254272
+packed,qsa_save_tail_kernel,Other,210,0.230815
+packed,pack_gqa_fp8_kernel,Other,210,0.219808
+packed,qsa_score_blocks_tc_kernel,Index scoring and selection,10,0.071359
+packed,ple_gate_value_kernel,Other,21,0.052736
+packed,quantize_x_q8_1_flat_kernel,Other,21,0.036832

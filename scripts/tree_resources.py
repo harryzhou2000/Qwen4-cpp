@@ -26,28 +26,45 @@ OBJECTS = {
 }
 
 
-def audit_tree(ordered=False, *, path_order=False):
+def audit_tree(ordered=False, *, path_order=False, hybrid=False):
     rows = []
     objects = OBJECTS if not ordered else {"down": ("moe_down_q4k_bf16_mma_kernel",)}
+    root = SRC
+    if hybrid:
+        root = SRC.parent / "hybrid-build"
+        objects = {
+            "qwen4_kernels": ("save_delta_kernel", "restore_history_kernel"),
+            "dflash2_kernels": ("selector_walk_kernel",),
+            "gemv": (
+                "hybrid_q6_head_kernel",
+                "quantize_x_q8_1_flat_kernelILi(?:16|32|64)ELb0E",
+            ),
+        }
     for obj, keys in objects.items():
-        (path,) = (SRC / "build/CMakeFiles").rglob(
+        (path,) = (root / "build/CMakeFiles").rglob(
             ("moe/" if ordered else "") + obj + ".cu.obj"
         )
 
-        def dump(arg, path=path):
-            return subprocess.check_output(["cuobjdump", arg, path], text=True)
+        def dump(*args, path=path):
+            return subprocess.check_output(["cuobjdump", *args, path], text=True)
 
         stats = dump("--dump-resource-usage")
-        asm = dump("--dump-sass").split("Function : ")[1:]
+        filters = []
+        if obj == "gemv":
+            symbols = re.findall(r"Function (\S+):\s*\n\s*REG:", stats)
+            names = [s for s in symbols if any(re.search(k, s) for k in keys)]
+            assert len(names) == 5
+            filters = ["--function", ",".join(names)]
+        asm = dump("--dump-sass", *filters).split("Function : ")[1:]
         for key in keys:
             resources = re.findall(r"Function [^\n]*" + key + r".*\n\s*(REG:.*)", stats)
-            kernels = [s for s in asm if key in s.splitlines()[0]]
+            kernels = [s for s in asm if re.search(key, s.splitlines()[0])]
             if not resources or len(resources) != len(kernels):
                 raise RuntimeError((key, len(resources), len(kernels)))
             for i, (r, sass) in enumerate(zip(resources, kernels, strict=True)):
                 fields = dict(re.findall(r"(\w+):(\d+)", r))
                 row = {
-                    "kernel": key,
+                    "kernel": key.split("ILi")[0],
                     "variant": i,
                     "reg": int(fields["REG"]),
                     "stack": int(fields["STACK"]),
@@ -55,6 +72,11 @@ def audit_tree(ordered=False, *, path_order=False):
                     "shared": int(fields["SHARED"]),
                     "spill_instructions": len(re.findall(r"\b(?:LDL|STL)\b", sass)),
                 }
+                if hybrid:
+                    row["imma_16832_s8"] = sass.count("IMMA.16832.S8.S8")
+                    row["async_copy"] = sass.count("LDGSTS.")
+                    if key == "hybrid_q6_head_kernel":
+                        assert row["imma_16832_s8"] and row["async_copy"]
                 rows.append(row)
                 print(row, flush=True)
     assert not any(r["stack"] or r["local"] or r["spill_instructions"] for r in rows)
@@ -62,7 +84,9 @@ def audit_tree(ordered=False, *, path_order=False):
         Path(__file__).resolve().parents[1]
         / "docs/benchmarks/coding"
         / (
-            "tree-path-resources.csv"
+            "hybrid-resources.csv"
+            if hybrid
+            else "tree-path-resources.csv"
             if path_order
             else "tree-ordered-resources.csv"
             if ordered
@@ -75,4 +99,8 @@ def audit_tree(ordered=False, *, path_order=False):
 
 
 if __name__ == "__main__":
-    audit_tree()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hybrid", action="store_true")
+    audit_tree(hybrid=parser.parse_args().hybrid)

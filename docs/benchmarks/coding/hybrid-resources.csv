@@ -1,0 +1,11 @@
+kernel,variant,reg,stack,local,shared,spill_instructions,imma_16832_s8,async_copy
+save_delta_kernel,0,22,0,0,0,0,0,0
+restore_history_kernel,0,24,0,0,0,0,0,0
+selector_walk_kernel,0,62,0,0,5256,0,0,0
+selector_walk_kernel,1,59,0,0,5256,0,0,0
+selector_walk_kernel,2,60,0,0,5256,0,0,0
+hybrid_q6_head_kernel,0,127,0,0,14880,0,16,4
+hybrid_q6_head_kernel,1,96,0,0,14880,0,8,4
+quantize_x_q8_1_flat_kernel,0,18,0,0,0,0,0,0
+quantize_x_q8_1_flat_kernel,1,18,0,0,0,0,0,0
+quantize_x_q8_1_flat_kernel,2,18,0,0,0,0,0,0

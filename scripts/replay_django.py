@@ -21,6 +21,15 @@ DONE = WORK / "emitted.txt"
 
 
 def original(source):
+    if source in ("path", "lattice"):
+        with (DEST / "hybrid-repetition.csv").open() as f:
+            return next(
+                r["text_sha256"]
+                for r in csv.DictReader(f)
+                if r["case"] == source + "-int8"
+            )
+    if source not in SOURCES:
+        raise ValueError(source)
     case = WIDE if source == "wide" else "stock-int8"
     with (DEST / "django-repetition.csv").open() as f:
         return next(r["text_sha256"] for r in csv.DictReader(f) if r["case"] == case)
@@ -85,7 +94,7 @@ def benchmark(case, tag, sources, data, root=WORK, *, seppia_variant=False):
             idle()
             prime = stream(base, model, prefix, 1, True)
             assert prime["prompt"] == 32790
-            dest = WORK / (source + ".ids")
+            dest = (WORK if source in SOURCES else root) / (source + ".ids")
             recording = tag == "capture"
             tape = "" if recording else dest.read_text(encoding="ascii")
             mode = "record" if recording else "replay"
@@ -107,7 +116,10 @@ def benchmark(case, tag, sources, data, root=WORK, *, seppia_variant=False):
             assert h.hexdigest() == original(source), (source, case, h.hexdigest())
             if recording:
                 assert case == source
-                dest.write_text(ids, encoding="ascii")
+                if dest.exists():
+                    assert dest.read_text(encoding="ascii") == ids
+                else:
+                    dest.write_text(ids, encoding="ascii")
             else:
                 assert ids == tape
             row = {
