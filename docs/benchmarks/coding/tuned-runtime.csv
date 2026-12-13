@@ -1,0 +1,13 @@
+trace,request_to_kernel_ms,selection_to_sse_ms,decode_api,calls,cpu_api_ms
+q2,76.4045,37.6601,cudaGraphLaunch_v10000,90,78.3899
+q2,76.4045,37.6601,cudaMemcpyAsync_v3020,271,393.6074
+q2,76.4045,37.6601,cudaStreamSynchronize_v3020,47,1.2556
+qfusion,47.0877,19.3513,cudaGraphLaunch_v10000,90,68.6757
+qfusion,47.0877,19.3513,cudaMemcpyAsync_v3020,270,394.7592
+qfusion,47.0877,19.3513,cudaStreamSynchronize_v3020,47,0.9973
+qindex,113.0463,2.5961,cudaGraphLaunch_v10000,88,68.4724
+qindex,113.0463,2.5961,cudaMemcpyAsync_v3020,265,385.8222
+qindex,113.0463,2.5961,cudaStreamSynchronize_v3020,46,0.8253
+qselected,23.0985,14.6829,cudaGraphLaunch_v10000,88,61.2295
+qselected,23.0985,14.6829,cudaMemcpyAsync_v3020,265,385.9966
+qselected,23.0985,14.6829,cudaStreamSynchronize_v3020,46,0.9408

@@ -1,0 +1,64 @@
+# Reproduce the tuned IQ4 tests
+
+[Analysis](prefill.md) · [Coding sweep](tuned.md) · [Control table](prefill-tables.md)
+
+## Rebuild the published tables and figure
+
+From the repository root using Python 3.13, the following commands need only the standard library and tracked CSV files.
+
+```powershell
+python -I -S scripts/prefill_results.py
+python -I -S scripts/tuned_report.py
+```
+
+They write `prefill-tables.md`, `tuned.md` and `tuned.svg` in this directory. The fresh pairs are tagged `paired` and `final` in [prefill.csv](prefill.csv). The [15-request sweep](tuned-matrix.csv) uses the same columns as [the original coding matrix](measurements.csv) plus a variant identifier.
+
+## Build and serve
+
+Use the [original model and coding setup](../../../README.md), the [Django input procedure](README.md), the pinned qwen4_fast cache source, and the same Unsloth UD-IQ4_XS repack, IQ4_NL n-gram table and DFlash2 Q4 file. These commands assume an x64 Visual Studio developer PowerShell with CUDA 13.5 on PATH, Python in `.venv`, and GPU 0 as the 32 GiB SM89 card. The source copy and binaries remain under `.runtime`. The patch is relative to the cache-accounting source at qwen4_fast revision `9f4f8e7915a6c1ba014269e7958241ff3fecb8ea`.
+
+```powershell
+$py = '.venv/Scripts/python.exe'
+$env:CUDA_DEVICE_ORDER = 'PCI_BUS_ID'
+$env:CUDA_VISIBLE_DEVICES = '0'
+./scripts/build-qwen4-cache.ps1
+& $py -X utf8 scripts/build_profile_chunk.py
+& $py -X utf8 scripts/build_prefill.py
+& $py -X utf8 scripts/serve_tuned.py --check
+nvcc -O3 -std=c++17 --use_fast_math -I.runtime/prefill/csrc -gencode arch=compute_89,code=sm_89 scripts/check_prefill.cu -o .runtime/prefill/check.exe
+./.runtime/prefill/check.exe
+```
+
+To serve interactively, run `./scripts/serve.ps1 qwen4_fast -QwenBuild tuned -Context 536576`. Stop that server before benchmarking. The standard launcher still uses the original worker by default. The selected profile takes `--pf-rows 2048 --pf-queries 256 --pf-moe 0 --decode-opt 0 --pf-kv 1 --pf-bf16 0` with the token cache frontend. The context is capacity, independent of how many tokens are reused.
+
+## Timing and accuracy
+
+Use a clean measurement directory or archive the previous run before collecting the same tags again. Only one server runs on the 4080 at a time. Start Docker Desktop for isolated grading. The [grading protocol](../followup/README.md) uses a digest-pinned Python image. The optional `--reference-timings` flag requires the original three archived completion directories produced by the followup campaign. The checked-in reference timings support offline comparisons without them.
+
+```powershell
+& $py -X utf8 scripts/prefill_bench.py --tag main reference 0-0 64-0 256-0 512-0 0-1 0-2 0-3 0-4 256-3 256-4
+& $py -X utf8 scripts/prefill_bench.py --tag main 256-0-0 256-0-1 256-0-0-4096 256-0-0-4096-1 256-0-4 256-0-2 256-0-3 256-0-0-2048-1
+& $py -X utf8 scripts/prefill_bench.py --tag deep --depth 512 --tokens 128 --repeats 1 reference 256-0
+& $py -X utf8 scripts/tuned_accuracy.py 256-0-0-2048-1 256-0-0-2048-1-1
+./scripts/tuned_replay.ps1 -Stage deep
+./scripts/tuned_replay.ps1 -Stage paired
+& $py -X utf8 scripts/tuned_matrix.py
+```
+
+Cases specify `queries-moe[-decode[-rows[-packed_kv[-bf16]]]]`. A third field enables frontend token reuse even if its value is zero. Query zero uses stock batching. Expert modes 1–4 change shared staging and traversal. Decode bits 1, 2 and 4 select padded experts, fixed projections and fused reduction. Missing row counts default to 2,048. The last two fields default to zero. The standalone `reference` is the earlier 2,048-row binary. Some early controls used intermediate builds with fewer opt-in modes. The final patch contains all variants. Recompiling can change code generation.
+
+Each main case has one 4,096-token limit and two short 128-token runs, with a fresh prefix request before each. The pair script uses fresh servers for each 4,096-token request. The 512K short control checks exact output equality at fixed length. The separate matrix measures outputs up to 4,096 tokens at all six depths, allowing stops and context limits. Reusing an identical full program hash for grading does not reuse a completion for generation.
+
+## Profilers
+
+Use Nsight Systems 2026.5.2 with Python `nvtx` and Nsight Compute 2026.4.1 with access to GPU counters. The [previous trace commands](profile32.md#reproduction) produce `.runtime/profile32/q2.sqlite` for the 2,048-row comparison. The following commands use the current source and the standalone CUDA check. Set `-Nsight` to the full path to `nsys.exe` if needed.
+
+```powershell
+./scripts/tuned_replay.ps1 -Stage trace
+ncu --kernel-name 'regex:.*s8tc.*' --launch-count 22 --section SpeedOfLight --section Occupancy --section LaunchStats --section SchedulerStats --section WarpStateStats --section MemoryWorkloadAnalysis -o .runtime/prefill/ncu-controls .runtime/prefill/check.exe
+ncu --import .runtime/prefill/ncu-controls.ncu-repz --csv --page details | Set-Content -Encoding utf8 .runtime/prefill/ncu-details.csv
+& $py -X utf8 scripts/prefill_results.py --export
+& $py -I -S scripts/tuned_report.py
+```
+
+NCU launches 0–9 are paired gate/up and down kernels for prefill modes 0–4. Launches 10–13 compare stock and padded decode experts. Launches 14–17 and 18–21 compare stock and specialized packed projections. The Systems traces are `q2` for the 2,048-row reference, `qindex` for query batching, `qselected` for the selected profile and `qfusion` for decode mode 4 with stock KV conversion. The profile runs use shorter outputs and include tracing overhead.

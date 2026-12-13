@@ -45,10 +45,10 @@ def bucket(name):
     return "Other"
 
 
-def kernels(tag):
+def kernels(tag, work=WORK):
     # HTTP streaming can buffer several decode rounds before the first SSE event.
     # Stop after the prompt's first target token selection instead.
-    db = sqlite3.connect((WORK / (tag + ".sqlite")).as_uri() + "?mode=ro", uri=True)
+    db = sqlite3.connect((work / (tag + ".sqlite")).as_uri() + "?mode=ro", uri=True)
     marks = dict(
         db.execute("SELECT value,start FROM NVTX_EVENTS JOIN StringIds ON id=textId")
     )

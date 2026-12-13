@@ -202,7 +202,15 @@ def command(engine, method, cap, context, port):
 
 
 def stream(
-    base, model, messages, n, thinking, fresh=False, capture=None, on_first=None
+    base,
+    model,
+    messages,
+    n,
+    thinking,
+    fresh=False,
+    capture=None,
+    on_first=None,
+    output_hash=None,
 ):
     effort = "high" if thinking else "off"
     body = {
@@ -257,6 +265,8 @@ def stream(
                     last = time.perf_counter() - start
                     if first is None and on_first:
                         on_first()
+                    if output_hash is not None:
+                        output_hash.update(((r or "") + (c or "")).encode("utf8"))
                     first = first or last
                     if c:
                         if capture is not None:

@@ -14,7 +14,7 @@ param(
     [string]$Method,
     [ValidateSet('iq3_xxs', 'ud_iq4_xs')]
     [string]$Track = 'iq3_xxs',
-    [ValidateSet('auto', 'stock', 'cached')]
+    [ValidateSet('auto', 'stock', 'cached', 'tuned')]
     [string]$QwenBuild = 'auto',
     [ValidateSet('iq4','iq3')]
     [string]$UnslothQuant
@@ -25,6 +25,16 @@ $root = Split-Path $PSScriptRoot -Parent
 $runtime = Join-Path $root '.runtime'
 $models = Join-Path $root 'models'
 $model = Join-Path $models 'UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf'
+if ($QwenBuild -eq 'tuned') {
+    if ($Engine -ne 'qwen4_fast' -or ($Gpu -and $Gpu -ne '0') -or
+        ($Method -and $Method -ne 'dflash2') -or $UnslothQuant -eq 'iq3' -or
+        ($PSBoundParameters.ContainsKey('Track') -and $Track -ne 'ud_iq4_xs')) {
+        throw 'The tuned profile is for qwen4_fast IQ4 with DFlash2 on GPU 0.'
+    }
+    $Gpu = '0'
+    $Track = 'ud_iq4_xs'
+    $Method = 'dflash2'
+}
 if ($UnslothQuant -eq 'iq3') {
     $model = Join-Path $models 'UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf'
 }
@@ -80,7 +90,21 @@ try {
             $options = @('-X', 'utf8', $server, '--models-dir', $models,
                 '--track', $Track, '--max-seq', $Context, '--kv', 'int8', '--mode', $mode,
                 '--reasoning-effort', 'off', '--host', '127.0.0.1', '--port', $Port)
-            if ($UnslothQuant -eq 'iq3') {
+            if ($QwenBuild -eq 'tuned') {
+                $binary = Join-Path $runtime 'qwen4_cache/qwen4_fast_iq_tuned.exe'
+                if (!(Test-Path $binary)) { throw 'Run scripts/build_prefill.py first.' }
+                $options[2] = Join-Path $PSScriptRoot 'serve_tuned.py'
+                $native = Join-Path $models 'ud_iq4_xs/qwen4_ud_iq4xs.q4iq'
+                $ple = Join-Path $models 'iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf'
+                $draft = Join-Path $models 'iq3_xxs/dflash2_q4.q4iq'
+                $command = @($binary, '--model', $native, '--ple-gguf', $ple, '--dflash', $draft,
+                    '--max-seq', "$Context", '--kv', 'int8', '--serve-stdin', '--allow-sampling',
+                    '--pf-rows', '2048', '--pf-queries', '256', '--pf-moe', '0',
+                    '--decode-opt', '0', '--pf-kv', '1', '--pf-bf16', '0') | ForEach-Object {
+                    '"' + $_.Replace('\', '/') + '"'
+                }
+                $options += '--engine-cmd', ($command -join ' ')
+            } elseif ($UnslothQuant -eq 'iq3') {
                 $native = Join-Path $models 'UD-IQ3_XXS/canonical.q4iq'
                 if (!(Test-Path $native)) { throw "Missing repacked Unsloth IQ3 at $native" }
                 $binary = Join-Path (Split-Path (Split-Path $server)) 'qwen4_fast_iq.exe'

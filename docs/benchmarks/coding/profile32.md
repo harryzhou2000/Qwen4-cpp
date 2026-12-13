@@ -1,5 +1,7 @@
 # Why Seppia prefills faster on the RTX 4080
 
+**Follow-up.** The [completed index, expert, KV and decode experiments](prefill.md) include paired runs against Seppia BF16 dense and a new HumanEval gate.
+
 [Request counters](profile32.csv) · [Nsight kernel counts and durations](profile32-kernels.csv) · [Full coding matrix](tables.md) · [PLE accuracy control](../followup/precision.md)
 
 **Start with qwen4_fast's existing 2,048-token prefill path and keep its DFlash2 tree.** A one-line change to the prefill chunk policy cut time to first delta by 27% on the cached Django request. Seppia still wins on first-token latency. The modified qwen4_fast finished 4,096 generated tokens fastest at full capacity.

@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+**[Tuned IQ4 on the RTX 4080](docs/benchmarks/coding/prefill.md)** reduced cached Django TTFT and reproduced all 164 stock qwen4_fast answers. It scored 152/164 against 154/164 for Seppia BF16 dense with an INT8 draft. [Compare the full sweep](docs/benchmarks/coding/tuned.md) or [build and serve the opt-in profile](docs/benchmarks/coding/tuned-reproduction.md).
+
 **[Combined accuracy and speed](docs/benchmarks/coding/tables.md)** now covers 21 profiles, including [ISTA GSQ-RCO IQ3, qwen4_fast BF16 attention and Seppia BF16 dense](docs/benchmarks/coding/variants.md). All added rows use the full 32 GiB card.
 
 **[Full HumanEval correctness and 16 GiB trials](docs/benchmarks/followup/README.md)** compare the IQ4 paths across all four engines. [Review task-level differences](docs/benchmarks/followup/scores.md).

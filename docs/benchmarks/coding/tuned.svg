@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 335" role="img">
+<title>Cached Django on a 32 GiB RTX 4080 with DFlash2</title>
+<rect width="840" height="335" fill="#fff"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#253752" font-size="13">
+<text x="24" y="30" font-size="19" font-weight="bold">Django · 8K new input · up to 4,096 generated tokens</text>
+<path stroke="#66758d" stroke-width="4" d="M25 57h24"/><text x="57" y="62">Stock qwen4_fast</text>
+<path stroke="#00786d" stroke-width="4" d="M285 57h24"/><text x="317" y="62">Tuned qwen4_fast</text>
+<path stroke="#ac4f0d" stroke-width="4" d="M545 57h24"/><text x="577" y="62">Seppia BF16 dense</text>
+<text x="53" y="94" font-size="15" font-weight="bold">Time to first delta (s) ↓</text>
+<path stroke="#dbe1e9" d="M53 272h325"/><text text-anchor="end" x="44" y="276">0</text>
+<path stroke="#dbe1e9" d="M53 233h325"/><text text-anchor="end" x="44" y="237">1</text>
+<path stroke="#dbe1e9" d="M53 194h325"/><text text-anchor="end" x="44" y="198">2</text>
+<path stroke="#dbe1e9" d="M53 156h325"/><text text-anchor="end" x="44" y="160">3</text>
+<path stroke="#dbe1e9" d="M53 117h325"/><text text-anchor="end" x="44" y="121">4</text>
+<text text-anchor="middle" x="53" y="294">0K</text>
+<text text-anchor="middle" x="118" y="294">32K</text>
+<text text-anchor="middle" x="183" y="294">64K</text>
+<text text-anchor="middle" x="248" y="294">128K</text>
+<text text-anchor="middle" x="313" y="294">256K</text>
+<text text-anchor="middle" x="378" y="294">512K</text>
+<polyline fill="none" stroke="#66758d" stroke-width="3" stroke-linejoin="round" points="53,214.0 118,209.4 183,205.8 248,196.6 313,177.8 378,149.5"/>
+<polyline fill="none" stroke="#00786d" stroke-width="3" stroke-linejoin="round" points="53,233.0 118,231.3 183,229.8 248,228.6 313,224.4 378,215.5"/>
+<polyline fill="none" stroke="#ac4f0d" stroke-width="3" stroke-linejoin="round" points="53,178.9 118,242.2 183,240.7 248,240.2 313,236.6 378,230.3"/>
+<text x="465" y="94" font-size="15" font-weight="bold">Decode (tokens/s) ↑</text>
+<path stroke="#dbe1e9" d="M465 272h325"/><text text-anchor="end" x="456" y="276">0</text>
+<path stroke="#dbe1e9" d="M465 241h325"/><text text-anchor="end" x="456" y="245">100</text>
+<path stroke="#dbe1e9" d="M465 210h325"/><text text-anchor="end" x="456" y="214">200</text>
+<path stroke="#dbe1e9" d="M465 179h325"/><text text-anchor="end" x="456" y="183">300</text>
+<path stroke="#dbe1e9" d="M465 148h325"/><text text-anchor="end" x="456" y="152">400</text>
+<path stroke="#dbe1e9" d="M465 117h325"/><text text-anchor="end" x="456" y="121">500</text>
+<text text-anchor="middle" x="465" y="294">0K</text>
+<text text-anchor="middle" x="530" y="294">32K</text>
+<text text-anchor="middle" x="595" y="294">64K</text>
+<text text-anchor="middle" x="660" y="294">128K</text>
+<text text-anchor="middle" x="725" y="294">256K</text>
+<text text-anchor="middle" x="790" y="294">512K</text>
+<polyline fill="none" stroke="#66758d" stroke-width="3" stroke-linejoin="round" points="465,155.2 530,155.6 595,165.1 660,171.1 725,169.0 790,170.8"/>
+<polyline fill="none" stroke="#00786d" stroke-width="3" stroke-linejoin="round" points="465,160.1 530,148.3 595,158.9 660,166.4 725,162.8 790,177.1"/>
+<polyline fill="none" stroke="#ac4f0d" stroke-width="3" stroke-linejoin="round" points="465,200.5 530,175.5 595,182.6 660,182.5 725,176.2 790,185.8"/>
+<text x="420" y="321" text-anchor="middle">Cached prefix · one request per depth · separate campaigns</text>
+</g></svg>

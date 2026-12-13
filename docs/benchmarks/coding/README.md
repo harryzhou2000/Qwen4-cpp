@@ -1,5 +1,7 @@
 # IQ4 and ISTA IQ3 coding performance on one 32 GiB RTX 4080
 
+The [tuned IQ4 follow-up](prefill.md) includes [new paired runs and kernel measurements](prefill-tables.md), [all six Django depths](tuned.md) and [reproduction commands](tuned-reproduction.md).
+
 The [expanded comparison](tables.md) places HumanEval pass counts beside throughput, including [Seppia BF16 dense and qwen4_fast BF16 attention](variants.md). The original IQ4 conclusions below use the initial engine defaults.
 
 ![Throughput comparison by weight and dense precision](variants-tps.svg)
