@@ -17,7 +17,7 @@ param(
     [ValidateSet('auto', 'stock', 'cached', 'tuned', 'wide', 'fp8', 'ldsm', 'mixed')]
     [string]$QwenBuild = 'auto',
     [switch]$Q8Draft,
-    [ValidateSet('release', 'curve')]
+    [ValidateSet('release', 'curve', 'tail', 'tailcurve', 'tailfork')]
     [string]$SeppiaBuild = 'release',
     [switch]$Bf16Gdn,
     [ValidateSet('iq4','iq3')]
@@ -45,11 +45,11 @@ if ($QwenBuild -in 'tuned', 'wide', 'fp8', 'ldsm', 'mixed') {
     $Track = 'ud_iq4_xs'
     if (!$Method) { $Method = 'dflash2' }
 }
-if ($SeppiaBuild -eq 'curve') {
+if ($SeppiaBuild -ne 'release') {
     if ($Engine -ne 'seppia' -or ($Gpu -and $Gpu -ne '0') -or
         ($Method -and $Method -ne 'dflash2') -or $UnslothQuant -eq 'iq3' -or
         ($PSBoundParameters.ContainsKey('Track') -and $Track -ne 'ud_iq4_xs')) {
-        throw 'The Seppia curve profile requires IQ4 with DFlash2 on GPU 0.'
+        throw 'Experimental Seppia profiles require IQ4 with DFlash2 on GPU 0.'
     }
     $Method = 'dflash2'
 }
@@ -91,9 +91,12 @@ try {
             $options = @('serve', $model, '--embed-host', '--quant', 'dense=bf16,kv=fp8,draft=int8', '--ctx', $Context,
                 '--drafter', $Method, '--vram-budget', 'auto', '--host', '127.0.0.1', '--port', $Port)
             if ($Method -eq 'dflash2') { $options += '--drafter-path', (Join-Path $models 'dflash2') }
-            if ($SeppiaBuild -eq 'curve') {
-                $program = Join-Path $runtime 'seppia-ab/curve.exe'
-                if (!(Test-Path $program)) { throw 'Build the curve worker with scripts/build_seppia_decode.py first.' }
+            if ($SeppiaBuild -ne 'release') {
+                $program = Join-Path $runtime "seppia-ab/$SeppiaBuild.exe"
+                if (!(Test-Path -LiteralPath $program)) {
+                    $builder = if ($SeppiaBuild -eq 'curve') { 'build_seppia_decode.py' } else { 'build_qsa_tail.py' }
+                    throw "Build the worker with python scripts/$builder $SeppiaBuild first."
+                }
                 $options += '--draft-tokens', '7'
             }
             if ($Method -eq 'mtp' -and $PSBoundParameters.ContainsKey('Method')) {

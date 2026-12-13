@@ -22,7 +22,8 @@ from profile_32k_export import write
 
 PROFILE = "seppia-dflash2-7"
 SUFFIX = ("suffix", "guard")
-BUILDS = ("release", "stock", "clock", "curve", *SUFFIX)
+TAIL = ("observe", "tail", "tailcurve", "tailfork")
+BUILDS = ("release", "stock", "clock", "curve", *SUFFIX, *TAIL)
 
 
 def setup(case):
@@ -151,9 +152,11 @@ def django(case, data, tag):
         run(config, PROFILE, data, callback=request, configure=setup(case))
 
 
-def speed_rows(suffix=False):
+def speed_rows(suffix=False, tail=False):
     for f in sorted(WORK.glob("decoder-*_" + PROFILE + "/results.json")):
         _, tag, case = f.parent.name.split("_")[0].split("-", 2)
+        if (case.split("-")[0] in TAIL) != tail:
+            continue
         if (case.split("-")[0] in SUFFIX) != suffix:
             continue
         log = check(f.parent, case)
@@ -164,6 +167,10 @@ def speed_rows(suffix=False):
             log,
         )[-1]
         info = {}
+        if tail:
+            counts = re.findall(r"\[tail\] (\d+) (\d+) (\d+)", log)[-1]
+            info.update(zip(("rounds", "partial", "exposed"), counts, strict=True))
+            assert 0 < int(counts[2]) <= int(counts[1]) <= int(counts[0])
         if suffix:
             counts = re.findall(r"\[suffix\] (\d+) (\d+) (\d+) (\d+) ([\d.]+)", log)[-1]
             info = dict(
@@ -308,9 +315,16 @@ if __name__ == "__main__":
     if any(suffix) and (not all(suffix) or opts.inspect_zero):
         p.error("Collect suffix builds separately on the cached workload")
     stem = "seppia-suffix" if all(suffix) else "seppia-decode"
+    tail = [case.split("-")[0] in TAIL for case in opts.cases]
+    if any(tail):
+        if not all(tail) or opts.inspect_zero:
+            p.error("Collect rollback builds separately on the cached workload")
+        stem = "qsa-tail"
     if opts.inspect_cached:
         write(
-            "suffix-repetition.csv" if all(suffix) else "django-repetition.csv",
+            "qsa-tail-repetition.csv"
+            if all(tail)
+            else ("suffix-repetition.csv" if all(suffix) else "django-repetition.csv"),
             [inspect_output(c, opts.export_only, True) for c in opts.cases],
         )
     elif opts.inspect_zero:
@@ -320,7 +334,11 @@ if __name__ == "__main__":
         )
     elif opts.matrix:
         write(
-            "seppia-suffix-matrix.csv" if all(suffix) else "seppia-curve-matrix.csv",
+            "qsa-tail-matrix.csv"
+            if all(tail)
+            else (
+                "seppia-suffix-matrix.csv" if all(suffix) else "seppia-curve-matrix.csv"
+            ),
             [row for case in opts.cases for row in matrix(case, opts.export_only)],
         )
     elif opts.accuracy:
@@ -340,4 +358,4 @@ if __name__ == "__main__":
             data = inputs()
             for case in opts.cases:
                 django(case, data, opts.tag)
-        write(stem + ".csv", list(speed_rows(all(suffix))))
+        write(stem + ".csv", list(speed_rows(all(suffix), all(tail))))

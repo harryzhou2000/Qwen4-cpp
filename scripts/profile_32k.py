@@ -17,7 +17,9 @@ def main():
     p.add_argument("--ctx", type=int, default=536576)
     p.add_argument("--chunk2048", action="store_true")
     p.add_argument("--linear", action="store_true")
-    p.add_argument("--seppia-build", choices=["stock", "bf16prefill"])
+    p.add_argument(
+        "--seppia-build", choices=["stock", "bf16prefill", "tailcurve", "tailfork"]
+    )
     p.add_argument("--tag", default="profile32")
     args = p.parse_args()
     if (args.chunk2048 or args.linear) and args.engine != "qwen4_fast":

@@ -1,6 +1,8 @@
 # Qwen4 on GeForce
 
-**[Latest IQ4 results on the 32 GiB RTX 4080](docs/benchmarks/coding/attention.md)** combine matrix loads in sparse attention with hybrid decoding. On 32K cached + 8K Django, qwen4_fast reached 0.91 s to first token and 445 tok/s at 152/164 HumanEval. Mixed prefill reached 0.86 s and 393 tok/s at 153/164. Seppia BF16 dense remains the reference at 0.77 s, 340 tok/s and 154/164. [Compare identical continuations](docs/benchmarks/coding/crossed-replay.md) or [build, serve and reproduce](docs/benchmarks/coding/replay-reproduction.md).
+**[Seppia rollback fix and two-stream decode](docs/benchmarks/coding/qsa-tail.md)** reached 0.76 s to first token and 367 tok/s on cached 32K + 8K Django with 155/164 HumanEval. The stream change gained 2.9% on identical live output. The [new tests](docs/benchmarks/coding/qsa-tail-test.csv) cover a sparse indexer state error after rejecting speculative tokens. [Build and serve the opt-in worker](docs/benchmarks/coding/qsa-reproduction.md).
+
+**[qwen4_fast IQ4 results on the 32 GiB RTX 4080](docs/benchmarks/coding/attention.md)** combine matrix loads in sparse attention with hybrid decoding. On 32K cached + 8K Django, qwen4_fast reached 0.91 s to first token and 445 tok/s at 152/164 HumanEval. Mixed prefill reached 0.86 s and 393 tok/s at 153/164. Seppia BF16 dense remains the reference at 0.77 s, 340 tok/s and 154/164. [Compare identical continuations](docs/benchmarks/coding/crossed-replay.md) or [build, serve and reproduce](docs/benchmarks/coding/replay-reproduction.md).
 
 **[FP8 projection trials](docs/benchmarks/coding/projection-trials.md)** compare FP8 prefill on qwen4_fast with [measured DFlash2 verification costs on Seppia](docs/benchmarks/coding/verification-cost.md). The experimental Seppia INT8 draft policy reached 155/164 on HumanEval, 0.76 s to first token and 335 tok/s on 32K cached + 8K Django.
 

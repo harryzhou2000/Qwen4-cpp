@@ -1,5 +1,7 @@
 # Faster IQ4 sparse attention on the RTX 4080
 
+**Follow-up.** The [Seppia rollback repair and shared expert schedule](qsa-tail.md) reached 367 tok/s and 155/164 with the BF16 dense policy.
+
 [Same-token decode comparison](crossed-replay.md) · [Reproduce these runs](replay-reproduction.md) · [CUDA test](../../../scripts/check_attention.cu) · [Kernel changes](../../../scripts/build_attention.py)
 
 **The new matrix loads cut 32K cached Django TTFT by 31 ms with the same generated text.** The fastest live qwen4_fast configuration reached 445 tok/s. The mixed configuration gave up 52 tok/s for 58 ms lower TTFT and one more HumanEval pass. Both remain below the preferred Seppia scores. Keep the release Seppia BF16 dense configuration as the reference.

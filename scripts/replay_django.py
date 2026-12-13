@@ -30,20 +30,28 @@ def idle():
     ACTION.write_text("idle\n", encoding="ascii")
 
 
-def benchmark(case, tag, sources, data):
-    sep = case in ("seppia", "suffix", "guard")
+def benchmark(case, tag, sources, data, root=WORK):
+    sep = case in (
+        "seppia",
+        "suffix",
+        "guard",
+        "tail",
+        "tailcurve",
+        "tailfork",
+        "leaves",
+    )
     profile = ("seppia" if sep else "qwen4_fast") + "-dflash2-7"
-    config = SimpleNamespace(root=WORK, tag=tag + "-" + case, ctx=CTX, stage="main")
-    folder = WORK / (config.tag + "_" + profile)
+    config = SimpleNamespace(root=root, tag=tag + "-" + case, ctx=CTX, stage="main")
+    folder = root / (config.tag + "_" + profile)
     if (folder / "rows.json").exists():
         return
 
     def configure(cmd, out):
         if sep:
-            seppia_setup(("stock" if case == "seppia" else case) + "-int8")(cmd, out)
-            cmd[0] = str(
-                WORK / ("guard-replay.exe" if case == "guard" else "s-replay.exe")
-            )
+            base = case if case in ("guard", "suffix") else "stock"
+            seppia_setup(base + "-int8")(cmd, out)
+            name = "s" if case in ("seppia", "suffix") else case
+            cmd[0] = str(WORK / (name + "-replay.exe"))
         else:
             setup(WIDE)(cmd, out)
             idx = cmd.index("--engine-cmd") + 1
@@ -154,10 +162,39 @@ def benchmark(case, tag, sources, data):
         idle()
 
 
+def rollback_replays(export, probe):
+    root = WORK / "rollback"
+    root.mkdir(exist_ok=True)
+    cases = ("leaves",) if probe else ("seppia", "tail", "tailcurve", "tailfork")
+    order = SOURCES if probe else (*SOURCES, *reversed(SOURCES))
+    data = None if export else inputs()
+    rows = []
+    for case in cases:
+        if not export:
+            benchmark(case, "cross", order, data, root)
+        folder = root / f"cross-{case}_seppia-dflash2-7"
+        group = json.loads((folder / "rows.json").read_bytes())
+        assert tuple(r["source"] for r in group) == order
+        assert all(r["engine"] == case for r in group)
+        if probe:
+            from branch_probe import summarize
+
+            summarize(folder, order)
+        rows.extend(group)
+    if not probe:
+        write("qsa-tail-replay.csv", rows)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--rollback", action="store_true")
+    mode.add_argument("--probe", action="store_true")
     opts = parser.parse_args()
+    if opts.rollback or opts.probe:
+        rollback_replays(opts.export_only, opts.probe)
+        raise SystemExit(0)
     if not opts.export_only:
         data = inputs()
         for source in SOURCES:

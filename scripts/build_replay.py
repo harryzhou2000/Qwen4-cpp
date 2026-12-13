@@ -1,21 +1,16 @@
 """Build diagnostic-only workers for crossed replay of captured native token IDs."""
 
 import argparse
-import hashlib
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from zipfile import ZipFile
 
 import build_prefill as q
-from build_seppia_controls import ARCHIVE, DIGEST, REV, SRC, compile_variant, edit
+from build_qsa_tail import audit, fork_shared, pristine, tail
+from build_seppia_controls import SRC, compile_variant, edit
 from build_seppia_decode import (
-    DRAFT,
-    HEADER,
-    L0,
     SPEC,
-    WALK,
     audit_selector,
     curve,
     suffix,
@@ -103,77 +98,85 @@ def qwen():
 
 
 def seppia(case):
-    if hashlib.sha256(ARCHIVE.read_bytes()).hexdigest() != DIGEST:
-        raise ValueError("Unexpected Seppia source")
     internal = "src/models/qwen4/qwen4_internal.h"
-    with ZipFile(ARCHIVE) as z:
-        files = {
-            p: z.read(f"seppia-{REV}/{p}")
-            for p in (SPEC, internal, DRAFT, HEADER, L0, WALK)
-        }
-    for path, buf in files.items():
-        if (SRC / path).read_bytes() != buf:
-            raise ValueError(f"Expected a pristine {path}")
     try:
-        if case == "guard":
-            curve()
-            suffix(True)
-        # Make the choice at each actual slice, so early exit, window adaptation
-        # and recurrent replay see the same acceptance decisions as the client.
-        edit(
-            internal,
-            "                                    draft::Drafter& drafter);",
-            "                                    draft::Drafter& drafter, std::span<const int32_t> tape);",
+        with pristine():
+            compile_replay(case, internal)
+    finally:
+        # Keep the ordinary CMake target free of replay instrumentation.
+        subprocess.run(
+            ["cmake", "--build", "build", "--target", "seppia", "-j", "6"],
+            cwd=SRC,
+            check=True,
         )
-        edit(
-            SPEC,
-            "TokenConstraint* constraint, draft::Drafter& drafter) {",
-            "TokenConstraint* constraint, draft::Drafter& drafter, std::span<const int32_t> tape) {",
-        )
-        edit(
-            SPEC,
-            "modifier, constraint, drafter);",
-            """modifier, constraint, drafter,
+
+
+def compile_replay(case, internal):
+    if case in ("tail", "tailcurve", "tailfork", "leaves"):
+        tail()
+    if case in ("tailcurve", "tailfork", "leaves"):
+        curve()
+    if case == "tailfork":
+        fork_shared()
+    if case == "guard":
+        curve()
+        suffix(True)
+    # Make the choice at each actual slice, so early exit, window adaptation
+    # and recurrent replay see the same acceptance decisions as the client.
+    edit(
+        internal,
+        "                                    draft::Drafter& drafter);",
+        "                                    draft::Drafter& drafter, std::span<const int32_t> tape);",
+    )
+    edit(
+        SPEC,
+        "TokenConstraint* constraint, draft::Drafter& drafter) {",
+        "TokenConstraint* constraint, draft::Drafter& drafter, std::span<const int32_t> tape) {",
+    )
+    edit(
+        SPEC,
+        "modifier, constraint, drafter);",
+        """modifier, constraint, drafter,
                 replay.ids.empty() ? std::span<const int32_t>{}
                                    : std::span<const int32_t>(replay.ids).subspan(replay.produced.size()));""",
-        )
-        edit(
-            SPEC,
-            "const int32_t target_tok = state_->host_draft_tokens_pinned[j];",
-            """const int32_t target_tok = tape.empty() ? state_->host_draft_tokens_pinned[j]
+    )
+    edit(
+        SPEC,
+        "const int32_t target_tok = state_->host_draft_tokens_pinned[j];",
+        """const int32_t target_tok = tape.empty() ? state_->host_draft_tokens_pinned[j]
                                                     : tape[static_cast<std::size_t>(r)];""",
-        )
-        marker = '#include "models/qwen4/qwen4_internal.h"'
-        edit(SPEC, marker, marker + "\n" + include())
-        marker = "    if (constraint != nullptr) constraint->accept(anchor);"
-        edit(
-            SPEC,
-            marker,
-            """    ReplayIds replay(max_new_tokens, model_.vocab_size);
+    )
+    marker = '#include "models/qwen4/qwen4_internal.h"'
+    edit(SPEC, marker, marker + "\n" + include())
+    marker = "    if (constraint != nullptr) constraint->accept(anchor);"
+    edit(
+        SPEC,
+        marker,
+        """    ReplayIds replay(max_new_tokens, model_.vocab_size);
     if (replay.active && (constraint != nullptr || sampler.params.temperature > 0.0f)) std::abort();
     anchor = replay.choose(0, anchor);
     replay.produced.push_back(anchor);
 """
-            + marker,
-        )
-        edit(SPEC, "const int32_t single_tok =", "int32_t single_tok =")
-        marker = (
-            "                if (constraint != nullptr) constraint->accept(single_tok);"
-        )
-        edit(
-            SPEC,
-            marker,
-            """                single_tok = replay.choose(replay.produced.size(), single_tok);
+        + marker,
+    )
+    edit(SPEC, "const int32_t single_tok =", "int32_t single_tok =")
+    marker = (
+        "                if (constraint != nullptr) constraint->accept(single_tok);"
+    )
+    edit(
+        SPEC,
+        marker,
+        """                single_tok = replay.choose(replay.produced.size(), single_tok);
                 replay.produced.push_back(single_tok);
                 replay.count(1);
 """
-            + marker,
-        )
-        marker = "        for (int i = 0; i < accepted; ++i) {"
-        edit(
-            SPEC,
-            marker,
-            """        replay.count(k_draft + 1, is_wide);
+        + marker,
+    )
+    marker = "        for (int i = 0; i < accepted; ++i) {"
+    edit(
+        SPEC,
+        marker,
+        """        replay.count(k_draft + 1, is_wide);
         if (!is_wide && !replay.ids.empty()) {
             const size_t base = replay.produced.size();
             accepted = 0;
@@ -183,41 +186,41 @@ def seppia(case):
             next_tok = replay.ids.at(base + static_cast<size_t>(accepted));
         }
 """
-            + marker,
-        )
-        marker = "        stats.generated_tokens += emit_n;"
-        edit(
-            SPEC,
-            marker,
-            marker
-            + """
+        + marker,
+    )
+    marker = "        stats.generated_tokens += emit_n;"
+    edit(
+        SPEC,
+        marker,
+        marker
+        + """
         replay.produced.insert(replay.produced.end(), committed.begin(), committed.begin() + emit_n);""",
-        )
-        marker = "    return stats;\n}\n\n}  // namespace seppia::models::qwen4"
-        edit(SPEC, marker, "    replay.save();\n" + marker)
-        subprocess.run(
-            [sys.executable, "scripts/perf_lint.py", "--strict"], cwd=SRC, check=True
-        )
-        name = ("s" if case == "seppia" else case) + "-replay"
-        compile_variant(name)
-        if case == "guard":
-            audit_selector()
-        shutil.copy2(SRC / (name + ".exe"), WORK / (name + ".exe"))
-    finally:
-        for path, buf in files.items():
-            if (SRC / path).read_bytes() != buf:
-                (SRC / path).write_bytes(buf)
-        # Keep the ordinary CMake target free of replay instrumentation.
-        subprocess.run(
-            ["cmake", "--build", "build", "--target", "seppia", "-j", "6"],
-            cwd=SRC,
-            check=True,
-        )
+    )
+    marker = "    return stats;\n}\n\n}  // namespace seppia::models::qwen4"
+    edit(SPEC, marker, "    replay.save();\n" + marker)
+    if case == "leaves":
+        from branch_probe import instrument
+
+        instrument()
+    subprocess.run(
+        [sys.executable, "scripts/perf_lint.py", "--strict"], cwd=SRC, check=True
+    )
+    name = ("s" if case == "seppia" else case) + "-replay"
+    compile_variant(name)
+    if case in ("guard", "tailcurve", "tailfork", "leaves"):
+        audit_selector()
+    if case in ("tail", "tailcurve", "tailfork", "leaves"):
+        audit()
+    shutil.copy2(SRC / (name + ".exe"), WORK / (name + ".exe"))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("builds", nargs="+", choices=["qwen", "seppia", "guard"])
+    parser.add_argument(
+        "builds",
+        nargs="+",
+        choices=["qwen", "seppia", "guard", "tail", "tailcurve", "tailfork", "leaves"],
+    )
     WORK.mkdir(exist_ok=True, parents=True)
     for name in parser.parse_args().builds:
         if name == "qwen":
