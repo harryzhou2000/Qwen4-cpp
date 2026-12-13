@@ -32,6 +32,7 @@ def measure(rows, b, m, d, k, draft):
             cmd[cmd.index("--quant") + 1] = f"dense={d},kv={k},draft={draft}"
         else:
             cmd[0] = str(ROOT / ".runtime/seppia-ab" / (b + ".exe"))
+            cmd[cmd.index("--quant") + 1] = "dense=fp8,kv=fp8,draft=int8"
 
     print(b, m, flush=True)
     collect("seppia-" + m, rows, b, configure)

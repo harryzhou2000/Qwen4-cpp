@@ -40,6 +40,8 @@ The timed replay uses one fixed 8,192-token message with the issue, source range
 
 ## Run the matrix
 
+New runs default to BF16 dense, FP8 target KV and an INT8 DFlash2 draft. To reproduce the original FP8 dense Seppia rows below, set `$env:QWEN4_SEPPIA_DENSE = 'fp8'` for that run. Remove the variable afterward with `Remove-Item Env:QWEN4_SEPPIA_DENSE`. The [32K profiling controls](profile32.md) explicitly select BF16 dense.
+
 Each invocation starts and stops one engine at a time. `cal` uses an 81,920-token capacity and 1,024 generated tokens at 64K cached. `match` uses that same capacity for the Windows and WSL2 comparison. `main` reserves 536,576 tokens and runs three passes through HumanEval 0, 32 and 161, then SWE at 0/32/64/128/256/512K cached. All depths add 8K of new user content. Change the run tag (first argument) for new repetitions. Local raw data is appended under `.runtime/coding/<tag>_<profile>`. Run on a clean results directory when reproducing the full report.
 
 ```powershell

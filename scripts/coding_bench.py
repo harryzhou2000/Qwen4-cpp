@@ -138,13 +138,16 @@ def command(engine, method, cap, context, port):
                 cmd += ["--spec-draft-model", "models/dflash2-gguf/dflash2.gguf"]
         return cmd
     if engine == "seppia":
+        dense = os.environ.get("QWEN4_SEPPIA_DENSE", "bf16")
+        if dense not in ("bf16", "fp8"):
+            raise ValueError("QWEN4_SEPPIA_DENSE must be bf16 or fp8")
         cmd = [
             ".runtime/seppia/bin/seppia.exe",
             "serve",
             model,
             "--embed-host",
             "--quant",
-            "kv=fp8",
+            f"dense={dense},kv=fp8,draft=int8",
             "--ctx",
             str(context),
             "--vram-budget",
@@ -198,7 +201,9 @@ def command(engine, method, cap, context, port):
     return [sys.executable, "-X", "utf8", "-u"] + args
 
 
-def stream(base, model, messages, n, thinking, fresh=False, capture=None):
+def stream(
+    base, model, messages, n, thinking, fresh=False, capture=None, on_first=None
+):
     effort = "high" if thinking else "off"
     body = {
         "model": model,
@@ -250,6 +255,8 @@ def stream(base, model, messages, n, thinking, fresh=False, capture=None):
                 r = delta.get("reasoning_content") or delta.get("reasoning")
                 if c or r:
                     last = time.perf_counter() - start
+                    if first is None and on_first:
+                        on_first()
                     first = first or last
                     if c:
                         if capture is not None:

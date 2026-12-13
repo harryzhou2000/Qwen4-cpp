@@ -7,7 +7,9 @@ Use the [coding setup](../coding/reproduce.md) with the same Windows releases an
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
 docker pull python@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+$env:QWEN4_SEPPIA_DENSE = 'fp8'  # Historical baseline for the precision study
 & $py -X utf8 scripts/he_collect.py
+Remove-Item Env:QWEN4_SEPPIA_DENSE
 & $py -X utf8 scripts/he_grade.py
 & $py -X utf8 scripts/he_export.py
 & $py -X utf8 scripts/he_report.py

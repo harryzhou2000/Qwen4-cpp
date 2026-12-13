@@ -60,7 +60,7 @@ try {
         }
         'seppia' {
             $program = Join-Path $runtime 'seppia/bin/seppia.exe'
-            $options = @('serve', $model, '--embed-host', '--quant', 'kv=fp8', '--ctx', $Context,
+            $options = @('serve', $model, '--embed-host', '--quant', 'dense=bf16,kv=fp8,draft=int8', '--ctx', $Context,
                 '--drafter', $Method, '--vram-budget', 'auto', '--host', '127.0.0.1', '--port', $Port)
             if ($Method -eq 'dflash2') { $options += '--drafter-path', (Join-Path $models 'dflash2') }
             if ($Method -eq 'mtp' -and $PSBoundParameters.ContainsKey('Method')) {
