@@ -17,7 +17,9 @@ CTX = 536576
 def controls(case):
     if case == "reference":
         return -1, 0, None, 2048, 0, 0
-    base = case.removesuffix("-recurrent").removesuffix("-resident")
+    base = (
+        case.removesuffix("-recurrent").removesuffix("-resident").removesuffix("-fp8")
+    )
     batch, moe, *options = map(int, base.split("-"))
     defaults = [None, 2048, 0, 0]
     if len(options) > len(defaults):
@@ -74,6 +76,10 @@ def setup(case, *, launcher=False):
             if case != "256-5-0-2048-1-resident":
                 raise ValueError("Resident controls use the wide FP16 profile")
             exe = "qwen4_fast_iq_resident.exe"
+        if case.endswith("-fp8"):
+            if case not in ("256-5-0-2048-1-fp8", "256-5-0-2048-1-3-fp8"):
+                raise ValueError("Unknown experimental E4M3 profile")
+            exe = "qwen4_fast_iq_fp8.exe"
         worker = (
             f".runtime/qwen4_cache/{exe} --model models/ud_iq4_xs/qwen4_ud_iq4xs.q4iq "
             "--ple-gguf models/iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf "
@@ -158,6 +164,7 @@ def benchmark(data, args, case):
             assert text in log, text
         assert ("qwen4_fast_iq_recurrent.exe" in log) == case.endswith("-recurrent")
         assert ("Resident FP16 projections:" in log) == case.endswith("-resident")
+        assert ("Resident E4M3 projections:" in log) == case.endswith("-fp8")
         if batch >= 0:
             assert f"Prefill settings: rows={rows} queries={batch} moe={moe}" in log
         if decode is not None:

@@ -1,0 +1,3 @@
+case,prompt,cached,tokens,ttft_ms,tps,chars,text_sha256,distinct_32_pct,max_32_count,distinct_128_pct,max_128_count,distinct_512_pct,max_512_count
+curve-int8,8214,0,4096,730.21,466.22,16683,f0f738c71ef025d64e7617fe00cc63c8211811b98be9d3abb3efaf47bb2aa52b,26.39,21,33.93,11,48.0,6
+stock-int8,8214,0,4096,736.96,307.02,16701,655f8535dd95adb72eb57f479793c639e2f44b57e33c31e2e7e47b2afa6d2511,88.28,7,92.87,3,99.75,2

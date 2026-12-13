@@ -23,7 +23,7 @@ def apply_patch(name, marker):
         raise RuntimeError(f"{name} patch was skipped")
 
 
-def build(controls=False, wide=False, recurrent=False, resident=False):
+def build(controls=False, wide=False, recurrent=False, resident=False, fp8=False):
     if "saved_tokens_total - reused_before" not in (SOURCE / "engine_iq.cu").read_text(
         encoding="utf8"
     ):
@@ -31,13 +31,17 @@ def build(controls=False, wide=False, recurrent=False, resident=False):
     shutil.copytree(SOURCE, OUT, dirs_exist_ok=True)
     apply_patch("prefill", "--pf-queries")
     exe = EXE
-    if controls or wide or recurrent or resident:
+    if controls or wide or recurrent or resident or fp8:
         apply_patch("control", "verify_pin")
         exe = EXE.with_name("qwen4_fast_iq_control.exe")
-    if wide or recurrent or resident:
+    if wide or recurrent or resident or fp8:
         shutil.copyfile(ROOT / "scripts/prefill_expert.cuh", OUT / "prefill_expert.cuh")
         apply_patch("wide", "k_expert_s8tc_wide")
         exe = EXE.with_name("qwen4_fast_iq_wide.exe")
+    if fp8:
+        shutil.copyfile(ROOT / "scripts/prefill_fp8.cuh", OUT / "prefill_fp8.cuh")
+        apply_patch("fp8", "Resident E4M3 projections")
+        exe = EXE.with_name("qwen4_fast_iq_fp8.exe")
     if resident:
         apply_patch("resident", "Resident FP16 projections")
         exe = EXE.with_name("qwen4_fast_iq_resident.exe")
@@ -62,6 +66,7 @@ def build(controls=False, wide=False, recurrent=False, resident=False):
             "arch=compute_89,code=sm_89",
             "engine_iq.cu",
             "-lcublas",
+            *(["-lcublasLt"] if fp8 else []),
             "-o",
             exe,
         ],
@@ -77,5 +82,6 @@ if __name__ == "__main__":
     profiles.add_argument("--wide", action="store_true")
     profiles.add_argument("--recurrent", action="store_true")
     profiles.add_argument("--resident", action="store_true")
+    profiles.add_argument("--fp8", action="store_true")
     args = parser.parse_args()
     build(**vars(args))

@@ -1,6 +1,7 @@
 """Performance-only HTTP matrix. One resident server at a time."""
 
 import argparse
+import hashlib
 import json
 import os
 import socket
@@ -383,6 +384,7 @@ def run(a, profile, data, *, callback=None, configure=None):
                     prime = stream(base, model, messages, 1, True)
                     messages.append({"role": "assistant", "content": "OK"})
                 messages.append({"role": "user", "content": data[task]})
+                digest = hashlib.sha256() if getattr(a, "hash_output", False) else None
                 row = stream(
                     base,
                     model,
@@ -390,7 +392,10 @@ def run(a, profile, data, *, callback=None, configure=None):
                     n,
                     task == "swe",
                     fresh=a.stage == "he" and engine == "llama",
+                    output_hash=digest,
                 )
+                if digest is not None:
+                    row["text_sha256"] = digest.hexdigest()
                 row.update(
                     engine=engine,
                     method=method,

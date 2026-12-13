@@ -1,0 +1,70 @@
+--- a/engine_iq.cu
++++ b/engine_iq.cu
+@@ -63,3 +63,4 @@
+ } while(0)
+
++#include "prefill_fp8.cuh"
+ static inline size_t align256(size_t x) { return (x + 255ULL) & ~255ULL; }
+@@ -134,6 +135,10 @@
+     bool is_s8tc       = false;
++    unsigned char* w8 = nullptr;
++    float* scale8 = nullptr;
+
+     GMat slice_rows(int row0, int new_N) const {
+         GMat m = *this;
+         m.N = new_N;
++        if (m.w8) m.w8 += (size_t)row0 * K;
++        if (m.scale8) m.scale8 += row0;
+         if (is_s8tc) {
+@@ -475,2 +480,3 @@
++    fp8pf::Cache fp8_cache;
+     __nv_bfloat16* d_pf_W_bf16 = nullptr;
+     half* d_pf_A_f16 = nullptr;
+@@ -704,3 +710,8 @@
+         if (!force_bf16 && !out_f32 && W.is_s8tc && W.K <= 4096 && d_pf_A_f16 != nullptr) {
++            if (W.w8) {
++                fp8_cache.run(W.N, B, W.K, W.w8, W.scale8, X_bf16, d_pf_A_f16,
++                              d_pf_W_bf16, Y, stream);
++                return;
++            }
+             size_t n_a = (size_t)B * W.K;
+             k_bf16_to_half<<<(n_a + 1023) / 1024, 256, 0, stream>>>(X_bf16, d_pf_A_f16, n_a);
+@@ -1456,4 +1467,38 @@
+         prefix_cache.init(prefix_cache_slots, has_dflash);
+         reset_state();
+         capture_graphs();
++        std::vector<GMat*> projections;
++        size_t bytes = 0;
++        for (auto& l : layers) {
++            for (GMat* w : {&l.ahc_up, &l.mhc_up, &l.gdn_qkvz, &l.gdn_out,
++                            &l.attn_q, &l.attn_k, &l.attn_v, &l.attn_o, &l.attn_idx_qk,
++                            &l.moe_sh_g, &l.moe_sh_u, &l.moe_sh_d}) {
++                if (!w->is_s8tc || w->K > 4096) continue;
++                if (pf_bf16 == 3 && w == &l.gdn_qkvz) continue;
++                if (w->K % 16 || w->N % 16 || (size_t)w->N * w->K > 12288ULL * 2048) std::exit(2);
++                projections.push_back(w);
++                bytes += align256((size_t)w->N * (w->K + sizeof(float)));
++            }
++        }
++        CUDA_CHECK(cudaMemGetInfo(&free_b, &total_b));
++        if (vram_experts != total_experts || !bytes || !d_pf_A_f16 || pf_rows != 2048 ||
++            free_b < bytes + (800ULL << 20) || (pf_bf16 != 0 && pf_bf16 != 3)) {
++            fprintf(stderr, "E4M3 projections need 2048 rows, all experts and 800 MiB headroom\n");
++            std::exit(2);
++        }
++        fp8_cache.init(bytes);
++        auto* cursor = fp8_cache.store;
++        for (GMat* w : projections) {
++            const int work = (w->N / 16) * (w->K / 32);
++            auto* tmp = reinterpret_cast<half*>(d_pf_W_bf16);
++            w->w8 = cursor;
++            w->scale8 = reinterpret_cast<float*>(cursor + (size_t)w->N * w->K);
++            #define STORE_FP8(GT) k_dequant_s8tc_to_half<GT><<<(work + 3) / 4, 128, 0, stream>>>(w->ptr, tmp, w->N, w->K)
++            DISPATCH_S8TC_TYPE(w->gtype, STORE_FP8);
++            #undef STORE_FP8
++            fp8pf::pack<<<w->N,256,0,stream>>>(tmp, w->w8, w->scale8, w->N, w->K);
++            cursor += align256((size_t)w->N * (w->K + sizeof(float)));
++        }
++        CUDA_CHECK(cudaStreamSynchronize(stream));
++        printf("Resident E4M3 projections: %zu tensors, %.1f MiB\n", projections.size(), bytes / 1048576.0);
+     }

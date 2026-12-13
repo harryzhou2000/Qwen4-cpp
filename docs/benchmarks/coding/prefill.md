@@ -1,5 +1,7 @@
 # Faster cached IQ4 inference on the RTX 4080
 
+The follow-up covers [FP8 projection kernels](projection-trials.md) and [DFlash2 draft scheduling](verification-cost.md), with fresh matched runs and HumanEval gates.
+
 [Full context sweep](tuned.md) · [All controls](prefill-tables.md) · [Request counters](prefill.csv) · [HumanEval outcomes](tuned-humaneval.csv) · [Earlier profiling](profile32.md)
 
 **Use the wide qwen4_fast build for long responses if 152/164 on HumanEval meets your accuracy requirement.** It reproduced every stock qwen4_fast answer and shortened prefill again. Seppia with BF16 dense, FP8 KV and INT8 draft remains the accuracy and TTFT reference at 154/164. The BF16 draft scored 155/164. No tested configuration demonstrated all three best results together. Both qwen4_fast builds are opt-in.

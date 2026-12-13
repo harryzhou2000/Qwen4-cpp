@@ -81,6 +81,7 @@ def evaluate(case, problems, run):
     log = (folder / "server.log").read_text(errors="replace")
     assert ("qwen4_fast_iq_recurrent.exe" in log) == case.endswith("-recurrent")
     assert ("Resident FP16 projections:" in log) == case.endswith("-resident")
+    assert ("Resident E4M3 projections:" in log) == case.endswith("-fp8")
     for sig in (
         "10240/10240",
         "Lattice-DDTree ON",
@@ -171,4 +172,7 @@ if __name__ == "__main__":
     evidence = []
     for case in args.cases:
         evidence.extend(evaluate(case, problems, not args.export_only))
-    write("tuned-humaneval.csv", evidence)
+    fp8 = [case.endswith("-fp8") for case in args.cases]
+    if any(fp8) and not all(fp8):
+        raise ValueError("Export E4M3 separately to preserve the original comparison")
+    write("fp8-humaneval.csv" if all(fp8) else "tuned-humaneval.csv", evidence)

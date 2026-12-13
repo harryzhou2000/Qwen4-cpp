@@ -1,0 +1,14 @@
+api,calls,ms
+cudaStreamSynchronize_v3020,98,368.993974
+cudaGraphLaunch_v10000,147,83.830369
+cudaGraphInstantiate_v12000,6,17.409717
+cudaLaunchKernelExC_v11060,2970,5.845
+cudaLaunchKernel_v7000,1563,5.508778
+cudaMemcpyAsync_v3020,345,5.417342
+cudaGraphDestroy_v10000,6,1.39505
+cudaEventRecord_v3020,147,0.415447
+cudaStreamWaitEvent_v3020,98,0.196825
+cudaStreamEndCapture_v10000,6,0.171554
+cudaEventSynchronize_v3020,49,0.136413
+cudaMemGetInfo_v3020,1,0.020359
+cudaStreamBeginCapture_v10000,6,0.019457

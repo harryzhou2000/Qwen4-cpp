@@ -2,6 +2,8 @@
 
 [Analysis](prefill.md) · [Coding sweep](tuned.md) · [Control table](prefill-tables.md)
 
+The later [FP8 projection trials](projection-trials.md#reproduce) and [Seppia selector trials](verification-cost.md#reproduction) have separate binaries, exports and offline checks.
+
 ## Rebuild the published tables and figure
 
 From the repository root using Python 3.13, the following commands need only the standard library and tracked CSV files.

@@ -14,10 +14,9 @@ WORK = ROOT / ".runtime/prefill"
 DEST = ROOT / "docs/benchmarks/coding"
 
 
-def measurements():
-    for folder in sorted(WORK.glob("*-*_*dflash2-7")):
-        tag, depth, case = folder.name.split("_")[0].split("-", 2)
-        if tag not in (
+def measurements(tags=None):
+    if tags is None:
+        tags = (
             "main",
             "deep",
             "repeat",
@@ -29,7 +28,10 @@ def measurements():
             "launcher",
             "denseA",
             "denseB",
-        ):
+        )
+    for folder in sorted(WORK.glob("*-*_*dflash2-7")):
+        tag, depth, case = folder.name.split("_")[0].split("-", 2)
+        if tag not in tags:
             continue
         data = json.loads((folder / "results.json").read_bytes())
         log = (folder / "server.log").read_text(errors="replace")
@@ -207,6 +209,18 @@ def export():
         write("wide-ncu.csv", ncu_rows("ncu-wide.csv", 14))
 
 
+def export_fp8():
+    from profile_32k_export import kernels, write
+
+    rows = list(measurements(("fpA", "fpB")))
+    assert len(rows) == 16
+    write("fp8-pairs.csv", rows)
+    if (WORK / "e4m3.sqlite").exists():
+        write("fp8-kernels.csv", list(kernels("e4m3", WORK)))
+    if (WORK / "ncu-fp8.csv").exists():
+        write("fp8-ncu.csv", ncu_rows("ncu-fp8.csv", 5))
+
+
 def report():
     with (DEST / "prefill.csv").open(encoding="utf8") as f:
         rows = list(csv.DictReader(f))
@@ -303,6 +317,11 @@ def report():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--export", action="store_true")
-    if parser.parse_args().export:
+    parser.add_argument("--export-fp8", action="store_true")
+    opts = parser.parse_args()
+    if opts.export_fp8:
+        export_fp8()
+    if opts.export:
         export()
-    report()
+    if not opts.export_fp8 or opts.export:
+        report()
