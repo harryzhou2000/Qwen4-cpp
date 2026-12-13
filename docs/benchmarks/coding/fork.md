@@ -2,20 +2,27 @@
 
 The [experimental engine branch](https://github.com/harryzhou2000/seppia/tree/codex/qwen4-geforce) starts at [upstream v0.6.4](https://github.com/sfumato-ai/seppia/tree/a0e33c296326dffbea5f23d7e76ab29b635fe69f). Its [BSL 1.1 license](../../../scripts/Seppia-LICENSE.txt) applies. This repository remains the workload and measurement harness. See the [plan](../../plans/2026-12-13-seppia-fork.md), [individual measurements](fork-runs.json), [GPU profiles](fork-profile.csv) and [register audit](fork-resources.csv).
 
-**Use FullTree with host decisions and host Engram for this workload.** The [final engine revision](https://github.com/harryzhou2000/seppia/commit/973629b90e31354250baa7895b6e56dbeafc5c34) kept 157/164 HumanEval passes and reached **766 ms cached TTFT and 374.1 live tok/s** at 32K + 8K. A fixed 4,096-token continuation averaged **381.8 tok/s**. The [earlier qwen4_fast hybrid](branch-carry.md) achieved 436.6 live and 376.65 fixed. The live continuations differ. These new runs do not establish an overall decode win. Under the 16 GiB software ceiling, preserve expert slots first. The experimental paths below remain opt-in.
+**FullTree gained 12.4% live and 22.2% on identical output tokens against its upstream base on the 32 GiB 4080.** Cached TTFT remained close. Under the [16 GiB software ceiling](#long-context-with-a-constrained-board), the live comparison changed direction. The [earlier qwen4_fast hybrid](branch-carry.md) achieved 436.6 live and 376.65 fixed. The live continuations differ. The experimental paths below remain opt-in.
 
-## Migration
+## Upstream and fork comparison
 
 The modified 32 GiB GeForce RTX 4080 ran the Unsloth UD-IQ4_XS GGUF, Q4_K expert down, BF16 dense policy, FP8 KV, host Engram and token embeddings, INT8 DFlash2 and seven proposal slots. The HumanEval column uses all 164 prompts once with greedy decoding, thinking off, 8,192 context and a 512-token limit. This is nearly deterministic. For Django, thinking is enabled and the rate counts all generated tokens after the first one. The pass counts reuse isolated grading only when the generated program hash matches. All four migration runs matched every response hash in their respective [stock](seppia-decode-he.csv) or [tree](branch-phase-he.csv) references.
 
-| Worker | HumanEval | Live TTFT | Live tok/s | Fixed tok/s |
-|---|---:|---:|---:|---:|
-| Untouched v0.6.4 | 154 | | | |
-| Fork, off | 154 | | | |
-| TreeConv | 157 | 758 ms | 355.1 | 376.3 |
-| FullTree | 157 | 751 ms | 370.0 | 379.4 |
+| 32K cached + 8K new | HumanEval | Live TTFT | Live tok/s | Accepted per round | Fixed tok/s |
+|---|---:|---:|---:|---:|---:|
+| Upstream v0.6.4 | 154/164 | 768 ms | 331.6 | 2.20 | 311.8 |
+| Fork, tree mode off | 154/164 | 758 ms | 333.8 | 2.20 | — |
+| FullTree | 157/164 | 758 ms | 372.9 | 2.79 | 380.8 |
 
-Live rows are single 4,096-token Django generations. They matched the earlier live response hashes, including FullTree's longest repeated substring of 544 characters. Fixed rates average two replays of the same [branch-order continuation](branch-phase-reproduction.md). Each reused 32,790 tokens and processed 8,205 new ones. The first TreeConv replay detected a wide-pass tape mismatch. The test adapter was corrected in [9b48b09](https://github.com/harryzhou2000/seppia/commit/9b48b0956a7638c88d7466d6f7d4e4bc1a301be3). Only trials with matching IDs and bytes are included. Forced replay cannot grade a response.
+The live trials ran upstream → FullTree → fork off → FullTree → upstream, each in a fresh process. The [upstream source](https://github.com/sfumato-ai/seppia/tree/a0e33c296326dffbea5f23d7e76ab29b635fe69f) was unmodified. The executable hash matches the original upstream HumanEval run. Both fork modes used the same [final engine binary](https://github.com/harryzhou2000/seppia/commit/973629b90e31354250baa7895b6e56dbeafc5c34). All five reused 32,790 tokens, processed 8,205 new tokens and generated 4,096. The two upstream TTFTs were 754 and 781 ms versus 764 and 751 ms for FullTree. The 10 ms difference in means is smaller than the upstream spread. Total follow-up time averaged 13.12 versus 11.74 seconds.
+
+The fork with tree mode off matched the upstream live output byte for byte. FullTree followed a different trajectory. Its longest repeated substring was 544 characters versus 736 upstream. Both responses consisted of reasoning through the token cap. HumanEval is the correctness check. The original HumanEval run yielded 642.4 aggregate decode tok/s upstream, compared with 647.8 for fork off and 906.2 for FullTree in the final checks. These rates exclude each request's first token and TTFT.
+
+The fixed column uses separate test builds with a [replay adapter](../../../scripts/build_replay.py) for v0.6.4 and a [test header](../../../scripts/replay_ids.h) for the fork. Two runs per engine matched all 4,096 [branch-order IDs and streamed bytes](branch-phase-reproduction.md). FullTree required **1,037 rounds versus 1,355**, a reduction of 23.5%. Each round took 10.37 ms versus 9.69 ms. The gain came from advancing farther per round, 3.95 versus 3.02 tokens. Only the upstream and FullTree algorithms were replayed in this comparison. Forced replay cannot grade a response.
+
+### Migration
+
+The original TreeConv check measured 758 ms TTFT, 355.1 live tok/s and 376.3 fixed tok/s. The initial FullTree check measured 751 ms, 370.0 live and 379.4 fixed. Both passed 157/164. Each used one live request and two valid fixed replays. The first TreeConv replay detected a wide-pass tape mismatch. The test adapter was corrected in [9b48b09](https://github.com/harryzhou2000/seppia/commit/9b48b0956a7638c88d7466d6f7d4e4bc1a301be3). Only trials with matching IDs and bytes are included.
 
 ### Final regression check
 
@@ -52,17 +59,23 @@ All packs disabled also reproduced 157/164 with all hashes intact. The constrain
 
 ## Long context with a constrained board
 
-These are single live generations with the same cached Django workload. The 32 GiB control grows KV and uses all packs. The 16 GiB ceiling uses fixed KV with all packs disabled. Each pair produced the same bytes and generation length. The estimated board peak for the long sweep was 27,761 MiB and 14,853 MiB respectively. Both 512K runs reached the context cap at 4,053 generated tokens. The other rows generated 4,096. Times exclude the separate prime.
+These live trials use the same cached Django prompts. Each cell shows **cached TTFT in milliseconds / output tok/s**. The 32 GiB runs grow KV. FullTree also uses all three packs there. Both 16 GiB runs reserve fixed KV with a 14,848 MiB engine budget and 90 of 256 experts cached per layer. FullTree disables its optional packs under that ceiling.
 
-| Cached + new | Resident TTFT | 16 GiB TTFT | Resident tok/s | 16 GiB tok/s |
+| Cached + new | 32 GiB upstream v0.6.4 | 32 GiB FullTree | 16 GiB upstream v0.6.4 | 16 GiB FullTree |
 |---|---:|---:|---:|---:|
-| 32K + 8K | 751 ms | 2,432 ms | 370.0 | 175.8 |
-| 64K + 8K | 788 ms | 2,422 ms | 335.2 | 161.1 |
-| 128K + 8K | 799 ms | 2,390 ms | 348.0 | 168.3 |
-| 256K + 8K | 894 ms | 2,490 ms | 365.6 | 159.1 |
-| 512K + 8K | 1,043 ms | 2,660 ms | 331.2 | 171.1 |
+| 32K + 8K | 768 / 331.6 | 758 / 372.9 | 2,414 / 184.2 | 2,432 / 175.8 |
+| 64K + 8K | 778 / 296.0 | 788 / 335.2 | 2,438 / 176.1 | 2,422 / 161.1 |
+| 128K + 8K | 816 / 293.7 | 799 / 348.0 | 2,401 / 176.2 | 2,390 / 168.3 |
+| 256K + 8K | 911 / 313.5 | 894 / 365.6 | 2,489 / 182.3 | 2,490 / 159.1 |
+| 512K + 8K | 1,065 / 282.7 | 1,043 / 331.2 | 2,649 / 171.0 | 2,660 / 171.1 |
 
-The 512K prime took 51.7 s resident versus 149.6 s under the ceiling. The 800 ms target applies at 32K. Different output trajectories across depths change acceptance, so a rising tok/s at longer context does not imply cheaper attention.
+The resident 32K pair uses the two-launch averages above. All other cells are individual trials. The longer FullTree measurements come from the earlier migration and decision-control builds recorded in `fork-long1`, `fork-budget32` and `fork-budgetlong1`. The 32K FullTree run with growing KV from that earlier series was 751 ms and 370.0 tok/s. Comparisons across depths are descriptive because the model generates a different continuation at each depth.
+
+Each engine returned identical bytes at both budgets at all five depths. The engines generated different answers from each other. All 512K follow-ups hit the 536,576-token context cap at 4,053 generated tokens. The others generated 4,096. The separate 512K primes took 52.9 s upstream and 51.7 s for FullTree on the resident board, then 149.1 and 149.6 s under the ceiling. Sampled peaks were 25,563 and 27,761 MiB resident, then 14,845 and 14,853 MiB capped. Some host allocations used pageable memory under the ceiling.
+
+**Stock v0.6.4 delivered higher live throughput at 32K through 256K under the ceiling.** The difference at 512K was just 0.1 tok/s. A higher acceptance rate alone cannot predict throughput with expert offloading.
+
+In a single fixed 32K + 8K pair under the same ceiling, upstream reached **176.15 tok/s** and FullTree **173.64 tok/s**. Both emitted the same 4,096 IDs and bytes. Upstream took 17.16 ms per round and FullTree 22.74 ms. The latter verified 9,200 rows across 1,037 rounds versus 6,043 across 1,355 upstream. The cost per round grew enough to offset the drop in round count. A 1.4% rate difference in one pair is too small to claim a reliable winner. We did not measure per-expert transfers in the unmodified upstream build.
 
 ## Host-backed Engram
 
@@ -192,7 +205,7 @@ python -I -S scripts/fork_results.py
 python -S scripts/fork_evidence.py
 ~~~
 
-The public export contains 70 runs including 20 HumanEval suites. The checker reconstructs each suite digest from historical task hashes, verdicts and any listed changes. It checks the service, memory, worker and staging comparisons separately. Graph arrays in the JSON give width, snapshots, sparse mode, hits, captures, fallbacks and invalidations, in order. Process peaks apply to the entire run. Run-level counters include warmup. Each executable digest refers to the binary tested here. Use the recorded source revision for rebuilding.
+The public export contains 82 runs including 20 HumanEval suites. The checker reconstructs each suite digest from historical task hashes, verdicts and any listed changes. It checks the service, memory, worker and staging comparisons separately. Graph arrays in the JSON give width, snapshots, sparse mode, hits, captures, fallbacks and invalidations, in order. Process peaks apply to the entire run. Run-level counters include warmup. Each executable digest refers to the binary tested here. Use the recorded source revision for rebuilding.
 
 Prepare the [workloads, tokenizer, local environment and tapes](branch-phase-reproduction.md). Use a separate Seppia clone, a VS 2022 x64 developer shell, Ninja and CUDA 13.5. Build the pinned revision in its own directory. The optional head test was added at `2e99ee28289db0d40c55863505cea0330ae50b3c` with the same engine sources. Substitute unique tags for every run and keep GPU workloads sequential.
 
@@ -227,7 +240,48 @@ Copy-Item "$build-replay/seppia.exe" "$build-replay/test-replay.exe"
 & $py scripts/fork_bench.py replay fulltree fork-newfixed "$build-replay/test-replay.exe" --repeat 2 --revision $rev
 ~~~
 
-For profiling the original decision experiment, build `f2cd0536d8bc92743af897cd29b720d1d1e72dbf` and set `$rev` and `$exe` accordingly. Run once with `SEPPIA_TREE_DECISION=host` and once with `device`. Provide a fresh output stem for each trial. The capture starts at the follow-up and ends about 1.25 seconds after the first streamed delta. Run the commands from the benchmark repository.
+### Reproduce the upstream comparison
+
+Build the pristine source separately. The commands below assume a fresh shell with the same `$py`, `$exe`, `$build` and `$rev` as the ordinary fork build above. Keep the tree experiment variables unset. The harness sets host Engram prefault and uses `off` for programs without the fork's tree policy. The unmodified upstream executable ignores the fork switch. All live trials use the normal server.
+
+~~~powershell
+$baseRev = 'a0e33c296326dffbea5f23d7e76ab29b635fe69f'
+$baseSrc = 'C:/src/seppia-upstream'
+$baseBuild = 'C:/build/seppia-upstream'
+git clone https://github.com/sfumato-ai/seppia.git $baseSrc
+git -C $baseSrc switch --detach $baseRev
+cmake -S $baseSrc -B $baseBuild -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=89 -DSEPPIA_BUILD_TESTS=ON
+cmake --build $baseBuild --target seppia -j 6
+$baseExe = "$baseBuild/seppia.exe"
+& $py scripts/fork_bench.py he off fork-newbasehe $baseExe --revision $baseRev
+& $py scripts/fork_bench.py live off fork-newbasea $baseExe --revision $baseRev
+& $py scripts/fork_bench.py live fulltree fork-newfulla $exe --revision $rev
+& $py scripts/fork_bench.py live off fork-newoff $exe --revision $rev
+& $py scripts/fork_bench.py live fulltree fork-newfullb $exe --revision $rev
+& $py scripts/fork_bench.py live off fork-newbaseb $baseExe --revision $baseRev
+& $py scripts/fork_bench.py live off fork-newbaselong $baseExe --revision $baseRev --depth 64 128 256 512
+& $py scripts/fork_bench.py live off fork-newbasecap $baseExe --revision $baseRev --fixed --budget 14848
+& $py scripts/fork_bench.py live off fork-newbasecaplong $baseExe --revision $baseRev --fixed --budget 14848 --depth 64 128 256 512
+~~~
+
+For forced output, prepare the [separate pinned archive and diagnostic builds](replay-reproduction.md) and the [branch-order tape](branch-match-reproduction.md#prepare-the-runs). The stock replay adapter instruments the archive in the benchmark workspace. It never edits either checkout. Its only purpose is to force token choices and record acceptance while the real models run. Keep the three packs enabled for the resident fork replay. Disable them for the capped fork replay.
+
+~~~powershell
+& $py scripts/build_replay.py seppia
+$baseTape = '.runtime/prefill/replay/s-replay.exe'
+$fullTape = "$build-replay/test-replay.exe"
+& $py scripts/fork_bench.py replay off fork-newbasereplay $baseTape --revision $baseRev --repeat 2
+& $py scripts/fork_bench.py replay fulltree fork-newfullreplay $fullTape --revision $rev --repeat 2
+& $py scripts/fork_bench.py replay off fork-newbasecapreplay $baseTape --revision $baseRev --fixed --budget 14848
+$env:SEPPIA_TREE_PACK_FP8 = '0'
+$env:SEPPIA_TREE_PACK_GDN = '0'
+$env:SEPPIA_TREE_PACK_HC = '0'
+& $py scripts/fork_bench.py replay fulltree fork-newfullcapreplay $fullTape --revision $rev --fixed --budget 14848
+~~~
+
+### Profiles
+
+Clear the experiment variables before profiling. For profiling the original decision experiment, build `f2cd0536d8bc92743af897cd29b720d1d1e72dbf` and set `$rev` and `$exe` accordingly. Run once with `SEPPIA_TREE_DECISION=host` and once with `device`. Provide a fresh output stem for each trial. The capture starts at the follow-up and ends about 1.25 seconds after the first streamed delta. Run the commands from the benchmark repository.
 
 ~~~powershell
 nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --cuda-graph-trace=node --capture-range=nvtx --nvtx-capture='forkbench@*' --capture-range-end=stop --export=sqlite --output=$stem $py -X utf8 scripts/fork_bench.py live fulltree fork-newtrace $exe --revision $rev --trace

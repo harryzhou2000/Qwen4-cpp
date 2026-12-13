@@ -6,9 +6,9 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from statistics import quantiles
+from statistics import mean, quantiles
 
-from fork_results import DOC, OUTPUT, PROFILE, RUNTIME, telemetry
+from fork_results import DOC, OUTPUT, PROFILE, RUNTIME, STOCK, telemetry
 
 
 def save(name, data):
@@ -240,6 +240,71 @@ def check_placement(runs, fallbacks):
     assert int(before["auxiliary_fills"]) == 0 and int(after["overlapping_fills"]) > 0
 
 
+def check_upstream(runs):
+    """Separate the unmodified build, the fork's off policy and tape-only builds."""
+    stock = runs["fork-stock0"]
+    full = runs["fork-finalfull1"]
+    assert (
+        stock["revision"] == STOCK
+        and stock["digest"] == runs["fork-finaloff1"]["digest"]
+    )
+    assert full["digest"] == runs["fork-migrate-fulltree"]["digest"]
+
+    def live(tags, reference, constrained=False):
+        cases = []
+        for tag in tags:
+            run = runs["fork-" + tag]
+            assert run["test"] == "live" and not run["trace"]
+            assert run["ctx"] == 536576 and run["fixed"] == constrained
+            assert run["policy"] == reference["policy"]
+            assert run["vram"] == ("14848mb" if constrained else "auto")
+            assert run["exe_sha256"] == reference["exe_sha256"]
+            assert run["revision"] == reference["revision"]
+            if constrained:
+                assert run["expert_slots"] == [90, 256, 40]
+            for row in run["rows"]:
+                assert row["prime_cached"] == 0 and row["prime_s"] > 0
+                assert row["prompt"] - row["cached"] == 8205
+                assert row["tokens"] == (4053 if row["depth"] == 512 else 4096)
+                cases.append(row)
+        return cases
+
+    up32 = live(["up32a", "up32b"], stock)
+    ft32 = live(["full32a", "full32b"], full)
+    (off,) = live(["off32a"], runs["fork-finaloff1"])
+    assert all(row["sha256"] == off["sha256"] for row in up32)
+    assert all(
+        row["sha256"] == runs["fork-finallive1"]["rows"][0]["sha256"] for row in ft32
+    )
+    for label, pair in (("v0.6.4", up32), ("FullTree", ft32)):
+        print(
+            f"{label}, 32K live, {1000 * mean(r['ttft'] for r in pair):.1f} ms, "
+            f"{mean(r['tps'] for r in pair):.2f} tok/s"
+        )
+    grown = [up32[0], *live(["upgrow"], stock)]
+    capped = live(["upcap32", "upcaplong"], stock, True)
+    for depth, a, b in zip((32, 64, 128, 256, 512), grown, capped, strict=True):
+        assert a["depth"] == b["depth"] == depth
+        assert a["sha256"] == b["sha256"]
+    for tag, cap, count in (("replay", False, 2), ("capreplay", True, 1)):
+        rates = []
+        for worker, ref in (("up", stock), ("full", full)):
+            run = runs[f"fork-{worker}{tag}"]
+            assert run["test"] == "replay" and len(run["rows"]) == count
+            assert run["revision"] == ref["revision"] and run["policy"] == ref["policy"]
+            assert run["exe_sha256"] != ref["exe_sha256"]
+            assert run["ctx"] == 536576 and run["fixed"] == cap
+            assert run["vram"] == ("14848mb" if cap else "auto")
+            if cap:
+                assert run["expert_slots"] == [90, 256, 40]
+            assert all(row["source"] == "path" for row in run["rows"])
+            rates.append(mean(row["tps"] for row in run["rows"]))
+        print(
+            f"{16 if cap else 32} GiB replay, upstream {rates[0]:.2f}, "
+            f"FullTree {rates[1]:.2f} tok/s, {rates[1] / rates[0] - 1:+.1%}"
+        )
+
+
 def check_workers(data):
     assert data["peers"] == [0, 0]
     assert (
@@ -296,6 +361,7 @@ def main():
         check_placement(runs, fallbacks)
         save("fork-ple-fallbacks.json", fallbacks)
     check_placement(runs, json.loads((DOC / "fork-ple-fallbacks.json").read_bytes()))
+    check_upstream(runs)
     service = json.loads((DOC / "fork-service.json").read_bytes())
     combined = json.loads((DOC / "fork-service-combined.json").read_bytes())
     check_service(service, runs["fork-pathlive1"])
