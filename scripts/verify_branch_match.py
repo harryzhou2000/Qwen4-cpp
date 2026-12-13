@@ -122,6 +122,8 @@ def matched():
     compare(all_rows, "bmpaired", "compact")
     compare(all_rows, "bmfollow", "handoff")
     compare(all_rows, "bmsteady", "ready")
+    compare(all_rows, "bmequal", "handoff", "ready")
+    breakdown(all_rows)
     for tag, engines in (
         ("bmupstage", {"ready", "pairedload", "aheadup"}),
         ("bmprecision", {"ready", "ready4", "ready16"}),
@@ -134,10 +136,10 @@ def matched():
             print(tag, case, round(mean(float(r["tps"]) for r in trials), 2), "tok/s")
 
 
-def compare(all_rows, prefix, candidate):
+def compare(all_rows, prefix, *candidates):
     paired = group([r for r in all_rows if r["tag"].startswith(prefix)], "engine")
-    assert set(paired) == {"lattice", "hybrid", candidate}
-    for case in ("lattice", candidate, "hybrid"):
+    assert set(paired) == {"lattice", "hybrid", *candidates}
+    for case in ("lattice", *candidates, "hybrid"):
         rows = paired[case]
         assert [(r["tag"], r["trial"]) for r in rows] == [
             (prefix + s, t) for s in "ab" for t in "01"
@@ -152,7 +154,7 @@ def compare(all_rows, prefix, candidate):
             "mean ms/round",
             round(mean(float(r["ms_per_round"]) for r in rows), 3),
         )
-    for other in ("lattice", "hybrid"):
+    for candidate, other in product(candidates, ("lattice", "hybrid")):
         diffs = [
             100 * (float(a["tps"]) / float(b["tps"]) - 1)
             for a, b in zip(paired[candidate], paired[other], strict=True)
@@ -168,6 +170,31 @@ def compare(all_rows, prefix, candidate):
             float(r["tps"]) for r in paired[other]
         )
         print("difference of means (%)", round(100 * (ratio - 1), 2))
+
+
+def breakdown(all_rows):
+    """Price the gap on equal reader settings without timing any new GPU work."""
+    paired = group([r for r in all_rows if r["tag"].startswith("bmequal")], "engine")
+    reference_ms = mean(4095000 / float(r["tps"]) for r in paired["hybrid"])
+    for case in ("lattice", "handoff", "ready"):
+        trials = paired[case]
+        work = {
+            tuple(int(r[k]) for k in ("rounds", "wide", "verified_rows", "accepted"))
+            for r in trials
+        }
+        ((n, wide, _, _),) = work
+        elapsed = mean(4095000 / float(r["tps"]) for r in trials)
+        wide_ms = mean(float(r["wide_ms"]) for r in trials)
+        gap = elapsed - reference_ms
+        print(
+            case,
+            "mean decode / wide / gap (ms)",
+            *(round(x, 2) for x in (elapsed, wide_ms, gap)),
+            "gap per narrow round (ms)",
+            round(gap / (n - wide), 3),
+            "target ms/round",
+            round(reference_ms / n, 3),
+        )
 
 
 def live():

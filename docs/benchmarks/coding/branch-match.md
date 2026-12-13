@@ -2,7 +2,9 @@
 
 [Replay trials](branch-match-matched.csv) · [Live trials](branch-match-live.csv) · [HumanEval](branch-match-he.csv) · [Nsight Systems](branch-match-profile.csv) · [Kernel times](branch-match-kernels.csv) · [Reproduction](branch-match-reproduction.md)
 
-**Seppia Ready averaged 352.1 tok/s on the identical continuation, up 6.2% from Lattice and 5.2% behind qwen4_fast hybrid.** The paired controls averaged 331.4 and 371.6 tok/s respectively. Ready passed both gates with **157/164 HumanEval** and **762 / 772 ms live TTFT**. It still trails the historical 382.2 tok/s target by 7.9%. Use Ready to verify that the CPU n-gram table was read before serving. Handoff with the same page reader enabled started faster and also passed the two [transition tests](#why-first-token-latency-sometimes-exceeded-800-ms). Both are opt-in.
+**Seppia Ready averaged 355.7 tok/s on the identical continuation, up 2.5% from Lattice and 4.85% behind qwen4_fast hybrid.** The final controls averaged 347.0 and 373.8 tok/s respectively. We explicitly enabled the CPU n-gram page reader for every Seppia process in [pairing 4](#same-page-reader-settings). Ready passed both gates with **157/164 HumanEval** and **762 / 772 ms live TTFT**. It trails the historical 382.2 tok/s target by 6.9%.
+
+For this 64 GiB host, use **Handoff with the reader enabled** for faster startup. Its matched speed was within 0.2 tok/s of Ready and it reached the first live token in 742 and 760 ms after switching engines. Choose Ready when the service needs to [check the read before serving](#why-first-token-latency-sometimes-exceeded-800-ms). Both remain opt-in.
 
 ## Same 4,096 token IDs, same streamed bytes
 
@@ -38,11 +40,26 @@ Handoff beat Lattice in three of four paired trials and lost all four to qwen4_f
 
 Ready beat Lattice in all four trial positions and lost to qwen4_fast in all four. The 298.9 tok/s Lattice trial directly followed qwen4_fast and raised the apparent benefit of the startup change. Comparing only second requests, Ready averaged 352.3 versus 343.4 for Lattice and 371.0 for qwen4_fast. That leaves a **2.6% gain over warm Lattice**. Two processes per worker are too few to estimate tail latency or separate small kernel effects from desktop load.
 
+### Same page reader settings
+
+**Pairing 4** is the primary comparison. The preceding live tests showed that enabling Seppia's CPU page reader could affect the first timed request. In pairing 3 the benchmark forced it on only for Ready. We repeated the measurement with `SEPPIA_PLE_PREFAULT=1` for Lattice, Ready and Handoff. Ready also waits for completion. Order A was Lattice, Ready, Handoff, qwen4_fast. Order B reversed it. Both orders include first and second requests.
+
+| Worker | A, tok/s | B, tok/s | Mean | Median | Rounds | Mean ms/round |
+|---|---|---|---:|---:|---:|---:|
+| Seppia Lattice | 346.6 / 347.5 | 346.1 / 347.8 | 347.0 | 347.0 | 1,038 | 11.369 |
+| Seppia Handoff | 355.5 / 354.6 | 355.2 / 356.5 | 355.5 | 355.4 | 1,029 | 11.196 |
+| Seppia Ready | 355.2 / 355.3 | 355.7 / 356.4 | **355.7** | **355.5** | 1,029 | 11.189 |
+| qwen4_fast hybrid | 373.0 / 372.3 | 375.3 / 374.6 | **373.8** | **373.8** | 1,041–1,043 | **10.514** |
+
+Both new Seppia workers beat Lattice and lost to qwen4_fast at every trial position. Ready's advantage over Lattice ranged from 2.25% to 2.79%. **The 6.2% difference between the means in pairing 3 overstates the steady decode gain.** Handoff and Ready made the same number of proposals and accepted the same number of tokens. The measured difference between the two is smaller than their run-to-run variation.
+
+### Workload and replay checks
+
 The input is the same SWE-bench Verified Django 10554 trajectory on the modified 32 GiB SM89 RTX 4080. Each 40,995-token prompt reused 32,790 tokens on Seppia and 32,768 on qwen4_fast. This leaves 8,205 and 8,227 tokens to process respectively. The engines have different checkpoint boundaries. Throughput counts the 4,095 tokens after the first nonempty HTTP delta.
 
 The [branch-order source](branch-order.md) was generated normally and captured by the diagnostic worker. An [independent copy check](branch-match-copies.csv) found a longest nonoverlapping repeat of 356 characters and 15,626 distinct 512-character windows out of 15,626. Of those, 138 occur in the input. Both replay binaries still propose, evaluate target logits and run argmax. They substitute a saved decision before acceptance, commit and repair. Only committed history and the anchor are available to the lookup and selector. This times verification on the same continuation. It cannot establish what the model would have written by itself.
 
-The harness checks the captured ID file before launch, compares every emitted ID to the file, and validates the streamed UTF-8 digest. **All 97 unprofiled timings** in the matched table passed, including 36 paired trials. The public tables retain hashes and counters. The private prompt, completions and ID tape stay under the ignored runtime directory.
+The harness checks the captured ID file before launch, compares every emitted ID to the file, and validates the streamed UTF-8 digest. **All 113 unprofiled timings** in the matched table passed, including 52 paired trials. The public tables retain hashes and counters. The private prompt, completions and ID tape stay under the ignored runtime directory.
 
 | Digest | SHA-256 |
 |---|---|
@@ -127,7 +144,9 @@ The two engines group operations differently. In particular, qwen4_fast also has
 
 [Nsight Compute](branch-match-ncu.csv) profiled one narrow Compact Q4_K down-projection in a separate 64-token live request on the cached prompt. The kernel read 24,228,224 bytes from DRAM in 43.104 µs, about 562 GB/s. DRAM throughput was 81.48% of sustained peak, SM throughput was 23.52% and achieved occupancy was 27.66%. This launch was much closer to the memory ceiling than the compute ceiling. That is consistent with the extra prefetch and INT8 arithmetic failing to improve whole-stream performance. One launch on an unlocked desktop GPU cannot characterize all layers. The tool replayed it seven times and backed up device memory to host. Its request time is excluded from every performance result.
 
-At 1,029 rounds, the 371.6 tok/s reference requires **10.71 ms/round** and 382.2 requires **10.41 ms/round**. Ready averaged 11.302 ms. It needs to save about **0.61 seconds per continuation** to catch the paired reference and **0.92 seconds** to catch the historical one. Its 18 wide calls took just 0.705 seconds in total. With the same proposal decisions and wide-call cost, the other 1,011 rounds need to save about **0.60 ms each** to match the paired reference. The screens give little reason to further increase lookup frequency or rely on spin scheduling.
+In pairing 4, Ready took 11.514 seconds to decode the final 4,095 tokens, against 11.801 for Lattice and 10.956 for qwen4_fast. Of the 287 ms saved over Lattice, about 40 ms came from time inside wide verification. The remainder includes fewer rounds and lower aggregate cost outside the wide calls.
+
+At 1,029 rounds, 373.8 tok/s requires **10.65 ms/round** and 382.2 requires **10.41 ms/round**. Ready averaged 11.189 ms. It needs to save **0.558 seconds per continuation** to catch the paired reference and **0.800 seconds** to catch the historical one. Its 18 wide calls took 0.706 seconds in total. With the same proposal decisions and wide-call cost, the other 1,011 rounds need to save **0.552 ms each** to match the paired reference. The screens give little reason to further increase lookup frequency or rely on spin scheduling.
 
 ## Verification limits
 

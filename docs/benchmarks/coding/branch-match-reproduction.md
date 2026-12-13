@@ -52,6 +52,7 @@ $previous = $env:SEPPIA_PLE_PREFAULT
 try {
     $env:SEPPIA_PLE_PREFAULT = '1'
     & $py -X utf8 scripts/branch_match.py gate compact handoff ready --he
+    & $py -X utf8 scripts/branch_match.py equal lattice ready handoff hybrid --repeats 2 --pair
 } finally {
     $env:SEPPIA_PLE_PREFAULT = $previous
 }
@@ -60,7 +61,7 @@ try {
 
 The repetition check is an independent replay that buffers text in memory, validates its hashes, then counts copies after timing. The normal live runs collect the same statistics after each request. Only counters and digests are exported. The [isolated Docker grader](qsa-reproduction.md#normal-generation-and-grading) executes test programs in disposable containers with no network, reusing verdicts for identical programs. The HE command generates fresh answers for unmeasured builds. Use `--export-only` to regenerate a table from existing results and verdicts.
 
-The switch and async tests run in a single direction to reproduce starting Seppia just after qwen4_fast. We used a host with 64 GiB RAM. The explicit page read needs room for an additional 11.52 GB file mapping in the working set. Start the controls with `SEPPIA_PLE_PREFAULT` unset. The harness forces the reader for Ready and its derivatives and verifies the byte count in their startup logs. For Handoff, `--prefault` enables the asynchronous reader for that live run. A blank override in the live CSV indicates the default policy or a qwen4_fast control. Skip forced-reader runs on hosts without enough available memory.
+The switch and async tests run in a single direction to reproduce starting Seppia just after qwen4_fast. We used a host with 64 GiB RAM. The explicit page read needs room for an additional 11.52 GB file mapping in the working set. Start the controls with `SEPPIA_PLE_PREFAULT` unset. The harness forces the reader for Ready and its derivatives and verifies the byte count in their startup logs. For Handoff, `--prefault` enables the asynchronous reader for that live run. A blank override in the live CSV indicates the default policy or a qwen4_fast control. The final `equal` pair enables the reader for every Seppia process, including Lattice. Only Ready waits for it to finish. Skip forced-reader runs on hosts without enough available memory.
 
 For local interactive testing, use one of the following commands. The workers require greedy decoding with no penalties or grammar. The default selection stays unchanged.
 
