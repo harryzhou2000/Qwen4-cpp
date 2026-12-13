@@ -1,0 +1,309 @@
+"""Build isolated, pinned Seppia workers for matched branch-order timing."""
+
+import argparse
+from pathlib import Path
+
+from build_hybrid import build
+from build_qsa_tail import FORWARD, INIT, INTERNAL
+from build_seppia_decode import DRAFT, L0, SPEC, WALK
+from build_seppia_decode import HEADER as DRAFT_HEADER
+
+HERE = Path(__file__).parent
+KERNEL = "src/models/qwen4/qwen4_kernels.cu"
+HEADER = "src/models/qwen4/qwen4_kernels.h"
+DOWN = "src/kernels/moe/down.cu"
+UP = "src/kernels/moe/up.cu"
+INDEX = "src/kernels/attn/qsa_indexer.cu"
+GDN = "src/kernels/gdn/recurrent.cu"
+DEVICE = "src/gpu/cuda/device.cpp"
+PLE = "src/models/qwen4/ple.cpp"
+UP_CASES = ("pairedload", "aheadup")
+PREFAULT = ("ready", *UP_CASES)
+COALESCED = ("handoff", "spin", *PREFAULT)
+STASHED = ("register", "shared", *COALESCED)
+PACKED = ("tile", "compact", *STASHED)
+CASES = (
+    "taper",
+    "trim",
+    "prune",
+    "warp",
+    "stripe",
+    "ahead",
+    "lean",
+    "score",
+    "scoretrim",
+    "pipe",
+    "deep",
+    "broad",
+    "local",
+    "early",
+    "s8",
+    "s8trim",
+    *PACKED,
+)
+
+
+def replace(src, old, new):
+    if src.count(old) != 1:
+        raise ValueError((old, src.count(old)))
+    return src.replace(old, new)
+
+
+def handoff(rel, src):
+    """Coalesce two pairs of tiny host transfers, retaining both decision barriers."""
+    if rel == DRAFT_HEADER:
+        src = replace(src, "    int32_t draft_count;\n", "")
+        src = replace(
+            src,
+            "    int32_t draft_tokens[k_max_block_size];",
+            "    int32_t draft_count;\n    int32_t draft_tokens[k_max_block_size];",
+        )
+        return replace(
+            src,
+            "static_assert(std::is_trivially_copyable_v<DeviceParams>);",
+            """static_assert(std::is_trivially_copyable_v<DeviceParams>);
+static_assert(offsetof(DeviceParams, draft_tokens) == offsetof(DeviceParams, draft_count) + 4);""",
+        )
+    if rel == INIT:
+        src = replace(
+            src,
+            "o_tok = model::bump_offset(b, k_max_decode_m * sizeof(int32_t), k_align_bytes);",
+            """o_tok = model::bump_offset(b, 64 + 6 * sizeof(int64_t), k_align_bytes);
+        static_assert(k_max_decode_m * sizeof(int32_t) <= 64);""",
+        )
+        src = replace(
+            src,
+            "o_pos = model::bump_offset(b, 6 * sizeof(int64_t), k_align_bytes);",
+            "o_pos = o_tok + 64;",
+        )
+        src = replace(
+            src,
+            "state_->host_draft_count_pinned = reinterpret_cast<int32_t*>(p + 256);",
+            "state_->host_draft_count_pinned = reinterpret_cast<int32_t*>(p + 316);",
+        )
+        return replace(
+            src,
+            "        state_->host_tokens_pinned = reinterpret_cast<int32_t*>(p);",
+            """        std::memset(p, 0, 64);
+        state_->host_tokens_pinned = reinterpret_cast<int32_t*>(p);""",
+        )
+    if rel == SPEC:
+        i = src.index(
+            "    CUDA_CHECK(cudaMemcpyAsync(state_->dev_tokens, state_->host_tokens_pinned,"
+        )
+        j = src.index("\n}", i)
+        assert src[i:j].count("cudaMemcpyAsync") == 2
+        src = (
+            src[:i]
+            + """    CUDA_CHECK(cudaMemcpyAsync(state_->dev_tokens, state_->host_tokens_pinned,
+                               64 + 6 * sizeof(int64_t), cudaMemcpyHostToDevice, stream_.get()));"""
+            + src[j:]
+        )
+        i = src.index("                k_draft = download_draft_tokens(prop, max_k,")
+        j = src.index(";", i) + 1
+        return (
+            src[:i]
+            + """                if (max_k > 0 && prop.count_dev && prop.tokens_dev && prop.host_count < 0 &&
+                    reinterpret_cast<std::uintptr_t>(prop.tokens_dev) ==
+                        reinterpret_cast<std::uintptr_t>(prop.count_dev) + sizeof(int32_t)) {
+                    CUDA_CHECK(cudaMemcpyAsync(state_->host_draft_count_pinned, prop.count_dev,
+                                               (max_k + 1) * sizeof(int32_t),
+                                               cudaMemcpyDeviceToHost, stream_.get()));
+                    cuda::sync_download(stream_.get());
+                    k_draft = std::clamp(*state_->host_draft_count_pinned, 0, max_k);
+                } else {
+                    k_draft = download_draft_tokens(prop, max_k, state_->host_draft_count_pinned,
+                                                    state_->host_draft_tokens_pinned, stream_.get());
+                }"""
+            + src[j:]
+        )
+    return src
+
+
+def adaptive(rel, src, scale):
+    if rel == L0:
+        # For uniform logits at K=16 the first four children each carry d/16,
+        # then each grandchild carries (d/16)^2, where d is the depth discount.
+        # The old seven-slot topology and graft checks use zero marginal cost.
+        return replace(
+            src,
+            "    SEPPIA_TEST_EQ(run_adaptive(flat_u, 0.095f, 0.80f, 0.0f, 3), 7);",
+            """    SEPPIA_TEST_EQ(run_adaptive(flat_u, 1.601f, 0.80f, 0.0f, 3), 3);
+    SEPPIA_TEST_EQ(run_adaptive(flat_u, 0.095f, 0.80f, 0.0f, 3), 5);
+    SEPPIA_TEST_EQ(run_adaptive(flat_u, 0.501f, 0.80f, 0.0f, 3), 5);
+    SEPPIA_TEST_EQ(run_adaptive(sharp_u, 0.501f, 0.80f, 0.0f, 3), 7);
+    SEPPIA_TEST_EQ(run_adaptive(flat_u, 0.001f, 0.80f, 0.0f, 3), 7);""",
+        )
+    if rel == DRAFT:
+        marker = "    dv.step_cost_ratio = step_cost_ratio_;"
+        return replace(
+            src,
+            marker,
+            marker
+            + f"""
+    if (shared_.tree_policy == 3 && step_cost_ratio_ > 0.0f)
+        dv.step_cost_ratio = 0.001f + {scale}f;""",
+        )
+    if rel == WALK:
+        marker = "                    if (adaptive && tree_policy == 1) {"
+        return replace(
+            src,
+            marker,
+            """                    if (adaptive && tree_policy == 3) {
+                        // Select among prefixes of the same best-first tree. Every
+                        // retained node still has its parent, even if it is a sibling.
+                        exp_toks += value;
+                        const float scale = fmaxf(0.0f, step_cost_ratio - 0.001f);
+                        const float cost = 8.95f + scale * (it == 2 ? 0.f : it == 4 ? 0.72f : 1.43f);
+                        const float rate = exp_toks / cost;
+                        if (it == 2 || ((it == 4 || it == 6) && rate >= best_rate)) {
+                            best_rate = rate;
+                            best_k = it + 1;
+                        }
+                    } else if (adaptive && tree_policy == 1) {""",
+        )
+    return src
+
+
+def custom(case):
+    def transform(rel, content):
+        if rel not in (
+            L0,
+            DRAFT,
+            WALK,
+            INIT,
+            FORWARD,
+            INTERNAL,
+            KERNEL,
+            HEADER,
+            DOWN,
+            UP,
+            INDEX,
+            SPEC,
+            GDN,
+            DRAFT_HEADER,
+            DEVICE,
+            PLE,
+        ):
+            return content
+        src = content.decode("utf8")
+        src = adaptive(
+            rel,
+            src,
+            {
+                "taper": 1.0,
+                "trim": 0.5,
+                "prune": 1.6,
+                "lean": 0.5,
+                "scoretrim": 0.5,
+                "s8trim": 0.5,
+                **dict.fromkeys(PACKED, 0.5),
+            }.get(case, 0.0),
+        )
+        if case in COALESCED:
+            src = handoff(rel, src)
+        if case in PREFAULT and rel == PLE:
+            src = replace(
+                src,
+                "#include <thread>",
+                "#include <thread>\n#include <chrono>\n#include <cstdio>",
+            )
+            src = replace(
+                src,
+                "    prefaulter_.start(std::move(ranges));",
+                r"""    const auto begin = std::chrono::steady_clock::now();
+    prefaulter_.start(std::move(ranges));
+    while (prefaulter_.active()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    const auto ms = std::chrono::duration<double,std::milli>(
+        std::chrono::steady_clock::now() - begin).count();
+    std::fprintf(stderr,"[ple-ready] %zu %zu %.3f\n",
+                 prefaulter_.prefaulted_bytes(), total_bytes, ms);""",
+            )
+        if case == "spin" and rel == DEVICE:
+            marker = "    CUDA_CHECK(cudaSetDevice(device_index));"
+            src = replace(
+                src,
+                marker,
+                marker
+                + "\n    CUDA_CHECK(cudaSetDeviceFlags(cudaDeviceScheduleSpin));",
+            )
+        if case in STASHED and rel == GDN:
+            from branch_kernels import stash
+
+            src = stash(src, case != "register")
+        if case in UP_CASES and rel == UP:
+            from branch_kernels import gate_up
+
+            src = gate_up(src, case == "pairedload")
+        if case in ("warp", "stripe", "ahead", "lean"):
+            from branch_kernels import stripe, warp
+
+            src = warp(rel, src)
+            if case != "warp" and rel == KERNEL:
+                src = stripe(src)
+        if case in ("ahead", "lean") and rel == DOWN:
+            from branch_kernels import prefetch
+
+            src = prefetch(src)
+        if case in ("score", "scoretrim") and rel == INDEX:
+            from branch_kernels import tree_score
+
+            src = tree_score(src)
+        if case == "pipe" and rel == DOWN:
+            from branch_kernels import pipe_down
+
+            src = pipe_down(src)
+        if case in ("s8", "s8trim", "tile") and rel == DOWN:
+            from branch_kernels import int_down
+
+            src = int_down(src)
+        if case in ("deep", "broad", "local", "early"):
+            temp, depth = {
+                "deep": (1.0, 1.0),
+                "broad": (0.65, 0.85),
+                "local": (0.9, 0.93),
+                "early": (0.8, 0.95),
+            }[case]
+            if rel == WALK:
+                src = replace(
+                    src, "tree_policy == 3 ? 0.80f", f"tree_policy == 3 ? {temp}f"
+                )
+                src = replace(
+                    src, "tree_policy == 3 ? 0.95f", f"tree_policy == 3 ? {depth}f"
+                )
+            if case in ("local", "early"):
+                if rel == SPEC:
+                    src = replace(
+                        src, "if (ctx < 6) continue;", "if (ctx < 4) continue;"
+                    )
+                    src = replace(
+                        src, "if (match < 12) return 0;", "if (match < 10) return 0;"
+                    )
+                    src = replace(src, "!width && match >= 12", "!width && match >= 10")
+                    src = replace(src, "double best = 0.55;", "double best = 0.37;")
+                if rel == WALK:
+                    src = replace(src, "suffix[0] >= 6", "suffix[0] >= 4")
+                    src = replace(src, "suffix[0] - 5", "suffix[0] - 3")
+                    src = replace(src, "suffix[0] - 4", "suffix[0] - 2")
+        return src.encode("utf8")
+
+    return transform
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "builds", nargs="+", choices=[*CASES, *(c + "-replay" for c in CASES)]
+    )
+    p.add_argument("--test", action="store_true")
+    args = p.parse_args()
+    for name in args.builds:
+        suffix = "-replay" if name.endswith("-replay") else ""
+        case = name.removesuffix("-replay")
+        build(
+            ("packed" if case in PACKED else "lattice") + suffix,
+            args.test,
+            customize=custom(case),
+            output=name,
+            test_gdn=case in STASHED,
+        )

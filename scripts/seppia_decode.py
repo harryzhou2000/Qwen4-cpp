@@ -37,7 +37,19 @@ HYBRID = (
     "graph",
     "prompt",
 )
-BUILDS = ("release", "stock", "clock", "curve", *SUFFIX, *TAIL, *TREE, "path", *HYBRID)
+BRANCH_MATCH = ("compact", "trim", "handoff", "shared", "spin", "ready")
+BUILDS = (
+    "release",
+    "stock",
+    "clock",
+    "curve",
+    *SUFFIX,
+    *TAIL,
+    *TREE,
+    "path",
+    *HYBRID,
+    *BRANCH_MATCH,
+)
 
 
 def setup(case):

@@ -17,7 +17,7 @@ param(
     [ValidateSet('auto', 'stock', 'cached', 'tuned', 'wide', 'fp8', 'ldsm', 'mixed')]
     [string]$QwenBuild = 'auto',
     [switch]$Q8Draft,
-    [ValidateSet('release', 'curve', 'tail', 'tailcurve', 'tailfork', 'tree', 'treecost', 'path', 'budget', 'repair', 'batch', 'bridge', 'lattice', 'packed')]
+    [ValidateSet('release', 'curve', 'tail', 'tailcurve', 'tailfork', 'tree', 'treecost', 'path', 'budget', 'repair', 'batch', 'bridge', 'lattice', 'packed', 'compact', 'handoff', 'ready')]
     [string]$SeppiaBuild = 'release',
     [switch]$Bf16Gdn,
     [ValidateSet('iq4','iq3')]
@@ -28,6 +28,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $runtime = Join-Path $root '.runtime'
 $hybridBuilds = @('budget', 'repair', 'batch', 'bridge', 'lattice', 'packed')
+$branchBuilds = @('compact', 'handoff', 'ready')
 $models = Join-Path $root 'models'
 $model = Join-Path $models 'UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf'
 if ($Q8Draft -and $QwenBuild -ne 'mixed') {
@@ -98,13 +99,14 @@ try {
                     $builder = switch ($SeppiaBuild) {
                         'curve' { 'build_seppia_decode.py' }
                         { $_ -in $hybridBuilds } { 'build_hybrid.py' }
+                        { $_ -in $branchBuilds } { 'build_branch.py' }
                         { $_ -in 'tree', 'treecost', 'path' } { 'build_seppia_tree.py' }
                         default { 'build_qsa_tail.py' }
                     }
                     throw "Build the worker with python scripts/$builder $SeppiaBuild first."
                 }
                 $options += '--draft-tokens', '7'
-                if ($SeppiaBuild -in 'tree', 'treecost', 'path' -or $SeppiaBuild -in $hybridBuilds) {
+                if ($SeppiaBuild -in 'tree', 'treecost', 'path' -or $SeppiaBuild -in $hybridBuilds -or $SeppiaBuild -in $branchBuilds) {
                     Write-Warning 'Experimental tree verification requires greedy requests with temperature 0, no penalties and no grammar.'
                 }
             }

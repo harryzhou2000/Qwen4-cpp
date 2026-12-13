@@ -63,7 +63,7 @@ def hint():
     edit(WALK, "c0_ratio, tree_policy);", "c0_ratio, tree_policy, suffix);")
 
 
-def stage(case):
+def stage(case, customize=None):
     replay = case.endswith("-replay")
     with pristine(TREE_FILES):
         tail()
@@ -108,6 +108,8 @@ def stage(case):
                     from wide_mma import kernel
 
                     content = kernel(content.decode("utf8")).encode("utf8")
+                if customize is not None:
+                    content = customize(rel, content)
                 if not out.exists() or out.read_bytes() != content:
                     out.parent.mkdir(parents=True, exist_ok=True)
                     out.write_bytes(content)
@@ -117,8 +119,8 @@ def run(*args):
     subprocess.run(args, cwd=ROOT, check=True)
 
 
-def build(case, test):
-    stage(case)
+def build(case, test, *, customize=None, output=None, test_gdn=False):
+    stage(case, customize)
     run(sys.executable, "scripts/perf_lint.py", "--strict")
     if not (ROOT / "build/build.ninja").exists():
         run(
@@ -150,13 +152,16 @@ def build(case, test):
         controls.SRC = ROOT
         controls.audit_selector()
         controls.tests()
-        for name in ("test_kernels_gqa_qsa", "test_kernels_moe_experts"):
+        targets = ("test_kernels_gqa_qsa", "test_kernels_moe_experts")
+        if test_gdn:
+            targets += ("test_kernels_gdn",)
+        for name in targets:
             run("cmake", "--build", "build", "--target", name, "-j", "6")
             run(ROOT / "build" / (name + ".exe"))
     if case != "base":
         dest = WORK if case.endswith("-replay") else SRC
         dest.mkdir(exist_ok=True, parents=True)
-        shutil.copy2(ROOT / "build/seppia.exe", dest / (case + ".exe"))
+        shutil.copy2(ROOT / "build/seppia.exe", dest / ((output or case) + ".exe"))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+**[Fixed 4,096-token branch-order comparison](docs/benchmarks/coding/branch-match.md)** · On the 32 GiB RTX 4080, Seppia Ready averaged **352.1 tok/s** against Lattice at 331.4 and qwen4_fast hybrid at 371.6 on identical tokens. Ready scored **157/164 HumanEval** and reached the first live token in **762 / 772 ms** on cached 32K + 8K Django. The matched throughput gap is 5.2%. [Reproduce the paired trials and profiles](docs/benchmarks/coding/branch-match-reproduction.md).
+
 **[Seppia IQ4 hybrid decoding on the 32 GiB RTX 4080](docs/benchmarks/coding/hybrid.md)** averaged **760 ms TTFT and 404.5 live tok/s** across six paired runs on 32K cached + 8K Django. It scored **157/164 on HumanEval**. The 4,096-token reasoning stream repeated a 2,818-character passage. On two fixed continuations the gain over the branch control was 7.5% and 2.3%. The 425 and 445 tok/s targets remain open. [Reproduce the measurements or serve the opt-in worker](docs/benchmarks/coding/hybrid-reproduction.md).
 
 **[Earlier IQ4 controls on the same card](docs/benchmarks/coding/branch-order.md)** · At 32K cached + 8K Django, two-stream Seppia reached 754 ms TTFT, 367.4 tok/s and 155/164 HumanEval. The branch-specific expert reduction reached 754 ms, 343.5 tok/s and 156/164. qwen4_fast led decode at 445.2 tok/s and 152/164. [Reproduce the runs](docs/benchmarks/coding/branch-order-reproduction.md) or [inspect the profiling overhead](docs/benchmarks/coding/graph-overhead.md).

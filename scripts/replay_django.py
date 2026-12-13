@@ -39,7 +39,18 @@ def idle():
     ACTION.write_text("idle\n", encoding="ascii")
 
 
-def benchmark(case, tag, sources, data, root=WORK, *, seppia_variant=False):
+def benchmark(
+    case,
+    tag,
+    sources,
+    data,
+    root=WORK,
+    *,
+    seppia_variant=False,
+    check_copies=False,
+    seppia_draft="int8",
+    seppia_binary=None,
+):
     sep = seppia_variant or case in (
         "seppia",
         "suffix",
@@ -61,8 +72,8 @@ def benchmark(case, tag, sources, data, root=WORK, *, seppia_variant=False):
     def configure(cmd, out):
         if sep:
             base = case if case in ("guard", "suffix") else "stock"
-            seppia_setup(base + "-int8")(cmd, out)
-            name = "s" if case in ("seppia", "suffix") else case
+            seppia_setup(base + "-" + seppia_draft)(cmd, out)
+            name = seppia_binary or ("s" if case in ("seppia", "suffix") else case)
             cmd[0] = str(WORK / (name + "-replay.exe"))
         else:
             setup(WIDE)(cmd, out)
@@ -100,7 +111,12 @@ def benchmark(case, tag, sources, data, root=WORK, *, seppia_variant=False):
             mode = "record" if recording else "replay"
             ACTION.write_text(f"{mode} 4096\n{tape}", encoding="ascii")
             DONE.write_text("", encoding="ascii")
-            h = hashlib.sha256()
+            if check_copies:
+                from hybrid_copies import CopyStats
+
+                h = CopyStats()
+            else:
+                h = hashlib.sha256()
             r = stream(base, model, prompt, 4096, True, output_hash=h)
             idle()
             assert (r["prompt"], r["cached"], r["tokens"], r["finish"]) == (
@@ -143,6 +159,8 @@ def benchmark(case, tag, sources, data, root=WORK, *, seppia_variant=False):
                     struct.pack("<4096i", *tokens)
                 ).hexdigest(),
             }
+            if check_copies:
+                row.update(h.summarize(prompt))
             rows.append(row)
             print(
                 tag,
@@ -161,7 +179,7 @@ def benchmark(case, tag, sources, data, root=WORK, *, seppia_variant=False):
             assert ("DFlash2 + Suffix drafter" in log) == (case in ("suffix", "guard"))
             for s in (
                 "dense=bf16 expert=iq4_xs/q4_k | kv fp8",
-                "ring=2048, format=int8,",
+                f"ring=2048, format={seppia_draft},",
                 "spec_graph=ON",
             ):
                 assert s in log

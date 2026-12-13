@@ -1,0 +1,6 @@
+case,kernel,metric,units,value
+compact,moe_down_q4k_bf16_mma_kernel,gpu__time_duration.sum,ns,43104.0
+compact,moe_down_q4k_bf16_mma_kernel,dram__bytes_read.sum,byte,24228224.0
+compact,moe_down_q4k_bf16_mma_kernel,dram__throughput.avg.pct_of_peak_sustained_elapsed,%,81.48
+compact,moe_down_q4k_bf16_mma_kernel,sm__throughput.avg.pct_of_peak_sustained_elapsed,%,23.52
+compact,moe_down_q4k_bf16_mma_kernel,sm__warps_active.avg.pct_of_peak_sustained_active,%,27.66

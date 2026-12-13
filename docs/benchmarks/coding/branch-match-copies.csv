@@ -1,0 +1,2 @@
+tag,engine,source,trial,prompt,cached,tokens,rounds,verified_rows,lookup_rounds,branched_rounds,advance,ttft_ms,tps,ms_per_round,text_sha256,ids_sha256,chars,longest_nonoverlap,windows,duplicate_windows,in_input,duplicates_in_input
+bmrepeat,compact,path,0,40995,32790,4096,1029,9153,18,937,3.97959,779.411,347.177,11.4627,856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46,5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597,16137,356,15626,0,138,0
