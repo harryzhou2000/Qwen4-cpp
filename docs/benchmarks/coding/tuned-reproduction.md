@@ -9,9 +9,12 @@ From the repository root using Python 3.13, the following commands need only the
 ```powershell
 python -I -S scripts/prefill_results.py
 python -I -S scripts/tuned_report.py
+python -I -S scripts/verify_tuned.py
 ```
 
 They write `prefill-tables.md`, `tuned.md` and `tuned.svg` in this directory. The two sets of pairs are tagged `paired` / `final` and `wideA` / `wideB` in [prefill.csv](prefill.csv). The [tuned](tuned-matrix.csv) and [wide](wide-matrix.csv) sweeps each use 15 requests with the same columns as [the original coding matrix](measurements.csv) plus a variant identifier.
+
+The last command audits the published counters against the original HumanEval answer and program hashes, checks fixed-length Django output equality for the arithmetic-preserving cases, and checks prompt and cache counts in both sweeps. It does not regenerate or execute any completions.
 
 ## Build and serve
 
@@ -86,7 +89,18 @@ nvcc -O3 -DCHECK_WIDE -std=c++17 --use_fast_math -I.runtime/prefill/csrc -gencod
 & $py -X utf8 scripts/prefill_bench.py --tag deep --depth 512 --repeats 1 --tokens 128 256-5-0-2048-1
 ```
 
-The combined accuracy command includes every case for the final CSV. To re-export from the local caches, add `--export-only`. The sweep command also accepts that flag.
+The combined accuracy command includes the eight settings through the GDN controls. The command in the next section adds the ninth. To re-export from the local caches, add `--export-only`. The sweep command also accepts that flag.
+
+## Resident projection experiment
+
+The diagnostic executable applies [one more patch](../../../scripts/qwen4-resident.patch) to wide. It materializes the eligible FP16 matrices once, after graph capture. The packed matrices remain available for verification. This experiment requires full expert residency and checks for 768 MiB of additional headroom after accounting for the projection cache. The production launcher never enables it.
+
+```powershell
+& $py -X utf8 scripts/build_prefill.py --resident
+& $py -X utf8 scripts/prefill_bench.py --tag denseA 256-5-0-2048-1-resident 256-5-0-2048-1
+& $py -X utf8 scripts/prefill_bench.py --tag denseB 256-5-0-2048-1 256-5-0-2048-1-resident
+& $py -X utf8 scripts/tuned_accuracy.py 256-0-0-2048-1 256-0-0-2048-1-1 256-0-0-2048-1-2 256-0-0-2048-1-3 256-5-0-2048-1 256-5-0-2048-1-recurrent 256-5-0-2048-1-3 256-5-0-2048-1-3-recurrent 256-5-0-2048-1-resident
+```
 
 ## Profilers
 
@@ -98,6 +112,7 @@ nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --cuda-graph-trace=
 ncu --kernel-name 'regex:.*s8tc.*' --launch-count 22 --section SpeedOfLight --section Occupancy --section LaunchStats --section SchedulerStats --section WarpStateStats --section MemoryWorkloadAnalysis -o .runtime/prefill/ncu-controls .runtime/prefill/check.exe
 ncu --import .runtime/prefill/ncu-controls.ncu-repz --csv --page details | Set-Content -Encoding utf8 .runtime/prefill/ncu-details.csv
 nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --cuda-graph-trace=node --capture-range=nvtx '--nvtx-capture=capture32@*' --capture-range-end=stop --export=sqlite --output=.runtime/prefill/qwide $py -X utf8 scripts/prefill_bench.py --trace --tag trace 256-5-0-2048-1
+nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --cuda-graph-trace=node --capture-range=nvtx '--nvtx-capture=capture32@*' --capture-range-end=stop --export=sqlite --output=.runtime/prefill/qresident $py -X utf8 scripts/prefill_bench.py --trace --tag trace 256-5-0-2048-1-resident
 ncu --kernel-name 'regex:.*s8tc.*' --launch-count 14 --section SpeedOfLight --section Occupancy --section LaunchStats --section SchedulerStats --section WarpStateStats --section MemoryWorkloadAnalysis -o .runtime/prefill/ncu-wide .runtime/prefill/check-wide.exe
 ncu --import .runtime/prefill/ncu-wide.ncu-repz --csv --page details | Set-Content -Encoding utf8 .runtime/prefill/ncu-wide.csv
 & $py -X utf8 scripts/prefill_results.py --export

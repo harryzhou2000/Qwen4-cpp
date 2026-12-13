@@ -27,6 +27,8 @@ def measurements():
             "wideA",
             "wideB",
             "launcher",
+            "denseA",
+            "denseB",
         ):
             continue
         data = json.loads((folder / "results.json").read_bytes())

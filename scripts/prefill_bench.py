@@ -17,7 +17,8 @@ CTX = 536576
 def controls(case):
     if case == "reference":
         return -1, 0, None, 2048, 0, 0
-    batch, moe, *options = map(int, case.removesuffix("-recurrent").split("-"))
+    base = case.removesuffix("-recurrent").removesuffix("-resident")
+    batch, moe, *options = map(int, base.split("-"))
     defaults = [None, 2048, 0, 0]
     if len(options) > len(defaults):
         raise ValueError(case)
@@ -69,6 +70,10 @@ def setup(case, *, launcher=False):
             if moe != 5:
                 raise ValueError("Recurrent controls use the wide IQ4 profile")
             exe = "qwen4_fast_iq_recurrent.exe"
+        if case.endswith("-resident"):
+            if case != "256-5-0-2048-1-resident":
+                raise ValueError("Resident controls use the wide FP16 profile")
+            exe = "qwen4_fast_iq_resident.exe"
         worker = (
             f".runtime/qwen4_cache/{exe} --model models/ud_iq4_xs/qwen4_ud_iq4xs.q4iq "
             "--ple-gguf models/iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf "
@@ -152,6 +157,7 @@ def benchmark(data, args, case):
         for text in ("10240/10240", "Lattice-DDTree ON", f"pf_chunk={rows}", "INT8 KV"):
             assert text in log, text
         assert ("qwen4_fast_iq_recurrent.exe" in log) == case.endswith("-recurrent")
+        assert ("Resident FP16 projections:" in log) == case.endswith("-resident")
         if batch >= 0:
             assert f"Prefill settings: rows={rows} queries={batch} moe={moe}" in log
         if decode is not None:
@@ -186,7 +192,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "cases",
         nargs="+",
-        help="reference, seppia, or queries-expert[-decode[-rows[-packed_kv[-precision]]]][-recurrent]",
+        help="reference, seppia, or queries-expert[-decode[-rows[-packed_kv[-precision]]]][-recurrent|-resident]",
     )
     parser.add_argument("--depth", type=int, default=32)
     parser.add_argument("--tag", default="run")

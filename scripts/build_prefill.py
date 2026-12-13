@@ -13,41 +13,34 @@ OUT = RUNTIME / "prefill/csrc"
 EXE = RUNTIME / "qwen4_cache/qwen4_fast_iq_tuned.exe"
 
 
-def build(controls=False, wide=False, recurrent=False):
+def apply_patch(name, marker):
+    subprocess.run(
+        ["git", "apply", "--no-index", ROOT / f"scripts/qwen4-{name}.patch"],
+        cwd=OUT,
+        check=True,
+    )
+    if marker not in (OUT / "engine_iq.cu").read_text(encoding="utf8"):
+        raise RuntimeError(f"{name} patch was skipped")
+
+
+def build(controls=False, wide=False, recurrent=False, resident=False):
     if "saved_tokens_total - reused_before" not in (SOURCE / "engine_iq.cu").read_text(
         encoding="utf8"
     ):
         raise RuntimeError("Build the pinned worker with build-qwen4-cache.ps1 first")
     shutil.copytree(SOURCE, OUT, dirs_exist_ok=True)
-    subprocess.run(
-        ["git", "apply", "--no-index", ROOT / "scripts/qwen4-prefill.patch"],
-        cwd=OUT,
-        check=True,
-    )
-    if "--pf-queries" not in (OUT / "engine_iq.cu").read_text(encoding="utf8"):
-        raise RuntimeError("Prefill patch was skipped")
+    apply_patch("prefill", "--pf-queries")
     exe = EXE
-    if controls or wide or recurrent:
-        subprocess.run(
-            ["git", "apply", "--no-index", ROOT / "scripts/qwen4-control.patch"],
-            cwd=OUT,
-            check=True,
-        )
-        if "verify_pin" not in (OUT / "engine_iq.cu").read_text(encoding="utf8"):
-            raise RuntimeError("Control patch was skipped")
+    if controls or wide or recurrent or resident:
+        apply_patch("control", "verify_pin")
         exe = EXE.with_name("qwen4_fast_iq_control.exe")
-    if wide or recurrent:
+    if wide or recurrent or resident:
         shutil.copyfile(ROOT / "scripts/prefill_expert.cuh", OUT / "prefill_expert.cuh")
-        subprocess.run(
-            ["git", "apply", "--no-index", ROOT / "scripts/qwen4-wide.patch"],
-            cwd=OUT,
-            check=True,
-        )
-        if "k_expert_s8tc_wide" not in (OUT / "engine_iq.cu").read_text(
-            encoding="utf8"
-        ):
-            raise RuntimeError("Wide expert patch was skipped")
+        apply_patch("wide", "k_expert_s8tc_wide")
         exe = EXE.with_name("qwen4_fast_iq_wide.exe")
+    if resident:
+        apply_patch("resident", "Resident FP16 projections")
+        exe = EXE.with_name("qwen4_fast_iq_resident.exe")
     if recurrent:
         # The upstream --no-wy flag also disables the FP16 projection
         # workspace. Change only the GDN dispatch in a separate executable.
@@ -83,5 +76,6 @@ if __name__ == "__main__":
     profiles.add_argument("--controls", action="store_true")
     profiles.add_argument("--wide", action="store_true")
     profiles.add_argument("--recurrent", action="store_true")
+    profiles.add_argument("--resident", action="store_true")
     args = parser.parse_args()
-    build(args.controls, args.wide, args.recurrent)
+    build(**vars(args))

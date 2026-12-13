@@ -31,7 +31,20 @@ The [CUDA kernel](../../../scripts/prefill_expert.cuh) subdivides each existing 
 
 ### What still separates the engines
 
-The [cross-engine profile](tuned.md#32k-prefill-in-nsight-systems) includes the 35-token tail. The experts now take 289 ms on wide and 299 ms on Seppia. Index scoring and selection take 24 and 23 ms. The largest remaining difference is dense GEMM and split-K work at 240 versus 169 ms. Adding projection conversion and scaling narrows that gap to 297 versus 243 ms. Sparse attention adds another 23 ms and GDN another 13 ms. These are separate captures, so their differences do not add up to the unprofiled TTFT gap. An experiment that avoids repeated dense weight conversion or fuses activation conversion with the preceding operation would directly target the remaining cost.
+The [cross-engine profile](tuned.md#32k-prefill-in-nsight-systems) includes the 35-token tail. The experts now take 289 ms on wide and 299 ms on Seppia. Index scoring and selection take 24 and 23 ms. The largest remaining difference is dense GEMM and split-K work at 240 versus 169 ms. Adding projection conversion and scaling narrows that gap to 297 versus 243 ms. Sparse attention adds another 23 ms and GDN another 13 ms. These are separate captures, so their differences do not add up to the unprofiled TTFT gap.
+
+### Does caching the unpacked weights pay off?
+
+The [resident control](tuned-reproduction.md#resident-projection-experiment) expands 300 eligible packed matrices to FP16 after loading the model and capturing the graphs. Prefill uses the same cuBLAS input values. Verification still reads the original packed matrices. The additional copies cover GDN, attention, hyper-connection and shared expert projections. They do not replace any routed experts. We ran resident first in `denseA` and wide first in `denseB`. Each fresh server produced one 4,096-token continuation and two 128-token checks.
+
+| Profile | Peak board (MiB) | Median backend prefill A / B (ms) | Median TTFT A / B (ms) | Long output A / B (tok/s) |
+|---|---:|---:|---:|---:|
+| Wide | 27,188 | 905 / 908 | 945 / 943 | 399.3 / 399.7 |
+| Wide with FP16 copies | 30,188 | 889 / 893 | 926 / 935 | 398.8 / 399.3 |
+
+The 4,096-token requests alone saved 18 and 26 ms to first delta. Median savings across all three observations per server were 18 and 8 ms. The output hashes matched at each length and every request reused 32,768 tokens. [Nsight Systems](prefill-kernels.csv) counted 1,205 packed-to-half launches in `qwide` and five in `qresident`, consuming 22.8 and 0.012 ms. The experimental build moves the 300 eligible weight conversions to startup. The per-request input and output conversions still ran.
+
+The resident worker reproduced all 164 stock HumanEval answers. We kept wide as the recommended performance profile because the extra 3,000 MiB bought a small latency gain and no decode gain. The resident control was only timed at 32K on Django.
 
 ## Earlier 32K comparisons
 
@@ -56,6 +69,7 @@ The [164-task protocol](../followup/README.md) uses the same prompts, 8,192 capa
 | Stock qwen4_fast | 152/164 | 164 | 69.5 | 710.9 |
 | Tuned qwen4_fast | 152/164 | 164 | 71.9 | 714.8 |
 | Wide qwen4_fast | 152/164 | 164 | 63.8 | 713.4 |
+| Wide with resident FP16 copies | 152/164 | 164 | 59.6 | 714.3 |
 | Tuned with BF16 prefill fallback | 151/164 | 104 | 69.1 | 712.0 |
 | FP16 operands, FP32 compute | 152/164 | 105 | 69.8 | 712.3 |
 | BF16 GDN input projection only | 153/164 | 112 | 70.4 | 705.5 |

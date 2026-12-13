@@ -1,0 +1,63 @@
+--- a/engine_iq.cu
++++ b/engine_iq.cu
+@@ -132,10 +132,12 @@
+     size_t row_bytes   = 0;
+     size_t nbytes      = 0;
+     bool is_s8tc       = false;
++    half* prefill_fp16 = nullptr;
+
+     GMat slice_rows(int row0, int new_N) const {
+         GMat m = *this;
+         m.N = new_N;
++        if (m.prefill_fp16) m.prefill_fp16 += (size_t)row0 * K;
+         if (is_s8tc) {
+             size_t tb = s8tc_tile_bytes_rt(gtype);
+             m.ptr += (size_t)(row0 >> 4) * (size_t)(K >> 5) * tb;
+@@ -708,7 +710,8 @@
+             int total_w = n_tiles * (W.K >> 5);
+             half* W_h = reinterpret_cast<half*>(d_pf_W_bf16);
+             #define CALL_DQ_S8H(GT) k_dequant_s8tc_to_half<GT><<<(total_w + 3) / 4, 128, 0, stream>>>(W.ptr, W_h, W.N, W.K)
+-            DISPATCH_S8TC_TYPE(W.gtype, CALL_DQ_S8H);
++            if (W.prefill_fp16) W_h = W.prefill_fp16;
++            else { DISPATCH_S8TC_TYPE(W.gtype, CALL_DQ_S8H); }
+             #undef CALL_DQ_S8H
+             half al16 = __float2half(1.0f), be16 = __float2half(0.0f);
+             float al32 = 1.0f, be32 = 0.0f;
+@@ -1456,6 +1459,37 @@
+         prefix_cache.init(prefix_cache_slots, has_dflash);
+         reset_state();
+         capture_graphs();
++        // Experimental 32 GiB control. Allocate only after placing the
++        // packed weights, all routed experts, KV, scratch and graphs.
++        std::vector<GMat*> projections;
++        size_t elems = 0;
++        for (auto& l : layers) {
++            for (GMat* w : {&l.ahc_up, &l.mhc_up, &l.gdn_qkvz, &l.gdn_out,
++                            &l.attn_q, &l.attn_k, &l.attn_v, &l.attn_o, &l.attn_idx_qk,
++                            &l.moe_sh_g, &l.moe_sh_u, &l.moe_sh_d}) {
++                if (!w->is_s8tc || w->K > 4096) continue;
++                projections.push_back(w);
++                elems += (size_t)w->K * w->N;
++            }
++        }
++        CUDA_CHECK(cudaMemGetInfo(&free_b, &total_b));
++        if (vram_experts != total_experts || !elems || !d_pf_A_f16 ||
++            free_b < elems * sizeof(half) + (768ULL << 20) || pf_bf16 != 0) {
++            fprintf(stderr, "Resident projections require FP16 prefill, all experts and 768 MiB headroom\n");
++            std::exit(2);
++        }
++        half* cursor = nullptr;
++        CUDA_CHECK(cudaMalloc(&cursor, elems * sizeof(half)));
++        for (GMat* w : projections) {
++            const int work = ((w->N + 15) / 16) * (w->K / 32);
++            w->prefill_fp16 = cursor;
++            #define CACHE_DENSE(GT) k_dequant_s8tc_to_half<GT><<<(work + 3) / 4, 128, 0, stream>>>(w->ptr, cursor, w->N, w->K)
++            DISPATCH_S8TC_TYPE(w->gtype, CACHE_DENSE);
++            #undef CACHE_DENSE
++            cursor += (size_t)w->K * w->N;
++        }
++        CUDA_CHECK(cudaStreamSynchronize(stream));
++        printf("Resident FP16 projections: %zu tensors, %.1f MiB\n", projections.size(), elems * sizeof(half) / 1048576.0);
+     }
+
+     void allocate_states_and_scratch(bool enable_wy, bool use_phase_alias = false) {
