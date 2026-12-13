@@ -17,20 +17,40 @@ CTX = 536576
 def controls(case):
     if case == "reference":
         return -1, 0, None, 2048, 0, 0
-    batch, moe, *options = map(int, case.split("-"))
+    batch, moe, *options = map(int, case.removesuffix("-recurrent").split("-"))
     defaults = [None, 2048, 0, 0]
     if len(options) > len(defaults):
         raise ValueError(case)
     return (batch, moe, *options, *defaults[len(options) :])
 
 
-def setup(case):
+def setup(case, *, launcher=False):
     batch, moe, decode, rows, packed, bf16 = controls(case)
 
     def configure(cmd, out):
         if (out / "results.json").exists():
             raise FileExistsError(f"Use a fresh --tag for {out}")
         ctx = cmd[cmd.index("--max-seq") + 1]
+        if launcher:
+            if case not in ("256-5-0-2048-1", "256-5-0-2048-1-3"):
+                raise ValueError("Launcher test requires the wide profile")
+            port = cmd[cmd.index("--port") + 1]
+            cmd[:] = [
+                "powershell.exe",
+                "-NoProfile",
+                "-File",
+                "scripts/serve.ps1",
+                "qwen4_fast",
+                "-QwenBuild",
+                "wide",
+                "-Context",
+                ctx,
+                "-Port",
+                port,
+            ]
+            if bf16 == 3:
+                cmd.append("-Bf16Gdn")
+            return
         if decode is not None:
             cmd[cmd.index(".runtime/qwen4_cache/tools/serve.py")] = (
                 "scripts/serve_tuned.py"
@@ -38,11 +58,17 @@ def setup(case):
         exe = "qwen4_fast_iq_tuned.exe"
         if bf16 > 1 or (decode is not None and decode & 8):
             exe = "qwen4_fast_iq_control.exe"
+        if moe in (5, 6):
+            exe = "qwen4_fast_iq_wide.exe"
         flags = f"--pf-rows {rows} --pf-queries {batch} --pf-moe {moe}"
         if decode is not None:
             flags += f" --decode-opt {decode} --pf-kv {packed} --pf-bf16 {bf16}"
         if batch == -1:
             exe, flags = "qwen4_fast_iq_pf2048.exe", ""
+        if case.endswith("-recurrent"):
+            if moe != 5:
+                raise ValueError("Recurrent controls use the wide IQ4 profile")
+            exe = "qwen4_fast_iq_recurrent.exe"
         worker = (
             f".runtime/qwen4_cache/{exe} --model models/ud_iq4_xs/qwen4_ud_iq4xs.q4iq "
             "--ple-gguf models/iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf "
@@ -125,6 +151,7 @@ def benchmark(data, args, case):
             return
         for text in ("10240/10240", "Lattice-DDTree ON", f"pf_chunk={rows}", "INT8 KV"):
             assert text in log, text
+        assert ("qwen4_fast_iq_recurrent.exe" in log) == case.endswith("-recurrent")
         if batch >= 0:
             assert f"Prefill settings: rows={rows} queries={batch} moe={moe}" in log
         if decode is not None:
@@ -141,10 +168,16 @@ def benchmark(data, args, case):
         (out / "results.json").write_text(json.dumps(trials), encoding="utf8")
 
     if seppia:
+        if args.launcher:
+            raise ValueError("Launcher test requires the wide profile")
         run(config, "seppia-dflash2-7", data, callback=replay)
     else:
         run(
-            config, "qwen4_fast-dflash2-7", data, callback=replay, configure=setup(case)
+            config,
+            "qwen4_fast-dflash2-7",
+            data,
+            callback=replay,
+            configure=setup(case, launcher=args.launcher),
         )
 
 
@@ -153,13 +186,16 @@ if __name__ == "__main__":
     parser.add_argument(
         "cases",
         nargs="+",
-        help="reference, seppia, or queries-expert[-decode[-rows[-packed_kv[-precision]]]]",
+        help="reference, seppia, or queries-expert[-decode[-rows[-packed_kv[-precision]]]][-recurrent]",
     )
     parser.add_argument("--depth", type=int, default=32)
     parser.add_argument("--tag", default="run")
     parser.add_argument("--tokens", type=int, default=4096)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--trace", action="store_true")
+    parser.add_argument(
+        "--launcher", action="store_true", help="Exercise the PowerShell wide launcher"
+    )
     opts = parser.parse_args()
     WORK.mkdir(exist_ok=True)
     data = inputs()

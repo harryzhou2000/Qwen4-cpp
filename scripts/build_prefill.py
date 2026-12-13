@@ -13,7 +13,7 @@ OUT = RUNTIME / "prefill/csrc"
 EXE = RUNTIME / "qwen4_cache/qwen4_fast_iq_tuned.exe"
 
 
-def build(controls=False):
+def build(controls=False, wide=False, recurrent=False):
     if "saved_tokens_total - reused_before" not in (SOURCE / "engine_iq.cu").read_text(
         encoding="utf8"
     ):
@@ -27,7 +27,7 @@ def build(controls=False):
     if "--pf-queries" not in (OUT / "engine_iq.cu").read_text(encoding="utf8"):
         raise RuntimeError("Prefill patch was skipped")
     exe = EXE
-    if controls:
+    if controls or wide or recurrent:
         subprocess.run(
             ["git", "apply", "--no-index", ROOT / "scripts/qwen4-control.patch"],
             cwd=OUT,
@@ -36,6 +36,28 @@ def build(controls=False):
         if "verify_pin" not in (OUT / "engine_iq.cu").read_text(encoding="utf8"):
             raise RuntimeError("Control patch was skipped")
         exe = EXE.with_name("qwen4_fast_iq_control.exe")
+    if wide or recurrent:
+        shutil.copyfile(ROOT / "scripts/prefill_expert.cuh", OUT / "prefill_expert.cuh")
+        subprocess.run(
+            ["git", "apply", "--no-index", ROOT / "scripts/qwen4-wide.patch"],
+            cwd=OUT,
+            check=True,
+        )
+        if "k_expert_s8tc_wide" not in (OUT / "engine_iq.cu").read_text(
+            encoding="utf8"
+        ):
+            raise RuntimeError("Wide expert patch was skipped")
+        exe = EXE.with_name("qwen4_fast_iq_wide.exe")
+    if recurrent:
+        # The upstream --no-wy flag also disables the FP16 projection
+        # workspace. Change only the GDN dispatch in a separate executable.
+        path = OUT / "engine_iq.cu"
+        text = path.read_text(encoding="utf8")
+        cond = "if (!is_verify && B >= 64 && d_wy_W != nullptr)"
+        if text.count(cond) != 1:
+            raise RuntimeError("Unexpected GDN dispatch")
+        path.write_text(text.replace(cond, "if (false)"), encoding="utf8")
+        exe = EXE.with_name("qwen4_fast_iq_recurrent.exe")
     subprocess.run(
         [
             "nvcc",
@@ -57,5 +79,9 @@ def build(controls=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--controls", action="store_true")
-    build(parser.parse_args().controls)
+    profiles = parser.add_mutually_exclusive_group()
+    profiles.add_argument("--controls", action="store_true")
+    profiles.add_argument("--wide", action="store_true")
+    profiles.add_argument("--recurrent", action="store_true")
+    args = parser.parse_args()
+    build(args.controls, args.wide, args.recurrent)

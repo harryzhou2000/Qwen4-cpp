@@ -17,7 +17,17 @@ DEST = ROOT / "docs/benchmarks/coding"
 def measurements():
     for folder in sorted(WORK.glob("*-*_*dflash2-7")):
         tag, depth, case = folder.name.split("_")[0].split("-", 2)
-        if tag not in ("main", "deep", "repeat", "trace", "paired", "final"):
+        if tag not in (
+            "main",
+            "deep",
+            "repeat",
+            "trace",
+            "paired",
+            "final",
+            "wideA",
+            "wideB",
+            "launcher",
+        ):
             continue
         data = json.loads((folder / "results.json").read_bytes())
         log = (folder / "server.log").read_text(errors="replace")
@@ -133,7 +143,7 @@ def runtime_trace(path):
     db.close()
 
 
-def ncu_rows():
+def ncu_rows(source, expected):
     metrics = {
         "Duration": "us",
         "Registers Per Thread": "registers",
@@ -144,7 +154,7 @@ def ncu_rows():
         "Local Memory Spilling Requests": "spills",
     }
     data = {}
-    with (WORK / "ncu-details.csv").open(encoding="utf-8-sig") as f:
+    with (WORK / source).open(encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             name = r["Metric Name"]
             if name not in metrics:
@@ -161,7 +171,7 @@ def ncu_rows():
                 },
             )
             rec[metrics[name]] = r["Metric Value"]
-    assert len(data) == 22 and all(
+    assert len(data) == expected and all(
         len(rec) == 4 + len(metrics) for rec in data.values()
     )
     return list(data.values())
@@ -190,7 +200,9 @@ def export():
                 for r in decode_trace(f)
             ],
         )
-    write("tuned-ncu.csv", ncu_rows())
+    write("tuned-ncu.csv", ncu_rows("ncu-details.csv", 22))
+    if (WORK / "ncu-wide.csv").exists():
+        write("wide-ncu.csv", ncu_rows("ncu-wide.csv", 14))
 
 
 def report():

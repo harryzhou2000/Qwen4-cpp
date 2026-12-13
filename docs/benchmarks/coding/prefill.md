@@ -2,9 +2,38 @@
 
 [Full context sweep](tuned.md) · [All controls](prefill-tables.md) · [Request counters](prefill.csv) · [HumanEval outcomes](tuned-humaneval.csv) · [Earlier profiling](profile32.md)
 
-**Use the tuned qwen4_fast profile for long responses if its 152/164 HumanEval result meets your accuracy requirement.** It reproduced every stock qwen4_fast answer. Seppia with BF16 dense, FP8 KV and INT8 draft remains the accuracy and TTFT reference at 154/164. The BF16 draft scored 155/164. No tested configuration demonstrated all three best results together. The tuned profile is opt-in.
+**Use the wide qwen4_fast build for long responses if 152/164 on HumanEval meets your accuracy requirement.** It reproduced every stock qwen4_fast answer and shortened prefill again. Seppia with BF16 dense, FP8 KV and INT8 draft remains the accuracy and TTFT reference at 154/164. The BF16 draft scored 155/164. No tested configuration demonstrated all three best results together. Both qwen4_fast builds are opt-in.
 
-## Fresh 32K comparisons
+## New 32K comparison with wider expert tiles
+
+The [latest pairs](prefill.csv) ran tuned → wide → Seppia and then in reverse, tagged `wideA` and `wideB`. Each used a newly started server and the same Django prompt, high thinking and greedy DFlash2 protocol described below. TTFT includes the 8K follow-up after a separate 32K prime. All six generated 4,096 tokens. The two qwen4_fast builds reused 32,768 tokens and matched the stock 2,048-row control's output hash. The two Seppia runs reused 32,790 and matched each other.
+
+| Profile | Prime (s) | Backend prefill (ms) | HTTP TTFT (ms) | Output (tok/s) | Total (s) |
+|---|---:|---:|---:|---:|---:|
+| Tuned qwen4_fast | 3.99 / 4.02 | 1,016 / 1,019 | 1,051 / 1,053 | 399.0 / 399.8 | 11.31 / 11.30 |
+| **Wide qwen4_fast** | 3.58 / 3.56 | 907 / 907 | 946 / 940 | **399.2 / 400.3** | **11.20 / 11.17** |
+| Seppia BF16 dense | **2.91 / 2.87** | **743 / 744** | **778 / 747** | 336.7 / 338.3 | 12.94 / 12.85 |
+
+The wide build removed 105–113 ms from tuned TTFT with essentially unchanged decode. Seppia delivered its first delta 168–193 ms sooner, while wide finished the full response 1.68–1.74 s sooner. At these rates the time advantage changes hands around **400 generated tokens**. This estimate assumes constant decode rates and excludes the prime. The TTFT difference here is larger than in the earlier pairs because Seppia also ran faster. Use comparisons within a pair.
+
+### What changed in the grouped GEMMs
+
+The [CUDA kernel](../../../scripts/prefill_expert.cuh) subdivides each existing 64-token routing tile. Mode 5 assigns 16 tokens × 128 output features to each block instead of 64 × 32. This reduces work in sparsely filled tails and shares one set of activations across four times as many output columns. Two shared-memory buffers let asynchronous copies of the next 256 input features overlap the current INT8 tensor-core multiplies. Gate/up combines SiLU and multiplication in registers before the shared-memory transpose and requantization. The Q4_K down projection retains FP32 weighted partials. The 32 × 64 control, mode 6, reached 974 ms and 399.4 tok/s. Both modes matched all 33,280 Q8_1 blocks and 4,259,840 FP32 values for tile counts 1–64.
+
+| Phase | Prior tuned | 16 × 128 | 32 × 64 |
+|---|---:|---:|---:|
+| NCU gate/up, synthetic (µs) | 266.5 | 153.4 | 167.8 |
+| NCU down, synthetic (µs) | 139.2 | 82.1 | 112.7 |
+| Systems gate/up, Django (ms) | 268.0 | 161.3 | — |
+| Systems down, Django (ms) | 171.0 | 118.0 | — |
+
+[Nsight Compute](wide-ncu.csv) measured 1.02 → 1.58 eligible warps per scheduler for gate/up and 0.73 → 1.31 for down. Occupancy stayed around 30–33% with no spills. [Nsight Systems](tuned-nsys.csv) measured 160 launches of each large expert kernel in both profiles. Their combined time fell 36% from 439 to 279 ms. The prefill span fell from 1,230 to 1,049 ms at 10,645 launches in both traces. The smaller 35-token tail still uses the original kernel. These trace times include profiler overhead. The [unprofiled pairs](prefill.csv) measure the actual end-to-end savings.
+
+### What still separates the engines
+
+The [cross-engine profile](tuned.md#32k-prefill-in-nsight-systems) includes the 35-token tail. The experts now take 289 ms on wide and 299 ms on Seppia. Index scoring and selection take 24 and 23 ms. The largest remaining difference is dense GEMM and split-K work at 240 versus 169 ms. Adding projection conversion and scaling narrows that gap to 297 versus 243 ms. Sparse attention adds another 23 ms and GDN another 13 ms. These are separate captures, so their differences do not add up to the unprofiled TTFT gap. An experiment that avoids repeated dense weight conversion or fuses activation conversion with the preceding operation would directly target the remaining cost.
+
+## Earlier 32K comparisons
 
 One RTX 4080 with 32 GiB, Windows, SM89, Unsloth IQ4_XS, 536,576-token capacity, greedy DFlash2, high thinking. Each entry has a fresh server, one short warmup, a 32K Django repository prime, then a 40,995-token prompt and 4,096 generated tokens. The first pass ran reference, tuned, Seppia and a fusion control. The second reversed the three main profiles. Times exclude startup and the separate prime. TTFT ends at the first nonempty reasoning or content delta. Output speed uses 4,095 tokens divided by the time from that delta to response completion.
 
@@ -26,6 +55,7 @@ The [164-task protocol](../followup/README.md) uses the same prompts, 8,192 capa
 |---|---:|---:|---:|---:|
 | Stock qwen4_fast | 152/164 | 164 | 69.5 | 710.9 |
 | Tuned qwen4_fast | 152/164 | 164 | 71.9 | 714.8 |
+| Wide qwen4_fast | 152/164 | 164 | 63.8 | 713.4 |
 | Tuned with BF16 prefill fallback | 151/164 | 104 | 69.1 | 712.0 |
 | FP16 operands, FP32 compute | 152/164 | 105 | 69.8 | 712.3 |
 | BF16 GDN input projection only | 153/164 | 112 | 70.4 | 705.5 |
@@ -42,16 +72,33 @@ These [32K Django controls](prefill-tables.md) change prefill only. Each alterna
 
 | Prefill precision | HumanEval | Median TTFT (ms) | Output (tok/s) | Tokens/round |
 |---|---:|---:|---:|---:|
-| Selected FP16 path | 152/164 | 1,053 | 400.0 | 3.98 |
+| Tuned FP16 path | 152/164 | 1,053 | 399.7 | 3.98 |
 | Eligible projections in BF16 | 151/164 | 1,038 | 350.2 | 3.47 |
 | FP16 operands, FP32 compute | 152/164 | 1,075 | 361.3 | 3.57 |
 | GDN input alone in BF16 | 153/164 | 1,046 | 369.2 | 3.66 |
 
 All three alternatives changed the Django output hash. Dividing tokens per round by tokens per second gives 9.9–10.0 ms per round throughout. The output speed difference tracks speculative acceptance on the new trajectories. The GDN control costs about 8% in output speed on this task for one more HumanEval pass. It remains experimental.
 
+### Does the GDN recurrence close the accuracy gap?
+
+We crossed the two GDN input precisions with two ways to compute the gated delta network state on the wide build. The usual prefill path processes 64-token chunks with the WY representation. The recurrent control uses the existing recurrence and serial convolution while retaining the normal prefill projection workspace. Both use the original tree verifier. The direct worker runs below compare one 4,096-token Django response per case.
+
+| Wide build | HumanEval | Median HumanEval TTFT (ms) | Django TTFT (ms) | Output (tok/s) | Tokens/round |
+|---|---:|---:|---:|---:|---:|
+| FP16 input, WY | 152/164 | 63.8 | 922 | 399.7 | 3.97 |
+| FP16 input, recurrent | 152/164 | 65.4 | 1,040 | 359.7 | 3.56 |
+| BF16 input, WY | 153/164 | 64.5 | 921 | 369.8 | 3.67 |
+| BF16 input, recurrent | 152/164 | 65.4 | 1,063 | 360.3 | 3.58 |
+
+At fixed FP16 input precision, recurrence changed 56 answers, gained tasks 83 and 101 and lost 20 and 134. At fixed BF16 input precision, it changed 53 answers, gained 108 and lost 75 and 157. Neither result favors recurrence. Switching from the original expert tiling to wide preserved all 164 answer hashes at **each** input precision. In particular, the BF16 result repeats the same 153 passes with the same completions. It is not independent evidence for an accuracy gain.
+
+The [PowerShell launch profiles](tuned-reproduction.md#wider-expert-tiles-and-gdn-controls) ran in reverse order at 953 ms / 370.0 tok/s with `-Bf16Gdn` and 947 ms / 399.6 tok/s without it. Both matched the corresponding 4,096-token output hashes above. The BF16 variant has only been timed at 32K here.
+
 These short problems do not exercise long-context sparse retrieval. Matching Django text and CUDA differential checks add coverage. Neither establishes solution correctness on SWE or equivalence on other prompts.
 
 ## Where the tuned path regressed
+
+The wide build shortened TTFT by another 85–153 ms across all six depths in the [coding sweep](tuned.md), with output rates within 2 tok/s of the earlier tuned build. At 32K the reduction against the original stock worker was 42% (1.616 → 0.940 s). At 512K it was 59% (3.161 → 1.305 s). The wide worker reused exactly 524,288 tokens, generated 4,045 and finished in 14.51 s. Its 306.3 tok/s still trails stock at this depth. The wide sweep measured 71.1 ms and 682.7 tok/s on the nine short HumanEval timing requests.
 
 The [full sweep](tuned.md) reduced TTFT at every Django depth against the original 512-row profile. Decode increased at 32K–256K but fell from 376.7 to 361.1 tok/s with no prefix and from 326.4 to 306.3 tok/s at 512K. Advance fell from 3.71 to 3.56 and from 3.68 to 3.45 tokens/round respectively. At 512K the two profiles spent approximately 11.3 ms per round. The lower advance explains most of the rate loss. With 4,045 generated tokens, total wall time still fell from 15.55 to 14.66 s. The full sweep grows prefixes in order and can reuse earlier prime work. Its prime times are incremental. The isolated 512K check below starts empty.
 
@@ -63,7 +110,7 @@ The nine short HumanEval timing requests at full capacity were also slower to fi
 2. **Reuse token IDs at complete turn boundaries.** The Python frontend still renders the entire chat. It reuses only byte-for-byte equal rendered segments ending in the isolated special token `<|im_end|>`, keyed by the actual text in the previous request. It always encodes the final suffix. A pinned tokenizer hash guards the split rule. Different tokenizer files fall back to full encoding. The process retains long rendered segments from one request in memory. This is a local single-user optimization. Prompt IDs matched full encoding on all five Django depths, edits, Unicode and embedded separators.
 3. **Unpack INT8 KV in pairs.** The prefill attention kernel flips each sign bit, uses byte permutations to form exact half values with a bias of 1,152, subtracts that bias, then applies the original half scales. KV stays INT8. The 67-row differential check compared every attention output and softmax statistic across all four possible group tails. Sparse attention took 206.5 ms in the index-only trace and 188.4 ms in the selected trace. The unprofiled 32K median moved from 1,065 to 1,053 ms when adding packed conversion to the cached frontend.
 
-At **512K cached + 8K input**, a separate 128-token check reused 524,288 tokens and produced the same hash across all three runs. Prime fell from 88.63 to 71.87 s. Backend prefill went from 1,738 to 1,294 ms with query batching and to 1,278 ms with the final build. HTTP TTFT went from 2,783 to 2,573 to **1,427 ms**. The frontend reused 524,293 token IDs and encoded the rest in 14 ms. Five IDs beyond the last GPU checkpoint still had to pass through the GPU. The gap between backend and HTTP includes request handling, tokenization, worker IPC, first decode and stream buffering. The full output-length comparison is [reported separately](tuned.md).
+At **512K cached + 8K input**, a separate 128-token check reused 524,288 tokens and produced the same hash across all four runs. The cold prime fell from 88.63 s for the 2,048-row control to 71.87 s for tuned and **64.60 s for wide**. Backend prefill went from 1,738 to 1,294 ms with query batching, 1,278 ms with tuned and 1,170 ms with wide. HTTP TTFT went from 2,783 to 2,573 to 1,427 to **1,324 ms**. The wide frontend reused 524,293 token IDs and encoded the rest in 14 ms. Five IDs beyond the last GPU checkpoint still had to pass through the GPU. The gap between backend and HTTP includes request handling, tokenization, worker IPC, first decode and stream buffering. The full output-length comparison is [reported separately](tuned.md).
 
 ## Decode, scheduling and negative results
 

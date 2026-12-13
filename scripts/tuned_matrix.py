@@ -9,28 +9,37 @@ from prefill_bench import CTX, WORK, setup
 from profile_32k_export import write
 
 SELECTED = "256-0-0-2048-1"
+WIDE = "256-5-0-2048-1"
 PROFILE = "qwen4_fast-dflash2-7"
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--export-only", action="store_true")
+    parser.add_argument("--wide", action="store_true")
     opts = parser.parse_args()
+    case = WIDE if opts.wide else SELECTED
+    name = "wide" if opts.wide else "tuned"
     cfg = SimpleNamespace(
-        root=WORK, tag="coding", ctx=CTX, stage="main", depths=None, repeat=1
+        root=WORK,
+        tag="wide" if opts.wide else "coding",
+        ctx=CTX,
+        stage="main",
+        depths=None,
+        repeat=1,
     )
-    folder = WORK / f"coding_{PROFILE}"
+    folder = WORK / f"{cfg.tag}_{PROFILE}"
     if not opts.export_only:
         WORK.mkdir(exist_ok=True)
         if (folder / "rows.jsonl").exists():
             raise FileExistsError(
                 "Use --export-only or archive the previous matrix first"
             )
-        run(cfg, PROFILE, inputs(), configure=setup(SELECTED))
+        run(cfg, PROFILE, inputs(), configure=setup(case))
     data = list(read(folder))
     log = (folder / "server.log").read_text(errors="replace")
     for marker in (
-        "Prefill settings: rows=2048 queries=256 moe=0",
+        f"Prefill settings: rows=2048 queries=256 moe={5 if opts.wide else 0}",
         "10240/10240",
         "INT8 KV",
         "Lattice-DDTree ON",
@@ -53,8 +62,8 @@ def main():
         if k:
             assert row["fresh"] == 8227
             assert f"[token-cache] reused={k * 1024 + 5} total={row['prompt']} " in log
-        row["variant"] = SELECTED
-    write("tuned-matrix.csv", data)
+        row["variant"] = case
+    write(f"{name}-matrix.csv", data)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,14 @@ def write(name, rows):
 
 
 def bucket(name):
-    if name.startswith(("k_moe_gu_silu_s8tc", "k_moe_down_s8tc", "wgemm_q8_kernel")):
+    if name.startswith(
+        (
+            "k_moe_gu_silu_s8tc",
+            "k_moe_down_s8tc",
+            "k_expert_s8tc_wide",
+            "wgemm_q8_kernel",
+        )
+    ):
         return "Routed expert GEMMs"
     if name.startswith(("qsa_score", "qsa_select", "k_qsa_idx_score", "k_qsa_topk")):
         return "Index scoring and selection"

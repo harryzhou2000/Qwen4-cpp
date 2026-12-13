@@ -11,7 +11,7 @@ python -I -S scripts/prefill_results.py
 python -I -S scripts/tuned_report.py
 ```
 
-They write `prefill-tables.md`, `tuned.md` and `tuned.svg` in this directory. The fresh pairs are tagged `paired` and `final` in [prefill.csv](prefill.csv). The [15-request sweep](tuned-matrix.csv) uses the same columns as [the original coding matrix](measurements.csv) plus a variant identifier.
+They write `prefill-tables.md`, `tuned.md` and `tuned.svg` in this directory. The two sets of pairs are tagged `paired` / `final` and `wideA` / `wideB` in [prefill.csv](prefill.csv). The [tuned](tuned-matrix.csv) and [wide](wide-matrix.csv) sweeps each use 15 requests with the same columns as [the original coding matrix](measurements.csv) plus a variant identifier.
 
 ## Build and serve
 
@@ -29,7 +29,7 @@ nvcc -O3 -std=c++17 --use_fast_math -I.runtime/prefill/csrc -gencode arch=comput
 ./.runtime/prefill/check.exe
 ```
 
-To serve interactively, run `./scripts/serve.ps1 qwen4_fast -QwenBuild tuned -Context 536576`. Stop that server before benchmarking. The standard launcher still uses the original worker by default. The selected profile takes `--pf-rows 2048 --pf-queries 256 --pf-moe 0 --decode-opt 0 --pf-kv 1 --pf-bf16 0` with the token cache frontend. The context is capacity, independent of how many tokens are reused.
+To serve the faster expert kernels, also build with `& $py -X utf8 scripts/build_prefill.py --wide` and run `./scripts/serve.ps1 qwen4_fast -QwenBuild wide -Context 536576`. Use `-QwenBuild tuned` for the earlier profile. Stop that server before benchmarking. The standard launcher still uses the original worker by default. Wide takes `--pf-rows 2048 --pf-queries 256 --pf-moe 5 --decode-opt 0 --pf-kv 1 --pf-bf16 0` with the token cache frontend. Tuned uses `--pf-moe 0`. The context is capacity, independent of how many tokens are reused.
 
 ## Timing and accuracy
 
@@ -65,6 +65,29 @@ The control build applies a second patch on top of the tuned sources and writes 
 
 The last accuracy command includes the earlier two settings to export all four in one CSV. It reuses existing completion files for an already collected case. Use clean folders to regenerate answers.
 
+## Wider expert tiles and GDN controls
+
+The wide build applies the control and wide patches after the original prefill patch, including [the new kernel](../../../scripts/prefill_expert.cuh). Expert modes 5 and 6 use 16 × 128 and 32 × 64 tiles for IQ4_XS gate/up and Q4_K down. All tested workers keep the 2,048-row prefill chunk. The recurrent control compiles a separate executable that bypasses the WY branch only. The upstream `--no-wy` flag also suppresses allocation of the FP16 GEMM workspace, which would confound this comparison.
+
+For the alternative that scored 153/164, run `./scripts/serve.ps1 qwen4_fast -QwenBuild wide -Bf16Gdn -Context 536576`. The switch changes only the eligible Q5_K GDN input projection during prefill. See [the accuracy and speed tradeoff](prefill.md#does-the-gdn-recurrence-close-the-accuracy-gap).
+
+```powershell
+& $py -X utf8 scripts/build_prefill.py --wide
+nvcc -O3 -DCHECK_WIDE -std=c++17 --use_fast_math -I.runtime/prefill/csrc -gencode arch=compute_89,code=sm_89 scripts/check_prefill.cu -o .runtime/prefill/check-wide.exe
+./.runtime/prefill/check-wide.exe
+& $py -X utf8 scripts/prefill_bench.py --tag main 256-5-0-2048-1 256-6-0-2048-1
+& $py -X utf8 scripts/prefill_bench.py --tag wideA --repeats 1 256-0-0-2048-1 256-5-0-2048-1 seppia
+& $py -X utf8 scripts/prefill_bench.py --tag wideB --repeats 1 seppia 256-5-0-2048-1 256-0-0-2048-1
+& $py -X utf8 scripts/tuned_matrix.py --wide
+& $py -X utf8 scripts/build_prefill.py --recurrent
+& $py -X utf8 scripts/tuned_accuracy.py 256-0-0-2048-1 256-0-0-2048-1-1 256-0-0-2048-1-2 256-0-0-2048-1-3 256-5-0-2048-1 256-5-0-2048-1-recurrent 256-5-0-2048-1-3 256-5-0-2048-1-3-recurrent
+& $py -X utf8 scripts/prefill_bench.py --tag main 256-5-0-2048-1-recurrent 256-5-0-2048-1-3 256-5-0-2048-1-3-recurrent
+& $py -X utf8 scripts/prefill_bench.py --launcher --tag launcher --repeats 1 256-5-0-2048-1-3 256-5-0-2048-1
+& $py -X utf8 scripts/prefill_bench.py --tag deep --depth 512 --repeats 1 --tokens 128 256-5-0-2048-1
+```
+
+The combined accuracy command includes every case for the final CSV. To re-export from the local caches, add `--export-only`. The sweep command also accepts that flag.
+
 ## Profilers
 
 Use Nsight Systems 2026.5.2 with Python `nvtx` and Nsight Compute 2026.4.1 with access to GPU counters. The [previous trace commands](profile32.md#reproduction) produce `.runtime/profile32/q2.sqlite` for the 2,048-row comparison. The following commands use the current source and the standalone CUDA check. Set `-Nsight` to the full path to `nsys.exe` if needed.
@@ -74,8 +97,13 @@ Use Nsight Systems 2026.5.2 with Python `nvtx` and Nsight Compute 2026.4.1 with 
 nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --cuda-graph-trace=node --capture-range=nvtx '--nvtx-capture=capture32@*' --capture-range-end=stop --export=sqlite --output=.runtime/prefill/qpin $py -X utf8 scripts/prefill_bench.py --trace --tag trace 256-0-8-2048-1
 ncu --kernel-name 'regex:.*s8tc.*' --launch-count 22 --section SpeedOfLight --section Occupancy --section LaunchStats --section SchedulerStats --section WarpStateStats --section MemoryWorkloadAnalysis -o .runtime/prefill/ncu-controls .runtime/prefill/check.exe
 ncu --import .runtime/prefill/ncu-controls.ncu-repz --csv --page details | Set-Content -Encoding utf8 .runtime/prefill/ncu-details.csv
+nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --cuda-graph-trace=node --capture-range=nvtx '--nvtx-capture=capture32@*' --capture-range-end=stop --export=sqlite --output=.runtime/prefill/qwide $py -X utf8 scripts/prefill_bench.py --trace --tag trace 256-5-0-2048-1
+ncu --kernel-name 'regex:.*s8tc.*' --launch-count 14 --section SpeedOfLight --section Occupancy --section LaunchStats --section SchedulerStats --section WarpStateStats --section MemoryWorkloadAnalysis -o .runtime/prefill/ncu-wide .runtime/prefill/check-wide.exe
+ncu --import .runtime/prefill/ncu-wide.ncu-repz --csv --page details | Set-Content -Encoding utf8 .runtime/prefill/ncu-wide.csv
 & $py -X utf8 scripts/prefill_results.py --export
 & $py -I -S scripts/tuned_report.py
 ```
 
 NCU launches 0–9 are paired gate/up and down kernels for prefill modes 0–4. Launches 10–13 compare stock and padded decode experts. Launches 14–17 and 18–21 compare stock and specialized packed projections. The Systems traces are `q2` for the 2,048-row reference, `qindex` for query batching, `qselected` for the selected profile, `qfusion` for decode mode 4 with stock KV conversion and `qpin` for pinned verification readback. The profile runs use shorter outputs and include tracing overhead.
+
+In the separate [wide NCU capture](wide-ncu.csv), launches 0–9 repeat the original prefill controls and 10–13 cover the two wider shapes. For `qwide` in [Systems](tuned-nsys.csv), the two large prefill expert kernels share a short name. The 8,192-block grid is gate/up and 32,768 is down.

@@ -79,6 +79,7 @@ def evaluate(case, problems, run):
         collect(PROFILE, problems, tag, setup(case))
     folder = WORK / (tag + "_" + PROFILE)
     log = (folder / "server.log").read_text(errors="replace")
+    assert ("qwen4_fast_iq_recurrent.exe" in log) == case.endswith("-recurrent")
     for sig in (
         "10240/10240",
         "Lattice-DDTree ON",

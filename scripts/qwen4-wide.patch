@@ -1,0 +1,47 @@
+--- a/engine_iq.cu
++++ b/engine_iq.cu
+@@ -39,6 +39,7 @@
+
+ #include "model_format_iq.hpp"
+ #include "kernels_iq_sm86.cuh"
++#include "prefill_expert.cuh"
+ #include "cpu_moe_iq.hpp"
+ #include "prefix_cache.cuh"
+ #include "sampling.cuh"
+@@ -2507,7 +2508,12 @@
+                     // Wave 4.6/6 Prefill (B > 64, 100% VRAM): Coalesced Super-Tile & 64-Token Work-Tile Direct-INT8-TC!
+                     int wl_grid = (B <= 1024) ? 384 : 512;
+                     if (use_stile_gu) {
+-                        if (pf_moe && lw.gu_type == GGML_TYPE_IQ4_XS) {
++                        if (pf_moe >= 5 && lw.gu_type == GGML_TYPE_IQ4_XS) {
++                            #define WIDE_GU(R) k_expert_s8tc_wide<R, true><<<wl_grid * 16, 256, 0, stream>>>(lw.d_exp_ptrs, d_tile_exp, d_tile_start, d_tile_cnt, d_n_tiles, d_sorted_tok, nullptr, nullptr, d_q8_2048, d_moe_inter_q8, nullptr, lw.up_off)
++                            if (pf_moe == 5) WIDE_GU(16);
++                            else WIDE_GU(32);
++                            #undef WIDE_GU
++                        } else if (pf_moe && lw.gu_type == GGML_TYPE_IQ4_XS) {
+                             // Even modes traverse adjacent output tiles first.
+                             const dim3 shape = (pf_moe % 2 == 0) ? dim3(wl_grid * 16) : dim3(wl_grid, 16);
+                             if (pf_moe >= 3)
+@@ -2529,7 +2535,12 @@
+                         #undef CALL_MOE_GU_PF
+                     }
+                     if (use_stile_dn) {
+-                        if (pf_moe && lw.dn_type == GGML_TYPE_Q4_K) {
++                        if (pf_moe >= 5 && lw.dn_type == GGML_TYPE_Q4_K) {
++                            #define WIDE_DN(R) k_expert_s8tc_wide<R, false><<<wl_grid * 64, 256, 0, stream>>>(lw.d_exp_ptrs, d_tile_exp, d_tile_start, d_tile_cnt, d_n_tiles, d_sorted_tok, d_sorted_slot, d_topk_w, d_moe_inter_q8, nullptr, d_moe_part8, lw.dn_off)
++                            if (pf_moe == 5) WIDE_DN(16);
++                            else WIDE_DN(32);
++                            #undef WIDE_DN
++                        } else if (pf_moe && lw.dn_type == GGML_TYPE_Q4_K) {
+                             // Even modes traverse adjacent output tiles first.
+                             const dim3 shape = (pf_moe % 2 == 0) ? dim3(wl_grid * 64) : dim3(wl_grid, 64);
+                             if (pf_moe >= 3)
+@@ -3576,7 +3587,7 @@
+
+     if ((pf_rows != 0 && pf_rows != 512 && pf_rows != 1024 && pf_rows != 2048 && pf_rows != 4096) ||
+         (pf_queries != 0 && (pf_queries < 16 || pf_queries > 1024 || pf_queries % 8)) ||
+-        pf_moe < 0 || pf_moe > 4 || decode_opt < 0 || decode_opt > 15 || pf_kv < 0 || pf_kv > 1 || pf_bf16 < 0 || pf_bf16 > 3) {
++        pf_moe < 0 || pf_moe > 6 || decode_opt < 0 || decode_opt > 15 || pf_kv < 0 || pf_kv > 1 || pf_bf16 < 0 || pf_bf16 > 3) {
+         fprintf(stderr, "Invalid prefill controls\n");
+         return 2;
+     }

@@ -1,6 +1,7 @@
 """Rebuild the tuned IQ4 comparison offline from committed counters."""
 
 import csv
+from collections import Counter
 from pathlib import Path
 from statistics import median
 
@@ -21,6 +22,13 @@ PROFILES = (
         "256-0-0-2048-1",
     ),
     (
+        "Wide qwen4_fast",
+        "#7441ad",
+        "wide-matrix.csv",
+        "wide_qwen4_fast-dflash2-7",
+        "256-5-0-2048-1",
+    ),
+    (
         "Seppia BF16 dense",
         "#ac4f0d",
         "precision-speed.csv",
@@ -36,6 +44,41 @@ def read(name):
         return list(csv.DictReader(f))
 
 
+def profile_table():
+    """Sum short-name buckets only within a single profiled request."""
+    old = read("profile32-kernels.csv")
+    current = read("prefill-kernels.csv")
+    traces = (("q1", old), ("qselected", current), ("qwide", current), ("s2", old))
+    totals = {}
+    launches = {}
+    for tag, source in traces:
+        groups = Counter()
+        launches[tag] = 0
+        for r in source:
+            if r["trace"] == tag:
+                groups[r["group"]] += float(r["kernel_ms"])
+                launches[tag] += int(r["launches"])
+        assert groups and launches[tag]
+        totals[tag] = groups
+    lines = [
+        "## 32K prefill in Nsight Systems",
+        "",
+        "Summed GPU kernel durations in milliseconds through the first target token selection. These separate traces include profiling overhead. Concurrent kernels can overlap. See the [original](profile32-kernels.csv) and [new](prefill-kernels.csv) per-kernel counters.",
+        "",
+        "| Group | Stock (q1) | Tuned (qselected) | Wide (qwide) | Seppia (s2) |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    groups = list(totals["q1"])
+    assert all(set(v) == set(groups) for v in totals.values())
+    for group in [*groups, "Sum"]:
+        cells = [g.total() if group == "Sum" else g[group] for g in totals.values()]
+        lines.append(f"| {group} | " + " | ".join(f"{x:,.1f}" for x in cells) + " |")
+    lines.append(
+        "| Launches | " + " | ".join(f"{n:,}" for n in launches.values()) + " |"
+    )
+    return [*lines, ""]
+
+
 def draw(series):
     lines = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 335" role="img">',
@@ -45,9 +88,10 @@ def draw(series):
         '<text x="24" y="30" font-size="19" font-weight="bold">Django · 8K new input · up to 4,096 generated tokens</text>',
     ]
     for i, (name, color, *_) in enumerate(PROFILES):
-        left = 25 + 260 * i
+        left = 25 + 203 * i
+        dashed = ' stroke-dasharray="6 3"' if name.startswith("Wide") else ""
         lines.append(
-            f'<path stroke="{color}" stroke-width="4" d="M{left} 57h24"/><text x="{left + 32}" y="62">{name}</text>'
+            f'<path stroke="{color}" stroke-width="4"{dashed} d="M{left} 57h24"/><text x="{left + 32}" y="62">{name}</text>'
         )
     for j, (metric, title, scale) in enumerate(
         [
@@ -69,13 +113,14 @@ def draw(series):
                 f'<text text-anchor="middle" x="{left + i * 65}" y="294">{depth}K</text>'
             )
         for name, color, *_ in PROFILES:
+            dashed = ' stroke-dasharray="6 3"' if name.startswith("Wide") else ""
             points = []
             for i, r in enumerate(series[name]):
                 value = float(r[metric])
                 assert 0 <= value <= scale
                 points.append(f"{left + i * 65},{272 - 155 * value / scale:.1f}")
             lines.append(
-                f'<polyline fill="none" stroke="{color}" stroke-width="3" stroke-linejoin="round" points="{" ".join(points)}"/>'
+                f'<polyline fill="none" stroke="{color}" stroke-width="3"{dashed} stroke-linejoin="round" points="{" ".join(points)}"/>'
             )
     lines.extend(
         (
@@ -94,7 +139,7 @@ def report():
     text = [
         "# IQ4 coding comparison on the RTX 4080",
         "",
-        "[Methods and paired measurements](prefill.md) · [All controls](prefill-tables.md) · [Tuned requests](tuned-matrix.csv)",
+        "[Methods and paired measurements](prefill.md) · [All controls](prefill-tables.md) · [Tuned requests](tuned-matrix.csv) · [Wide requests](wide-matrix.csv)",
         "",
         "![Time to first delta and output throughput across prefix lengths](tuned.svg)",
         "",
@@ -128,13 +173,14 @@ def report():
             "Cells give TTFT in seconds, decode tokens/s and output token count. Each row uses the same prompt across engines. qwen4_fast reuses the stated multiple of 1,024. Seppia reuses 22 more tokens on cached requests. The 0K case has no prime. A stop or the remaining context budget can shorten the response.",
             "",
             "| Cached | " + " | ".join(series) + " |",
-            "|---:|---:|---:|---:|",
+            "|---:|" + "---:|" * len(series),
         ]
     )
     for i, k in enumerate(DEPTHS):
         cells = [rows[i] for rows in series.values()]
         assert len({r["prompt"] for r in cells}) == 1
         assert [int(r["cached"]) for r in cells] == [
+            k * 1024,
             k * 1024,
             k * 1024,
             k * 1024 + 22 * bool(k),
@@ -150,10 +196,11 @@ def report():
     text.extend(
         [
             "",
-            "The [stock](measurements.csv) and [BF16 dense Seppia](precision-speed.csv) rows are archived runs. Seppia uses FP8 KV and an INT8 draft. Both qwen4_fast paths use INT8 KV and the same Q4 draft. These single trajectories can differ in content and acceptance. Compare the [fresh 32K pairs](prefill.md) for interleaved timings.",
+            "The [stock](measurements.csv) and [BF16 dense Seppia](precision-speed.csv) rows are archived runs. Seppia uses FP8 KV and an INT8 draft. All qwen4_fast paths use INT8 KV and the same Q4 draft. Wide changes the prefill expert kernels on top of tuned. The dashed line overlaps tuned where decode speeds agree. These single trajectories can differ in content and acceptance. Compare the [fresh 32K pairs](prefill.md) for interleaved timings.",
             "",
         ]
     )
+    text.extend(profile_table())
     (OUT / "tuned.md").write_text("\n".join(text), encoding="utf8")
     draw(series)
 

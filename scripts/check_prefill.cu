@@ -7,6 +7,7 @@
 #include <random>
 #include <vector>
 #include "kernels_iq_sm86.cuh"
+#include "prefill_expert.cuh"
 
 using namespace q4iq;
 
@@ -187,7 +188,13 @@ int main() {
     auto result = upload(out);
     std::vector<block_q8_1> expected_mid;
     std::vector<float> expected_out;
-    for (int mode = 0; mode <= 4; ++mode) {
+    constexpr int last_mode =
+#ifdef CHECK_WIDE
+        6;
+#else
+        4;
+#endif
+    for (int mode = 0; mode <= last_mode; ++mode) {
         check(cudaMemset(inter, 0xa0 + mode, mid.size() * sizeof(mid[0])));
         check(cudaMemset(result, 0xa0 + mode, out.size() * sizeof(float)));
         // Deliberately iterate multiple tiles per CTA.
@@ -204,6 +211,16 @@ int main() {
                 p,e,start,count,n,tok,input,inter,up);
             k_moe_down_s8tc_pf_stile<GGML_TYPE_Q4_K,1><<<dn,256>>>(
                 p,e,start,count,n,tok,slot,w,inter,result,down);
+        } else if (mode == 5) {
+            k_expert_s8tc_wide<16,true><<<23*16,256>>>(
+                p,e,start,count,n,tok,nullptr,nullptr,input,inter,nullptr,up);
+            k_expert_s8tc_wide<16,false><<<23*64,256>>>(
+                p,e,start,count,n,tok,slot,w,inter,nullptr,result,down);
+        } else if (mode == 6) {
+            k_expert_s8tc_wide<32,true><<<23*16,256>>>(
+                p,e,start,count,n,tok,nullptr,nullptr,input,inter,nullptr,up);
+            k_expert_s8tc_wide<32,false><<<23*64,256>>>(
+                p,e,start,count,n,tok,slot,w,inter,nullptr,result,down);
         } else {
             k_moe_gu_silu_s8tc_pf_stile<GGML_TYPE_IQ4_XS,2><<<gu,256>>>(
                 p,e,start,count,n,tok,input,inter,up);
@@ -222,8 +239,8 @@ int main() {
             return 1;
         }
     }
-    std::printf("All four modes match for 1..64 rows, %zu Q8_1 blocks and %zu FP32 values\n",
-                mid.size(), out.size());
+    std::printf("All %d modes match for 1..64 rows, %zu Q8_1 blocks and %zu FP32 values\n",
+                last_mode, mid.size(), out.size());
     // 17 active experts, 64 routed pairs. Each occupancy from 1 to 8 occurs.
     std::vector<int> active, offsets{0};
     for (int size : {1,2,3,4,5,6,7,8,1,2,3,4,5,6,1,2,4}) {

@@ -14,3 +14,6 @@ qpin,22.4532,44.3424,cudaStreamSynchronize_v3020,47,393.5182
 qselected,23.0985,14.6829,cudaGraphLaunch_v10000,88,61.2295
 qselected,23.0985,14.6829,cudaMemcpyAsync_v3020,265,385.9966
 qselected,23.0985,14.6829,cudaStreamSynchronize_v3020,46,0.9408
+qwide,22.4915,55.4606,cudaGraphLaunch_v10000,88,59.2462
+qwide,22.4915,55.4606,cudaMemcpyAsync_v3020,265,386.9133
+qwide,22.4915,55.4606,cudaStreamSynchronize_v3020,46,0.8464
