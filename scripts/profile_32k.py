@@ -18,7 +18,17 @@ def main():
     p.add_argument("--chunk2048", action="store_true")
     p.add_argument("--linear", action="store_true")
     p.add_argument(
-        "--seppia-build", choices=["stock", "bf16prefill", "tailcurve", "tailfork"]
+        "--seppia-build",
+        choices=[
+            "stock",
+            "bf16prefill",
+            "tailcurve",
+            "tailfork",
+            "tree",
+            "treecost",
+            "ordered",
+            "orderline",
+        ],
     )
     p.add_argument("--tag", default="profile32")
     args = p.parse_args()

@@ -23,7 +23,8 @@ from profile_32k_export import write
 PROFILE = "seppia-dflash2-7"
 SUFFIX = ("suffix", "guard")
 TAIL = ("observe", "tail", "tailcurve", "tailfork")
-BUILDS = ("release", "stock", "clock", "curve", *SUFFIX, *TAIL)
+TREE = ("tree", "treecost", "orderline", "ordered")
+BUILDS = ("release", "stock", "clock", "curve", *SUFFIX, *TAIL, *TREE)
 
 
 def setup(case):
@@ -152,10 +153,12 @@ def django(case, data, tag):
         run(config, PROFILE, data, callback=request, configure=setup(case))
 
 
-def speed_rows(suffix=False, tail=False):
+def speed_rows(suffix=False, tail=False, *, tree_campaign=False):
     for f in sorted(WORK.glob("decoder-*_" + PROFILE + "/results.json")):
         _, tag, case = f.parent.name.split("_")[0].split("-", 2)
-        if (case.split("-")[0] in TAIL) != tail:
+        if (tag in ("ta", "tb", "tc", "td")) != tree_campaign:
+            continue
+        if not tree_campaign and (case.split("-")[0] in TAIL) != tail:
             continue
         if (case.split("-")[0] in SUFFIX) != suffix:
             continue
@@ -311,6 +314,8 @@ if __name__ == "__main__":
     modes.add_argument("--inspect-cached", action="store_true")
     p.add_argument("--export-only", action="store_true")
     opts = p.parse_args()
+    if any(c.split("-")[0] in TREE for c in opts.cases):
+        p.error("Use tree_bench.py to keep tree results separate")
     suffix = [case.split("-")[0] in SUFFIX for case in opts.cases]
     if any(suffix) and (not all(suffix) or opts.inspect_zero):
         p.error("Collect suffix builds separately on the cached workload")

@@ -33,7 +33,7 @@ def compute():
         }
 
 
-def trace(tag):
+def trace(tag, *, detail=False):
     info = timing(tag)
     assert info["traced"] and info["cached"] == 32790
     db = sqlite3.connect((WORK / (tag + ".sqlite")).as_uri() + "?mode=ro", uri=True)
@@ -106,6 +106,31 @@ def trace(tag):
                 ),
             }
         )
+        if detail:
+            after = gpu[
+                b : selectors[i + 1] - 1 if i + 1 < len(selectors) else len(gpu)
+            ]
+
+            def us(prefix, work=work):
+                return round(
+                    sum(
+                        end - start
+                        for name, start, end, _, _ in work
+                        if name.startswith(prefix)
+                    )
+                    / 1000,
+                    3,
+                )
+
+            verification[-1].update(
+                selector_us=round((gpu[a - 1][2] - gpu[a - 1][1]) / 1000, 3),
+                commit_us=us("commit_tree_kernel", after),
+                rollback_us=us("rollback_recurrent_batched_kernel", after),
+                gdn_us=us("recurrent_step_norm_gated_128_q8_kernel"),
+                score_us=us("qsa_score_blocks"),
+                attention_us=us("gqa_decode_tc_split_kernel"),
+                gemv_us=us("gemv_"),
+            )
     return verification, runtime
 
 

@@ -30,8 +30,8 @@ def idle():
     ACTION.write_text("idle\n", encoding="ascii")
 
 
-def benchmark(case, tag, sources, data, root=WORK):
-    sep = case in (
+def benchmark(case, tag, sources, data, root=WORK, *, seppia_variant=False):
+    sep = seppia_variant or case in (
         "seppia",
         "suffix",
         "guard",
@@ -42,6 +42,9 @@ def benchmark(case, tag, sources, data, root=WORK):
     )
     profile = ("seppia" if sep else "qwen4_fast") + "-dflash2-7"
     config = SimpleNamespace(root=root, tag=tag + "-" + case, ctx=CTX, stage="main")
+    if case in ("canopy", "seven"):
+        # Proposal-only workers require a tape for every speculative round.
+        config.warmup_tokens = 1
     folder = root / (config.tag + "_" + profile)
     if (folder / "rows.json").exists():
         return

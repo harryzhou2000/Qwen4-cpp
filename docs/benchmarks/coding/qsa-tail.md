@@ -99,6 +99,8 @@ The cost-aware repair alone landed within 0.4% of stock on both fixed texts. Its
 
 ### Would one extra branch close the gap?
 
+The [follow-up experiment](tree.md) implemented a full seven-node tree and measured both free generation and matched replay.
+
 The [selector probe](../../../scripts/branch_probe.py) recorded greedy candidate scores for the two replay streams. For each possible fork, it multiplied the probabilities of reaching that slot along the main chain by the second candidate's probability. It picked the largest product before evaluating whether that alternative matched the first rejected token. We excluded rounds with fewer than seven draft positions left in the request. No proposal uses future IDs. The diagnostic copies and logging are excluded from the timing tables.
 
 For chains of one through six draft tokens, one alternate leaf fits inside the eight-row verifier including the anchor. The [observed hit counts](qsa-leaves.csv) were 159 on the qwen4_fast stream and 203 on the Seppia stream. Crediting one extra advance per hit gives 3.89% and 4.96% more tokens across all probed rounds. Charging the extra row using the [measured width medians](seppia-widths.csv) adds 4.17% and 4.47% to estimated time. This predicts **−0.27% and +0.47%** net throughput before any branch bookkeeping.

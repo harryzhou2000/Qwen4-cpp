@@ -1,0 +1,1001 @@
+diff --git a/src/kernels/gdn/conv1d.cu b/src/kernels/gdn/conv1d.cu
+--- a/src/kernels/gdn/conv1d.cu
++++ b/src/kernels/gdn/conv1d.cu
+@@ -73,7 +73,7 @@
+ conv1d_decode_kernel(const __nv_bfloat16* __restrict__ x, int x_row_stride,
+                      const WeightT* __restrict__ weight, const float* state_in, float* state_out,
+                      __nv_bfloat16* __restrict__ out, float* __restrict__ state_snapshots,
+-                     int tokens, int channels, int eff_commit, int eff_snap) {
++                     int tokens, int channels, int eff_commit, int eff_snap, const uint32_t* paths) {
+     const int c = static_cast<int>(blockIdx.x) * k_decode_threads + static_cast<int>(threadIdx.x);
+     if (c >= channels) return;
+
+@@ -90,7 +90,16 @@
+     }
+
+     for (int t = 0; t < tokens; ++t) {
+-        const std::size_t x_idx = static_cast<std::size_t>(t) * x_row_stride + c;
++        if (paths && t > 0) {
++            const int parent = (paths[t] >> 27) & 7;
++            if (parent != t - 1) {
++#pragma unroll
++                for (int j = 0; j < k_conv - 1; ++j) {
++                    hist[j] = state_snapshots[(parent * (k_conv - 1) + j) * channels + c];
++                }
++            }
++        }
++        const std::size_t x_idx = static_cast<std::size_t>(t) * x_row_stride + c;
+         const std::size_t out_idx = static_cast<std::size_t>(t) * channels + c;
+         const float xt = __bfloat162float(x[x_idx]);
+         float acc = w[0] * hist[0];
+@@ -209,7 +218,7 @@
+ void launch_conv1d_k(const __nv_bfloat16* x, int x_row_stride, const WeightT* weight,
+                      const float* state_in, float* state_out, __nv_bfloat16* out, int tokens,
+                      int channels, cudaStream_t stream, float* state_snapshots, int eff_commit,
+-                     int eff_snap) {
++                     int eff_snap, const uint32_t* paths) {
+     if (tokens == 1 && state_snapshots == nullptr && eff_commit == 1 && state_in != nullptr &&
+         state_out != nullptr && out != nullptr) {
+         const int grid_c = math::ceil_div(channels, k_decode_threads);
+@@ -223,7 +232,7 @@
+         const int grid_c = math::ceil_div(channels, k_decode_threads);
+         conv1d_decode_kernel<WeightT, k_conv><<<grid_c, k_decode_threads, 0, stream>>>(
+             x, x_row_stride, weight, state_in, state_out, out, state_snapshots, tokens, channels,
+-            eff_commit, eff_snap);
++            eff_commit, eff_snap, paths);
+         CUDA_CHECK(cudaGetLastError());
+         return;
+     }
+@@ -246,7 +255,7 @@
+ void launch_conv1d(const __nv_bfloat16* x, int x_row_stride, const WeightT* weight,
+                    const float* state_in, float* state_out, __nv_bfloat16* out, int tokens,
+                    int channels, int conv_k, cudaStream_t stream, float* state_snapshots,
+-                   int commit_tokens, int snap_tokens) {
++                   int commit_tokens, int snap_tokens, const uint32_t* paths = nullptr) {
+     SEPPIA_CHECK(tokens >= 0 && channels > 0 && x_row_stride >= channels,
+                  "gdn::conv1d_silu: invalid tokens, channels, or stride");
+     SEPPIA_CHECK(conv_k >= 2 && conv_k <= 4, "gdn::conv1d_silu: conv_k must be in [2, 4]");
+@@ -258,16 +267,16 @@
+     const int eff_snap = snap_tokens < 0 ? tokens : snap_tokens;
+     switch (conv_k) {
+         case 2:
+-            launch_conv1d_k<WeightT, 2>(x, x_row_stride, weight, state_in, state_out, out, tokens,
+-                                        channels, stream, state_snapshots, eff_commit, eff_snap);
+-            break;
+-        case 3:
+-            launch_conv1d_k<WeightT, 3>(x, x_row_stride, weight, state_in, state_out, out, tokens,
+-                                        channels, stream, state_snapshots, eff_commit, eff_snap);
+-            break;
+-        case 4:
+-            launch_conv1d_k<WeightT, 4>(x, x_row_stride, weight, state_in, state_out, out, tokens,
+-                                        channels, stream, state_snapshots, eff_commit, eff_snap);
++            launch_conv1d_k<WeightT, 2>(x, x_row_stride, weight, state_in, state_out, out, tokens,
++                                        channels, stream, state_snapshots, eff_commit, eff_snap, paths);
++            break;
++        case 3:
++            launch_conv1d_k<WeightT, 3>(x, x_row_stride, weight, state_in, state_out, out, tokens,
++                                        channels, stream, state_snapshots, eff_commit, eff_snap, paths);
++            break;
++        case 4:
++            launch_conv1d_k<WeightT, 4>(x, x_row_stride, weight, state_in, state_out, out, tokens,
++                                        channels, stream, state_snapshots, eff_commit, eff_snap, paths);
+             break;
+     }
+ }
+@@ -291,9 +300,9 @@
+ void conv1d_silu_strided(const __nv_bfloat16* x, int x_row_stride, const float* weight,
+                          const float* state_in, float* state_out, __nv_bfloat16* out, int tokens,
+                          int channels, int conv_k, cudaStream_t stream, float* state_snapshots,
+-                         int commit_tokens, int snap_tokens) {
++                         int commit_tokens, int snap_tokens, const uint32_t* paths) {
+     launch_conv1d<float>(x, x_row_stride, weight, state_in, state_out, out, tokens, channels,
+-                         conv_k, stream, state_snapshots, commit_tokens, snap_tokens);
++                         conv_k, stream, state_snapshots, commit_tokens, snap_tokens, paths);
+ }
+
+ }  // namespace seppia::kernels::gdn
+diff --git a/src/kernels/gdn/gdn.h b/src/kernels/gdn/gdn.h
+--- a/src/kernels/gdn/gdn.h
++++ b/src/kernels/gdn/gdn.h
+@@ -49,7 +49,7 @@
+                          const float* state_in, float* state_out, __nv_bfloat16* out, int tokens,
+                          int channels, int conv_k, cudaStream_t stream,
+                          float* state_snapshots = nullptr, int commit_tokens = -1,
+-                         int snap_tokens = -1);
++                         int snap_tokens = -1, const uint32_t* paths = nullptr);
+
+ void compute_gates(const __nv_bfloat16* a, const __nv_bfloat16* b, const float* a_log,
+                    const float* dt_bias, int tokens, int v_heads, float* g_out, float* beta_out,
+@@ -134,7 +134,8 @@
+     float* state_out, const __nv_bfloat16* z, int z_stride, const float* norm_w,
+     __nv_bfloat16* out, int32_t* q8_qs, float* q8_ds, int32_t* head_counters, int tokens,
+     cudaStream_t stream, __half* state_snapshots = nullptr, int commit_tokens = -1,
+-    int snap_tokens = -1, int ba_stride = 0);
++    int snap_tokens = -1, int ba_stride = 0,
++    const uint32_t* paths = nullptr, float* branches = nullptr);
+
+ [[nodiscard]] std::size_t prefill_workspace_bytes(const Shape& shape, int tokens) noexcept;
+
+diff --git a/src/kernels/gdn/recurrent.cu b/src/kernels/gdn/recurrent.cu
+--- a/src/kernels/gdn/recurrent.cu
++++ b/src/kernels/gdn/recurrent.cu
+@@ -297,7 +297,7 @@
+     const __nv_bfloat16* __restrict__ z, int z_stride, const float* __restrict__ norm_w,
+     __nv_bfloat16* __restrict__ out, int32_t* __restrict__ q8_qs, float2* __restrict__ q8_ds,
+     int32_t* __restrict__ head_counters, int k_heads, int v_heads, int v_per_k, int tokens,
+-    float eps, int eff_commit, int eff_snap) {
++    float eps, int eff_commit, int eff_snap, const uint32_t* paths, float* branches) {
+     using V = VecTraits<128>;
+     using Vec = typename V::Vec;
+     constexpr int k_head_dim = 128;
+@@ -332,7 +332,16 @@
+     const float dt_b = dt_bias[h];
+
+     for (int t = 0; t < tokens; ++t) {
+-        Vec qv = V::load_bf16(q + static_cast<std::size_t>(t) * q_stride +
++        // Each lane always owns the same two vectors. Only nonadjacent
++        // children need their parent stashed. Never round an internal edge.
++        const unsigned path = paths ? paths[t] : 0;
++        const int parent = (path >> 27) & 7;
++        if (paths && t && parent != t - 1) {
++            const auto base = static_cast<std::size_t>(parent) * state_layer_stride;
++            s0 = V::template load_state<float>(branches + base + off0);
++            s1 = V::template load_state<float>(branches + base + off1);
++        }
++        Vec qv = V::load_bf16(q + static_cast<std::size_t>(t) * q_stride +
+                               static_cast<std::size_t>(hk) * k_head_dim + i0);
+         Vec kv = V::load_bf16(k + static_cast<std::size_t>(t) * k_stride +
+                               static_cast<std::size_t>(hk) * k_head_dim + i0);
+@@ -366,7 +375,12 @@
+             detail::store_out_pair<__nv_bfloat16>(out + row_base + j0, o0, o1);
+         }
+
+-        if (state_snapshots && t < eff_snap) {
++        if (path & (1u << 30)) {
++            const auto base = static_cast<std::size_t>(t) * state_layer_stride;
++            V::template store_state<float>(branches + base + off0, s0);
++            V::template store_state<float>(branches + base + off1, s1);
++        }
++        if (state_snapshots && t < eff_snap) {
+             const std::size_t snap_base = static_cast<std::size_t>(t) * state_layer_stride;
+             V::template store_state<__half>(state_snapshots + snap_base + off0, s0);
+             V::template store_state<__half>(state_snapshots + snap_base + off1, s1);
+@@ -638,7 +652,7 @@
+     float* state_out, const __nv_bfloat16* z, int z_stride, const float* norm_w,
+     __nv_bfloat16* out, int32_t* q8_qs, float* q8_ds, int32_t* head_counters, int tokens,
+     cudaStream_t stream, __half* state_snapshots, int commit_tokens, int snap_tokens,
+-    int ba_stride) {
++    int ba_stride, const uint32_t* paths, float* branches) {
+     detail::validate_delta_shape(shape, q, k, v, q_stride, k_stride, v_stride, out, tokens);
+     SEPPIA_CHECK(commit_tokens <= tokens,
+                  "gdn::recurrent_step_fused_norm_gated_q8: commit_tokens exceeds tokens");
+@@ -667,19 +681,20 @@
+                 q, k, v, q_stride, k_stride, v_stride, a, b, a_log, dt_bias, a_is_neg_exp,
+                 gate_stride, state_in, state_out, state_snapshots, z, eff_z_stride, norm_w, out,
+                 q8_qs, reinterpret_cast<float2*>(q8_ds), head_counters, shape.k_heads,
+-                shape.v_heads, shape.v_per_k(), tokens, shape.rms_eps, eff_commit, eff_snap);
+-        } else {
+-            recurrent_step_norm_gated_128_q8_kernel<false><<<grid, k_threads, 0, stream>>>(
+-                q, k, v, q_stride, k_stride, v_stride, a, b, a_log, dt_bias, a_is_neg_exp,
+-                gate_stride, state_in, state_out, state_snapshots, z, eff_z_stride, norm_w, out,
+-                q8_qs, reinterpret_cast<float2*>(q8_ds), head_counters, shape.k_heads,
+-                shape.v_heads, shape.v_per_k(), tokens, shape.rms_eps, eff_commit, eff_snap);
++                shape.v_heads, shape.v_per_k(), tokens, shape.rms_eps, eff_commit, eff_snap, paths, branches);
++        } else {
++            recurrent_step_norm_gated_128_q8_kernel<false><<<grid, k_threads, 0, stream>>>(
++                q, k, v, q_stride, k_stride, v_stride, a, b, a_log, dt_bias, a_is_neg_exp,
++                gate_stride, state_in, state_out, state_snapshots, z, eff_z_stride, norm_w, out,
++                q8_qs, reinterpret_cast<float2*>(q8_ds), head_counters, shape.k_heads,
++                shape.v_heads, shape.v_per_k(), tokens, shape.rms_eps, eff_commit, eff_snap, paths, branches);
+         }
+         CUDA_CHECK(cudaGetLastError());
+         return true;
+     }
+
+-    recurrent_step_fused_snap16(shape, q, k, v, q_stride, k_stride, v_stride, a, b, a_log, dt_bias,
++    SEPPIA_CHECK(!paths, "Tree verification requires the fused GDN path");
++    recurrent_step_fused_snap16(shape, q, k, v, q_stride, k_stride, v_stride, a, b, a_log, dt_bias,
+                                 a_is_neg_exp, state_in, state_out, out, tokens, stream,
+                                 state_snapshots, commit_tokens, snap_tokens, ba_stride);
+     return rms_norm_gated_sigmoid_strided_q8(out, z, eff_z_stride, norm_w, tokens, shape.v_heads,
+diff --git a/src/models/qwen4/qwen4_kernels.h b/src/models/qwen4/qwen4_kernels.h
+--- a/src/models/qwen4/qwen4_kernels.h
++++ b/src/models/qwen4/qwen4_kernels.h
+@@ -59,13 +59,13 @@
+                        __nv_bfloat16* k_out, __nv_bfloat16* v_out, int tokens, int q_heads,
+                        int kv_heads, int head_dim, int rotary_dim, float eps, float rope_theta,
+                        int64_t pos0, const int64_t* pos_dev, bool apply_rope,
+-                       cudaStream_t stream);
++                       cudaStream_t stream, const uint32_t* paths = nullptr);
+
+ void qsa_idx_prep_bf16(const __nv_bfloat16* qk_src, int src_row_stride, const float* q_norm_w,
+                        __nv_bfloat16* q_out, __nv_bfloat16* k_out, int tokens, int idx_q_heads,
+                        int idx_kv_heads, int head_dim, int rotary_dim, float eps, float rope_theta,
+                        int64_t pos0, const int64_t* pos_dev, bool prepare_q, bool copy_k,
+-                       cudaStream_t stream);
++                       cudaStream_t stream, const uint32_t* paths = nullptr);
+
+ void gdn_compute_gates_strided(const __nv_bfloat16* ba, int ba_row_stride, const float* a_log,
+                                const float* dt_bias, int tokens, int v_heads, float* g_out,
+@@ -88,7 +88,7 @@
+                                  __nv_bfloat16* hc_state, int tokens, int channels, int conv_k,
+                                  int dilation, cudaStream_t stream,
+                                  float* state_snapshots = nullptr, int commit_tokens = -1,
+-                                 int snap_tokens = -1);
++                                 int snap_tokens = -1, const uint32_t* paths = nullptr);
+
+ void dequant_ple_scalar(const void* src, weights::Storage storage, float scale, int elems,
+                         __nv_bfloat16* dst, cudaStream_t stream);
+@@ -109,7 +109,21 @@
+ static_assert(std::is_trivially_copyable_v<RollbackRegion>);
+ static_assert(!std::is_polymorphic_v<RollbackRegion>);
+
+-void rollback_recurrent_batched(const RollbackRegion* dev_regions, int num_regions, int total_ctas,
++struct TreeCommit {
++    static constexpr int k_layers = 10;
++    void* k[k_layers]{};
++    void* v[k_layers]{};
++    uint8_t* pool[k_layers]{};
++    uint8_t* candidates[k_layers]{};
++    uint16_t* taps = nullptr;
++    int kv_bytes = 0;
++    int tap_bytes = 0;
++    int pos = 0;
++    uint32_t path = 0;
++};
++void commit_tree(const TreeCommit& args, cudaStream_t stream);
++
++void rollback_recurrent_batched(const RollbackRegion* dev_regions, int num_regions, int total_ctas,
+                                 int accepted_idx, cudaStream_t stream);
+
+ void apply_imrope_neox_bf16(__nv_bfloat16* q, __nv_bfloat16* k, const int32_t* mrope_thw,
+diff --git a/src/models/qwen4/qwen4_kernels.cu b/src/models/qwen4/qwen4_kernels.cu
+--- a/src/models/qwen4/qwen4_kernels.cu
++++ b/src/models/qwen4/qwen4_kernels.cu
+@@ -706,7 +706,7 @@
+                              const float* __restrict__ conv_w, const float* state_in,
+                              float* state_out, __nv_bfloat16* __restrict__ hc_state,
+                              int tokens, int channels, float* __restrict__ state_snapshots,
+-                             int commit_tokens, int eff_snap) {
++                             int commit_tokens, int eff_snap, const uint32_t* paths) {
+     const int c = static_cast<int>(blockIdx.x) * k_threads + static_cast<int>(threadIdx.x);
+     if (c >= channels) return;
+
+@@ -740,7 +740,22 @@
+     }
+
+     for (int t = 0; t < tokens; ++t) {
+-        const std::size_t off = static_cast<std::size_t>(t) * C + c;
++        if (paths && t > 0) {
++            const int parent = (paths[t] >> 27) & 7;
++            if (parent != t - 1) {
++                const float* snap = state_snapshots + static_cast<std::size_t>(parent) * 9 * C;
++                s0 = snap[0 * C + c];
++                s1 = snap[1 * C + c];
++                s2 = snap[2 * C + c];
++                s3 = snap[3 * C + c];
++                s4 = snap[4 * C + c];
++                s5 = snap[5 * C + c];
++                s6 = snap[6 * C + c];
++                s7 = snap[7 * C + c];
++                s8 = snap[8 * C + c];
++            }
++        }
++        const std::size_t off = static_cast<std::size_t>(t) * C + c;
+         const float xt = __bfloat162float(x_norm[off]);
+         const float acc = fmaf(w3, xt, fmaf(w2, s6, fmaf(w1, s3, w0 * s0)));
+         const float gv = __bfloat162float(gated_val[off]);
+@@ -967,7 +982,7 @@
+                          __nv_bfloat16* __restrict__ v_out, int q_heads, int kv_heads,
+                          int total_slots, int head_dim, int rotary_dim, float eps,
+                          float neg_2_log_theta_over_d, int64_t pos0,
+-                         const int64_t* __restrict__ pos_dev, bool apply_rope) {
++                         const int64_t* __restrict__ pos_dev, bool apply_rope, const uint32_t* paths) {
+     __shared__ float smem[k_threads >> 5];
+     __shared__ float s_rot[k_threads];
+
+@@ -1004,7 +1019,8 @@
+         norm_w = k_norm_w;
+     }
+
+-    const int64_t pos = pos_dev != nullptr ? (pos_dev[0] + token) : (pos0 + token);
++    const int depth = paths ? static_cast<int>((paths[token] >> 24) & 7) : token;
++    const int64_t pos = pos_dev != nullptr ? (pos_dev[0] + depth) : (pos0 + token);
+     rmsnorm_neox_rope_head<k_threads>(src, norm_w, dst, head_dim, rotary_dim, eps,
+                                       neg_2_log_theta_over_d, pos, apply_rope, smem, s_rot);
+ }
+@@ -1017,7 +1033,7 @@
+                          __nv_bfloat16* __restrict__ k_out, int idx_q_heads, int idx_kv_heads,
+                          int q_slots, int total_slots, int head_dim, int rotary_dim, float eps,
+                          float neg_2_log_theta_over_d, int64_t pos0,
+-                         const int64_t* __restrict__ pos_dev) {
++                         const int64_t* __restrict__ pos_dev, const uint32_t* paths) {
+     __shared__ float smem[k_idx_threads >> 5];
+     __shared__ float s_rot[k_idx_threads];
+
+@@ -1042,7 +1058,8 @@
+                                static_cast<std::size_t>(slot) * head_dim;
+     __nv_bfloat16* dst = q_out + (static_cast<std::size_t>(token) * idx_q_heads + slot) * head_dim;
+
+-    const int64_t pos = pos_dev != nullptr ? (pos_dev[0] + token) : (pos0 + token);
++    const int depth = paths ? static_cast<int>((paths[token] >> 24) & 7) : token;
++    const int64_t pos = pos_dev != nullptr ? (pos_dev[0] + depth) : (pos0 + token);
+     rmsnorm_neox_rope_head<k_idx_threads>(src, q_norm_w, dst, head_dim, rotary_dim, eps,
+                                           neg_2_log_theta_over_d, pos, true, smem, s_rot);
+ }
+@@ -1376,7 +1393,7 @@
+                                  const float* conv_w, const float* state_in, float* state_out,
+                                  __nv_bfloat16* hc_state, int tokens, int channels, int conv_k,
+                                  int dilation, cudaStream_t stream, float* state_snapshots,
+-                                 int commit_tokens, int snap_tokens) {
++                                 int commit_tokens, int snap_tokens, const uint32_t* paths) {
+     if (tokens <= 0) return;
+     SEPPIA_CHECK(conv_k == 4 && dilation == 3,
+                  "qwen4: ple_dilated_conv1d_silu_add requires conv_k=4, dilation=3");
+@@ -1385,7 +1402,7 @@
+     const unsigned grid = static_cast<unsigned>(math::ceil_div(channels, k_threads));
+     ple_dilated_conv_k4d3_kernel<<<grid, k_threads, 0, stream>>>(
+         x_norm, gated_val, conv_w, state_in, state_out, hc_state, tokens, channels, state_snapshots,
+-        commit_tokens, eff_snap);
++        commit_tokens, eff_snap, paths);
+     CUDA_CHECK(cudaGetLastError());
+ }
+
+@@ -1558,7 +1575,7 @@
+                        __nv_bfloat16* k_out, __nv_bfloat16* v_out, int tokens, int q_heads,
+                        int kv_heads, int head_dim, int rotary_dim, float eps, float rope_theta,
+                        int64_t pos0, const int64_t* pos_dev, bool apply_rope,
+-                       cudaStream_t stream) {
++                       cudaStream_t stream, const uint32_t* paths) {
+     if (tokens <= 0) return;
+     SEPPIA_CHECK(qg != nullptr && k_src != nullptr && q_out != nullptr && k_out != nullptr,
+                  "qwen4::qsa_qkv_prep_bf16: null pointer");
+@@ -1578,7 +1595,7 @@
+     qsa_qkv_prep_bf16_kernel<<<grid, k_threads, 0, stream>>>(
+         qg, qg_row_stride, k_src, k_row_stride, v_src, v_row_stride, q_norm_w, k_norm_w, q_out,
+         k_out, v_out, q_heads, kv_heads, total_slots, head_dim, rotary_dim, eps,
+-        neg_2_log_theta_over_d, pos0, pos_dev, apply_rope);
++        neg_2_log_theta_over_d, pos0, pos_dev, apply_rope, paths);
+     CUDA_CHECK(cudaGetLastError());
+ }
+
+@@ -1586,7 +1603,7 @@
+                        __nv_bfloat16* q_out, __nv_bfloat16* k_out, int tokens, int idx_q_heads,
+                        int idx_kv_heads, int head_dim, int rotary_dim, float eps, float rope_theta,
+                        int64_t pos0, const int64_t* pos_dev, bool prepare_q, bool copy_k,
+-                       cudaStream_t stream) {
++                       cudaStream_t stream, const uint32_t* paths) {
+     if (tokens <= 0) return;
+     const int q_slots = prepare_q ? idx_q_heads : 0;
+     const int k_slots = copy_k ? idx_kv_heads : 0;
+@@ -1608,7 +1625,7 @@
+     const unsigned grid = static_cast<unsigned>(tokens * total_slots);
+     qsa_idx_prep_bf16_kernel<<<grid, k_idx_threads, 0, stream>>>(
+         qk_src, src_row_stride, q_norm_w, q_out, k_out, idx_q_heads, idx_kv_heads, q_slots,
+-        total_slots, head_dim, rotary_dim, eps, neg_2_log_theta_over_d, pos0, pos_dev);
++        total_slots, head_dim, rotary_dim, eps, neg_2_log_theta_over_d, pos0, pos_dev, paths);
+     CUDA_CHECK(cudaGetLastError());
+ }
+
+@@ -1640,4 +1657,46 @@
+                        "qwen4::scale_i32_to_bf16_unpad: invalid arguments", stream);
+ }
+
+-}  // namespace seppia::models::qwen4::kernels_q4
++// Every thread owns its vector columns across all rows. Children always
++// follow their parents, so ascending gathers cannot destroy a later source.
++__global__ void __launch_bounds__(256)
++commit_tree_kernel(const __grid_constant__ TreeCommit args) {
++    constexpr int layers = TreeCommit::k_layers;
++    const int block = static_cast<int>(blockIdx.x);
++    const int lane = static_cast<int>(threadIdx.x);
++    const int depth = (args.path >> 24) & 7;
++    if (block < layers) {
++        if (lane < 8) {
++            auto* dst = reinterpret_cast<uint4*>(args.pool[block]);
++            const auto* src = reinterpret_cast<const uint4*>(args.candidates[block]);
++            for (int d = 0; d <= depth; ++d) {
++                if (((args.pos + d) & 3) != 3) continue;
++                const int row = (args.path >> (3 * d)) & 7;
++                dst[((args.pos + d) >> 2) * 8 + lane] = src[row * 8 + lane];
++            }
++        }
++        return;
++    }
++
++    const bool taps = block >= 3 * layers;
++    const int layer = (block - layers) / 2;
++    auto* rows = taps ? reinterpret_cast<uint4*>(args.taps) :
++        reinterpret_cast<uint4*>((block - layers) & 1 ? args.v[layer] : args.k[layer]);
++    const int stride = (taps ? args.tap_bytes : args.kv_bytes) / 16;
++    const int start = taps ? 0 : args.pos;
++    const int i0 = lane + (taps ? (block - 3 * layers) * 256 : 0);
++    for (int i = i0; i < stride; i += taps ? stride : 256) {
++        for (int d = 1; d <= depth; ++d) {
++            const int row = (args.path >> (3 * d)) & 7;
++            if (row != d) rows[(start + d) * stride + i] = rows[(start + row) * stride + i];
++        }
++    }
++}
++
++void commit_tree(const TreeCommit& args, cudaStream_t stream) {
++    const int blocks = 3 * TreeCommit::k_layers + (args.tap_bytes + 4095) / 4096;
++    commit_tree_kernel<<<blocks, 256, 0, stream>>>(args);
++    CUDA_CHECK(cudaGetLastError());
++}
++
++}  // namespace seppia::models::qwen4::kernels_q4
+diff --git a/src/kernels/attn/gqa_qsa.h b/src/kernels/attn/gqa_qsa.h
+--- a/src/kernels/attn/gqa_qsa.h
++++ b/src/kernels/attn/gqa_qsa.h
+@@ -125,7 +125,9 @@
+     const int64_t* pos_dev = nullptr;
+     float* k_raw_tail = nullptr;
+     float* prefix_tails = nullptr;
+-    uint8_t* k_pool_fp8 = nullptr;
++    uint8_t* k_pool_fp8 = nullptr;
++    const uint32_t* paths = nullptr;
++    uint8_t* tree_pool = nullptr;
+ };
+ static_assert(std::is_trivially_copyable_v<QsaIndexAppend>);
+ static_assert(!std::is_polymorphic_v<QsaIndexAppend>);
+@@ -147,7 +149,9 @@
+     void* scratch = nullptr;
+     std::size_t scratch_bytes = 0;
+     int32_t* selected_blocks = nullptr;
+-    int32_t* selected_counts = nullptr;
++    int32_t* selected_counts = nullptr;
++    const uint32_t* paths = nullptr;
++    const uint8_t* tree_pool = nullptr;
+ };
+ static_assert(std::is_trivially_copyable_v<QsaIndexSelect>);
+ static_assert(!std::is_polymorphic_v<QsaIndexSelect>);
+@@ -171,7 +175,8 @@
+     const void* v_win = nullptr;
+     int64_t pos0 = 0;
+     const int64_t* pos_dev = nullptr;
+-    int max_ctx_tokens = 0;
++    int max_ctx_tokens = 0;
++    const uint32_t* paths = nullptr;
+     const int32_t* selected_blocks = nullptr;
+     int top_blocks = 0;
+     int compress_ratio = k_qsa_compress_ratio;
+diff --git a/src/kernels/attn/qsa_indexer.cu b/src/kernels/attn/qsa_indexer.cu
+--- a/src/kernels/attn/qsa_indexer.cu
++++ b/src/kernels/attn/qsa_indexer.cu
+@@ -54,7 +54,7 @@
+     const uint16_t* __restrict__ k_raw, const float* __restrict__ k_norm_weight, float norm_eps,
+     int rotary_dim, float neg_2_log_theta_over_d, int compress_ratio, int64_t p0, int64_t b,
+     const float* __restrict__ k_raw_tail, uint8_t* __restrict__ k_pool_fp8, float* s_vec_w,
+-    int lane) {
++    int lane, int tree_row = -1, uint32_t path = 0) {
+     float mu[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+     for (int i = 0; i < compress_ratio; ++i) {
+         const int64_t t = b * compress_ratio + i;
+@@ -68,7 +68,8 @@
+             mu[3] += v.w;
+         } else {
+             float v[4];
+-            load_bf16x4(k_raw + static_cast<std::size_t>(t - p0) * k_qsa_head_dim + 4 * lane, v);
++            const int64_t row = tree_row < 0 ? t - p0 : (path >> (3 * (t - p0))) & 7u;
++            load_bf16x4(k_raw + static_cast<std::size_t>(row) * k_qsa_head_dim + 4 * lane, v);
+ #pragma unroll
+             for (int e = 0; e < 4; ++e) mu[e] += v[e];
+         }
+@@ -115,7 +116,7 @@
+     }
+
+     *reinterpret_cast<uint32_t*>(
+-        k_pool_fp8 + static_cast<std::size_t>(b) * k_qsa_head_dim + 4 * lane) =
++        k_pool_fp8 + static_cast<std::size_t>(tree_row < 0 ? b : tree_row) * k_qsa_head_dim + 4 * lane) =
+         fp8x::f32x4_to_e4m3x4(mu[0], mu[1], mu[2], mu[3]);
+ }
+
+@@ -180,7 +181,8 @@
+                                  int tokens, int64_t pos0_val, const int64_t* __restrict__ pos_dev,
+                                  float* __restrict__ k_raw_tail,
+                                  uint8_t* __restrict__ k_pool_fp8,
+-                                 float* __restrict__ prefix_tails) {
++                                 float* __restrict__ prefix_tails, const uint32_t* paths,
++                                 uint8_t* tree_pool) {
+     __shared__ float s_vec[k_append_nw][k_qsa_head_dim];
+
+     const int warp = static_cast<int>(threadIdx.x >> 5);
+@@ -220,7 +222,44 @@
+         }
+     }
+
+-    const int64_t b_start = p0 / compress_ratio;
++    if (paths) {
++        constexpr int r = k_qsa_compress_ratio;
++        for (int j = warp; j < tokens; j += k_append_nw) {
++            const unsigned path = paths[j];
++            const int depth = (path >> 24) & 7;
++            const int used = static_cast<int>((p0 + depth + 1) % r);
++            if (!used) {
++                qsa_append_one_block(k_idx_raw, k_norm_weight, norm_eps, rotary_dim,
++                    neg_2_log_theta_over_d, r, p0, (p0 + depth) / r, k_raw_tail, tree_pool,
++                    s_vec[warp], lane, j, path);
++                __syncwarp();
++            }
++#pragma unroll
++            for (int slot = 0; slot < r; ++slot) {
++                float4 val = make_float4(0.f, 0.f, 0.f, 0.f);
++                if (slot < used) {
++                    const int d = depth + 1 - used + slot;
++                    if (d < 0) {
++                        val = *reinterpret_cast<const float4*>(
++                            k_raw_tail + slot * k_qsa_head_dim + 4 * lane);
++                    } else {
++                        float x[4];
++                        const int row = (path >> (3 * d)) & 7;
++                        load_bf16x4(k_idx_raw + row * k_qsa_head_dim + 4 * lane, x);
++                        val = make_float4(x[0], x[1], x[2], x[3]);
++                    }
++                }
++                *reinterpret_cast<float4*>(prefix_tails +
++                    (j * r + slot) * k_qsa_head_dim + 4 * lane) = val;
++            }
++        }
++        __syncthreads();
++        const int i = 4 * static_cast<int>(threadIdx.x);
++        *reinterpret_cast<float4*>(k_raw_tail + i) = *reinterpret_cast<const float4*>(
++            prefix_tails + (tokens - 1) * r * k_qsa_head_dim + i);
++        return;
++    }
++    const int64_t b_start = p0 / compress_ratio;
+     const int64_t b_end = (p0 + tokens) / compress_ratio;
+     const int64_t b = b_start + warp;
+     if (b < b_end) {
+@@ -259,7 +298,8 @@
+ qsa_score_blocks_kernel(const uint16_t* __restrict__ q_idx, const uint8_t* __restrict__ k_pool_fp8,
+                         int q_heads, int compress_ratio, int64_t pos0_val,
+                         const int64_t* __restrict__ pos_dev, int max_blocks,
+-                        float* __restrict__ scores, uint32_t* __restrict__ done_ctas) {
++                        float* __restrict__ scores, uint32_t* __restrict__ done_ctas,
++                        const uint32_t* paths, const uint8_t* tree_pool) {
+     __shared__ float s_q[k_max_qsa_heads][k_qsa_head_dim];
+
+     const int mi = static_cast<int>(blockIdx.y);
+@@ -271,7 +311,16 @@
+     const int lane = tid & 31;
+
+     const int64_t p0 = pos_dev != nullptr ? *pos_dev : pos0_val;
+-    const int64_t n_vis = (p0 + mi + 1) / compress_ratio;
++    const int depth = paths ? static_cast<int>((paths[mi] >> 24) & 7) : mi;
++    const int64_t n_vis = (p0 + depth + 1) / compress_ratio;
++    auto pool_row = [&](int b) {
++        const int end = (b + 1) * compress_ratio - 1;
++        if (paths && end >= p0) {
++            const int row = (paths[mi] >> (3 * (end - p0))) & 7;
++            return tree_pool + row * k_qsa_head_dim;
++        }
++        return k_pool_fp8 + static_cast<std::size_t>(b) * k_qsa_head_dim;
++    };
+     const int n_blocks = n_vis < max_blocks ? static_cast<int>(n_vis) : max_blocks;
+     const int b_first = static_cast<int>(blockIdx.x) * k_score_blocks_per_cta;
+     if (b_first >= n_blocks) return;
+@@ -300,7 +349,7 @@
+                 const int b = b_base + step * k_score_nw + warp;
+                 if (b >= n_blocks) break;
+                 const uint32_t pk = __ldg(reinterpret_cast<const uint32_t*>(
+-                    k_pool_fp8 + static_cast<std::size_t>(b) * k_qsa_head_dim + 4 * lane));
++                    pool_row(b) + 4 * lane));
+                 float k4[4];
+                 fp8x::unpack_e4m3x4(pk, k4);
+                 const float d0 = warp_reduce_sum(
+@@ -325,7 +374,7 @@
+             const int b = b_base + step * k_score_nw + warp;
+             if (b >= n_blocks) break;
+             const uint32_t pk = __ldg(reinterpret_cast<const uint32_t*>(
+-                k_pool_fp8 + static_cast<std::size_t>(b) * k_qsa_head_dim + 4 * lane));
++                pool_row(b) + 4 * lane));
+             float k4[4];
+             fp8x::unpack_e4m3x4(pk, k4);
+             float total = 0.0f;
+@@ -1108,7 +1157,7 @@
+                              int64_t pos0_val, const int64_t* __restrict__ pos_dev, int max_blocks,
+                              char* __restrict__ aux_base, uint32_t* __restrict__ done_ctas,
+                              int32_t* __restrict__ selected_blocks,
+-                             int32_t* __restrict__ selected_counts) {
++                             int32_t* __restrict__ selected_counts, const uint32_t* paths) {
+     __shared__ uint32_t hist[k_topk_hist_bins];
+     __shared__ uint64_t top_items[k_qsa_max_top_blocks];
+     __shared__ uint64_t cand_eq[k_topk_smem_eq_cap];
+@@ -1123,7 +1172,8 @@
+     const int lane = tid & 31;
+
+     const int64_t p0 = pos_dev != nullptr ? *pos_dev : pos0_val;
+-    const int64_t n_vis = (p0 + mi + 1) / compress_ratio;
++    const int depth = paths ? static_cast<int>((paths[mi] >> 24) & 7) : mi;
++    const int64_t n_vis = (p0 + depth + 1) / compress_ratio;
+     const int n_blocks = n_vis < max_blocks ? static_cast<int>(n_vis) : max_blocks;
+     const int k = n_blocks < top_blocks ? n_blocks : top_blocks;
+
+@@ -1308,7 +1358,9 @@
+         pack.v != nullptr && pack.k_cache != nullptr && pack.v_cache != nullptr &&
+         append.k_raw != nullptr && append.k_raw_tail != nullptr && append.k_pool_fp8 != nullptr &&
+         max_new_blocks <= k_append_nw && pack.tokens <= 16;
+-    SEPPIA_CHECK(!append.prefix_tails ||
++    SEPPIA_CHECK(!append.paths || (append.tree_pool && append.prefix_tails),
++                 "Tree QSA requires candidate and tail buffers");
++    SEPPIA_CHECK(!append.prefix_tails ||
+                  (can_fuse && append.compress_ratio == k_qsa_compress_ratio && append.tokens <= 8),
+                  "QSA prefix snapshots require fused width <= 8 and ratio 4");
+     if (!can_fuse) {
+@@ -1328,14 +1380,16 @@
+             pack.shape.kv_heads, pack.k_cache, pack.v_cache,
+             static_cast<const uint16_t*>(append.k_raw), append.k_norm_weight, append.norm_eps,
+             append.rotary_dim, neg_2_log_theta_over_d, append.compress_ratio, append.tokens,
+-            append.pos0, append.pos_dev, append.k_raw_tail, append.k_pool_fp8, append.prefix_tails);
++            append.pos0, append.pos_dev, append.k_raw_tail, append.k_pool_fp8, append.prefix_tails,
++            append.paths, append.tree_pool);
+     } else {
+         gqa_pack_and_index_append_kernel<false><<<1u, k_append_nt, 0, s>>>(
+             static_cast<const uint16_t*>(pack.k), static_cast<const uint16_t*>(pack.v),
+             pack.shape.kv_heads, pack.k_cache, pack.v_cache,
+             static_cast<const uint16_t*>(append.k_raw), append.k_norm_weight, append.norm_eps,
+             append.rotary_dim, neg_2_log_theta_over_d, append.compress_ratio, append.tokens,
+-            append.pos0, append.pos_dev, append.k_raw_tail, append.k_pool_fp8, append.prefix_tails);
++            append.pos0, append.pos_dev, append.k_raw_tail, append.k_pool_fp8, append.prefix_tails,
++            append.paths, append.tree_pool);
+     }
+     CUDA_CHECK(cudaGetLastError());
+ }
+@@ -1403,7 +1457,7 @@
+             qsa_score_blocks_tc_prefill_kernel<<<grid, k_score_pf_nt, 0, s>>>(
+                 static_cast<const uint16_t*>(args.q_idx), args.k_pool_fp8, args.m, args.q_heads,
+                 args.compress_ratio, args.pos0, args.pos_dev, max_blocks, scores);
+-        } else if (args.m >= k_score_tc_min_m) {
++        } else if (!args.paths && args.m >= k_score_tc_min_m) {
+             const int grid_y = (args.m + k_score_tc_bm - 1) / k_score_tc_bm;
+             const int raw_x = (grid_blocks + k_score_tc_bn - 1) / k_score_tc_bn;
+             const int x_blocks =
+@@ -1418,7 +1472,8 @@
+                             static_cast<unsigned>(args.m));
+             qsa_score_blocks_kernel<<<grid, k_score_nt, 0, s>>>(
+                 static_cast<const uint16_t*>(args.q_idx), args.k_pool_fp8, args.q_heads,
+-                args.compress_ratio, args.pos0, args.pos_dev, max_blocks, scores, fused_done_ctas);
++                args.compress_ratio, args.pos0, args.pos_dev, max_blocks, scores, fused_done_ctas,
++                args.paths, args.tree_pool);
+         }
+         CUDA_CHECK(cudaGetLastError());
+     }
+@@ -1432,7 +1487,7 @@
+     const dim3 fgrid(static_cast<unsigned>(parts), static_cast<unsigned>(args.m));
+     qsa_select_topk_fused_kernel<<<fgrid, k_fused_topk_nt, 0, s>>>(
+         scores, args.compress_ratio, top_blocks, args.pos0, args.pos_dev, max_blocks,
+-        fused_aux_base, fused_done_ctas, args.selected_blocks, args.selected_counts);
++        fused_aux_base, fused_done_ctas, args.selected_blocks, args.selected_counts, args.paths);
+     CUDA_CHECK(cudaGetLastError());
+ }
+
+diff --git a/src/kernels/attn/gqa_decode.cu b/src/kernels/attn/gqa_decode.cu
+--- a/src/kernels/attn/gqa_decode.cu
++++ b/src/kernels/attn/gqa_decode.cu
+@@ -765,7 +765,8 @@
+                            int splits, int64_t pos0_val, const int64_t* __restrict__ pos_dev,
+                            const int32_t* __restrict__ selected_blocks, int top_blocks,
+                            int compress_ratio, int budget_tokens, float scale_log2e,
+-                           float* __restrict__ partials, uint16_t* __restrict__ out) {
++                           float* __restrict__ partials, uint16_t* __restrict__ out,
++                           const uint32_t* paths) {
+     using S = GqaTcSplitSmem<Tag::k_is_seal>;
+     extern __shared__ __align__(128) char smc[];
+
+@@ -783,7 +784,13 @@
+     const int q_group = static_cast<int>(blockIdx.z) % q_groups;
+
+     const int64_t p0 = pos_dev != nullptr ? *pos_dev : pos0_val;
+-    const int ctx_len = static_cast<int>(p0 + mi + 1);
++    const uint32_t path = paths ? paths[mi] : 0;
++    const int depth = paths ? static_cast<int>((path >> 24) & 7) : mi;
++    const int ctx_len = static_cast<int>(p0 + depth + 1);
++    auto physical = [&](int tok) -> int {
++        if (!paths || tok < p0) return tok;
++        return static_cast<int>(p0) + static_cast<int>((path >> (3 * (tok - p0))) & 7);
++    };
+     const int cache_len = static_cast<int>(p0 + m);
+     if (splits >= 8 && cache_len <= k_direct_short_cutoff &&
+         (selected_blocks == nullptr || top_blocks <= 0 || cache_len <= budget_tokens)) {
+@@ -805,7 +812,7 @@
+         for (int tok = warp; tok < ctx_len; tok += k_tc_nw) {
+             float k0[4], k1[4], v0[4], v1[4];
+             load_gqa_kv_reg_short<Tag>(k_cache, v_cache, k_sink, v_sink, k_win, v_win, kv_heads, g,
+-                                       tok, lane, k0, k1, v0, v1);
++                                       physical(tok), lane, k0, k1, v0, v1);
+             online_softmax_step(q0, q1, k0, k1, v0, v1, scale_log2e, mw, lw, a0, a1);
+         }
+         auto* const s_o = reinterpret_cast<float*>(smc);
+@@ -938,7 +945,7 @@
+                         } else {
+                             tok = tail_start + (u - sel_tokens);
+                         }
+-                        if (tok >= 0 && tok < ctx_len) s_tk[cnt++] = tok;
++                        if (tok >= 0 && tok < ctx_len) s_tk[cnt++] = physical(tok);
+                     }
+                     while (cnt < k_tc_nw) s_tk[cnt++] = -1;
+                 }
+@@ -946,7 +953,7 @@
+                 n_tile = 0;
+                 while (n_tile < n_raw && s_tk[n_tile] >= 0) ++n_tile;
+             } else {
+-                if (tid < n_raw) s_tk[tid] = base + tid;
++                if (tid < n_raw) s_tk[tid] = physical(base + tid);
+                 __syncthreads();
+             }
+
+@@ -1032,7 +1039,7 @@
+                     tok = u;
+                 }
+             }
+-            s_tok_w[lane] = tok;
++            s_tok_w[lane] = physical(tok);
+         }
+         __syncwarp();
+
+@@ -1750,7 +1757,7 @@
+             args.k_win, args.v_win, args.shape.q_heads, args.shape.kv_heads, args.m, splits,
+             args.pos0, args.pos_dev, args.selected_blocks, args.top_blocks, args.compress_ratio,
+             args.budget_tokens, scale_log2e, static_cast<float*>(args.scratch),
+-            static_cast<uint16_t*>(args.out));
++            static_cast<uint16_t*>(args.out), args.paths);
+         CUDA_CHECK(cudaGetLastError());
+     } else {
+         constexpr std::size_t k_smem = static_cast<std::size_t>(GqaSmem<Tag::k_is_seal>::k_bytes);
+@@ -1893,7 +1900,7 @@
+
+     const int scalar_cutoff = kv::is_sealed(args.format) ? 256 : 128;
+     const bool use_tc_dense_m =
+-        (guaranteed_dense && args.m >= 2 && (args.pos_dev != nullptr || eff_keys > scalar_cutoff));
++        (!args.paths && guaranteed_dense && args.m >= 2 && (args.pos_dev != nullptr || eff_keys > scalar_cutoff));
+     const bool use_tc_split =
+         (!use_tc_dense_m && (args.pos_dev != nullptr || eff_keys > scalar_cutoff));
+
+diff --git a/src/models/qwen4/qwen4_internal.h b/src/models/qwen4/qwen4_internal.h
+--- a/src/models/qwen4/qwen4_internal.h
++++ b/src/models/qwen4/qwen4_internal.h
+@@ -193,7 +193,11 @@
+     cuda::Arena qsa_tail_arena;
+     std::array<cuda::Heap, kv::k_max_full_visits> qsa_pool_heaps;
+     float* qsa_k_tail[kv::k_max_full_visits]{};
+-    float* qsa_tail_snap[kv::k_max_full_visits]{};
++    float* qsa_tail_snap[kv::k_max_full_visits]{};
++    uint8_t* tree_pool[kv::k_max_full_visits]{};
++    float* branch_state = nullptr;
++    uint32_t host_paths[8]{};
++    const uint32_t* paths() const { return reinterpret_cast<const uint32_t*>(dev_pos + 2); }
+     uint8_t* qsa_k_pool[kv::k_max_full_visits]{};
+
+     cuda::Arena gdn_arena;
+@@ -351,7 +355,8 @@
+     void finalize_ctx_and_graphs(int fitted_ctx_tokens) override;
+     void reset_state() override;
+
+-    void set_inputs(std::span<const int32_t> tokens, int position) override;
++    void set_inputs(std::span<const int32_t> tokens, int position) override;
++    void set_tree_inputs(std::span<const int32_t> tokens, int position, const int* parents);
+     const float* run_step(int m) override;
+     const float* run_step_eager(int m) override;
+     void run_greedy_step1() override;
+@@ -428,8 +433,9 @@
+     void set_kv_mapped_tokens(int target_tokens);
+     void grow_kv_mapped(int target_tokens);
+     void shrink_kv_mapped(int target_tokens);
+-    void stage_ple_async(std::span<const int32_t> tokens, std::span<const int32_t> prev_tokens);
++    void stage_ple_async(std::span<const int32_t> tokens, std::span<const int32_t> prev_tokens,
++                         bool tree = false);
+-    void stage_ple_from_history(std::span<const int32_t> tokens);
++    void stage_ple_from_history(std::span<const int32_t> tokens, bool tree = false);
+     void pretouch_ple_async(std::span<const int32_t> tokens,
+                             std::span<const int32_t> prev_tokens);
+     void stage_embed_if_host(std::span<const int32_t> tokens);
+diff --git a/src/models/qwen4/qwen4.cpp b/src/models/qwen4/qwen4.cpp
+--- a/src/models/qwen4/qwen4.cpp
++++ b/src/models/qwen4/qwen4.cpp
+@@ -426,12 +426,18 @@
+                            k_align_bytes);
+         }
+         const std::size_t ts_off = model::bump_offset(
+-            b, static_cast<std::size_t>(state_->num_full) * k_rec_snap_slots * tail_b,
++            b, static_cast<std::size_t>(state_->num_full) * k_max_decode_m * tail_b,
+             k_align_bytes);
+-        const std::size_t rb_off = model::bump_offset(b, static_cast<std::size_t>(num_regions) * sizeof(kernels_q4::RollbackRegion), k_align_bytes);
++        const std::size_t pool_off = model::bump_offset(
++            b, static_cast<std::size_t>(state_->num_full) * k_max_decode_m * idx_hd,
++            k_align_bytes);
++        const std::size_t branches_off = model::bump_offset(
++            b, k_rec_snap_slots * rec_elems * sizeof(float), k_align_bytes);
++        const std::size_t rb_off = model::bump_offset(b, static_cast<std::size_t>(num_regions) * sizeof(kernels_q4::RollbackRegion), k_align_bytes);
+         const std::size_t pl = b.used_bytes(k_align_bytes);
+         state_->snap_arena.resize(pl);
+-        state_->gdn_conv_snap.resize(static_cast<std::size_t>(state_->num_gdn));
++        state_->branch_state = reinterpret_cast<float*>(state_->snap_arena.at(branches_off));
++        state_->gdn_conv_snap.resize(static_cast<std::size_t>(state_->num_gdn));
+         state_->gdn_rec_snap.resize(static_cast<std::size_t>(state_->num_gdn));
+         for (int g = 0; g < state_->num_gdn; ++g) {
+             state_->gdn_conv_snap[static_cast<std::size_t>(g)] =
+@@ -463,7 +469,9 @@
+                         false);
+         }
+         for (int f = 0; f < state_->num_full; ++f) {
+-            const auto off = ts_off + static_cast<std::size_t>(f) * k_rec_snap_slots * tail_b;
++            const auto off = ts_off + static_cast<std::size_t>(f) * k_max_decode_m * tail_b;
++            state_->tree_pool[f] = reinterpret_cast<uint8_t*>(state_->snap_arena.at(
++                pool_off + static_cast<std::size_t>(f) * k_max_decode_m * idx_hd));
+             state_->qsa_tail_snap[f] = reinterpret_cast<float*>(state_->snap_arena.at(off));
+             push_region(state_->qsa_tail_snap[f], state_->qsa_k_tail[f], tail_b / sizeof(float), false);
+         }
+@@ -538,7 +546,7 @@
+
+         Bump b = Bump::measure();
+         const std::size_t o_tok = model::bump_offset(b, k_max_decode_m * sizeof(int32_t), k_align_bytes);
+-        const std::size_t o_pos = model::bump_offset(b, 2 * sizeof(int64_t), k_align_bytes);
++        const std::size_t o_pos = model::bump_offset(b, 6 * sizeof(int64_t), k_align_bytes);
+         const std::size_t o_emb =
+             model::bump_offset(b, static_cast<std::size_t>(k_max_decode_m) * model_.hidden * 2, k_align_bytes);
+         const std::size_t o_hc =
+diff --git a/src/models/qwen4/qwen4_forward.cpp b/src/models/qwen4/qwen4_forward.cpp
+--- a/src/models/qwen4/qwen4_forward.cpp
++++ b/src/models/qwen4/qwen4_forward.cpp
+@@ -440,7 +440,7 @@
+ }
+
+ void Qwen4Runtime::stage_ple_async(std::span<const int32_t> tokens,
+-                                   std::span<const int32_t> prev_tokens) {
++                                   std::span<const int32_t> prev_tokens, bool tree) {
+     if (!state_->has_ple || tokens.empty()) return;
+     const PleParams& pp = weights_->ple_table.params();
+     const int n_tokens = static_cast<int>(tokens.size());
+@@ -448,7 +448,23 @@
+                  "qwen4: PLE token chunk exceeds staging capacity");
+     const std::size_t n_rows = static_cast<std::size_t>(n_tokens) * pp.n_heads;
+     state_->ple_row_ids.resize(n_rows);
+-    hash_tokens(pp, tokens, prev_tokens, state_->ple_row_ids);
++    if (tree) {
++        std::array<int32_t, 16> history{};
++        SEPPIA_CHECK(prev_tokens.size() <= 8 && n_tokens <= 8, "Unsupported PLE tree shape");
++        std::copy(prev_tokens.begin(), prev_tokens.end(), history.begin());
++        const auto heads = static_cast<std::size_t>(pp.n_heads);
++        for (std::size_t i = 0; i < tokens.size(); ++i) {
++            const auto path = state_->host_paths[i];
++            const auto depth = (path >> 24) & 7;
++            for (unsigned d = 0; d < depth; ++d) {
++                history[prev_tokens.size() + d] = tokens[(path >> (d * 3)) & 7];
++            }
++            hash_tokens(pp, tokens.subspan(i, 1), {history.data(), prev_tokens.size() + depth},
++                        {state_->ple_row_ids.data() + i * heads, heads});
++        }
++    } else {
++        hash_tokens(pp, tokens, prev_tokens, state_->ple_row_ids);
++    }
+
+     const std::size_t slot = static_cast<std::size_t>(state_->ple_ring_slot);
+     state_->ple_ring_slot ^= 1;
+@@ -665,7 +681,8 @@
+         kernels_q4::ple_dilated_conv1d_silu_add(
+             gated_norm.data, gated.data, lw.ple.conv_w, state_->ple_conv, state_->ple_conv,
+             hc_state.data, tokens, hc_dim, pp.conv_k, pp.ngram_size, c.stream,
+-            record_snapshots ? state_->ple_conv_snap : nullptr, -1, snap_tok);
++            record_snapshots ? state_->ple_conv_snap : nullptr, -1, snap_tok,
++            record_snapshots ? state_->paths() : nullptr);
+     }
+ }
+
+@@ -749,12 +766,13 @@
+         record_snapshots ? state_->gdn_conv_snap[static_cast<std::size_t>(gdn_idx)] : nullptr;
+     __half* const rec_snap =
+         record_snapshots ? state_->gdn_rec_snap[static_cast<std::size_t>(gdn_idx)] : nullptr;
+-    const int snap_tok = record_snapshots ? std::max(0, tokens - 1) : 0;
++    const int snap_tok = record_snapshots ? std::max(0, tokens - 1) : 0;
++    const auto* paths = record_snapshots ? state_->paths() : nullptr;
+
+     if (!c.is_measuring()) {
+         kernels::gdn::conv1d_silu_strided(qkv_in, qkv_stride, lw.gdn.conv_w, conv_s, conv_s,
+                                           qkv_conv.data, tokens, qkv_dim, shape.conv_k, c.stream,
+-                                          conv_snap, -1, snap_tok);
++                                          conv_snap, -1, snap_tok, paths);
+     }
+
+     const __nv_bfloat16* const q_ptr = qkv_conv.data;
+@@ -775,10 +793,12 @@
+                     shape, q_ptr, k_ptr, v_ptr, qkv_dim, qkv_dim, qkv_dim, a_ptr, b_ptr,
+                     lw.gdn.a_log, lw.gdn.dt_bias, lw.gdn.a_is_neg_exp, rec_s, rec_s, z_in,
+                     z_stride, lw.gdn.norm_w, core_out.data, q8.qs, q8.ds,
+-                    state_->gdn_norm_counters, tokens, c.stream, rec_snap, -1, snap_tok, ba_stride);
++                    state_->gdn_norm_counters, tokens, c.stream, rec_snap, -1, snap_tok, ba_stride,
++                    paths, state_->branch_state);
+                 norm_done = true;
+             } else {
+-                kernels::gdn::recurrent_step_fused_snap16(
++                SEPPIA_CHECK(!paths, "Tree verification requires fused Q8 GDN output");
++                kernels::gdn::recurrent_step_fused_snap16(
+                     shape, q_ptr, k_ptr, v_ptr, qkv_dim, qkv_dim, qkv_dim, a_ptr, b_ptr,
+                     lw.gdn.a_log, lw.gdn.dt_bias, lw.gdn.a_is_neg_exp, rec_s, rec_s, core_out.data,
+                     tokens, c.stream, rec_snap, -1, snap_tok, ba_stride);
+@@ -951,13 +971,16 @@
+     auto q = c.alloc<__nv_bfloat16>(tokens, q_heads * head_dim);
+     if (!c.is_measuring()) {
+         const int64_t rope_pos0 = static_cast<int64_t>(pos0) + state_->rope_pos_delta;
+-        if (head_dim <= 256) {
++        const auto* paths = record_snapshots ? state_->paths() : nullptr;
++        SEPPIA_CHECK(!paths || (head_dim == 256 && idx_hd == 128 && idx_ratio == 4 &&
++                     !mrope_thw && pos_dev), "Unsupported QSA tree shape");
++        if (head_dim <= 256) {
+             kernels_q4::qsa_qkv_prep_bf16(
+                 qg_ptr, qg_row_stride, k_src_ptr, k_src_stride, v_src_ptr, v_src_stride,
+                 lw.qsa.q_norm, lw.qsa.k_norm, q.data, k.data, v.data, tokens, q_heads, kv_heads,
+                 head_dim, rotary_dim, model_.rms_norm_eps, model_.rope_theta,
+                 pos_dev ? int64_t{0} : rope_pos0, pos_dev ? (pos_dev + 1) : nullptr,
+-                mrope_thw == nullptr, c.stream);
++                mrope_thw == nullptr, c.stream, paths);
+             if (mrope_thw != nullptr) {
+                 kernels_q4::apply_imrope_neox_bf16(q.data, k.data, mrope_thw, tokens, q_heads,
+                                                    kv_heads, head_dim, rotary_dim,
+@@ -1004,7 +1027,7 @@
+                     idx_src_ptr, idx_src_stride, lw.qsa.idx_q_norm, use_sparse ? q_idx.data : nullptr,
+                     copy_k_idx ? k_idx.data : nullptr, tokens, idx_q_heads, idx_kv_heads, idx_hd,
+                     rotary_dim, model_.rms_norm_eps, model_.rope_theta, pos_dev ? 0 : pos0, pos_dev,
+-                    use_sparse, copy_k_idx, c.stream);
++                    use_sparse, copy_k_idx, c.stream, paths);
+             }
+         } else {
+             if (copy_k_idx) {
+@@ -1057,7 +1080,9 @@
+         app.pos0 = pos_dev ? 0 : pos0;
+         app.pos_dev = pos_dev;
+         app.k_raw_tail = state_->qsa_k_tail[full_idx];
+-        if (record_snapshots) app.prefix_tails = state_->qsa_tail_snap[full_idx];
++        if (record_snapshots) app.prefix_tails = state_->qsa_tail_snap[full_idx];
++        app.paths = paths;
++        app.tree_pool = paths ? state_->tree_pool[full_idx] : nullptr;
+         app.k_pool_fp8 = state_->qsa_k_pool[full_idx];
+         kernels::attn::gqa_pack_and_index_append(pk, app, c.stream);
+     }
+@@ -1087,7 +1112,9 @@
+                 sel.m = tokens;
+                 sel.q_heads = idx_q_heads;
+                 sel.head_dim = idx_hd;
+-                sel.compress_ratio = idx_ratio;
++                sel.compress_ratio = idx_ratio;
++                sel.paths = record_snapshots ? state_->paths() : nullptr;
++                sel.tree_pool = record_snapshots ? state_->tree_pool[full_idx] : nullptr;
+                 sel.budget_tokens = idx_budget;
+                 sel.pos0 = pos_dev ? 0 : pos0;
+                 sel.pos_dev = pos_dev;
+@@ -1114,7 +1141,8 @@
+             dec.k_win = state_->kv_k_win[full_idx];
+             dec.v_win = state_->kv_v_win[full_idx];
+             dec.pos0 = pos_dev ? 0 : pos0;
+-            dec.pos_dev = pos_dev;
++            dec.pos_dev = pos_dev;
++            dec.paths = record_snapshots ? state_->paths() : nullptr;
+             dec.max_ctx_tokens = state_->max_ctx;
+             dec.selected_blocks = use_sparse ? sel_blocks.data : nullptr;
+             dec.top_blocks = use_sparse ? top_blocks : 0;
+@@ -1549,7 +1577,7 @@
+                                             static_cast<std::size_t>(m));
+     stage_embed_if_host(tok_span);
+     if (state_->has_ple) {
+-        stage_ple_from_history(tok_span);
++        stage_ple_from_history(tok_span, record_snapshots);
+         state_->ple_ready_event.wait(stream_.get());
+     }
+
+@@ -1599,14 +1627,14 @@
+     return state_->dev_logits;
+ }
+
+-void Qwen4Runtime::stage_ple_from_history(std::span<const int32_t> tokens) {
++void Qwen4Runtime::stage_ple_from_history(std::span<const int32_t> tokens, bool tree) {
+     const int n_prev = std::max(0, weights_->ple_table.params().ngram_size - 1);
+     const int hist_len = static_cast<int>(state_->token_history.size());
+     const int take = std::min(n_prev, hist_len);
+     const std::span<const int32_t> prev_span(
+         take > 0 ? (state_->token_history.data() + (hist_len - take)) : nullptr,
+         static_cast<std::size_t>(take));
+-    stage_ple_async(tokens, prev_span);
++    stage_ple_async(tokens, prev_span, tree);
+ }
+
+ std::size_t Qwen4Runtime::wide_ckpt_bytes() const noexcept {

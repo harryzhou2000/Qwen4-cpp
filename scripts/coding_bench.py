@@ -377,7 +377,11 @@ def run(a, profile, data, *, callback=None, configure=None):
             else:
                 raise TimeoutError("startup")
             stream(
-                base, model, [{"role": "user", "content": "Name two colors."}], 8, False
+                base,
+                model,
+                [{"role": "user", "content": "Name two colors."}],
+                getattr(a, "warmup_tokens", 8),
+                False,
             )
             if callback:
                 return callback(base, model, out)

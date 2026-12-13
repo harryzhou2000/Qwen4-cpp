@@ -1,5 +1,9 @@
 # Qwen4 on GeForce
 
+**[Seppia DFlash2 tree verification](docs/benchmarks/coding/tree.md)** scored 155/164 on HumanEval. Branching gained 3.0–3.6% on matched continuations but lost 4.0% on live Django. The [state tests](docs/benchmarks/coding/tree.md#implementation-and-state-checks) show how expert addition order can change a greedy answer.
+
+Seppia and its modifications are covered by the [Seppia Business Source License 1.1](scripts/Seppia-LICENSE.txt), copyright © 2026 ScrapeGraphAI Inc. See its terms for limits on production use.
+
 **[Seppia rollback fix and two-stream decode](docs/benchmarks/coding/qsa-tail.md)** reached 0.76 s to first token and 367 tok/s on cached 32K + 8K Django with 155/164 HumanEval. The stream change gained 2.9% on identical live output. The [new tests](docs/benchmarks/coding/qsa-tail-test.csv) cover a sparse indexer state error after rejecting speculative tokens. [Build and serve the opt-in worker](docs/benchmarks/coding/qsa-reproduction.md).
 
 **[qwen4_fast IQ4 results on the 32 GiB RTX 4080](docs/benchmarks/coding/attention.md)** combine matrix loads in sparse attention with hybrid decoding. On 32K cached + 8K Django, qwen4_fast reached 0.91 s to first token and 445 tok/s at 152/164 HumanEval. Mixed prefill reached 0.86 s and 393 tok/s at 153/164. Seppia BF16 dense remains the reference at 0.77 s, 340 tok/s and 154/164. [Compare identical continuations](docs/benchmarks/coding/crossed-replay.md) or [build, serve and reproduce](docs/benchmarks/coding/replay-reproduction.md).

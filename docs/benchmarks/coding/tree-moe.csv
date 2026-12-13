@@ -1,0 +1,13 @@
+trial,reduction,rows,experts,graph_us,weight_gbs
+1,stock,8,38,37.95,590.6
+1,stock,8,54,52.29,609.1
+2,ordered,8,38,38.19,587.0
+2,ordered,8,54,52.70,604.3
+3,ordered,8,38,38.05,589.0
+3,ordered,8,54,52.38,608.0
+4,stock,8,38,37.95,590.6
+4,stock,8,54,52.29,609.1
+5,stock,8,38,37.93,590.9
+5,stock,8,54,52.35,608.4
+6,ordered,8,38,38.18,587.0
+6,ordered,8,54,52.25,609.6

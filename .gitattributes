@@ -4,6 +4,7 @@ scripts/qwen4-control.patch text eol=lf
 scripts/qwen4-wide.patch text eol=lf
 scripts/qwen4-resident.patch text eol=lf
 scripts/qwen4-fp8.patch text eol=lf
+scripts/seppia-tree.patch text eol=lf
 scripts/build-coding-wsl.sh text eol=lf
 docs/benchmarks/coding/*.csv text eol=lf
 docs/benchmarks/coding/*.svg text eol=lf

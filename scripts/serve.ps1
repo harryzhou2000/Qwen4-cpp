@@ -17,7 +17,7 @@ param(
     [ValidateSet('auto', 'stock', 'cached', 'tuned', 'wide', 'fp8', 'ldsm', 'mixed')]
     [string]$QwenBuild = 'auto',
     [switch]$Q8Draft,
-    [ValidateSet('release', 'curve', 'tail', 'tailcurve', 'tailfork')]
+    [ValidateSet('release', 'curve', 'tail', 'tailcurve', 'tailfork', 'tree', 'treecost')]
     [string]$SeppiaBuild = 'release',
     [switch]$Bf16Gdn,
     [ValidateSet('iq4','iq3')]
@@ -94,10 +94,17 @@ try {
             if ($SeppiaBuild -ne 'release') {
                 $program = Join-Path $runtime "seppia-ab/$SeppiaBuild.exe"
                 if (!(Test-Path -LiteralPath $program)) {
-                    $builder = if ($SeppiaBuild -eq 'curve') { 'build_seppia_decode.py' } else { 'build_qsa_tail.py' }
+                    $builder = switch ($SeppiaBuild) {
+                        'curve' { 'build_seppia_decode.py' }
+                        { $_ -in 'tree', 'treecost' } { 'build_seppia_tree.py' }
+                        default { 'build_qsa_tail.py' }
+                    }
                     throw "Build the worker with python scripts/$builder $SeppiaBuild first."
                 }
                 $options += '--draft-tokens', '7'
+                if ($SeppiaBuild -in 'tree', 'treecost') {
+                    Write-Warning 'Experimental tree verification requires greedy requests with temperature 0, no penalties and no grammar.'
+                }
             }
             if ($Method -eq 'mtp' -and $PSBoundParameters.ContainsKey('Method')) {
                 $options += '--draft-tokens', '2'

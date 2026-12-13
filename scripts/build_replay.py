@@ -111,7 +111,7 @@ def seppia(case):
         )
 
 
-def compile_replay(case, internal):
+def compile_replay(case, internal, instrument_spec=None):
     if case in ("tail", "tailcurve", "tailfork", "leaves"):
         tail()
     if case in ("tailcurve", "tailfork", "leaves"):
@@ -202,6 +202,8 @@ def compile_replay(case, internal):
         from branch_probe import instrument
 
         instrument()
+    if instrument_spec:
+        instrument_spec()
     subprocess.run(
         [sys.executable, "scripts/perf_lint.py", "--strict"], cwd=SRC, check=True
     )

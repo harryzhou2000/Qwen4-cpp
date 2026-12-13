@@ -1,6 +1,6 @@
 # IQ4 and ISTA IQ3 coding performance on one 32 GiB RTX 4080
 
-The [latest Seppia tests](qsa-tail.md) cover sparse indexer rollback, overlapping shared and routed experts, and 155/164 HumanEval with a 758 ms first token and 367 tok/s at 32K cached. [qwen4_fast hybrid](attention.md) still leads live decode at 445 tok/s.
+The [Seppia tree experiment](tree.md) improves throughput on two identical continuations but loses speed in live generation. The [two-stream linear worker](qsa-tail.md) remains the preferred 155/164 HumanEval build with a 758 ms first token and 367 tok/s at 32K cached. [qwen4_fast hybrid](attention.md) still leads live decode at 445 tok/s.
 
 The [tuned IQ4 follow-up](prefill.md) includes [new paired runs and kernel measurements](prefill-tables.md), [all six Django depths](tuned.md) and [reproduction commands](tuned-reproduction.md).
 
