@@ -1,5 +1,7 @@
 # IQ4 and ISTA IQ3 coding performance on one 32 GiB RTX 4080
 
+The [Seppia fork measurements](fork.md) cover upstream parity, TreeConv, FullTree, device-side decisions and memory placement.
+
 The [fixed branch-order comparison](branch-match.md) measures Seppia and qwen4_fast hybrid on the same 4,096 IDs and streamed bytes. It separates live repetition, HumanEval and latency from forced-continuation timing. [Reproduction and profiling](branch-match-reproduction.md).
 
 The [Seppia hybrid experiment](hybrid.md) reached **760 ms TTFT and 404.5 live tok/s** across six paired runs and scored **157/164 on HumanEval**. Its 4,096-token reasoning stream contained a 2,818-character repetition. On the original qwen4_fast and Seppia streams the same worker decoded at 406.9 and 361.8 tok/s. [Reproduce the runs](hybrid-reproduction.md).

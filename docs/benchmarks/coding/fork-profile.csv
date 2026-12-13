@@ -1,0 +1,3 @@
+tag,rounds,period_us,selector_to_target_us,target_through_argmax_us,argmax_to_repair_us,repair_us,to_next_selector_us,decision_us,ple_us,head_us,argmax_us,stream_sync,event_sync,graphs,launch_api_us,h2d_bytes,d2h_bytes
+fork-tracehost1,107,11192.0576,1241.9453,8820.6526,100.5027,83.3458,945.6112,0.0,0.0,681.4677,12.9546,2.0,1.0,3.0,1327.0854,9408.7477,64.0
+fork-tracedev1,110,10878.1944,974.7963,8802.7722,83.6686,83.8894,933.0679,1.2678,0.0,679.9067,13.0257,1.0,2.0,3.0,1030.9378,9407.1273,92.0

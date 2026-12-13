@@ -213,6 +213,7 @@ def stream(
     on_first=None,
     output_hash=None,
     qwen4_mode=None,
+    on_chunk=None,
 ):
     effort = "high" if thinking else "off"
     body = {
@@ -269,6 +270,8 @@ def stream(
                 r = delta.get("reasoning_content") or delta.get("reasoning")
                 if c or r:
                     last = time.perf_counter() - start
+                    if on_chunk is not None:
+                        on_chunk(last)
                     if first is None and on_first:
                         on_first()
                     if output_hash is not None:

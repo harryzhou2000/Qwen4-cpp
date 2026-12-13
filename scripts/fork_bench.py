@@ -1,0 +1,309 @@
+"""Gate a Seppia fork binary using the historical coding prompts and program hashes."""
+
+import argparse
+import csv
+import hashlib
+import itertools
+import json
+import os
+import re
+import statistics
+import threading
+from pathlib import Path
+from types import SimpleNamespace
+
+from coding_bench import ROOT, inputs, run, stream
+from he_collect import WORK, collect, sha, tasks, user
+from he_grade import CACHE, extract, save
+from hybrid_copies import CopyStats
+from hybrid_cross import ROOT as TAPES
+from replay_django import benchmark
+from seppia_decode import PROFILE, setup
+
+DOC = ROOT / "docs/benchmarks/coding"
+TREE = "SEPPIA_QWEN4_TREE"
+
+
+def configure(args):
+    def apply(cmd, out):
+        setup("stock-int8")(cmd, out)
+        cmd[0] = str(args.exe)
+        if args.fixed:
+            cmd.append("--no-kv-grow")
+        if args.budget:
+            cmd[cmd.index("--vram-budget") + 1] = f"{args.budget}mb"
+        (out / "settings.json").write_text(json.dumps(cmd), encoding="utf8")
+
+    return apply
+
+
+def gate(args):
+    problems = tasks()
+    dst = WORK / (args.tag + "_" + PROFILE)
+    reference = "stock" if args.policy == "off" else args.policy
+    file = "seppia-decode-he.csv" if reference == "stock" else "branch-phase-he.csv"
+    with (DOC / file).open(encoding="utf8") as f:
+        refs = {
+            int(r["task"]): r
+            for r in csv.DictReader(f)
+            if r["case"] == reference + "-int8"
+        }
+    assert len(refs) == len(problems) == 164
+    collect(PROFILE, problems, args.tag, configure(args))
+    rows = []
+    for i, problem in enumerate(problems):
+        r = json.loads((dst / f"{i}.json").read_bytes())
+        ref = refs[i]
+        assert (
+            r["task"] == i
+            and r["prompt_sha256"] == sha(user(problem)) == ref["prompt_sha256"]
+        )
+        assert r["prompt"] == int(ref["prompt"]) and r["cached"] == 0
+        assert r["sha256"] == sha(r["answer"]) and 0 < r["tokens"] <= 512
+        program = extract(problem, r["answer"])
+        key = sha(program)
+        if key == ref["program_sha256"]:
+            verdict = ref["result"]
+        else:
+            if not (CACHE / (key + ".txt")).is_file():
+                save(program)
+            verdict = (CACHE / (key + ".txt")).read_text().strip()
+        assert verdict in ("pass", "syntax", "exception", "assertion", "timeout")
+        rows.append(
+            {
+                "task": i,
+                "prompt_sha256": r["prompt_sha256"],
+                "sha256": r["sha256"],
+                "program_sha256": key,
+                "result": verdict,
+                "changed": r["sha256"] != ref["sha256"],
+                "prior": ref["result"],
+                "tokens": r["tokens"],
+                "finish": r["finish"],
+                "elapsed": r["elapsed"],
+                "ttft": r["ttft"],
+            }
+        )
+    (dst / "graded.json").write_text(json.dumps(rows), encoding="utf8")
+    changed = [r["task"] for r in rows if r["changed"]]
+    score = sum(r["result"] == "pass" for r in rows)
+    tokens = sum(r["tokens"] for r in rows)
+    elapsed = sum(r["elapsed"] for r in rows)
+    result = {
+        "passed": score,
+        "changed": changed,
+        "gained": [
+            r["task"] for r in rows if r["prior"] != "pass" and r["result"] == "pass"
+        ],
+        "lost": [
+            r["task"] for r in rows if r["prior"] == "pass" and r["result"] != "pass"
+        ],
+        "tokens": tokens,
+        "elapsed": elapsed,
+        "median_ttft_ms": 1000 * statistics.median(r["ttft"] for r in rows),
+        "tps": (tokens - 164) / (elapsed - sum(r["ttft"] for r in rows)),
+    }
+    return dst, [result]
+
+
+def live(args):
+    config = SimpleNamespace(
+        root=WORK, tag=args.tag, ctx=args.ctx, stage="main", sample_ms=100
+    )
+    dst = WORK / (args.tag + "_" + PROFILE)
+    data = inputs()
+    rows = []
+
+    def request(base, model, out):
+        for k in args.depth:
+            for trial in range(args.repeat):
+                messages = []
+                prime = None
+                if k:
+                    messages.append({"role": "user", "content": data[str(k)]})
+                    prime = stream(base, model, messages, 1, True)
+                    assert prime["prompt"] == 1024 * k + 22, prime
+                    messages.append({"role": "assistant", "content": "OK"})
+                messages.append({"role": "user", "content": data["swe"]})
+                h = CopyStats()
+                arrivals = []
+                on_first = None
+                if args.trace:
+                    import nvtx
+
+                    handle = nvtx.start_range("forkbench")
+
+                    def on_first(handle=handle):
+                        nvtx.mark("decode")
+                        threading.Timer(1.25, lambda: nvtx.end_range(handle)).start()
+
+                r = stream(
+                    base,
+                    model,
+                    messages,
+                    args.tokens,
+                    True,
+                    output_hash=h,
+                    on_first=on_first,
+                    on_chunk=arrivals.append,
+                )
+                gaps = [1000 * (b - a) for a, b in itertools.pairwise(arrivals)]
+                if len(gaps) > 1:
+                    r["chunk_p95_ms"] = statistics.quantiles(
+                        gaps, n=20, method="inclusive"
+                    )[-1]
+                    r["chunk_max_ms"] = max(gaps)
+                assert r["prompt"] == k * 1024 + (8227 if k else 8214), r
+                assert r["cached"] == (k * 1024 + 22 if k else 0), r
+                r.update(
+                    depth=k,
+                    trial=trial,
+                    sha256=h.hexdigest(),
+                    **h.summarize(messages),
+                    prime_s=prime and prime["elapsed"],
+                    prime_cached=prime and prime["cached"],
+                )
+                rows.append(r)
+                (out / "natural.json").write_text(json.dumps(rows), encoding="utf8")
+                print(args.tag, k, trial, r["ttft"], r["tps"], flush=True)
+
+    run(config, PROFILE, data, callback=request, configure=configure(args))
+    return dst, rows
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("test", choices=["he", "live", "replay"])
+    p.add_argument("policy", choices=["off", "treeconv", "fulltree"])
+    p.add_argument("tag")
+    p.add_argument("exe", type=Path)
+    p.add_argument(
+        "--depth", type=int, nargs="+", default=[32], choices=[0, 32, 64, 128, 256, 512]
+    )
+    p.add_argument("--repeat", type=int, default=1)
+    p.add_argument("--tokens", type=int, default=4096)
+    p.add_argument("--budget", type=int)
+    p.add_argument("--ctx", type=int, default=536576)
+    p.add_argument(
+        "--trace", action="store_true", help="NVTX capture for Nsight Systems"
+    )
+    p.add_argument("--revision", help="Source commit of the supplied binary")
+    p.add_argument("--fixed", action="store_true")
+    p.add_argument(
+        "--experiment",
+        action="store_true",
+        help="Allow changed hashes above the 155-task gate",
+    )
+    args = p.parse_args()
+    args.exe = args.exe.resolve(strict=True)
+    if not re.fullmatch(r"[a-z0-9-]+", args.tag) or args.repeat < 1:
+        p.error("Use a unique lowercase run tag and positive repeat count")
+    if args.test != "live" and (
+        args.budget
+        or args.fixed
+        or args.depth != [32]
+        or args.tokens != 4096
+        or args.trace
+        or args.ctx != 536576
+    ):
+        p.error("Capacity options apply only to live Django")
+    if args.revision and not re.fullmatch("[0-9a-f]{40}", args.revision):
+        p.error("Use a full source commit")
+    if args.trace and (len(args.depth) != 1 or args.repeat != 1):
+        p.error("Trace one client request at a time")
+    if (args.test == "replay") != ("replay" in args.exe.stem.lower()):
+        p.error("Reserve replay binaries for replay and identify them by name")
+    os.environ.update(SEPPIA_PLE_PREFAULT="1", SEPPIA_QWEN4_TREE=args.policy)
+    config = {
+        k: v for k, v in os.environ.items() if k.startswith(("SEPPIA_TREE_", TREE))
+    }
+    meta = {
+        "tag": args.tag,
+        "policy": args.policy,
+        "test": args.test,
+        "options": config,
+        "exe_sha256": hashlib.sha256(args.exe.read_bytes()).hexdigest(),
+    }
+    if args.revision:
+        meta["revision"] = args.revision
+    if args.test == "live":
+        meta.update(
+            ctx=args.ctx,
+            fixed=args.fixed,
+            budget=args.budget,
+            trace=args.trace,
+            request_tokens=args.tokens,
+            depths=args.depth,
+            repeat=args.repeat,
+        )
+    folder = (
+        TAPES / f"{args.tag}-{args.policy}_{PROFILE}"
+        if args.test == "replay"
+        else WORK / (args.tag + "_" + PROFILE)
+    )
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest = folder / "fork.json"
+    if manifest.exists():
+        if json.loads(manifest.read_bytes()) != meta or args.test != "he":
+            p.error("Use a fresh tag for a new executable or request set")
+    elif (folder / "settings.json").exists():
+        p.error("Use a fresh tag")
+    manifest.write_text(json.dumps(meta), encoding="utf8")
+    if args.test == "he":
+        dst, rows = gate(args)
+    elif args.test == "replay":
+        benchmark(
+            args.policy,
+            args.tag,
+            ["path"] * args.repeat,
+            inputs(),
+            TAPES,
+            seppia_variant=True,
+            seppia_executable=args.exe,
+        )
+        dst, rows = folder, json.loads((folder / "rows.json").read_bytes())
+        assert all(
+            r["ids_sha256"]
+            == "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597"
+            for r in rows
+        )
+    else:
+        dst, rows = live(args)
+    log = (dst / "server.log").read_text(errors="replace")
+    assert "spec_graph=ON" in log and "dense=bf16 expert=iq4_xs/q4_k | kv fp8" in log
+    assert "ring=2048, format=int8," in log and "tree_bypass" not in log
+    if config.get("SEPPIA_TREE_DECISION", "host") != "host":
+        assert "[tree-decision] mode=" + config["SEPPIA_TREE_DECISION"] in log
+        assert "tree_decision_host" not in log
+    if config.get("SEPPIA_TREE_PLE", "host") != "host":
+        assert "[tree-ple] registered=" in log and "tree_ple_host" not in log
+        matches = re.findall(r"\[tree-ple\] rows=(\d+) checked=(\d+) hits=(\d+)", log)
+        assert matches and sum(int(r[0]) for r in matches) > 0
+        if config["SEPPIA_TREE_PLE"] == "shadow":
+            assert all(r[0] == r[1] for r in matches)
+    if args.policy != "off":
+        assert f"qwen4 tree={args.policy}" in log
+    else:
+        assert "qwen4 tree=" not in log and "[hybrid]" not in log
+    peak = max(
+        int(r.split(",")[1])
+        for r in (dst / "gpu.csv").read_text().splitlines()
+        if r.strip()
+    )
+    meta.update(peak_mib=peak, rows=rows)
+    (dst / "summary.json").write_text(json.dumps(meta, indent=2), encoding="utf8")
+    print(json.dumps(meta), flush=True)
+    if args.budget and peak > 16384:
+        raise ValueError("Board peak exceeds software ceiling")
+    if args.test == "he":
+        score = rows[0]["passed"]
+        if not args.experiment and (
+            rows[0]["changed"] or score != (154 if args.policy == "off" else 157)
+        ):
+            raise ValueError("Migration parity failed")
+        if args.experiment and score < 155:
+            raise ValueError("HumanEval score below gate")
+
+
+if __name__ == "__main__":
+    main()

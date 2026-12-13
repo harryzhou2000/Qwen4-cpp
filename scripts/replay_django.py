@@ -50,6 +50,7 @@ def benchmark(
     check_copies=False,
     seppia_draft="int8",
     seppia_binary=None,
+    seppia_executable=None,
 ):
     sep = seppia_variant or case in (
         "seppia",
@@ -74,7 +75,7 @@ def benchmark(
             base = case if case in ("guard", "suffix") else "stock"
             seppia_setup(base + "-" + seppia_draft)(cmd, out)
             name = seppia_binary or ("s" if case in ("seppia", "suffix") else case)
-            cmd[0] = str(WORK / (name + "-replay.exe"))
+            cmd[0] = str(seppia_executable or WORK / (name + "-replay.exe"))
         else:
             setup(WIDE)(cmd, out)
             idx = cmd.index("--engine-cmd") + 1

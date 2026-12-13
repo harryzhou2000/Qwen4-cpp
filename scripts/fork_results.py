@@ -1,0 +1,256 @@
+"""Publish redacted Seppia fork measurements and verify them without model access."""
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC = ROOT / "docs/benchmarks/coding"
+OUTPUT = DOC / "fork-runs.json"
+RUNTIME = ROOT / ".runtime"
+PROFILE = "_seppia-dflash2-7"
+STOCK = "a0e33c296326dffbea5f23d7e76ab29b635fe69f"
+PORT = "d24d511843420c284e21273a2a8e3a7d75a43c45"
+REPLAY_FIX = "9b48b0956a7638c88d7466d6f7d4e4bc1a301be3"
+DECISION = "f2cd0536d8bc92743af897cd29b720d1d1e72dbf"
+EARLY = {
+    "4780a605bb": STOCK,
+    "d8ff772570": PORT,
+    "044be21f3c": PORT,
+    "c4180abf43": REPLAY_FIX,
+    "4ee3e43498": DECISION,
+    "87d36abdb7": DECISION,
+}
+
+
+def digest(rows):
+    fields = [
+        "task",
+        "prompt_sha256",
+        "sha256",
+        "program_sha256",
+        "result",
+        "tokens",
+        "finish",
+    ]
+    values = [[str(row[k]) for k in fields] for row in rows]
+    return hashlib.sha256(
+        json.dumps(values, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def reference(policy):
+    file = "seppia-decode-he.csv" if policy == "off" else "branch-phase-he.csv"
+    name = "stock" if policy == "off" else policy
+    with (DOC / file).open(encoding="utf8") as f:
+        return sorted(
+            [r for r in csv.DictReader(f) if r["case"] == name + "-int8"],
+            key=lambda r: int(r["task"]),
+        )
+
+
+def collect(tag):
+    if not re.fullmatch("fork-[a-z0-9-]+", tag):
+        raise ValueError(tag)
+    candidates = [RUNTIME / "followup" / (tag + PROFILE)]
+    candidates += list((RUNTIME / "prefill/replay/response").glob(tag + "-*" + PROFILE))
+    (folder,) = [
+        p
+        for p in candidates
+        if (p / "summary.json").is_file()
+        and json.loads((p / "summary.json").read_bytes())["tag"] == tag
+    ]
+    r = json.loads((folder / "summary.json").read_bytes())
+    cmd = json.loads((folder / "settings.json").read_bytes())
+    log = (folder / "server.log").read_text(encoding="utf8", errors="replace")
+    if "revision" not in r:
+        r["revision"] = EARLY[r["exe_sha256"][:10]]
+    r["ctx"] = int(cmd[cmd.index("--ctx") + 1])
+    r["fixed"] = "--no-kv-grow" in cmd
+    r["vram"] = cmd[cmd.index("--vram-budget") + 1]
+    assert cmd[cmd.index("--quant") + 1] == "dense=bf16,kv=fp8,draft=int8"
+    assert cmd[cmd.index("--draft-tokens") + 1] == "7"
+    assert "tree_bypass" not in log and "tree_ple_host" not in log
+    assert "spec_graph=ON" in log and "dense=bf16 expert=iq4_xs/q4_k | kv fp8" in log
+    if r["test"] == "he":
+        tasks = json.loads((folder / "graded.json").read_bytes())
+        assert [t["task"] for t in tasks] == list(range(164))
+        r["digest"] = digest(tasks)
+        r["changes"] = [
+            {
+                k: t[k]
+                for k in (
+                    "task",
+                    "sha256",
+                    "program_sha256",
+                    "result",
+                    "tokens",
+                    "finish",
+                )
+            }
+            for t in tasks
+            if t["changed"]
+        ]
+    if m := re.search(r"moe-cache (\d+)/(\d+) slots x (\d+) layers", log):
+        r["expert_slots"] = list(map(int, m.groups()))
+    if m := re.search(
+        r"\[tree-ple\] registered=(\d+) cache=(\d+) heads=(\d+) setup_ms=([\d.]+)", log
+    ):
+        r["ple"] = {
+            "registered": int(m[1]),
+            "cache": int(m[2]),
+            "heads": int(m[3]),
+            "setup_ms": float(m[4]),
+        }
+    if r["test"] != "he":
+        lines = re.split(r"start id=chatcmpl-[a-z0-9]+ prompt=", log)[1:]
+        groups = [
+            g
+            for g in lines
+            if re.search(r"\[seppia:perf\].*?generated=(?:[1-9]\d+)\b", g)
+        ]
+        assert len(groups) == len(r["rows"]), (tag, len(groups))
+        for row, group in zip(r["rows"], groups, strict=True):
+            assert int(group.split()[0]) == row["prompt"]
+            perf = re.search(
+                r"reused=(\d+) prefilled=(\d+) generated=(\d+) accept=([\d.]+)/rnd",
+                group,
+            )
+            assert (
+                int(perf[1]) == row["cached"]
+                and int(perf[2]) + int(perf[1]) == row["prompt"]
+                and int(perf[3]) == row["tokens"]
+            )
+            row["accepted_per_round"] = float(perf[4])
+            row["graphs"] = [
+                list(map(int, x))
+                for x in re.findall(
+                    r"\[tree-graph\] m=(\d+) snapshots=(\d+) sparse=(\d+) hits=(\d+) captures=(\d+) fallback=(\d+) invalidations=(\d+)",
+                    group,
+                )
+            ]
+            if m := re.search(
+                r"\[hybrid\] \d+ \d+ \d+ (\d+) \d+ \d+ (\d+) \d+ ([\d.]+) ([\d.]+)",
+                group,
+            ):
+                row.update(
+                    wide=int(m[1]),
+                    repairs=int(m[2]),
+                    wide_ms=float(m[3]),
+                    repair_ms=float(m[4]),
+                )
+            if r["test"] == "live":
+                row.pop("timings", None)
+    for name, rx in [
+        ("decision_counts", r"\[tree-decision\] mode=\w+ device=(\d+) total=(\d+)"),
+        ("ple_counts", r"\[tree-ple\] rows=(\d+) checked=(\d+) hits=(\d+)"),
+        ("pipeline_counts", r"\[tree-pipeline\] rounds=(\d+)"),
+    ]:
+        values = [list(map(int, m.groups())) for m in re.finditer(rx, log)]
+        if values:
+            r[name] = [sum(col) for col in zip(*values, strict=True)]
+    r["diagnostics"] = sorted(set(re.findall(r"\b([a-z_]+)\(x\d+:", log)))
+    return r
+
+
+def verify(r):
+    assert re.fullmatch("[a-f0-9]{40}", r["revision"])
+    assert re.fullmatch("[a-f0-9]{64}", r["exe_sha256"])
+    assert r["options"]["SEPPIA_QWEN4_TREE"] == r["policy"]
+    if r["vram"] != "auto":
+        assert r["peak_mib"] <= 16384
+    if r["test"] == "he":
+        (row,) = r["rows"]
+        ref = reference(r["policy"])
+        assert len(ref) == 164 and r["ctx"] == 8192
+        old = {i for i, t in enumerate(ref) if t["result"] == "pass"}
+        assert [t["task"] for t in r["changes"]] == row["changed"]
+        for t in r["changes"]:
+            ref[t["task"]].update(t)
+        now = {i for i, t in enumerate(ref) if t["result"] == "pass"}
+        assert sorted(old - now) == row["lost"] and sorted(now - old) == row["gained"]
+        assert len(now) == row["passed"] and row["tokens"] == sum(
+            int(t["tokens"]) for t in ref
+        )
+        assert r["digest"] == digest(ref)
+        if r["tag"].startswith("fork-migrate-") or r["tag"] == "fork-stock0":
+            assert not r["changes"] and len(now) == (
+                154 if r["policy"] == "off" else 157
+            )
+        return
+    for row in r["rows"]:
+        if r["test"] == "replay":
+            assert (
+                row["ids_sha256"]
+                == "5743919fdeda4ad166a8bd9e5feafce98a3ab0f0775d5c14d29fe022b6327597"
+            )
+            assert (
+                row["text_sha256"]
+                == "856eb046c552c52f68286fb446e1a69ff2128df5a83750a42048e29b671e9f46"
+            )
+            assert (row["cached"], row["prompt"], row["tokens"]) == (32790, 40995, 4096)
+            assert math.isclose(
+                row["tps"],
+                4095000 / (row["ms_per_round"] * row["rounds"]),
+                abs_tol=0.002,
+            )
+        else:
+            k = row["depth"]
+            assert row["prompt"] == k * 1024 + (8227 if k else 8214)
+            assert row["cached"] == (k * 1024 + 22 if k else 0)
+            assert math.isclose(
+                row["tps"], (row["tokens"] - 1) / (row["elapsed"] - row["ttft"])
+            )
+            assert row["prompt"] + row["tokens"] <= r["ctx"]
+            assert re.fullmatch("[a-f0-9]{64}", row["sha256"])
+        assert all(x[5] == 0 for x in row["graphs"])
+    if r.get("ple_counts"):
+        total, checked, hits = r["ple_counts"]
+        assert 0 <= hits <= total and total > 0
+        assert checked == (
+            total if r["options"].get("SEPPIA_TREE_PLE") == "shadow" else 0
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--collect",
+        nargs="*",
+        metavar="TAG",
+        help="Update the public file from completed local tags, or re-export its existing tags",
+    )
+    args = parser.parse_args()
+    rows = json.loads(OUTPUT.read_bytes()) if OUTPUT.is_file() else []
+    if args.collect is not None:
+        existing = {r["tag"]: r for r in rows}
+        for tag in args.collect or list(existing):
+            existing[tag] = collect(tag)
+        rows = [existing[tag] for tag in sorted(existing)]
+    assert rows and len({r["tag"] for r in rows}) == len(rows)
+    for r in rows:
+        try:
+            verify(r)
+        except Exception as e:
+            raise ValueError(r["tag"]) from e
+    if args.collect is not None:
+        OUTPUT.write_text(
+            json.dumps(rows, indent=2, sort_keys=True) + "\n",
+            encoding="utf8",
+            newline="\n",
+        )
+    print(
+        "Verified",
+        len(rows),
+        "runs and",
+        sum(r["test"] == "he" for r in rows),
+        "HumanEval suites.",
+    )
+
+
+if __name__ == "__main__":
+    main()

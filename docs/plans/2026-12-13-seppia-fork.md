@@ -1,6 +1,6 @@
 # Fork Seppia for Qwen4 inference on GeForce
 
-Decision recorded on 13 December 2026. Forking and migration are planned. The current benchmarks still use the pinned archive and reproducible build scripts.
+Decision recorded on 13 December 2026. The [isolated fork branch](https://github.com/harryzhou2000/seppia/tree/codex/qwen4-geforce) now has migrated paths. Follow the [measurements and reproduction instructions](../benchmarks/coding/fork.md) for implementation status. The original archive builders remain available.
 
 ## Decision and scope
 

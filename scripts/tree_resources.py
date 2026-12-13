@@ -26,7 +26,7 @@ OBJECTS = {
 }
 
 
-def audit_tree(ordered=False, *, path_order=False, hybrid=False):
+def audit_tree(ordered=False, *, path_order=False, hybrid=False, fork_build=None):
     rows = []
     objects = OBJECTS if not ordered else {"down": ("moe_down_q4k_bf16_mma_kernel",)}
     root = SRC
@@ -40,8 +40,27 @@ def audit_tree(ordered=False, *, path_order=False, hybrid=False):
                 "quantize_x_q8_1_flat_kernelILi(?:16|32|64)ELb0E",
             ),
         }
+    if fork_build:
+        objects = {
+            **OBJECTS,
+            "conv1d": (*OBJECTS["conv1d"], "branch_conv_kernel"),
+            "recurrent": (*OBJECTS["recurrent"], "branch_eight_kernel"),
+            "qsa_indexer": (*OBJECTS["qsa_indexer"], "branch_index_kernel"),
+            "down": ("moe_down_q4k_bf16_mma_kernel",),
+            "qwen4_kernels": (
+                *OBJECTS["qwen4_kernels"],
+                "rollback_recurrent_batched_kernel",
+                "save_delta_kernel",
+                "restore_history_kernel",
+                "pack_hc_down",
+                "panel_silu_kernel",
+            ),
+            "gemv": ("hybrid_q6_head_kernel",),
+            "gdn_panel": ("pack_gdn_panel", "gdn_project_kernel"),
+            "tree_decision": ("decide_tree_kernel",),
+        }
     for obj, keys in objects.items():
-        (path,) = (root / "build/CMakeFiles").rglob(
+        (path,) = ((fork_build or root / "build") / "CMakeFiles").rglob(
             ("moe/" if ordered else "") + obj + ".cu.obj"
         )
 
@@ -53,7 +72,7 @@ def audit_tree(ordered=False, *, path_order=False, hybrid=False):
         if obj == "gemv":
             symbols = re.findall(r"Function (\S+):\s*\n\s*REG:", stats)
             names = [s for s in symbols if any(re.search(k, s) for k in keys)]
-            assert len(names) == 5
+            assert len(names) == (2 if fork_build else 5)
             filters = ["--function", ",".join(names)]
         asm = dump("--dump-sass", *filters).split("Function : ")[1:]
         for key in keys:
@@ -84,7 +103,9 @@ def audit_tree(ordered=False, *, path_order=False, hybrid=False):
         Path(__file__).resolve().parents[1]
         / "docs/benchmarks/coding"
         / (
-            "hybrid-resources.csv"
+            "fork-resources.csv"
+            if fork_build
+            else "hybrid-resources.csv"
             if hybrid
             else "tree-path-resources.csv"
             if path_order
@@ -103,4 +124,8 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hybrid", action="store_true")
-    audit_tree(hybrid=parser.parse_args().hybrid)
+    parser.add_argument("--fork-build", type=Path)
+    args = parser.parse_args()
+    if args.fork_build and args.hybrid:
+        parser.error("Choose one build")
+    audit_tree(hybrid=args.hybrid, fork_build=args.fork_build)
