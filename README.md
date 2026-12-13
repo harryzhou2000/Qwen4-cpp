@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+[Seppia fork plan](docs/plans/2026-12-13-seppia-fork.md) · Qwen4 backend ownership, CUDA graph coverage, memory placement and validation gates.
+
 **[FullTree on the fixed 4,096-token branch-order continuation](docs/benchmarks/coding/branch-carry.md)** · On the modified 32 GiB RTX 4080, Seppia FullTree averaged **380.64 tok/s**, ahead of qwen4_fast hybrid at **376.65** and Lattice at **348.99** in all eight matched positions. FullTree passed **157/164 HumanEval** and reached the first live token in **742–776 ms** on cached 32K + 8K Django. Live generation remained slower at 373.9 tok/s versus hybrid's 436.6, with shorter repeated passages. [Build, serve and reproduce](docs/benchmarks/coding/branch-phase-reproduction.md) · [Earlier Strided comparison](docs/benchmarks/coding/branch-phase.md).
 
 **[Seppia IQ4 hybrid decoding on the 32 GiB RTX 4080](docs/benchmarks/coding/hybrid.md)** averaged **760 ms TTFT and 404.5 live tok/s** across six paired runs on 32K cached + 8K Django. It scored **157/164 on HumanEval**. The 4,096-token reasoning stream repeated a 2,818-character passage. On two fixed continuations the gain over the branch control was 7.5% and 2.3%. The 425 and 445 tok/s targets remain open. [Reproduce the measurements or serve the opt-in worker](docs/benchmarks/coding/hybrid-reproduction.md).
