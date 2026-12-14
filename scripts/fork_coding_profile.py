@@ -15,7 +15,7 @@ from collections import namedtuple
 from pathlib import Path
 
 from fork_draft_profile import kernel_resources, write
-from fork_results import DOC, ROOT, RUNTIME, STAGED, collect, verify
+from fork_results import DOC, PREFILL_PIPELINE, ROOT, RUNTIME, STAGED, collect, verify
 from route_cache import read_bias
 
 OUTPUT = DOC / "fork-coding-profile.csv"
@@ -134,7 +134,17 @@ def cache_counters(folder, binary, revision, suffix):
 
 
 def capture(
-    folder, binary, revision, name, cap, options, steady, *, graph=False, short=False
+    folder,
+    binary,
+    revision,
+    name,
+    cap,
+    options,
+    steady,
+    *,
+    graph=False,
+    short=False,
+    chunk=2048,
 ):
     tag = f"fork-cd-ns-{name}"
     env = {k: v for k, v in os.environ.items() if not k.startswith("SEPPIA_")}
@@ -142,6 +152,8 @@ def capture(
     for option in options:
         key, _, value = option.partition("=")
         env["SEPPIA_QWEN4_" + key] = value or "1"
+    if chunk != 2048:
+        env.update(SEPPIA_QWEN4_WIDE_PREFILL="1", SEPPIA_PREFILL_CHUNK=str(chunk))
     args = [
         "nsys",
         "profile",
@@ -186,26 +198,110 @@ def capture(
         )
 
 
-def kernels(path):
+def kernels(path, *, before_decode=False):
     db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     try:
         (mark,) = db.execute(
             "SELECT start FROM NVTX_EVENTS JOIN StringIds ON id=textId WHERE value='decode'"
         ).fetchone()
+        comparison = "<" if before_decode else ">"
         return list(
             map(
                 Kernel._make,
                 db.execute(
-                    """SELECT s.value, k.start,k.end,k.gridX,k.gridY,d.value,k.streamId
+                    f"""SELECT s.value, k.start,k.end,k.gridX,k.gridY,d.value,k.streamId
             FROM CUPTI_ACTIVITY_KIND_KERNEL k
             JOIN StringIds s ON s.id=k.shortName JOIN StringIds d ON d.id=k.demangledName
-            WHERE k.start>? ORDER BY k.start""",
+            WHERE k.start{comparison}? ORDER BY k.start""",
                     (mark,),
                 ),
             )
         )
     finally:
         db.close()
+
+
+def prefill_intervals(path, chunk, pipe):
+    """Pair each expert transfer with its consumer and check buffer reuse."""
+    calls = kernels(path, before_decode=True)
+    starts = [i for i, k in enumerate(calls) if k.name == "split_tiles_kernel"]
+    ends = [i for i, k in enumerate(calls) if k.name == "combine_vec_top8_kernel"]
+    chunks = [min(chunk, 8201 - i) for i in range(0, 8201, chunk)] + [4]
+    assert [calls[i].x for i in ends] == [size for size in chunks for _ in range(40)]
+    span = overlap = fill_time = gemm_time = fills = gemms = 0
+    tails = {4: 0, 9: 0}
+    for first, last in zip(starts, ends, strict=True):
+        group = calls[first:last]
+        assert group and calls[first].end <= calls[last].start
+        duration = calls[last].end - calls[first].start
+        span += duration
+        if calls[last].x in tails:
+            tails[calls[last].x] += duration
+        fill = [k for k in group if k.name == "stage_fill_kernel"]
+        gemm = [k for k in group if k.name == "wgemm_q8_kernel"]
+        n = len(fill) // 2
+        assert n > 0 and 2 * n == len(fill) == len(gemm) - 2
+        fills += len(fill)
+        gemms += len(gemm)
+        fill_time += sum(k.end - k.start for k in fill)
+        gemm_time += sum(k.end - k.start for k in gemm)
+        parallel = pipe and calls[last].x >= 512
+        for i in (0, 1):
+            weights = fill[i * n : (i + 1) * n]
+            products = gemm[i * (n + 1) : (i + 1) * (n + 1)]
+            for j, copy in enumerate(weights):
+                assert (copy.stream != products[0].stream) == parallel
+                assert copy.end <= products[j + 1].start + SKEW_NS
+                if parallel and j >= 2:
+                    assert products[j - 1].end <= copy.start + SKEW_NS
+                if not parallel:
+                    assert products[j].end <= copy.start + SKEW_NS
+                else:
+                    for k in products:
+                        overlap += max(
+                            0, min(k.end, copy.end) - max(k.start, copy.start)
+                        )
+    assert 0 <= overlap <= min(fill_time, gemm_time)
+    assert bool(overlap) == pipe
+    return {
+        "chunk": chunk,
+        "pipeline": int(pipe),
+        "chunk_rows": " ".join(map(str, chunks)),
+        "layers": len(starts),
+        "fill_calls": fills,
+        "gemm_calls": gemms,
+        "fill_ms": round(fill_time / 1e6, 3),
+        "gemm_ms": round(gemm_time / 1e6, 3),
+        "concurrent_ms": round(overlap / 1e6, 3),
+        "split_to_combine_ms": round(span / 1e6, 3),
+        "tail_9_ms": round(tails[9] / 1e6, 3),
+        "prompt_4_ms": round(tails[4] / 1e6, 3),
+        "revision": PREFILL_PIPELINE,
+    }
+
+
+def profile_prefill(folder, binary, revision, suffix):
+    if binary and revision != PREFILL_PIPELINE:
+        raise ValueError("Use the pinned prefill pipeline revision")
+    shared = [
+        "FIXED_EIGHT",
+        "HC_EIGHT",
+        "TREE_IO=direct",
+        "MOE_FREQUENCY",
+        "MOE_OVERLAP=stage",
+        "MOE_BIAS=" + ",".join(map(str, read_bias(DOC / "fork-coding-costs.csv"))),
+    ]
+    rows = []
+    for chunk, pipe in itertools.product((2048, 4096, 8192, 8320), (False, True)):
+        name = f"prefill-{chunk}-{int(pipe)}{suffix}"
+        path = folder / f"fork-cd-ns-{name}.sqlite"
+        if binary and not path.exists():
+            options = shared + (["PREFILL_PIPELINE"] if pipe else [])
+            capture(folder, binary, revision, name, True, options, False, chunk=chunk)
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        rows.append(prefill_intervals(path, chunk, pipe))
+    write(DOC / "fork-coding-prefill.csv", rows)
 
 
 def audit(build, log, cache, cache_log):
@@ -653,6 +749,11 @@ def main():
         action="store_true",
         help="Trace split vs staged down projections at both slot counts",
     )
+    p.add_argument(
+        "--prefill",
+        action="store_true",
+        help="Trace staged expert transfers before decode",
+    )
     p.add_argument("--revision", help="Full fork commit for --capture")
     p.add_argument("--suffix", default="", help="Use unique tags when recapturing")
     p.add_argument(
@@ -684,12 +785,18 @@ def main():
             args.capture
             or args.cache_report
             or args.staging
+            or args.prefill
             or not (args.build or args.ncu)
         ):
             p.error("Supply a trace folder or --build")
         return
     if args.capture and not args.revision:
         p.error("--capture needs --revision")
+    if args.prefill:
+        if args.cache_report or args.staging or args.steady or args.graph:
+            p.error("Prefill requires its own node traces")
+        profile_prefill(args.folder, args.capture, args.revision, args.suffix)
+        return
     if args.cache_report:
         if args.steady or args.graph or args.staging:
             p.error("Read cache counters separately from Nsight traces")

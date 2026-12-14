@@ -1,4 +1,4 @@
-"""Compare causal expert eviction policies on a private, untimed route capture."""
+"""Compare expert eviction policies and an offline lower bound on private route captures."""
 
 import argparse
 import csv
@@ -127,6 +127,39 @@ def calibrated(trace, slots, bias):
     return misses
 
 
+def offline_minimum(trace, capacity):
+    """Belady's algorithm with the complete active set pinned at each layer.
+
+    For comparison only. All requested experts must be resident together.
+    Evict the unrequested residents whose next uses are farthest away.
+    """
+    import numpy as np
+
+    need = np.asarray(trace, dtype=bool)
+    rounds, layers, experts = need.shape
+    sizes = np.broadcast_to(np.asarray(capacity, dtype=int), (layers,))
+    if np.any((sizes < 1) | (sizes > experts)) or np.any(need.sum(axis=2) > sizes):
+        raise ValueError("Each layer must fit its full active expert set")
+    future = np.full(need.shape, rounds, dtype=np.int32)
+    for t, active in enumerate(need):
+        future[t, active] = t
+    np.minimum.accumulate(future[::-1], axis=0, out=future[::-1])
+    ids = np.arange(experts)
+    resident = ids < sizes[:, None]
+    misses = 0
+    for active, use in zip(need, future, strict=True):
+        loads = (active & ~resident).sum(axis=1)
+        # Current hits have the earliest next use, at this very step.
+        order = np.argsort(np.where(resident, -use, 1), axis=1)
+        batch, ranks = np.nonzero(ids < loads[:, None])
+        victims = order[batch, ranks]
+        assert not active[batch, victims].any()
+        resident[batch, victims] = False
+        resident |= active
+        misses += len(victims)
+    return misses
+
+
 def record(path, slots, bias=None):
     import numpy as np
 
@@ -138,9 +171,11 @@ def record(path, slots, bias=None):
         "slots": slots,
         "lru_misses": simulate(trace, slots),
         "frequency_misses": simulate(trace, slots, 7, ratio=True),
+        "uniform_minimum": offline_minimum(trace, slots),
     }
     if bias is not None:
         result["adjusted_misses"] = calibrated(trace, slots, bias)
+        result["adjusted_minimum"] = offline_minimum(trace, slots + np.asarray(bias))
     return result
 
 
@@ -184,8 +219,10 @@ def main():
         print(f"{row['rounds']} rounds, {total} unique requests, {slots} slots/layer")
         print(f"LRU {lru} misses, {1 - lru / total:.2%} hits")
         print(f"Frequency {n} misses, {1 - n / total:.2%} hits")
+        print("Offline minimum with equal capacities", row["uniform_minimum"])
         if bias:
             print("Layer allocation", row["adjusted_misses"], "misses")
+            print("Offline minimum with these capacities", row["adjusted_minimum"])
         if args.screen and lru:
             trace = list(requests(path))
             for shift in (5, 6, 7, 8):
