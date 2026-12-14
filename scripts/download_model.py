@@ -1,4 +1,4 @@
-"""Download one pinned text-inference pack into the repository's models directory."""
+"""Download a pinned model pack or the optional Qwen4 vision sidecar."""
 
 import argparse
 from pathlib import Path
@@ -7,6 +7,12 @@ from huggingface_hub import HfApi, hf_hub_download
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
 PACKS = {
+    "vision-bf16": (
+        MODELS / "vision",
+        "unsloth/Qwen4-35B-A3B-GGUF",
+        "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+        ("mmproj-BF16.gguf",),
+    ),
     "iq4": (
         MODELS,
         "unsloth/Qwen4-35B-A3B-GGUF",
