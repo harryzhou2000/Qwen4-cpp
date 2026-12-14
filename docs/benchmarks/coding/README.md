@@ -1,5 +1,11 @@
 # IQ4 and ISTA IQ3 coding performance on one 32 GiB RTX 4080
 
+The [Seppia coding study](fork-coding.md) compares upstream plain DFlash2, upstream hybrid and the opt-in fork on cached 32K and 64K Django with 8,205 new input tokens. With a 16 GiB software ceiling, the fork improved live decode by 32–34% at the full fixed reservation and 8–9% with growing KV. It kept the plain upstream replies and **154/164 HumanEval**. See [prefill overlap](fork-coding-prefill.svg), [KV and expert capacity to 512K](fork-coding-depth.svg), [accuracy changes](fork-coding-accuracy.csv), [kernel measurements](fork-coding-kernels.md) and [reproduction](fork-coding-reproduction.md).
+
+![Live versus matched Django throughput at two budgets and four placement policies](fork-coding.svg)
+
+The [PLE walkthrough](../../ple.md) shows how the same 16 hash heads select n-gram rows across these checkpoints. It distinguishes on-disk table precision, the sidecar used by qwen4_fast and Seppia's BF16 projections.
+
 The [DFlash2 hybrid comparison](fork-hybrid.md) measures plain and hybrid Seppia main against guarded FullTree. It includes [HumanEval and 32K and 64K Django results](fork-hybrid.svg) for resident weights and the software 16 GiB ceiling, plus [isolated changes on the upstream base](fork-hybrid.md#experiments-on-the-upstream-base).
 
 The [FullTree draft study](fork-shortlist.md) compares upstream Seppia at 80587d0 with guarded FullTree, a Q4 draft shortlist, smaller draft tiers, split attention and a new history policy. It separates [live and matched 32K and 64K results](fork-shortlist.svg) at both VRAM budgets and reports [all HumanEval controls](fork-shortlist.md#humaneval).

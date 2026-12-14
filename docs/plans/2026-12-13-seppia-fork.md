@@ -1,5 +1,7 @@
 # Fork Seppia for Qwen4 inference on GeForce
 
+**14 December follow-up.** The original FullTree targets below still describe that branch. The separate [main-based coding study](../benchmarks/coding/fork-coding.md) accepts **154/164** in one nearly deterministic greedy HumanEval pass, keeps guarded FullTree at 157, and prioritizes 32K and 64K Django decode over HumanEval throughput. Compare plain and hybrid main with fresh servers, identical continuations and live replies. Check exact repetition, TTFT and board memory at both budgets before selecting a configuration. The [new code](https://github.com/harryzhou2000/seppia/tree/codex/qwen4-hybrid) leaves the original fork path available.
+
 Decision recorded on 13 December 2026. The [isolated fork branch](https://github.com/harryzhou2000/seppia/tree/codex/qwen4-geforce) now has opt-in TreeConv and FullTree paths. Both passed the migration gate. The [measurements and reproduction instructions](../benchmarks/coding/fork.md) cover the model runs, the bounded control graphs and the isolated heterogeneous expert tests. Serving keeps one round of host supervision and a single GPU. The original archive builders remain available.
 
 ## Decision and scope
