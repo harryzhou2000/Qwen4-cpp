@@ -287,28 +287,40 @@ def verify_baselines(tests, results):
                 assert (rev, "resident", mode, test) in references
 
 
-def verify_profiles(tests):
+def verify_profiles(tests, current=False):
     """Cross-check trace manifests with the binaries used for the accuracy gate."""
     from fork_coding import study
 
     samples = {
-        (r["revision"], r["exe_sha256"], r.get("tree_io")): r["rows"][0]
+        (r["revision"], r["exe_sha256"], r.get("tree_io"), t["depth"]): t
         for r in study("fork-s89-")
         if r["sampling"]["seed"] == 42
         and not r.get("drafter")
         and not r.get("budget")
         and r["request_tokens"] == 4096
+        and "SEPPIA_PREFILL_CHUNK" not in r["options"]
+        for t in r["rows"]
     }
-    digests = set()
+    depths = (32, 64) if current else (32,)
+    prefix = "fork-4080-current" if current else "fork-4080"
+    revisions = (
+        (ORDERED_SPARSE, ORDERED_SPARSE) if current else (UPSTREAM_FP8, SAMPLED_IO)
+    )
+    fingerprints = {}
     for name in ("nodes", "graphs"):
-        with (DOC / f"fork-4080-{name}.csv").open(encoding="ascii") as f:
+        with (DOC / f"{prefix}-{name}.csv").open(encoding="ascii") as f:
             rows = list(csv.DictReader(f))
-        assert [r["case"] for r in rows] == ["resident", "direct"]
-        for i, row in enumerate(rows):
-            rev = (UPSTREAM_FP8, SAMPLED_IO)[i]
+        assert [r["case"] for r in rows] == ["resident", "direct"] * len(depths)
+        for index, row in enumerate(rows):
+            i = index % 2
+            depth = depths[index // 2]
+            assert int(row.get("depth_k", 32)) == depth
+            rev = revisions[i]
             assert row["revision"] == rev and int(row["rounds"]) == WINDOW
-            sample = samples[rev, row["exe_sha256"], "direct" if i else None]
-            assert sample["sha256"] == row["text_sha256"] == SAMPLE_TEXT
+            sample = samples[rev, row["exe_sha256"], "direct" if i else None, depth]
+            assert sample["sha256"] == row["text_sha256"]
+            if not current:
+                assert row["text_sha256"] == SAMPLE_TEXT
             assert any(
                 cfg.revision == rev and trial["exe_sha256"] == row["exe_sha256"]
                 for (cfg, _, test), records in tests.items()
@@ -316,7 +328,8 @@ def verify_profiles(tests):
                 for trial, _ in records
             )
             assert re.fullmatch("[0-9a-f]{64}", row["commit_sha256"])
-            digests.add(row["commit_sha256"])
+            fingerprint = row["text_sha256"], row["commit_sha256"]
+            assert fingerprints.setdefault(depth, fingerprint) == fingerprint
             assert all(
                 0 < float(v) <= float(row["period_us"])
                 for k, v in row.items()
@@ -325,11 +338,19 @@ def verify_profiles(tests):
             if name == "nodes":
                 assert float(row["fixed_calls"]) == i * 120
                 assert float(row["hc_calls"]) == i * 160
+                if current:
+                    wall = sum(
+                        float(row[field + "_kernel_us"])
+                        for field in ("no", "single", "multi")
+                    )
+                    assert abs(wall - float(row["period_us"])) <= 0.021
+                    for op in ("up", "down", "topk", "shared_gate"):
+                        assert float(row[op + "_solo_us"]) <= float(row[op + "_us"])
             else:
                 assert float(row["h2d_calls"]) == 2
                 assert float(row["d2h_calls"]) == 2 - i * 2
                 assert int(row["later_h2d_bytes_total"]) % 2048 == 0
-    assert len(digests) == 1
+    assert len(set(fingerprints.values())) == len(depths)
 
 
 def main():
@@ -380,7 +401,9 @@ def main():
             outputs[CONVERSION] = [
                 row for variant in diagnostics for row in conversion(tests, variant)
             ]
-        if any(r["tag"].endswith("bb1") for rows in tests.values() for r, _ in rows):
+        if any(
+            r["tag"] == SINGLE + "reflbb1" for rows in tests.values() for r, _ in rows
+        ):
             outputs[PAIRED] = list(balanced(tests, results))
         if any(
             r["tag"].startswith(SINGLE + "lowe4ref1-l")

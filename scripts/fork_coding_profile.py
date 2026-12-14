@@ -11,12 +11,13 @@ import sqlite3
 import statistics
 import subprocess
 import sys
-from collections import namedtuple
+from collections import Counter, namedtuple
 from pathlib import Path
 
 from fork_draft_profile import kernel_resources, write
 from fork_results import (
     DOC,
+    ORDERED_SPARSE,
     PREFILL_PIPELINE,
     ROOT,
     RUNTIME,
@@ -158,6 +159,8 @@ def capture(
     short=False,
     chunk=2048,
     sampled=False,
+    depth=32,
+    expected_text=SAMPLE_TEXT,
 ):
     tag = f"fork-ns89-{name}" if sampled else f"fork-cd-ns-{name}"
     env = {k: v for k, v in os.environ.items() if not k.startswith("SEPPIA_")}
@@ -190,7 +193,7 @@ def capture(
         "--revision",
         revision,
         "--depth",
-        "32",
+        str(depth),
         "--trace",
         "--tokens",
         "4096" if steady else "512",
@@ -206,9 +209,9 @@ def capture(
     subprocess.run(args, cwd=ROOT, env=env, check=True)
     trial = collect(tag)
     verify(trial)
-    assert trial["trace"] and trial["rows"][0]["cached"] == 32790
+    assert trial["trace"] and trial["rows"][0]["cached"] == depth * 1024 + 22
     if sampled:
-        assert trial["rows"][0]["sha256"] == SAMPLE_TEXT
+        assert trial["rows"][0]["sha256"] == expected_text
     elif steady:
         assert trial["rows"][0]["sha256"] == (
             "f19147bd3b758685bd96199aae06475749e94db85da9e22eb8113624f465ce3d"
@@ -446,7 +449,7 @@ def ncu(path, hc=False):
     return list(rows.values())
 
 
-def matched_window(db, starts, *, sampled=False):
+def commit_lengths(db, starts):
     # Each proposal commits one 20 KiB row of taps per token. Align by the
     # actual per-round lengths to tolerate a chunk in flight at the NVTX mark.
     commits = db.execute(
@@ -460,18 +463,24 @@ def matched_window(db, starts, *, sampled=False):
         if 0 <= i < len(starts) - 1:
             assert sizes[i] == 0
             sizes[i] = count
-    anchor = (
-        [3, 2, 1, 5, 2, 2, 3, 2, 4, 6, 8, 8]
-        if sampled
-        else [4, 5, 2, 1, 2, 2, 5, 2, 2, 5, 3, 3]
-    )
+    return sizes
+
+
+def matched_window(db, starts, *, sampled=False, anchor=None):
+    sizes = commit_lengths(db, starts)
+    if anchor is None:
+        anchor = (
+            [3, 2, 1, 5, 2, 2, 3, 2, 4, 6, 8, 8]
+            if sampled
+            else [4, 5, 2, 1, 2, 2, 5, 2, 2, 5, 3, 3]
+        )
     (offset,) = [i for i in range(len(sizes)) if sizes[i : i + len(anchor)] == anchor]
     window = sizes[offset : offset + WINDOW]
     assert len(window) == WINDOW and min(window) > 0
     return offset, hashlib.sha256(bytes(window)).hexdigest()
 
 
-def graph_periods(path, case, *, sampled=False):
+def graph_periods(path, case, *, sampled=False, anchor=None):
     db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     try:
         (mark,) = db.execute(
@@ -486,7 +495,7 @@ def graph_periods(path, case, *, sampled=False):
         stages = [i for i, (a, b) in enumerate(graphs) if b - a > 3000000]
         stages = [i for i in stages if i > 0]
         offset, digest = matched_window(
-            db, [graphs[i - 1][1] for i in stages], sampled=sampled
+            db, [graphs[i - 1][1] for i in stages], sampled=sampled, anchor=anchor
         )
         launches = list(
             db.execute(
@@ -678,14 +687,53 @@ def staging(folder, binary, revision, suffix):
     write(DOC / "fork-coding-fill.csv", bands)
 
 
-def measure(path, cap, overlap, split=False, steady=False, *, sampled=False):
+def node_overlap(seq, end):
+    """Partition one round by simultaneous kernel intervals, counting wall time once."""
+    events = []
+    for i, call in enumerate(seq):
+        assert seq[0].start <= call.start < call.end <= end + SKEW_NS
+        events.extend(((call.start, 1, i), (min(end, call.end), -1, i)))
+    last = seq[0].start
+    active = set()
+    wall, solo = Counter(), Counter()
+    for at, delta, i in sorted(events):
+        elapsed = at - last
+        wall[min(2, len(active))] += elapsed
+        if len(active) == 1:
+            solo[seq[next(iter(active))].name] += elapsed
+        if delta == 1:
+            active.add(i)
+        else:
+            active.remove(i)
+        last = at
+    assert not active
+    wall[0] += end - last
+    assert sum(wall.values()) == end - seq[0].start and sum(solo.values()) == wall[1]
+    return {
+        "no_kernel_us": wall[0] / 1000,
+        "single_kernel_us": wall[1] / 1000,
+        "multi_kernel_us": wall[2] / 1000,
+        "up_solo_us": solo["moe_up_q8_multi_cpasync_kernel"] / 1000,
+        "down_solo_us": solo["moe_down_q4k_bf16_mma_kernel"] / 1000,
+        "topk_solo_us": solo["s8tc_q6k_topk_b8_8w_kernel"] / 1000,
+        "shared_gate_us": sum(
+            k.end - k.start for k in seq if k.name == "s8tc_swiglu_q8_kernel"
+        )
+        / 1000,
+        "shared_gate_solo_us": solo["s8tc_swiglu_q8_kernel"] / 1000,
+    }
+
+
+def measure(
+    path, cap, overlap, split=False, steady=False, *, sampled=False, anchor=None
+):
     calls = kernels(path)
     marks = [i for i, c in enumerate(calls) if c.name == "selector_tree_kernel"]
     if steady:
         db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
         try:
             offset, fingerprint = matched_window(
-                db, [calls[i].start for i in marks], sampled=sampled
+                db, [calls[i].start for i in marks], sampled=sampled, anchor=anchor
             )
         finally:
             db.close()
@@ -739,6 +787,7 @@ def measure(path, cap, overlap, split=False, steady=False, *, sampled=False):
 
         yield {
             **({"commit_sha256": fingerprint} if steady else {}),
+            **(node_overlap(seq, calls[j].start) if anchor is not None else {}),
             **(
                 {
                     "topk_us": duration(
@@ -763,14 +812,36 @@ def measure(path, cap, overlap, split=False, steady=False, *, sampled=False):
         }
 
 
-def sampled_profiles(folder, builds, suffix):
-    """Compare two pinned builds on the same 90 top-k verification rounds."""
+def sampled_profiles(folder, builds, suffix, *, ordered_depth=None):
+    """Compare the same 90 top-k verification rounds, anchored on committed tokens."""
     nodes, graphs = [], []
-    for label, rev, options in [
-        ("up", UPSTREAM_FP8, []),
-        ("top", SAMPLED_IO, ["FIXED_EIGHT", "HC_EIGHT", "TREE_IO=direct"]),
-    ]:
-        case = "direct" if options else "resident"
+    speed = ["FIXED_EIGHT", "HC_EIGHT", "TREE_IO=direct"]
+    anchor = None
+    expected = SAMPLE_TEXT
+    depth = ordered_depth or 32
+    if ordered_depth:
+        from fork_coding import study
+
+        arithmetic = ["GDN_SINGLE_STAGE", "ORDERED_SPARSE"]
+        cases = [
+            (f"oc{depth}", ORDERED_SPARSE, arithmetic),
+            (f"of{depth}", ORDERED_SPARSE, arithmetic + speed),
+        ]
+        refs = [
+            t
+            for trial in study("fork-s89-")
+            if trial["tag"] in ("fork-s89-qsbase-42", "fork-s89-qsfast-42")
+            for t in trial["rows"]
+            if t["depth"] == depth
+        ]
+        assert len(refs) == 2
+        (expected,) = {t["sha256"] for t in refs}
+        (rounds,) = {t["rounds"] for t in refs}
+    else:
+        cases = [("up", UPSTREAM_FP8, []), ("top", SAMPLED_IO, speed)]
+    for label, rev, options in cases:
+        direct = "TREE_IO=direct" in options
+        case = "direct" if direct else "resident"
         for graph in (False, True):
             name = label + ("g1" if graph else "1") + suffix
             tag = f"fork-ns89-{name}"
@@ -786,28 +857,54 @@ def sampled_profiles(folder, builds, suffix):
                     True,
                     graph=graph,
                     sampled=True,
+                    depth=depth,
+                    expected_text=expected,
                 )
             record = collect(tag)
             verify(record)
             assert record["trace"] and record["revision"] == rev
             assert record["sampling"] == thinking_sampling(42)
-            assert record["rows"][0]["sha256"] == SAMPLE_TEXT
-            assert record["rows"][0]["cached"] == 32790
-            assert record.get("tree_io") == ("direct" if options else None)
+            (row,) = record["rows"]
+            assert row["sha256"] == expected and row["cached"] == depth * 1024 + 22
+            assert record.get("tree_io") == ("direct" if direct else None)
+            if ordered_depth:
+                assert record["gdn_single_stage"] and record["ordered_sparse"]
+                assert row["rounds"] == rounds
+                if anchor is None:
+                    starts = [
+                        c.start
+                        for c in kernels(path)
+                        if c.name == "selector_tree_kernel"
+                    ]
+                    db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+                    try:
+                        anchor = commit_lengths(db, starts)[8:20]
+                    finally:
+                        db.close()
+                    assert len(anchor) == 12 and min(anchor) > 0
             identity = {
                 "revision": rev,
                 "exe_sha256": record["exe_sha256"],
-                "text_sha256": SAMPLE_TEXT,
+                "text_sha256": expected,
             }
+            if ordered_depth:
+                identity["depth_k"] = depth
             if graph:
-                graphs.append({**identity, **graph_periods(path, case, sampled=True)})
+                graphs.append(
+                    {
+                        **identity,
+                        **graph_periods(path, case, sampled=True, anchor=anchor),
+                    }
+                )
                 continue
-            rows = list(measure(path, False, False, steady=True, sampled=True))
+            rows = list(
+                measure(path, False, False, steady=True, sampled=True, anchor=anchor)
+            )
             assert len(rows) == WINDOW
             (digest,) = {r.pop("commit_sha256") for r in rows}
             assert all(r["topk_us"] > 0 for r in rows)
-            assert all(r["fixed_calls"] == (120 if options else 0) for r in rows)
-            assert all(r["hc_calls"] == (160 if options else 0) for r in rows)
+            assert all(r["fixed_calls"] == (120 if direct else 0) for r in rows)
+            assert all(r["hc_calls"] == (160 if direct else 0) for r in rows)
             values = {
                 k: round(statistics.mean(r[k] for r in rows), 2)
                 for k in rows[0]
@@ -826,8 +923,9 @@ def sampled_profiles(folder, builds, suffix):
     assert all(
         a["exe_sha256"] == b["exe_sha256"] for a, b in zip(nodes, graphs, strict=True)
     )
-    write(DOC / "fork-4080-nodes.csv", nodes)
-    write(DOC / "fork-4080-graphs.csv", graphs)
+    if ordered_depth:
+        assert len({r["exe_sha256"] for r in nodes}) == 1
+    return nodes, graphs
 
 
 def main():
@@ -843,6 +941,11 @@ def main():
     p.add_argument("--capture", type=Path, help="Ordinary fork executable")
     p.add_argument(
         "--sampled", action="store_true", help="Parse seed-42 graph and node captures"
+    )
+    p.add_argument(
+        "--ordered",
+        action="store_true",
+        help="Profile the same fork binary on 32K and 64K",
     )
     p.add_argument(
         "--sampled-builds",
@@ -877,7 +980,7 @@ def main():
         help="Trace graph boundaries instead of the individual nodes",
     )
     args = p.parse_args()
-    if args.sampled or args.sampled_builds:
+    if args.ordered or args.sampled or args.sampled_builds:
         if (
             not args.folder
             or args.capture
@@ -886,7 +989,25 @@ def main():
             or args.prefill
         ):
             p.error("Supply a separate trace folder for --sampled")
-        sampled_profiles(args.folder, args.sampled_builds, args.suffix)
+        if args.ordered:
+            measurements = [
+                sampled_profiles(
+                    args.folder, args.sampled_builds, args.suffix, ordered_depth=depth
+                )
+                for depth in (32, 64)
+            ]
+            prefix = "fork-4080-current"
+        else:
+            measurements = [
+                sampled_profiles(args.folder, args.sampled_builds, args.suffix)
+            ]
+            prefix = "fork-4080"
+        for field, rows in zip(
+            ("nodes", "graphs"), zip(*measurements, strict=True), strict=True
+        ):
+            write(
+                DOC / f"{prefix}-{field}.csv", list(itertools.chain.from_iterable(rows))
+            )
         return
     if bool(args.ncu) != bool(args.ncu_hc):
         p.error("Supply both --ncu and --ncu-hc")
