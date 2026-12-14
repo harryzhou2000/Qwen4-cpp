@@ -1,0 +1,7 @@
+kernel,fmt,k,dram_read_bytes,dram_pct,registers,l2_hit_pct,tensor_pct,sm_pct,occupancy_pct
+s8tc_gemv_16r_sk_kernel,q8_0,512,1123456.0,61.78,35.0,30.54,0.5,2.25,13.86
+s8tc_gemv_16r_sk_kernel,q8_0,2048,4483456.0,72.3,48.0,27.09,0.63,2.42,14.03
+s8tc_gemv_16r_sk_kernel,q5_k,2048,3171200.0,71.29,40.0,34.19,0.88,3.75,14.01
+s8tc_gemv_16r_sk_kernel,q8_0,4096,8960384.0,70.25,48.0,26.33,0.67,2.44,14.03
+s8tc_silu_q8_fused_kernel,q8_0,8192,2466432.0,65.45,40.0,28.29,0.68,3.07,16.66
+s8tc_gated_mix_kernel,q6_k,256,1995648.0,63.77,43.0,17.74,0.82,2.66,16.66
