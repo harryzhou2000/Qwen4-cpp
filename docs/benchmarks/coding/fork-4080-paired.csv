@@ -1,0 +1,13 @@
+upstream,fork,block,test,upstream_tps,off_tps,on_tps,on_vs_upstream_pct,on_vs_off_pct,launch_order
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,1,live32,363.259,365.521,371.874,2.372,1.738,fork-r89-reflbb1 fork-r89-offlbb1 fork-r89-onlbb1
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,1,live64,352.12,351.777,358.413,1.787,1.887,fork-r89-reflbb1 fork-r89-offlbb1 fork-r89-onlbb1
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,1,path,374.538,375.173,381.349,1.819,1.646,fork-r89-offpbb1 fork-r89-onpbb1 fork-r89-refpbb1
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,1,main64,385.656,386.269,393.482,2.029,1.867,fork-r89-onmbb1 fork-r89-refmbb1 fork-r89-offmbb1
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,2,path,374.12,374.431,380.99,1.836,1.752,fork-r89-onpbb2 fork-r89-refpbb2 fork-r89-offpbb2
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,2,main64,386.093,386.089,393.046,1.801,1.802,fork-r89-refmbb2 fork-r89-offmbb2 fork-r89-onmbb2
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,2,live32,365.266,365.022,371.625,1.741,1.809,fork-r89-offlbb2 fork-r89-onlbb2 fork-r89-reflbb2
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,2,live64,351.613,351.534,358.231,1.882,1.905,fork-r89-offlbb2 fork-r89-onlbb2 fork-r89-reflbb2
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,3,main64,385.548,386.187,393.33,2.018,1.85,fork-r89-offmbb3 fork-r89-onmbb3 fork-r89-refmbb3
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,3,live32,364.412,365.571,371.957,2.07,1.747,fork-r89-onlbb3 fork-r89-reflbb3 fork-r89-offlbb3
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,3,live64,352.131,351.893,358.454,1.796,1.864,fork-r89-onlbb3 fork-r89-reflbb3 fork-r89-offlbb3
+affaaa734dd0f97520c36217207f9d1e2d784b68,db03a3fe209145eeb1c4ceb2be12af65f7f22c70,3,path,374.588,374.473,381.507,1.847,1.878,fork-r89-refpbb3 fork-r89-offpbb3 fork-r89-onpbb3
