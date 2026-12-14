@@ -18,7 +18,18 @@ STOCK = "a0e33c296326dffbea5f23d7e76ab29b635fe69f"
 UPSTREAM_MAIN = "48f951d294d93f1acb1d93a2e8ab03cae82e7c53"
 UPSTREAM_SHORTLIST = "80587d00cd27459cfc9cb71cd83437133e5ad1a9"
 UPSTREAM_LOGPROBS = "21a81fd80afcd753911ef3d6288c83e8aa9ed01f"
-CODING_REFERENCES = (UPSTREAM_SHORTLIST, UPSTREAM_LOGPROBS)
+UPSTREAM_FP8 = "1cff9ab020add3a63c71c30699a7116f17050536"
+UPSTREAM_OCCUPANCY = "37ee4f5438f241bf30e46017b31a88f1da3bd529"
+UPSTREAM_PREFILL = "affaaa734dd0f97520c36217207f9d1e2d784b68"
+UPSTREAM_GDN = "a6af8e60ddd299731595009cd28ec717bf28f015"
+CODING_REFERENCES = (
+    UPSTREAM_SHORTLIST,
+    UPSTREAM_LOGPROBS,
+    UPSTREAM_FP8,
+    UPSTREAM_OCCUPANCY,
+    UPSTREAM_PREFILL,
+    UPSTREAM_GDN,
+)
 HYBRID_BRANCH = "78a52840e49ff4274346f39d015260f959ecd61b"
 HYBRID_ORDER = "b9f8314e476476ed4a1a0dc900b09b0ca9b08ed5"
 HYBRID_BACKOFF = "2d0aaff058e78f56e57e36e3e1227be317087b5b"
@@ -36,6 +47,11 @@ ELASTIC = "e484a978be51217d640e946393ef67906bf46d65"
 WIDE_PREFILL = "5667d3a80ce695b3bda644287503c928add8a24b"
 ALIGNED_PREFILL = "47f6136253f87a5e463ee38f965a95c3a8c4f175"
 PREFILL_PIPELINE = "207135ddba83101967d364be9e6698c5b7a94ea4"
+MERGED_FP8 = "aabed471d5f3eaa1959b2c0a5b5a23a92d3af696"
+SAMPLED_IO = "a7a92495cf6c1f0e6aaf8c5f477ef98ce6295294"
+MERGED_OCCUPANCY = "9295ccdc04314f1f2746e86c3676c0c5538ac967"
+MERGED_PREFILL = "db03a3fe209145eeb1c4ceb2be12af65f7f22c70"
+MERGED_GDN = "423d63f8700e5255fdf20d2f9fd5bfe1dcdb39d1"
 CODING_BUILDS = (
     TREE_RANK,
     FREQUENCY,
@@ -51,6 +67,11 @@ CODING_BUILDS = (
     WIDE_PREFILL,
     ALIGNED_PREFILL,
     PREFILL_PIPELINE,
+    MERGED_FP8,
+    SAMPLED_IO,
+    MERGED_OCCUPANCY,
+    MERGED_PREFILL,
+    MERGED_GDN,
 )
 MAIN_BUILDS = (
     UPSTREAM_MAIN,
@@ -62,10 +83,53 @@ MAIN_BUILDS = (
 )
 
 
+def thinking_sampling(seed):
+    """Qwen4 thinking defaults. Pass the same request fields to every server."""
+    if not isinstance(seed, int) or not 0 <= seed < 2**31:
+        raise ValueError("Expected a non-negative 31-bit seed")
+    return {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": seed,
+    }
+
+
+def verified_inputs():
+    """Reject cached or rebuilt prompts that differ from the published workload."""
+    from coding_inputs import inputs
+
+    data = inputs()
+    expected = json.loads((DOC / "pilot.json").read_bytes())["input_sha256"]
+    for key in ("swe", "32", "64", "128", "256", "512"):
+        if hashlib.sha256(data[key].encode()).hexdigest() != expected[key]:
+            raise ValueError(f"Django input {key} differs from pilot.json")
+    return data
+
+
 def valid_chunk(revision, chunk):
     if revision in CODING_BUILDS[12:]:
         return 2176 <= chunk <= 8320 and chunk % 128 == 0
     return revision == WIDE_PREFILL and chunk in (4096, 8192)
+
+
+def native_chunk(revision, options):
+    return (
+        revision in (UPSTREAM_PREFILL, UPSTREAM_GDN, MERGED_PREFILL, MERGED_GDN)
+        and "SEPPIA_QWEN4_WIDE_PREFILL" not in options
+        and options.get("SEPPIA_PREFILL_CHUNK") in ("4096", "8192")
+    )
+
+
+def logs_chunk(revision, options):
+    """The merged fork also reports scratch for native chunks above 2,048."""
+    return options.get("SEPPIA_QWEN4_WIDE_PREFILL") == "1" or (
+        revision in (MERGED_PREFILL, MERGED_GDN) and native_chunk(revision, options)
+    )
 
 
 PORT = "d24d511843420c284e21273a2a8e3a7d75a43c45"
@@ -223,10 +287,14 @@ def collect(tag):
         r["host_parking"] = "off"
     if rank := r["options"].get("SEPPIA_QWEN4_TREE_RANK"):
         assert f"qwen4: greedy tree rank={rank}" in log
-    if m := re.search(r"qwen4: greedy tree I/O=(\w+)", log):
+    if m := re.search(r"qwen4: (?:greedy )?tree I/O=(\w+)", log):
         r["tree_io"] = m[1]
     if m := re.search(r"qwen4: wide prefill chunk=(\d+) scratch=(\d+)", log):
         r["prefill_chunk"], r["prefill_scratch_bytes"] = map(int, m.groups())
+    if native_chunk(r["revision"], r["options"]):
+        assert "clamped prefill_chunk" not in log
+        profile = json.loads((folder / "prefill-profile.json").read_bytes())
+        assert r["native_prefill_chunk"] == profile["prefill_chunk_tokens"]
     if "frequency-aware expert eviction enabled" in log:
         r["frequency"] = True
     if "fixed eight-row S8TC enabled" in log:
@@ -378,6 +446,23 @@ def collect(tag):
 
 
 def verify(r):
+    for kind in ("onepart", "chunk32"):
+        assert (r.get("prefill_control") == kind) == r["tag"].startswith(
+            f"fork-{kind}-"
+        )
+    if "prefill_control" in r:
+        assert r["prefill_control"] in ("onepart", "chunk32")
+        assert r["revision"] in (UPSTREAM_PREFILL, UPSTREAM_GDN)
+        if r["prefill_control"] == "chunk32":
+            assert r["revision"] == UPSTREAM_GDN
+        assert r["test"] in ("he", "live") and r["policy"] == "off"
+        assert not r.get("budget") and not r["fixed"]
+    if "sampling" in r:
+        assert r["test"] == "live" and r["repeat"] == 1
+        assert r["sampling"] == thinking_sampling(r["sampling"]["seed"])
+        assert not r["tag"].startswith(("fork-r89-", "fork-cd-"))
+    if r["tag"].startswith("fork-s89-"):
+        assert "sampling" in r
     assert re.fullmatch("[a-f0-9]{40}", r["revision"])
     assert re.fullmatch("[a-f0-9]{64}", r["exe_sha256"])
     assert r["options"]["SEPPIA_QWEN4_TREE"] == r["policy"]
@@ -386,9 +471,15 @@ def verify(r):
     )
     assert r.get("host_parking") == r["options"].get("SEPPIA_KV_HOST_BUDGET")
     wide = r["options"].get("SEPPIA_QWEN4_WIDE_PREFILL") == "1"
-    assert wide == ("prefill_chunk" in r) == ("prefill_scratch_bytes" in r)
-    assert wide == ("SEPPIA_PREFILL_CHUNK" in r["options"])
-    if wide:
+    reported = logs_chunk(r["revision"], r["options"])
+    assert reported == ("prefill_chunk" in r) == ("prefill_scratch_bytes" in r)
+    native = native_chunk(r["revision"], r["options"])
+    assert native == ("native_prefill_chunk" in r)
+    assert (wide or native) == ("SEPPIA_PREFILL_CHUNK" in r["options"])
+    if native:
+        assert str(r["native_prefill_chunk"]) == r["options"]["SEPPIA_PREFILL_CHUNK"]
+        assert r["ctx"] >= r["native_prefill_chunk"] and r["ple_uva"]
+    if reported:
         assert r["ple_uva"] and r["prefill_scratch_bytes"] > 0
         assert valid_chunk(r["revision"], r["prefill_chunk"])
         assert str(r["prefill_chunk"]) == r["options"]["SEPPIA_PREFILL_CHUNK"]
@@ -461,7 +552,7 @@ def verify(r):
         assert "expert_slots" in r
     if "min_pass" in r:
         assert r["test"] == "he" and r["min_pass"] in (154, 157)
-    if r["tag"].startswith("fork-cd-"):
+    if r["tag"].startswith(("fork-cd-", "fork-r89-", "fork-s89-")):
         assert r["revision"] in (*CODING_BUILDS, *CODING_REFERENCES)
         assert r["policy"] == "off" and r["host_parking"] == "off"
         if r["test"] == "he" and r["revision"] not in CODING_REFERENCES:
@@ -594,7 +685,7 @@ def verify(r):
             assert 0 < row["rounds"] <= row["verified_rows"]
             assert math.isclose(row["advance"], 4095 / row["rounds"], abs_tol=0.000005)
             if r["revision"] in MAIN_BUILDS and r["tag"].startswith(
-                ("fork-z", "fork-cd-")
+                ("fork-z", "fork-cd-", "fork-r89-")
             ):
                 # The tree verifier counts accepted drafts before truncating the
                 # last eight-row block at the output limit. The tape counts IDs.

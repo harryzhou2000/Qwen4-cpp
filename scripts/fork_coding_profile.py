@@ -15,7 +15,18 @@ from collections import namedtuple
 from pathlib import Path
 
 from fork_draft_profile import kernel_resources, write
-from fork_results import DOC, PREFILL_PIPELINE, ROOT, RUNTIME, STAGED, collect, verify
+from fork_results import (
+    DOC,
+    PREFILL_PIPELINE,
+    ROOT,
+    RUNTIME,
+    SAMPLED_IO,
+    STAGED,
+    UPSTREAM_FP8,
+    collect,
+    thinking_sampling,
+    verify,
+)
 from route_cache import read_bias
 
 OUTPUT = DOC / "fork-coding-profile.csv"
@@ -25,6 +36,7 @@ Kernel = namedtuple("Kernel", "name start end x y full stream")
 # CUPTI node timestamps differ slightly even for dependent same-stream launches.
 SKEW_NS = 512
 WINDOW = 90
+SAMPLE_TEXT = "c37d3228ac8e7a4329e52d310acb718ad902a731565ad22823b3975ee24b35b7"
 
 
 def cache_counters(folder, binary, revision, suffix):
@@ -145,8 +157,9 @@ def capture(
     graph=False,
     short=False,
     chunk=2048,
+    sampled=False,
 ):
-    tag = f"fork-cd-ns-{name}"
+    tag = f"fork-ns89-{name}" if sampled else f"fork-cd-ns-{name}"
     env = {k: v for k, v in os.environ.items() if not k.startswith("SEPPIA_")}
     env.update(CUDA_DEVICE_ORDER="PCI_BUS_ID", SEPPIA_KV_HOST_BUDGET="off")
     for option in options:
@@ -184,6 +197,8 @@ def capture(
     ]
     if steady:
         args += ["--trace-chunks", "448", "700", "824"]
+    if sampled:
+        args += ["--sample-seed", "42"]
     if cap:
         args += ["--fixed", "--budget", "14848"]
     if short:
@@ -192,7 +207,9 @@ def capture(
     trial = collect(tag)
     verify(trial)
     assert trial["trace"] and trial["rows"][0]["cached"] == 32790
-    if steady:
+    if sampled:
+        assert trial["rows"][0]["sha256"] == SAMPLE_TEXT
+    elif steady:
         assert trial["rows"][0]["sha256"] == (
             "f19147bd3b758685bd96199aae06475749e94db85da9e22eb8113624f465ce3d"
         )
@@ -429,7 +446,7 @@ def ncu(path, hc=False):
     return list(rows.values())
 
 
-def matched_window(db, starts):
+def matched_window(db, starts, *, sampled=False):
     # Each proposal commits one 20 KiB row of taps per token. Align by the
     # actual per-round lengths to tolerate a chunk in flight at the NVTX mark.
     commits = db.execute(
@@ -443,14 +460,18 @@ def matched_window(db, starts):
         if 0 <= i < len(starts) - 1:
             assert sizes[i] == 0
             sizes[i] = count
-    anchor = [4, 5, 2, 1, 2, 2, 5, 2, 2, 5, 3, 3]
+    anchor = (
+        [3, 2, 1, 5, 2, 2, 3, 2, 4, 6, 8, 8]
+        if sampled
+        else [4, 5, 2, 1, 2, 2, 5, 2, 2, 5, 3, 3]
+    )
     (offset,) = [i for i in range(len(sizes)) if sizes[i : i + len(anchor)] == anchor]
     window = sizes[offset : offset + WINDOW]
     assert len(window) == WINDOW and min(window) > 0
     return offset, hashlib.sha256(bytes(window)).hexdigest()
 
 
-def graph_periods(path, case):
+def graph_periods(path, case, *, sampled=False):
     db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     try:
         (mark,) = db.execute(
@@ -464,7 +485,9 @@ def graph_periods(path, case):
         )
         stages = [i for i, (a, b) in enumerate(graphs) if b - a > 3000000]
         stages = [i for i in stages if i > 0]
-        offset, digest = matched_window(db, [graphs[i - 1][1] for i in stages])
+        offset, digest = matched_window(
+            db, [graphs[i - 1][1] for i in stages], sampled=sampled
+        )
         launches = list(
             db.execute(
                 """SELECT k.start,k.end,s.value FROM CUPTI_ACTIVITY_KIND_KERNEL k
@@ -485,7 +508,8 @@ def graph_periods(path, case):
             a, b = graphs[i]
             end = graphs[j - 1][1]
             relevant = [k for k in launches if a <= k[0] < end]
-            assert relevant[0][2] == "verify_accept_tree_greedy_kernel"
+            policy = "topk" if sampled else "greedy"
+            assert relevant[0][2] == f"verify_accept_tree_{policy}_kernel"
             assert relevant[1][2] in {
                 "compact_rows_u16_kernel",
                 "commit_conv_all_layers_kernel",
@@ -654,13 +678,15 @@ def staging(folder, binary, revision, suffix):
     write(DOC / "fork-coding-fill.csv", bands)
 
 
-def measure(path, cap, overlap, split=False, steady=False):
+def measure(path, cap, overlap, split=False, steady=False, *, sampled=False):
     calls = kernels(path)
     marks = [i for i, c in enumerate(calls) if c.name == "selector_tree_kernel"]
     if steady:
         db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
         try:
-            offset, fingerprint = matched_window(db, [calls[i].start for i in marks])
+            offset, fingerprint = matched_window(
+                db, [calls[i].start for i in marks], sampled=sampled
+            )
         finally:
             db.close()
         marks = marks[offset : offset + WINDOW + 1]
@@ -713,6 +739,15 @@ def measure(path, cap, overlap, split=False, steady=False):
 
         yield {
             **({"commit_sha256": fingerprint} if steady else {}),
+            **(
+                {
+                    "topk_us": duration(
+                        k for k in seq if k.name == "s8tc_q6k_topk_b8_8w_kernel"
+                    )
+                }
+                if sampled
+                else {}
+            ),
             "fixed_calls": fixed,
             "hc_calls": hc,
             "silu_us": duration(silu),
@@ -728,6 +763,73 @@ def measure(path, cap, overlap, split=False, steady=False):
         }
 
 
+def sampled_profiles(folder, builds, suffix):
+    """Compare two pinned builds on the same 90 top-k verification rounds."""
+    nodes, graphs = [], []
+    for label, rev, options in [
+        ("up", UPSTREAM_FP8, []),
+        ("top", SAMPLED_IO, ["FIXED_EIGHT", "HC_EIGHT", "TREE_IO=direct"]),
+    ]:
+        case = "direct" if options else "resident"
+        for graph in (False, True):
+            name = label + ("g1" if graph else "1") + suffix
+            tag = f"fork-ns89-{name}"
+            path = folder / f"{tag}.sqlite"
+            if builds and not path.exists():
+                capture(
+                    folder,
+                    builds / rev / "seppia.exe",
+                    rev,
+                    name,
+                    False,
+                    options,
+                    True,
+                    graph=graph,
+                    sampled=True,
+                )
+            record = collect(tag)
+            verify(record)
+            assert record["trace"] and record["revision"] == rev
+            assert record["sampling"] == thinking_sampling(42)
+            assert record["rows"][0]["sha256"] == SAMPLE_TEXT
+            assert record["rows"][0]["cached"] == 32790
+            assert record.get("tree_io") == ("direct" if options else None)
+            identity = {
+                "revision": rev,
+                "exe_sha256": record["exe_sha256"],
+                "text_sha256": SAMPLE_TEXT,
+            }
+            if graph:
+                graphs.append({**identity, **graph_periods(path, case, sampled=True)})
+                continue
+            rows = list(measure(path, False, False, steady=True, sampled=True))
+            assert len(rows) == WINDOW
+            (digest,) = {r.pop("commit_sha256") for r in rows}
+            assert all(r["topk_us"] > 0 for r in rows)
+            assert all(r["fixed_calls"] == (120 if options else 0) for r in rows)
+            assert all(r["hc_calls"] == (160 if options else 0) for r in rows)
+            values = {
+                k: round(statistics.mean(r[k] for r in rows), 2)
+                for k in rows[0]
+                if k not in ("remap_us", "fill_us", "fill_and_up_us")
+            }
+            nodes.append(
+                {
+                    **identity,
+                    "case": case,
+                    "rounds": WINDOW,
+                    "commit_sha256": digest,
+                    **values,
+                }
+            )
+    assert len({r["commit_sha256"] for r in nodes + graphs}) == 1
+    assert all(
+        a["exe_sha256"] == b["exe_sha256"] for a, b in zip(nodes, graphs, strict=True)
+    )
+    write(DOC / "fork-4080-nodes.csv", nodes)
+    write(DOC / "fork-4080-graphs.csv", graphs)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path, nargs="?")
@@ -739,6 +841,14 @@ def main():
     p.add_argument("--ncu", type=Path)
     p.add_argument("--ncu-hc", type=Path)
     p.add_argument("--capture", type=Path, help="Ordinary fork executable")
+    p.add_argument(
+        "--sampled", action="store_true", help="Parse seed-42 graph and node captures"
+    )
+    p.add_argument(
+        "--sampled-builds",
+        type=Path,
+        help="Capture missing --sampled traces from <commit>/seppia.exe",
+    )
     p.add_argument(
         "--cache-report",
         action="store_true",
@@ -767,6 +877,17 @@ def main():
         help="Trace graph boundaries instead of the individual nodes",
     )
     args = p.parse_args()
+    if args.sampled or args.sampled_builds:
+        if (
+            not args.folder
+            or args.capture
+            or args.staging
+            or args.cache_report
+            or args.prefill
+        ):
+            p.error("Supply a separate trace folder for --sampled")
+        sampled_profiles(args.folder, args.sampled_builds, args.suffix)
+        return
     if bool(args.ncu) != bool(args.ncu_hc):
         p.error("Supply both --ncu and --ncu-hc")
     if args.ncu:

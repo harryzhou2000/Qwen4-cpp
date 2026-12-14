@@ -214,6 +214,9 @@ def stream(
     output_hash=None,
     qwen4_mode=None,
     on_chunk=None,
+    send_barrier=None,
+    request_trace=None,
+    sampling=None,
 ):
     effort = "high" if thinking else "off"
     body = {
@@ -232,6 +235,8 @@ def stream(
             "preserve_thinking": True,
         },
     }
+    if sampling is not None:
+        body.update(sampling)
     if fresh:
         body["cache_prompt"] = False
     if qwen4_mode is not None:
@@ -246,7 +251,11 @@ def stream(
     usage, timings = {}, {}
     first = visible = last = finish = None
     nr = nc = 0
+    if send_barrier is not None:
+        send_barrier.wait(timeout=30)
     start = time.perf_counter()
+    if request_trace is not None:
+        request_trace["sent"] = start
     try:
         response = urlopen(req, timeout=1800)
     except HTTPError as e:
@@ -261,6 +270,8 @@ def stream(
             obj = json.loads(raw)
             if "error" in obj:
                 raise RuntimeError(obj["error"])
+            if request_trace is not None and obj.get("id"):
+                assert request_trace.setdefault("id", obj["id"]) == obj["id"]
             usage = obj.get("usage") or usage
             timings = obj.get("timings") or timings
             for choice in obj.get("choices", []):
@@ -379,6 +390,17 @@ def run(a, profile, data, *, callback=None, configure=None):
                     time.sleep(1)
             else:
                 raise TimeoutError("startup")
+            if (
+                engine == "seppia"
+                and "SEPPIA_PREFILL_CHUNK" in os.environ
+                and "SEPPIA_QWEN4_WIDE_PREFILL" not in os.environ
+            ):
+                with urlopen(base + "/stats", timeout=5) as r:
+                    cap = json.load(r)["prefill_chunk_tokens"]
+                assert cap == int(os.environ["SEPPIA_PREFILL_CHUNK"])
+                (out / "prefill-profile.json").write_text(
+                    json.dumps({"prefill_chunk_tokens": cap}), encoding="utf8"
+                )
             stream(
                 base,
                 model,

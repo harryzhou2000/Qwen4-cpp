@@ -261,7 +261,13 @@ def export(
         + marker,
     )
     call = "                    state_->dev_emitted, stream_.get());"
-    if "direct ? io.emitted" in spec.read_text(encoding="utf8"):
+    source = spec.read_text(encoding="utf8")
+    if "state_->dev_argmax, tree_spec_dev, accept," in source:
+        call = (
+            "                    state_->dev_argmax, tree_spec_dev, accept, state_->dev_tree_commit,\n"
+            "                    emitted, stream_.get());"
+        )
+    elif "direct ? io.emitted" in source:
         call = (
             "                    state_->dev_tree_commit, direct ? io.emitted : state_->dev_emitted,\n"
             "                    stream_.get());"

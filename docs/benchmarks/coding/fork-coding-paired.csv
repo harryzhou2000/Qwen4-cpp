@@ -1,0 +1,13 @@
+block,test,upstream_tps,off_tps,on_tps,on_vs_upstream_pct,on_vs_off_pct,launch_order
+1,live32,357.311,357.155,363.789,1.813,1.857,fork-cd-vulbb1 fork-cd-aqlbb1 fork-cd-jrqlbb1
+1,live64,389.557,389.14,395.615,1.555,1.664,fork-cd-vulbb1 fork-cd-aqlbb1 fork-cd-jrqlbb1
+1,path,380.851,381.183,388.002,1.878,1.789,fork-cd-aqpbb1 fork-cd-jrqpbb1 fork-cd-vupbb1
+1,main64,389.161,389.321,396.567,1.903,1.861,fork-cd-jrqmbb1 fork-cd-vumbb1 fork-cd-aqmbb1
+2,path,381.454,374.731,386.359,1.286,3.103,fork-cd-jrqpbb2 fork-cd-vupbb2 fork-cd-aqpbb2
+2,main64,385.543,385.721,391.744,1.608,1.561,fork-cd-vumbb2 fork-cd-aqmbb2 fork-cd-jrqmbb2
+2,live32,353.657,355.037,364.205,2.982,2.582,fork-cd-aqlbb2 fork-cd-jrqlbb2 fork-cd-vulbb2
+2,live64,389.025,389.163,393.006,1.023,0.987,fork-cd-aqlbb2 fork-cd-jrqlbb2 fork-cd-vulbb2
+3,main64,384.717,389.788,391.954,1.881,0.556,fork-cd-aqmbb3 fork-cd-jrqmbb3 fork-cd-vumbb3
+3,live32,353.051,352.638,364.048,3.115,3.236,fork-cd-jrqlbb3 fork-cd-vulbb3 fork-cd-aqlbb3
+3,live64,385.98,388.696,396.083,2.617,1.9,fork-cd-jrqlbb3 fork-cd-vulbb3 fork-cd-aqlbb3
+3,path,380.384,380.871,387.175,1.785,1.655,fork-cd-vupbb3 fork-cd-aqpbb3 fork-cd-jrqpbb3

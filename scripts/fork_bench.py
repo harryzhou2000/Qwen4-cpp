@@ -13,8 +13,18 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
-from coding_bench import ROOT, inputs, run, stream
-from fork_results import BELOW_GATE, CODING_REFERENCES, valid_chunk
+from coding_bench import ROOT, run, stream
+from fork_results import (
+    BELOW_GATE,
+    CODING_REFERENCES,
+    UPSTREAM_GDN,
+    UPSTREAM_PREFILL,
+    logs_chunk,
+    native_chunk,
+    thinking_sampling,
+    valid_chunk,
+    verified_inputs,
+)
 from he_collect import WORK, collect, sha, tasks, user
 from he_grade import CACHE, extract, save
 from hybrid_copies import CopyStats
@@ -149,7 +159,7 @@ def live(args):
         root=WORK, tag=args.tag, ctx=args.ctx, stage="main", sample_ms=100
     )
     dst = WORK / (args.tag + "_" + PROFILE)
-    data = inputs()
+    data = verified_inputs()
     rows = []
 
     def request(base, model, out):
@@ -187,6 +197,7 @@ def live(args):
                     output_hash=h,
                     on_first=on_first,
                     on_chunk=on_chunk,
+                    sampling=args.sampling,
                 )
                 if args.trace_chunks:
                     assert len(arrivals) >= args.trace_chunks[2]
@@ -224,6 +235,11 @@ def main():
         "--depth", type=int, nargs="+", default=[32], choices=[0, 32, 64, 128, 256, 512]
     )
     p.add_argument("--repeat", type=int, default=1)
+    p.add_argument(
+        "--sample-seed",
+        type=int,
+        help="Use Qwen4 thinking sampling on the live extension",
+    )
     p.add_argument("--tokens", type=int, default=4096)
     p.add_argument("--budget", type=int)
     p.add_argument("--ctx", type=int, default=536576)
@@ -234,6 +250,15 @@ def main():
         "--trace", action="store_true", help="NVTX capture for Nsight Systems"
     )
     p.add_argument("--revision", help="Source commit of the supplied binary")
+    control = p.add_mutually_exclusive_group()
+    for kind in ("onepart", "chunk32"):
+        control.add_argument(
+            "--" + kind,
+            action="store_const",
+            const=kind,
+            dest="prefill_control",
+            help=f"Identify the isolated {kind} build from prefill_control.py",
+        )
     p.add_argument("--fixed", action="store_true")
     p.add_argument(
         "--hybrid", action="store_true", help="Use upstream DFlash2 + suffix"
@@ -267,6 +292,13 @@ def main():
         help="Record the pinned main HumanEval control separately from fork qualification",
     )
     args = p.parse_args()
+    args.sampling = None
+    if args.sample_seed is not None:
+        if args.test != "live" or args.repeat != 1:
+            p.error(
+                "Use one live process per sample seed. Accuracy and replay remain greedy."
+            )
+        args.sampling = thinking_sampling(args.sample_seed)
     if args.min_pass != 157 and (not args.experiment or args.test != "he"):
         p.error("--min-pass 154 is for experimental HumanEval trials")
     if args.limit_suffix and not args.hybrid:
@@ -280,6 +312,14 @@ def main():
         or args.revision not in CODING_REFERENCES
     ):
         p.error("Use the reference flag only with the pinned main HumanEval control")
+    if args.prefill_control and (
+        args.revision not in (UPSTREAM_PREFILL, UPSTREAM_GDN)
+        or (args.prefill_control == "chunk32" and args.revision != UPSTREAM_GDN)
+        or not args.tag.startswith(f"fork-{args.prefill_control}-")
+        or args.upstream_reference
+        or args.test == "replay"
+    ):
+        p.error("Use a separate tag matching the pinned diagnostic build")
     if args.tape != "path" and (args.test != "replay" or args.repeat != 1):
         p.error("Run each 64K replay in a fresh process")
     if args.record and (args.tape, args.policy) not in {
@@ -344,10 +384,15 @@ def main():
     }
     if any(k in config for k in HYBRID_OPTIONS) and not args.hybrid:
         p.error("Use the DFlash2 experiment options with --hybrid")
-    if (WIDE_PREFILL in config or PREFILL_CHUNK in config) and (
-        config.get(WIDE_PREFILL) != "1"
-        or not config.get(PREFILL_CHUNK, "").isdigit()
-        or not valid_chunk(args.revision, int(config[PREFILL_CHUNK]))
+    native = native_chunk(args.revision, config)
+    if (
+        not native
+        and (WIDE_PREFILL in config or PREFILL_CHUNK in config)
+        and (
+            config.get(WIDE_PREFILL) != "1"
+            or not config.get(PREFILL_CHUNK, "").isdigit()
+            or not valid_chunk(args.revision, int(config[PREFILL_CHUNK]))
+        )
     ):
         p.error(
             "Wide prefill requires its opt-in and a supported chunk for this revision"
@@ -361,6 +406,8 @@ def main():
     }
     if args.revision:
         meta["revision"] = args.revision
+    if args.prefill_control:
+        meta["prefill_control"] = args.prefill_control
     if args.test == "he" and args.experiment:
         meta["min_pass"] = args.min_pass
     if args.hybrid:
@@ -383,6 +430,8 @@ def main():
         )
         if args.trace_chunks:
             meta["trace_chunks"] = args.trace_chunks
+        if args.sampling is not None:
+            meta["sampling"] = args.sampling
     folder = (
         TAPES / f"{args.tag}-{args.policy}_{PROFILE}"
         if args.test == "replay"
@@ -403,7 +452,7 @@ def main():
             args.policy,
             args.tag,
             [args.tape] * args.repeat,
-            inputs(),
+            verified_inputs(),
             TAPES,
             seppia_variant=True,
             seppia_executable=args.exe,
@@ -433,17 +482,22 @@ def main():
     if rank := config.get("SEPPIA_QWEN4_TREE_RANK"):
         assert f"qwen4: greedy tree rank={rank}" in log
     if tree_io := config.get("SEPPIA_QWEN4_TREE_IO"):
-        assert f"qwen4: greedy tree I/O={tree_io}" in log
+        assert re.search(rf"qwen4: (?:greedy )?tree I/O={re.escape(tree_io)}\b", log)
     assert ("frequency-aware expert eviction enabled" in log) == (
         config.get(FREQUENCY) == "1"
     )
     assert ("qwen4: moe-cache mean=" in log) == bool(config.get(BIAS))
     assert ("qwen4: elastic ctx=" in log) == (config.get(ELASTIC) == "1")
-    assert ("qwen4: wide prefill chunk=" in log) == (config.get(WIDE_PREFILL) == "1")
+    assert ("qwen4: wide prefill chunk=" in log) == logs_chunk(args.revision, config)
     assert ("qwen4: pipelining prefill expert transfers" in log) == (
         config.get(PREFILL_PIPELINE) == "1"
     )
-    if chunk := config.get(PREFILL_CHUNK):
+    if native:
+        profile = json.loads((dst / "prefill-profile.json").read_bytes())
+        assert "clamped prefill_chunk" not in log
+        assert str(profile["prefill_chunk_tokens"]) == config[PREFILL_CHUNK]
+        meta["native_prefill_chunk"] = profile["prefill_chunk_tokens"]
+    elif chunk := config.get(PREFILL_CHUNK):
         assert f"qwen4: wide prefill chunk={chunk} scratch=" in log
     assert ("fixed eight-row S8TC enabled" in log) == (config.get(FIXED_EIGHT) == "1")
     assert ("fixed eight-row HC enabled" in log) == (config.get(HC_EIGHT) == "1")
