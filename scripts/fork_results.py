@@ -34,6 +34,8 @@ TREE_IO = "3a4c717d128870df3ff6c9ab00325eff288febfe"
 STAGED = "9735fc3399b08ebd36b49f12c5133bc64014c5ab"
 ELASTIC = "e484a978be51217d640e946393ef67906bf46d65"
 WIDE_PREFILL = "5667d3a80ce695b3bda644287503c928add8a24b"
+ALIGNED_PREFILL = "47f6136253f87a5e463ee38f965a95c3a8c4f175"
+PREFILL_PIPELINE = "207135ddba83101967d364be9e6698c5b7a94ea4"
 CODING_BUILDS = (
     TREE_RANK,
     FREQUENCY,
@@ -47,6 +49,8 @@ CODING_BUILDS = (
     STAGED,
     ELASTIC,
     WIDE_PREFILL,
+    ALIGNED_PREFILL,
+    PREFILL_PIPELINE,
 )
 MAIN_BUILDS = (
     UPSTREAM_MAIN,
@@ -56,6 +60,14 @@ MAIN_BUILDS = (
     HYBRID_BACKOFF,
     *CODING_BUILDS,
 )
+
+
+def valid_chunk(revision, chunk):
+    if revision in CODING_BUILDS[12:]:
+        return 2176 <= chunk <= 8320 and chunk % 128 == 0
+    return revision == WIDE_PREFILL and chunk in (4096, 8192)
+
+
 PORT = "d24d511843420c284e21273a2a8e3a7d75a43c45"
 REPLAY_FIX = "9b48b0956a7638c88d7466d6f7d4e4bc1a301be3"
 DECISION = "f2cd0536d8bc92743af897cd29b720d1d1e72dbf"
@@ -227,6 +239,8 @@ def collect(tag):
         r["split_up"] = True
     if "staging cached expert contributions" in log:
         r["stage_down"] = True
+    if "pipelining prefill expert transfers" in log:
+        r["prefill_pipeline"] = True
     if r.get("drafter") != "hybrid" or r["limit_suffix"]:
         assert cmd[cmd.index("--draft-tokens") + 1] == "7"
     assert "tree_bypass" not in log and "tree_ple_host" not in log
@@ -375,15 +389,15 @@ def verify(r):
     assert wide == ("prefill_chunk" in r) == ("prefill_scratch_bytes" in r)
     assert wide == ("SEPPIA_PREFILL_CHUNK" in r["options"])
     if wide:
-        assert r["revision"] in CODING_BUILDS[11:]
         assert r["ple_uva"] and r["prefill_scratch_bytes"] > 0
-        assert r["prefill_chunk"] in (4096, 8192)
+        assert valid_chunk(r["revision"], r["prefill_chunk"])
         assert str(r["prefill_chunk"]) == r["options"]["SEPPIA_PREFILL_CHUNK"]
     elastic = r["options"].get("SEPPIA_QWEN4_MOE_ELASTIC") == "1"
     assert ("cache_limit" in r) == ("cache_maps" in r) == elastic
     if elastic:
         assert not r["fixed"] and r["revision"] in CODING_BUILDS[10:]
-        assert r["vram"] == "14848mb" and r["peak_mib"] <= 16384
+        assert r["budget"] in (14848, 15498) and r["vram"] == f"{r['budget']}mb"
+        assert r["peak_mib"] <= 16384
         init = r["cache_maps"][0]
         mean, experts, layers = r["expert_slots"]
         lo, hi = r.get("slot_range", [mean, mean])
@@ -439,6 +453,12 @@ def verify(r):
         assert r["revision"] in CODING_BUILDS[5:]
     if r.get("overlap_down"):
         assert (r["fixed"] or elastic) and r["revision"] in CODING_BUILDS[3:]
+    assert r.get("prefill_pipeline", False) == (
+        r["options"].get("SEPPIA_QWEN4_PREFILL_PIPELINE") == "1"
+    )
+    if r.get("prefill_pipeline"):
+        assert r["revision"] in CODING_BUILDS[13:] and (r["fixed"] or elastic)
+        assert "expert_slots" in r
     if "min_pass" in r:
         assert r["test"] == "he" and r["min_pass"] in (154, 157)
     if r["tag"].startswith("fork-cd-"):

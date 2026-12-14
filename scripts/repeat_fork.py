@@ -114,6 +114,7 @@ def repeat(row, builds, suffix, *, execute=False):
             "tree_io",
             "cache_limit",
             "prefill_chunk",
+            "prefill_pipeline",
             "prefill_scratch_bytes",
         )
     ):

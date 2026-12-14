@@ -14,7 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from coding_bench import ROOT, inputs, run, stream
-from fork_results import BELOW_GATE, CODING_REFERENCES
+from fork_results import BELOW_GATE, CODING_REFERENCES, valid_chunk
 from he_collect import WORK, collect, sha, tasks, user
 from he_grade import CACHE, extract, save
 from hybrid_copies import CopyStats
@@ -33,6 +33,7 @@ BIAS = "SEPPIA_QWEN4_MOE_BIAS"
 ELASTIC = "SEPPIA_QWEN4_MOE_ELASTIC"
 WIDE_PREFILL = "SEPPIA_QWEN4_WIDE_PREFILL"
 PREFILL_CHUNK = "SEPPIA_PREFILL_CHUNK"
+PREFILL_PIPELINE = "SEPPIA_QWEN4_PREFILL_PIPELINE"
 HYBRID_OPTIONS = (
     "SEPPIA_DFLASH2_COPY",
     "SEPPIA_DFLASH2_Q4_HEAVY",
@@ -336,6 +337,7 @@ def main():
             ELASTIC,
             WIDE_PREFILL,
             PREFILL_CHUNK,
+            PREFILL_PIPELINE,
             "SEPPIA_PRUNED_UNEMBED",
             "SEPPIA_KV_HOST_BUDGET",
         )
@@ -344,9 +346,12 @@ def main():
         p.error("Use the DFlash2 experiment options with --hybrid")
     if (WIDE_PREFILL in config or PREFILL_CHUNK in config) and (
         config.get(WIDE_PREFILL) != "1"
-        or config.get(PREFILL_CHUNK) not in ("4096", "8192")
+        or not config.get(PREFILL_CHUNK, "").isdigit()
+        or not valid_chunk(args.revision, int(config[PREFILL_CHUNK]))
     ):
-        p.error("Wide prefill needs both its opt-in and a 4096 or 8192 chunk")
+        p.error(
+            "Wide prefill requires its opt-in and a supported chunk for this revision"
+        )
     meta = {
         "tag": args.tag,
         "policy": args.policy,
@@ -435,6 +440,9 @@ def main():
     assert ("qwen4: moe-cache mean=" in log) == bool(config.get(BIAS))
     assert ("qwen4: elastic ctx=" in log) == (config.get(ELASTIC) == "1")
     assert ("qwen4: wide prefill chunk=" in log) == (config.get(WIDE_PREFILL) == "1")
+    assert ("qwen4: pipelining prefill expert transfers" in log) == (
+        config.get(PREFILL_PIPELINE) == "1"
+    )
     if chunk := config.get(PREFILL_CHUNK):
         assert f"qwen4: wide prefill chunk={chunk} scratch=" in log
     assert ("fixed eight-row S8TC enabled" in log) == (config.get(FIXED_EIGHT) == "1")
