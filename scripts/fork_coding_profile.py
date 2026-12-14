@@ -713,6 +713,11 @@ def node_overlap(seq, end):
         "no_kernel_us": wall[0] / 1000,
         "single_kernel_us": wall[1] / 1000,
         "multi_kernel_us": wall[2] / 1000,
+        "draft_int4_g32_calls": sum(k.name == "int4_g32_gemv_bf16_kernel" for k in seq),
+        "draft_q4_head_calls": sum(k.name == "q4_topk_mma_kernel" for k in seq),
+        "target_q6_head_calls": sum(
+            k.name == "s8tc_q6k_topk_b8_8w_kernel" for k in seq
+        ),
         "up_solo_us": solo["moe_up_q8_multi_cpasync_kernel"] / 1000,
         "down_solo_us": solo["moe_down_q4k_bf16_mma_kernel"] / 1000,
         "topk_solo_us": solo["s8tc_q6k_topk_b8_8w_kernel"] / 1000,
@@ -905,6 +910,12 @@ def sampled_profiles(folder, builds, suffix, *, ordered_depth=None):
             assert all(r["topk_us"] > 0 for r in rows)
             assert all(r["fixed_calls"] == (120 if direct else 0) for r in rows)
             assert all(r["hc_calls"] == (160 if direct else 0) for r in rows)
+            if ordered_depth:
+                assert all(
+                    r["draft_int4_g32_calls"] == 15
+                    and r["draft_q4_head_calls"] == r["target_q6_head_calls"] == 1
+                    for r in rows
+                )
             values = {
                 k: round(statistics.mean(r[k] for r in rows), 2)
                 for k in rows[0]

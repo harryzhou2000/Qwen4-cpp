@@ -258,6 +258,13 @@ def conversion(tests, diagnostics):
                 result[live + "_prime_s"] = round(row["prime_s"], 3)
                 result[live + "_tps"] = round(row["tps"], 2)
                 result[live + "_max_repeat"] = row["longest_nonoverlap"]
+            if cfg.revision == UPSTREAM_PREFILL and (
+                (result["change"] == "onepart" and revision == baseline)
+                or (result["change"] == "selective" and revision == cfg.revision)
+            ):
+                assert result["same_digest"] and all(
+                    result[k + "_same_work"] for k in WORK[:2]
+                )
             yield result
 
 
@@ -339,6 +346,9 @@ def verify_profiles(tests, current=False):
                 assert float(row["fixed_calls"]) == i * 120
                 assert float(row["hc_calls"]) == i * 160
                 if current:
+                    assert float(row["draft_int4_g32_calls"]) == 15
+                    assert float(row["draft_q4_head_calls"]) == 1
+                    assert float(row["target_q6_head_calls"]) == 1
                     wall = sum(
                         float(row[field + "_kernel_us"])
                         for field in ("no", "single", "multi")
