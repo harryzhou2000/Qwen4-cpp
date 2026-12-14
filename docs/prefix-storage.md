@@ -1,8 +1,18 @@
 # Prefix reuse and checkpoint storage for Qwen4-35B-A3B
 
-**Seppia can restore a complete saved prefix of a longer request.** A partial match inside a saved sequence gives no restart point by itself. The 30 Gated DeltaNet layers need their recurrent matrices and convolution histories at the exact boundary. Attention rows alone cannot supply them.
+**Seppia has no automatic interval checkpointing.** It can reuse a saved prefix when every token in that state matches the start of the next prompt. A match that ends inside a saved sequence gives no restart point by itself. The 30 Gated DeltaNet layers need their recurrent matrices and convolution histories at the exact boundary. Attention rows alone cannot supply them.
 
-The [session](https://github.com/sfumato-ai/seppia/blob/affaaa734dd0f97520c36217207f9d1e2d784b68/src/engine/session.cpp#L59-L246) checks whether the new prompt extends live state, can restart from one device checkpoint, or has a longer [parked prefix](https://github.com/sfumato-ai/seppia/blob/affaaa734dd0f97520c36217207f9d1e2d784b68/src/tier/prefix.h#L14-L40). Chat normally [places the checkpoint](https://github.com/sfumato-ai/seppia/blob/affaaa734dd0f97520c36217207f9d1e2d784b68/src/serve/openai.cpp#L644-L648) before the assistant generation header. Split eligibility depends on prompt length and image positions. A longer parked sequence normally [supersedes its ancestors](https://github.com/sfumato-ai/seppia/blob/affaaa734dd0f97520c36217207f9d1e2d784b68/src/tier/slab.cpp#L74-L81). A 2,048-token prefill chunk is a compute batch. These builds do not create a reusable checkpoint every 2,048 tokens.
+The [session](https://github.com/sfumato-ai/seppia/blob/a6af8e60ddd299731595009cd28ec717bf28f015/src/engine/session.cpp#L59-L246) checks whether the new prompt extends live state, can restart from one device checkpoint, or has a longer [parked prefix](https://github.com/sfumato-ai/seppia/blob/a6af8e60ddd299731595009cd28ec717bf28f015/src/tier/prefix.h#L14-L40). Chat normally [places the checkpoint](https://github.com/sfumato-ai/seppia/blob/a6af8e60ddd299731595009cd28ec717bf28f015/src/serve/openai.cpp#L644-L648) before the assistant generation header. On a fresh prefill the engine saves the prompt endpoint instead if the split is absent, too short or followed by an image. A longer parked sequence normally [supersedes its ancestors](https://github.com/sfumato-ai/seppia/blob/a6af8e60ddd299731595009cd28ec717bf28f015/src/tier/slab.cpp#L74-L81).
+
+The deployed SM86 build and upstream `a6af8e6` use the same session, prefix search and host eviction code. The service uses a 524,288-token context and 8 GiB of host parking with no disk tier. Three settings control different resources.
+
+| Setting | What it controls |
+|---|---|
+| `--prefill-chunk` | Compute batch size, 2,048 tokens on the deployed A5000. No intermediate snapshots are retained by the chunk loop. |
+| `--min-park-tokens` | Minimum length for parking, 256 by default. It also sets a lower bound on the chat split. |
+| `--kv-host-budget` | Bytes available for complete parked histories. Increasing it can reduce eviction across conversations. It does not create earlier restart points within a prompt. |
+
+The separate [warmup command](https://github.com/sfumato-ai/seppia/blob/a6af8e60ddd299731595009cd28ec717bf28f015/src/cli/warmup.cpp#L76-L110) can precompute a known shared prefix with disk parking enabled. It requires the prefix to be chosen in advance. All periodic layouts below are design estimates.
 
 For example, if a 512K conversation changes at position 350K, an endpoint at 512K cannot be used. A surviving 256K snapshot would allow reuse through 256K. Periodic 16K checkpoints could instead restart at 336K, replay 14K of unchanged input and process the changed suffix. A change near the first system token defeats nearly every checkpoint. Stable effort tags, tool schemas, image dimensions and image encodings matter.
 
