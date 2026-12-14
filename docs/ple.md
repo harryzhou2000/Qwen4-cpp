@@ -14,6 +14,16 @@
 
 The second shard holds $T$. The first holds both projection matrices, the norms and the convolution. The GGUF type IDs are 20 for IQ4_NL and 30 for BF16. The IQ4_XS name on the model describes a quantization recipe. Individual tensors have their own formats.
 
+I checked the two IQ3 downloads as well. All three GGUF pairs share the hash parameters and have BF16 key and value matrices. Table precision depends on the checkpoint and, for an engine with a separate lookup file, on the sidecar selected at startup.
+
+| Local GGUF pair | N-gram table in shard 2 | Bytes per row | Table size | Convolution |
+|---|---|---:|---:|---|
+| Unsloth UD-IQ4_XS | IQ4_NL | 72 | 10.73 GiB | FP16 |
+| Unsloth UD-IQ3_XXS | IQ4_NL | 72 | 10.73 GiB | FP16 |
+| ISTA GSQ-RCO IQ3_XXS | BF16 | 256 | 38.15 GiB | BF16 |
+
+The [qwen4_fast ISTA campaign](benchmarks/coding/variants.md) used the separate IQ4_NL table. Its results cannot tell us how the 38.15 GiB table affects accuracy or speed. In the example below, the same row in the original ISTA BF16 table contains $-0.047119140625$ and $-0.111328125$ at indices 0 and 16.
+
 ## Choosing the rows
 
 Let $x$ be the current vocabulary ID, $y$ its predecessor and $z$ the ID before that. Use unsigned 64-bit products and bitwise XOR $\oplus$. This model stores the following three multipliers in its GGUF metadata.
@@ -68,6 +78,8 @@ $$
 
 No learned score is needed to find the 16 rows. The key affects the gate, and the value supplies the content. Sparse attention has its own Q/K indexer. The attention KV cache remains FP8 in these runs.
 
+The hybrid drafter also looks at nearby tokens. It searches a history of previous text for a matching suffix and proposes the tokens that followed it. PLE reads learned vectors from fixed weights even when the token sequence has never appeared in the current conversation.
+
 The earlier [PLE-only control](benchmarks/followup/precision.md) kept the two matrices in BF16 while leaving the sparse indexer in FP8. On that build, DFlash2 rose from 148 to 154 HumanEval passes and reproduced the BF16 dense answers. It did not exercise sparse selection at long context.
 
 ## Verify against the local model
@@ -78,6 +90,6 @@ Run the [header reader](../scripts/ple_lookup.py) with a chronological list of t
 .venv/Scripts/python.exe -S scripts/ple_lookup.py 9 17 42
 ~~~
 
-Add `--block 0` to read the first 18-byte block selected by head 0. The optional block check accepts heads 0 through 15.
+Add `--block 0` to inspect entries 0 and 16 in the row selected by head 0. The optional block check accepts heads 0 through 15. Use `--variant iq3` or `--variant gsq` for the other two GGUF pairs. The script reads the original shards, independent of any engine's runtime file selection.
 
 [Seppia’s metadata reader and CPU hash](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/src/models/qwen4/ple.cpp#L245-L351) · [GGUF tensor types](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/src/core/gguf.cpp#L179-L185) · [Qwen4 loader](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/src/models/qwen4/load.cpp#L2709-L2720)

@@ -1,10 +1,15 @@
-"""Inspect Unsloth Qwen4 IQ4 PLE headers and reproduce one text-token lookup on CPU."""
+"""Inspect Qwen4 PLE headers and reproduce one text-token lookup on CPU."""
 
 import argparse
 import struct
 from pathlib import Path
 
-DEFAULT = Path(__file__).resolve().parents[1] / "models/UD-IQ4_XS"
+MODELS = Path(__file__).resolve().parents[1] / "models"
+VARIANTS = {
+    "iq4": ("UD-IQ4_XS", "UD-IQ4_XS", "IQ4_NL"),
+    "iq3": ("UD-IQ3_XXS", "UD-IQ3_XXS", "IQ4_NL"),
+    "gsq": ("gsq-rco/gsq-iq3", "GSQ-RCO-IQ3_XXS", "BF16"),
+}
 TYPES = {0: "F32", 1: "F16", 20: "IQ4_NL", 30: "BF16"}
 MASK = (1 << 64) - 1
 CODEBOOK = (-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113)
@@ -68,8 +73,16 @@ def bf16(value):
     return struct.unpack("<f", struct.pack("<I", high << 16))[0]
 
 
-def show_block(path, base, row):
+def show_block(path, base, row, storage):
     with path.open("rb") as f:
+        if storage == "BF16":
+            f.seek(base + 256 * row)
+            data = f.read(64)
+            for i in (0, 16):
+                bits = data[2 * i : 2 * i + 2]
+                (v,) = struct.unpack("<f", bytes(2) + bits)
+                print(f"row {row} index {i}: BF16 {v}")
+            return
         f.seek(base + 72 * row)
         scale, codes = struct.unpack("<e16s", f.read(18))
     print(
@@ -102,26 +115,31 @@ def lookup(ids, meta):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("ids", nargs="*", type=int, default=[9, 17, 42])
-    p.add_argument("--dir", type=Path, default=DEFAULT)
+    p.add_argument("--variant", choices=VARIANTS, default="iq4")
+    p.add_argument("--dir", type=Path, help="Override the local shard directory")
     p.add_argument(
         "--block",
         type=int,
         choices=range(16),
-        help="Decode one IQ4_NL block from the selected head",
+        help="Read elements 0 and 16 of the row selected by this head",
     )
     args = p.parse_args()
+    folder, suffix, storage = VARIANTS[args.variant]
+    root = args.dir or MODELS / folder
     meta, tensors = {}, {}
     for i in (1, 2):
-        shard = args.dir / f"Qwen4-35B-A3B-UD-IQ4_XS-{i:05d}-of-00002.gguf"
+        shard = root / f"Qwen4-35B-A3B-{suffix}-{i:05d}-of-00002.gguf"
         base = inspect(shard, meta, tensors)
         assert (base is not None) == (i == 2)
-    assert base + 72 * 160003584 <= shard.stat().st_size
-    assert tensors["per_layer_token_embd.weight"] == ((128, 160003584), "IQ4_NL")
+    stride = 256 if storage == "BF16" else 72
+    assert base + stride * 160003584 <= shard.stat().st_size
+    assert tensors["per_layer_token_embd.weight"] == ((128, 160003584), storage)
     for name, rows in [("key", 8192), ("value", 2048)]:
         assert tensors[f"blk.1.ple_{name}.weight"] == ((2048, rows), "BF16")
     for name in ("key", "query", "conv"):
         assert tensors[f"blk.1.ple_norm_{name}.weight"] == ((8192,), "F32")
-    assert tensors["blk.1.ple_conv1d.weight"] == ((4, 8192), "F16")
+    conv = "BF16" if args.variant == "gsq" else "F16"
+    assert tensors["blk.1.ple_conv1d.weight"] == ((4, 8192), conv)
     assert (meta["ngram_size"], meta["heads_per_ngram"]) == (3, 8)
     sizes = meta["head_vocab_sizes"]
     assert len(sizes) == 16 and sum(sizes) == 160003086
@@ -138,7 +156,7 @@ def main():
         assert row < sum(sizes)
         print(n, h, mixed, meta["head_offsets"][h], meta["head_vocab_sizes"][h], row)
         if args.block == h:
-            show_block(shard, base, row)
+            show_block(shard, base, row, storage)
 
 
 if __name__ == "__main__":
