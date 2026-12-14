@@ -13,6 +13,7 @@ from fork_results import (
     BELOW_GATE,
     CODING_REFERENCES,
     OUTPUT,
+    PREFILL_CONTROLS,
     ROOT,
     RUNTIME,
     collect,
@@ -113,8 +114,7 @@ def repeat(row, builds, suffix, *, execute=False):
                 "fork-cd-",
                 "fork-r89-",
                 "fork-s89-",
-                "fork-onepart-",
-                "fork-chunk32-",
+                *(f"fork-{key}-" for key in PREFILL_CONTROLS),
             )
         )
         or row.get("record")
@@ -215,6 +215,8 @@ def repeat(row, builds, suffix, *, execute=False):
             "prefill_chunk",
             "native_prefill_chunk",
             "prefill_pipeline",
+            "gdn_single_stage",
+            "ordered_sparse",
             "prefill_scratch_bytes",
             "prefill_control",
         )

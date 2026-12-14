@@ -1,6 +1,7 @@
 """Exercise Qwen4 top-k=1 with and without proposals, including after a sampled reply."""
 
 import argparse
+import csv
 import hashlib
 import os
 from pathlib import Path
@@ -15,6 +16,7 @@ PROMPT = (
     "Write Python code to calculate the first n Fibonacci numbers using a simple loop. "
     "Return only the Python code."
 )
+SETTINGS = ((0, 20), (0.8, 1), (1, 20), (0.8, 1), (0, 20))
 
 
 def probe(exe, root, drafter):
@@ -29,7 +31,7 @@ def probe(exe, root, drafter):
 
     def request(base, model, folder):
         replies = []
-        for temp, k in [(0, 20), (0.8, 1), (1, 20), (0.8, 1), (0, 20)]:
+        for temp, k in SETTINGS:
             digest = hashlib.sha256()
             row = stream(
                 base,
@@ -43,7 +45,7 @@ def probe(exe, root, drafter):
             )
             replies.append((digest.hexdigest(), row["tokens"], row["finish"]))
             print(drafter, temp, k, row["tokens"], digest.hexdigest()[:12], flush=True)
-        return replies[0] == replies[1] == replies[3] == replies[4]
+        return replies
 
     args = SimpleNamespace(root=root, tag=drafter, ctx=8192, stage="main")
     return run(args, PROFILE, None, callback=request, configure=configure)
@@ -52,6 +54,9 @@ def probe(exe, root, drafter):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("exe", type=Path)
+    p.add_argument(
+        "--report", type=Path, help="Write a new CSV with full stream hashes"
+    )
     p.add_argument(
         "--greedy-top1",
         action="store_true",
@@ -68,10 +73,39 @@ def main():
         os.environ["SEPPIA_QWEN4_GREEDY_TOP1"] = "1"
     os.environ.update(SEPPIA_KV_HOST_BUDGET="off", SEPPIA_PLE_PREFAULT="1")
     RUNTIME.mkdir(exist_ok=True)
+    failed, rows = [], []
+    binary = hashlib.sha256(exe.read_bytes()).hexdigest()
     with TemporaryDirectory(dir=RUNTIME) as folder:
-        failed = [
-            mode for mode in ("dflash2", "none") if not probe(exe, Path(folder), mode)
-        ]
+        for mode in ("dflash2", "none"):
+            replies = probe(exe, Path(folder), mode)
+            log = (Path(folder) / (mode + "_" + PROFILE) / "server.log").read_text(
+                encoding="utf8", errors="replace"
+            )
+            assert ("greedy head for top_k=1 enabled" in log) == args.greedy_top1
+            if not replies[0] == replies[1] == replies[3] == replies[4]:
+                failed.append(mode)
+            for i, ((temp, k), reply) in enumerate(zip(SETTINGS, replies, strict=True)):
+                digest, tokens, finish = reply
+                rows.append(
+                    {
+                        "exe_sha256": binary,
+                        "greedy_top1": int(args.greedy_top1),
+                        "drafter": mode,
+                        "step": i,
+                        "temperature": temp,
+                        "top_k": k,
+                        "seed": 42,
+                        "sha256": digest,
+                        "tokens": tokens,
+                        "finish": finish,
+                        "matches_greedy": reply == replies[0],
+                    }
+                )
+    if args.report:
+        with args.report.open("x", encoding="ascii", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
     if failed:
         raise SystemExit(f"Top-1 diverged from greedy with {failed}")
     print("Top-1 matched greedy in both modes.")

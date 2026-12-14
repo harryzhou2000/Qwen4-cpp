@@ -74,6 +74,27 @@ def collect(tag):
     )
     assert info["codebooks"] == ["host", 123.1] and "spec_graph=ON" in log
     assert "tree_bypass" not in log and "tree_ple_host" not in log
+    options = trial["options"]
+    for key, marker in (
+        ("GDN_SINGLE_STAGE", "single-stage GDN prefill enabled"),
+        ("ORDERED_SPARSE", "ordered sparse prefill enabled"),
+        ("FIXED_EIGHT", "fixed eight-row S8TC enabled"),
+        ("HC_EIGHT", "fixed eight-row HC enabled"),
+        ("MOE_FREQUENCY", "frequency-aware expert eviction enabled"),
+        ("PREFILL_PIPELINE", "pipelining prefill expert transfers"),
+        ("MOE_ELASTIC", "qwen4: elastic ctx="),
+    ):
+        assert (marker in log) == (options.get("SEPPIA_QWEN4_" + key) == "1")
+    assert ("staging cached expert contributions" in log) == (
+        options.get("SEPPIA_QWEN4_MOE_OVERLAP") == "stage"
+    )
+    assert ("tree I/O=direct" in log) == (
+        options.get("SEPPIA_QWEN4_TREE_IO") == "direct"
+    )
+    if chunk := options.get("SEPPIA_PREFILL_CHUNK"):
+        actual = json.loads((base / "prefill-profile.json").read_bytes())
+        assert "clamped prefill_chunk" not in log
+        assert actual["prefill_chunk_tokens"] == int(chunk)
     assert ("DFlash2 + Suffix drafter" in log) == trial["hybrid"]
     if not trial["hybrid"]:
         assert cmd[cmd.index("--draft-tokens") + 1] == "7"
@@ -81,6 +102,8 @@ def collect(tag):
     assert cmd[cmd.index("--ctx") + 1] == str(trial["ctx"])
     assert cmd[cmd.index("--kv-host-budget") + 1] == trial["host"]
     assert ("--kv-disk" in cmd) == trial.setdefault("disk", False)
+    if trial["disk"]:
+        assert cmd[cmd.index("--kv-disk-budget") + 1] == "16gb"
     assert "--no-kv-grow" not in cmd
     vram = f"{trial['budget']}mb" if trial["budget"] else "auto"
     assert cmd[cmd.index("--vram-budget") + 1] == vram
@@ -164,7 +187,7 @@ def tables(trials):
         cfg = config(t)
         he = labels[cfg, t["binary_sha256"]]
         score = min(r["rows"][0]["passed"] for r in he)
-        assert score >= GATE
+        assert score >= GATE or cfg.revision in CODING_REFERENCES
         assert t["ctx"] == 536576 and t["max_tokens"] == OUTPUT
         assert not cfg.capped or (cfg.budget == 14848 and t["peak_mib"] <= 16384)
         assert 0 < t["start_mib"] < t["peak_mib"]
@@ -202,6 +225,8 @@ def tables(trials):
                         "prime_s": t["primes_s"][i],
                         "queue_s": r["queued_s"],
                         "ttft_s": r["ttft"],
+                        "server_ttft_s": r["server_ttft_s"],
+                        "server_ttft_after_queue_s": r["server_ttft_s"] - r["queued_s"],
                         "first_token_at_s": r["start_s"] + r["ttft"],
                         "last_token_at_s": r["start_s"] + r["last"],
                         "first_content_s": r["visible"],
@@ -240,9 +265,15 @@ def tables(trials):
                     min_decode_tps=min(r["tps"] for r in rows),
                     max_decode_tps=max(r["tps"] for r in rows),
                     max_queue_s=max(r["queued_s"] for r in rows),
+                    median_server_ttft_after_queue_s=statistics.median(
+                        r["server_ttft_s"] - r["queued_s"] for r in rows
+                    ),
+                    slowest_client_tps=min(r["tokens"] / r["elapsed"] for r in rows),
+                    fastest_client_tps=max(r["tokens"] / r["elapsed"] for r in rows),
                     max_repeat_chars=max(r["longest_nonoverlap"] for r in rows),
                     peak_mib=t["peak_mib"],
                     he_pass=score,
+                    he_gate=score >= GATE,
                     he_tag=he[0]["tag"],
                 )
             )

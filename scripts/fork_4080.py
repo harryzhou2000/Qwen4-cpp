@@ -28,7 +28,10 @@ from fork_results import (
     MERGED_GDN,
     MERGED_OCCUPANCY,
     MERGED_PREFILL,
+    ORDERED_SPARSE,
+    PREFILL_CONTROLS,
     SAMPLED_IO,
+    SINGLE_STAGE_GDN,
     UPSTREAM_FP8,
     UPSTREAM_GDN,
     UPSTREAM_OCCUPANCY,
@@ -39,8 +42,9 @@ TABLE = DOC / "fork-4080.csv"
 SCORES = DOC / "fork-4080-accuracy.csv"
 VERDICTS = DOC / "fork-4080-verdicts.csv"
 PAIRED = DOC / "fork-4080-paired.csv"
+CAPPED = DOC / "fork-4080-16g.csv"
 CONVERSION = DOC / "fork-4080-prefill-controls.csv"
-CONTROLS = ("fork-onepart-", "fork-chunk32-")
+CONTROLS = tuple(f"fork-{key}-" for key in PREFILL_CONTROLS)
 BLOCK_NAMES = ("ref", "off", "on")
 
 
@@ -48,7 +52,7 @@ BASES = {
     UPSTREAM_FP8: (MERGED_FP8, SAMPLED_IO),
     UPSTREAM_OCCUPANCY: (MERGED_OCCUPANCY,),
     UPSTREAM_PREFILL: (MERGED_PREFILL,),
-    UPSTREAM_GDN: (MERGED_GDN,),
+    UPSTREAM_GDN: (MERGED_GDN, SINGLE_STAGE_GDN, ORDERED_SPARSE),
 }
 
 
@@ -64,7 +68,19 @@ def comparison(tests):
     for rev in BASES:
         subset = {k: v for k, v in tests.items() if base_revision(k[0].revision) == rev}
         for key, row in aggregate(subset, rev).items():
-            results[key] = {**row, "upstream_revision": rev}
+            cfg, ctx, test = key
+            runs = subset[key]
+            control = subset.get((cfg.control(rev), ctx, test), [])
+            variants = hashes(runs, test)
+            results[key] = {
+                **row,
+                "upstream_revision": rev,
+                "text_variants": len(variants)
+                if test == "he"
+                else len({v[0] for v in variants}),
+                "work_variants": len(variants),
+                "upstream_work_variants": len(hashes(control, test)),
+            }
     return results
 
 
@@ -148,6 +164,60 @@ def balanced(tests, results):
         yield {"upstream": upstream.revision, "fork": on.revision, **row}
 
 
+def capped_order():
+    """Each build runs first twice for each workload and allocation policy."""
+    for policy in ("e", "f"):
+        for i in range(4):
+            for j in range(3):
+                k = (i + j) % 3
+                pair = [
+                    f"{SINGLE}low{policy}4{mode}{i + 1}-{'lpm'[k]}"
+                    for mode in ("ref", "on")
+                ]
+                yield i + 1, k, pair, pair[::-1] if (i + k) % 2 else pair
+
+
+def capped(tests, results):
+    by_tag = {
+        (r["tag"], key): (cfg, r, row)
+        for (cfg, _, key), trials in tests.items()
+        for r, row in trials
+    }
+    for block, kind, pair, order in capped_order():
+        for key in (WORK[:2], ("path",), ("main64",))[kind]:
+            (ref, a, x), (opt, b, y) = [by_tag[tag, key] for tag in pair]
+            assert ref == opt.control(base_revision(opt.revision))
+            assert ref.budget == 14848 and not ref.hybrid
+            assert opt.revision in BASES[ref.revision]
+            assert a["ctx"] == b["ctx"] == 536576
+            assert a["native_prefill_chunk"] == b["native_prefill_chunk"] == 4096
+            assert b["prefill_pipeline"] and b["frequency"] and b["stage_down"]
+            for cfg in (ref, opt):
+                assert results[cfg, 8192, "he"]["he_gate"] == "pass"
+            live = key.startswith("live")
+            ttft_ref = 1000 * x["ttft"] if live else x["ttft_ms"]
+            ttft_opt = 1000 * y["ttft"] if live else y["ttft_ms"]
+            yield {
+                "upstream": ref.revision,
+                "fork": opt.revision,
+                "placement": opt.placement(),
+                "block": block,
+                "test": key,
+                "upstream_tps": round(x["tps"], 3),
+                "on_tps": round(y["tps"], 3),
+                "on_vs_upstream_pct": round(100 * (y["tps"] / x["tps"] - 1), 3),
+                "upstream_ttft_ms": round(ttft_ref, 2),
+                "on_ttft_ms": round(ttft_opt, 2),
+                "upstream_peak_mib": a["peak_mib"],
+                "on_peak_mib": b["peak_mib"],
+                "same_text": (x["sha256"] == y["sha256"])
+                if live
+                else (x["ids_sha256"] == y["ids_sha256"]),
+                "same_work": hashes([(a, x)], key) == hashes([(b, y)], key),
+                "launch_order": " ".join(order),
+            }
+
+
 def conversion(tests, diagnostics):
     """Compare isolated prefill changes to both earlier and contemporary stock."""
     for (cfg, ctx, test), trials in sorted(diagnostics.items()):
@@ -157,7 +227,7 @@ def conversion(tests, diagnostics):
         ((run, _),) = trials
         baseline = (
             UPSTREAM_OCCUPANCY
-            if run["prefill_control"] == "onepart"
+            if run["prefill_control"] in ("onepart", "rounded", "selective")
             else UPSTREAM_PREFILL
         )
         for revision in (baseline, cfg.revision):
@@ -176,10 +246,13 @@ def conversion(tests, diagnostics):
                 b = tests[ref, 536576, live]
                 ((experiment, row),) = a
                 assert experiment["exe_sha256"] == run["exe_sha256"]
-                assert len(hashes(b, live)) == 1
+                if revision != UPSTREAM_GDN:
+                    assert len(hashes(b, live)) == 1
                 result[live + "_tag"] = experiment["tag"]
-                result[live + "_control_tag"] = b[0][0]["tag"]
-                result[live + "_same_text"] = row["sha256"] == b[0][1]["sha256"]
+                result[live + "_control_tag"] = " ".join(r["tag"] for r, _ in b)
+                result[live + "_same_text"] = {row["sha256"]} == {
+                    t["sha256"] for _, t in b
+                }
                 result[live + "_same_work"] = hashes(a, live) == hashes(b, live)
                 result[live + "_ttft_ms"] = round(row["ttft"] * 1000, 2)
                 result[live + "_prime_s"] = round(row["prime_s"], 3)
@@ -269,9 +342,13 @@ def main():
     opt.add_argument(
         "--blocks", action="store_true", help="Print the balanced replay order"
     )
+    opt.add_argument(
+        "--capped", action="store_true", help="Print the 16 GiB paired test order"
+    )
     args = parser.parse_args()
-    if args.blocks:
-        print("\n".join(" ".join(order) for _, _, _, order in blocks()))
+    if args.blocks or args.capped:
+        plan = blocks() if args.blocks else capped_order()
+        print("\n".join(" ".join(order) for _, _, _, order in plan))
         return
     tests = groups(SINGLE)
     diagnostics = [groups(prefix) for prefix in CONTROLS]
@@ -305,6 +382,12 @@ def main():
             ]
         if any(r["tag"].endswith("bb1") for rows in tests.values() for r, _ in rows):
             outputs[PAIRED] = list(balanced(tests, results))
+        if any(
+            r["tag"].startswith(SINGLE + "lowe4ref1-l")
+            for rows in tests.values()
+            for r, _ in rows
+        ):
+            outputs[CAPPED] = list(capped(tests, results))
         for path, rows in outputs.items():
             write(out / path.name, rows)
             content = (out / path.name).read_bytes()

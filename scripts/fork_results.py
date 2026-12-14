@@ -22,6 +22,12 @@ UPSTREAM_FP8 = "1cff9ab020add3a63c71c30699a7116f17050536"
 UPSTREAM_OCCUPANCY = "37ee4f5438f241bf30e46017b31a88f1da3bd529"
 UPSTREAM_PREFILL = "affaaa734dd0f97520c36217207f9d1e2d784b68"
 UPSTREAM_GDN = "a6af8e60ddd299731595009cd28ec717bf28f015"
+PREFILL_CONTROLS = {
+    "onepart": (UPSTREAM_PREFILL, UPSTREAM_GDN),
+    "rounded": (UPSTREAM_PREFILL,),
+    "selective": (UPSTREAM_PREFILL,),
+    "chunk32": (UPSTREAM_GDN,),
+}
 CODING_REFERENCES = (
     UPSTREAM_SHORTLIST,
     UPSTREAM_LOGPROBS,
@@ -52,6 +58,8 @@ SAMPLED_IO = "a7a92495cf6c1f0e6aaf8c5f477ef98ce6295294"
 MERGED_OCCUPANCY = "9295ccdc04314f1f2746e86c3676c0c5538ac967"
 MERGED_PREFILL = "db03a3fe209145eeb1c4ceb2be12af65f7f22c70"
 MERGED_GDN = "423d63f8700e5255fdf20d2f9fd5bfe1dcdb39d1"
+SINGLE_STAGE_GDN = "37e5438071ec36f60a3eb72a734c56ba2003c4d8"
+ORDERED_SPARSE = "2a89d48ce2ab2daf35d0a2aedae8ecd4761fb7e2"
 CODING_BUILDS = (
     TREE_RANK,
     FREQUENCY,
@@ -72,6 +80,8 @@ CODING_BUILDS = (
     MERGED_OCCUPANCY,
     MERGED_PREFILL,
     MERGED_GDN,
+    SINGLE_STAGE_GDN,
+    ORDERED_SPARSE,
 )
 MAIN_BUILDS = (
     UPSTREAM_MAIN,
@@ -119,7 +129,15 @@ def valid_chunk(revision, chunk):
 
 def native_chunk(revision, options):
     return (
-        revision in (UPSTREAM_PREFILL, UPSTREAM_GDN, MERGED_PREFILL, MERGED_GDN)
+        revision
+        in (
+            UPSTREAM_PREFILL,
+            UPSTREAM_GDN,
+            MERGED_PREFILL,
+            MERGED_GDN,
+            SINGLE_STAGE_GDN,
+            ORDERED_SPARSE,
+        )
         and "SEPPIA_QWEN4_WIDE_PREFILL" not in options
         and options.get("SEPPIA_PREFILL_CHUNK") in ("4096", "8192")
     )
@@ -128,7 +146,8 @@ def native_chunk(revision, options):
 def logs_chunk(revision, options):
     """The merged fork also reports scratch for native chunks above 2,048."""
     return options.get("SEPPIA_QWEN4_WIDE_PREFILL") == "1" or (
-        revision in (MERGED_PREFILL, MERGED_GDN) and native_chunk(revision, options)
+        revision in (MERGED_PREFILL, MERGED_GDN, SINGLE_STAGE_GDN, ORDERED_SPARSE)
+        and native_chunk(revision, options)
     )
 
 
@@ -309,6 +328,10 @@ def collect(tag):
         r["stage_down"] = True
     if "pipelining prefill expert transfers" in log:
         r["prefill_pipeline"] = True
+    if "single-stage GDN prefill enabled" in log:
+        r["gdn_single_stage"] = True
+    if "ordered sparse prefill enabled" in log:
+        r["ordered_sparse"] = True
     if r.get("drafter") != "hybrid" or r["limit_suffix"]:
         assert cmd[cmd.index("--draft-tokens") + 1] == "7"
     assert "tree_bypass" not in log and "tree_ple_host" not in log
@@ -446,15 +469,12 @@ def collect(tag):
 
 
 def verify(r):
-    for kind in ("onepart", "chunk32"):
+    for kind in PREFILL_CONTROLS:
         assert (r.get("prefill_control") == kind) == r["tag"].startswith(
             f"fork-{kind}-"
         )
     if "prefill_control" in r:
-        assert r["prefill_control"] in ("onepart", "chunk32")
-        assert r["revision"] in (UPSTREAM_PREFILL, UPSTREAM_GDN)
-        if r["prefill_control"] == "chunk32":
-            assert r["revision"] == UPSTREAM_GDN
+        assert r["revision"] in PREFILL_CONTROLS[r["prefill_control"]]
         assert r["test"] in ("he", "live") and r["policy"] == "off"
         assert not r.get("budget") and not r["fixed"]
     if "sampling" in r:
@@ -550,6 +570,16 @@ def verify(r):
     if r.get("prefill_pipeline"):
         assert r["revision"] in CODING_BUILDS[13:] and (r["fixed"] or elastic)
         assert "expert_slots" in r
+    assert r.get("gdn_single_stage", False) == (
+        r["options"].get("SEPPIA_QWEN4_GDN_SINGLE_STAGE") == "1"
+    )
+    if r.get("gdn_single_stage"):
+        assert r["revision"] in (SINGLE_STAGE_GDN, ORDERED_SPARSE)
+    assert r.get("ordered_sparse", False) == (
+        r["options"].get("SEPPIA_QWEN4_ORDERED_SPARSE") == "1"
+    )
+    if r.get("ordered_sparse"):
+        assert r["revision"] == ORDERED_SPARSE
     if "min_pass" in r:
         assert r["test"] == "he" and r["min_pass"] in (154, 157)
     if r["tag"].startswith(("fork-cd-", "fork-r89-", "fork-s89-")):

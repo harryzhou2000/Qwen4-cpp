@@ -7,21 +7,21 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from fork_results import UPSTREAM_GDN, UPSTREAM_PREFILL
+from fork_results import PREFILL_CONTROLS, UPSTREAM_GDN, UPSTREAM_PREFILL
 from main_replay import replace
 
 SOURCES = {
     "onepart": "src/kernels/dense/s8tc.cu",
+    "rounded": "src/kernels/dense/s8tc.cu",
+    "selective": "src/kernels/dense/s8tc.cu",
     "chunk32": "src/models/qwen4/forward.cpp",
 }
 
 
 def export(repo, destination, revision, kind="onepart"):
     """Reuse either the unsplit weight converter or the workspace-free GDN kernel."""
-    if revision not in (UPSTREAM_PREFILL, UPSTREAM_GDN):
-        raise ValueError("Expected a pinned upstream revision with split-K dispatch")
-    if kind == "chunk32" and revision != UPSTREAM_GDN:
-        raise ValueError("Use the parallel GDN revision for the chunk32 diagnostic")
+    if revision not in PREFILL_CONTROLS[kind]:
+        raise ValueError(f"Unsupported {kind} control for {revision}")
     blob = subprocess.check_output(
         ["git", "-C", repo, "archive", "--format=zip", revision]
     )
@@ -29,13 +29,33 @@ def export(repo, destination, revision, kind="onepart"):
     with zipfile.ZipFile(io.BytesIO(blob)) as archive:
         archive.extractall(destination)
     path = destination / SOURCES[kind]
-    if kind == "onepart":
+    if kind in ("onepart", "rounded"):
         replace(
             path,
             "    const int target_ctas = std::max(1, device_sms() * 2);",
             "    const int target_ctas = 1;",
         )
-    else:
+    if kind == "selective":
+        # Let the original dispatch choose the arithmetic but always use one CTA per tile.
+        replace(path, "if (k_splits == 1) {", "if (k_splits >= 1) {")
+        replace(
+            path,
+            "out_scales, int rows, int cols) {",
+            "out_scales, int rows, int cols, bool rounded) {",
+        )
+        replace(path, "w.rows, w.cols);", "w.rows, w.cols, k_splits > 1);")
+    if kind in ("rounded", "selective"):
+        for j in (0, 1):
+            direct = f"(448.0f / amax{j})"
+            reciprocal = f"(1.0f / __fmul_rn(amax{j}, 1.0f / 448.0f))"
+            replace(
+                path,
+                direct,
+                reciprocal
+                if kind == "rounded"
+                else f"(rounded ? {reciprocal} : {direct})",
+            )
+    if kind == "chunk32":
         replace(
             path,
             "const std::size_t wy_bytes = kernels::gdn::prefill_workspace_bytes(shape, tokens);",

@@ -17,8 +17,7 @@ from coding_bench import ROOT, run, stream
 from fork_results import (
     BELOW_GATE,
     CODING_REFERENCES,
-    UPSTREAM_GDN,
-    UPSTREAM_PREFILL,
+    PREFILL_CONTROLS,
     logs_chunk,
     native_chunk,
     thinking_sampling,
@@ -44,6 +43,8 @@ ELASTIC = "SEPPIA_QWEN4_MOE_ELASTIC"
 WIDE_PREFILL = "SEPPIA_QWEN4_WIDE_PREFILL"
 PREFILL_CHUNK = "SEPPIA_PREFILL_CHUNK"
 PREFILL_PIPELINE = "SEPPIA_QWEN4_PREFILL_PIPELINE"
+GDN_SINGLE_STAGE = "SEPPIA_QWEN4_GDN_SINGLE_STAGE"
+ORDERED_SPARSE = "SEPPIA_QWEN4_ORDERED_SPARSE"
 HYBRID_OPTIONS = (
     "SEPPIA_DFLASH2_COPY",
     "SEPPIA_DFLASH2_Q4_HEAVY",
@@ -251,7 +252,7 @@ def main():
     )
     p.add_argument("--revision", help="Source commit of the supplied binary")
     control = p.add_mutually_exclusive_group()
-    for kind in ("onepart", "chunk32"):
+    for kind in PREFILL_CONTROLS:
         control.add_argument(
             "--" + kind,
             action="store_const",
@@ -313,8 +314,7 @@ def main():
     ):
         p.error("Use the reference flag only with the pinned main HumanEval control")
     if args.prefill_control and (
-        args.revision not in (UPSTREAM_PREFILL, UPSTREAM_GDN)
-        or (args.prefill_control == "chunk32" and args.revision != UPSTREAM_GDN)
+        args.revision not in PREFILL_CONTROLS[args.prefill_control]
         or not args.tag.startswith(f"fork-{args.prefill_control}-")
         or args.upstream_reference
         or args.test == "replay"
@@ -378,6 +378,8 @@ def main():
             WIDE_PREFILL,
             PREFILL_CHUNK,
             PREFILL_PIPELINE,
+            GDN_SINGLE_STAGE,
+            ORDERED_SPARSE,
             "SEPPIA_PRUNED_UNEMBED",
             "SEPPIA_KV_HOST_BUDGET",
         )
@@ -491,6 +493,12 @@ def main():
     assert ("qwen4: wide prefill chunk=" in log) == logs_chunk(args.revision, config)
     assert ("qwen4: pipelining prefill expert transfers" in log) == (
         config.get(PREFILL_PIPELINE) == "1"
+    )
+    assert ("qwen4: single-stage GDN prefill enabled" in log) == (
+        config.get(GDN_SINGLE_STAGE) == "1"
+    )
+    assert ("qwen4: ordered sparse prefill enabled" in log) == (
+        config.get(ORDERED_SPARSE) == "1"
     )
     if native:
         profile = json.loads((dst / "prefill-profile.json").read_bytes())
