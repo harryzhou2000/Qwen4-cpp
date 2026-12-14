@@ -1,5 +1,7 @@
 # Qwen4 CUDA kernel dispatch on RTX 4080 and 3060
 
+The [PLE walkthrough](ple.md) shows how Qwen4 hashes token pairs and triples, reads the IQ4_NL table in host RAM and uses its two BF16 projections.
+
 Source survey as of 12 December 2026 for text inference on SM89 and SM86. The entries describe dispatch branches in pinned source. A runtime profile would be needed to identify every launch for a specific binary, token batch, KV dtype and cache depth.
 
 ## Which operation matters when
