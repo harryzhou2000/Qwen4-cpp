@@ -14,6 +14,20 @@ The deployed SM86 build and upstream `a6af8e6` use the same session, prefix sear
 
 The separate [warmup command](https://github.com/sfumato-ai/seppia/blob/a6af8e60ddd299731595009cd28ec717bf28f015/src/cli/warmup.cpp#L76-L110) can precompute a known shared prefix with disk parking enabled. It requires the prefix to be chosen in advance. All periodic layouts below are design estimates.
 
+### One-token edit on the RTX 4080
+
+I ran the unmodified upstream `a6af8e6` server with a 2 GiB host tier and an 81,920-token context. The [probe](../scripts/fork_prefix.py) verifies that only token 61,443 (zero-based, before chat formatting) changed in the 65,536-token Django input. Both 2,048- and 4,096-token prefill chunks gave the same [cache counters](benchmarks/coding/fork-4080-prefix.csv).
+
+| Request in order | Source | Prompt | Reused | Recomputed |
+|---|---|---:|---:|---:|
+| Original | Cold | 65,558 | 0 | 65,558 |
+| One-token edit after 60K | Cold | 65,558 | 0 | 65,558 |
+| Restore original | Parked | 65,558 | 65,554 | 4 |
+| Regenerate original | Device checkpoint | 65,558 | 65,554 | 4 |
+| Append assistant and user turns | Live extension | 73,763 | 65,558 | 8,205 |
+
+The edited requests took 5.77–5.78 seconds through the one-token response, close to the initial 5.74 seconds. Regeneration took 20–36 ms. These are local measurements. The A5000 service stayed online and was not used for the probe.
+
 For example, if a 512K conversation changes at position 350K, an endpoint at 512K cannot be used. A surviving 256K snapshot would allow reuse through 256K. Periodic 16K checkpoints could instead restart at 336K, replay 14K of unchanged input and process the changed suffix. A change near the first system token defeats nearly every checkpoint. Stable effort tags, tool schemas, image dimensions and image encodings matter.
 
 ## Payload calculation
