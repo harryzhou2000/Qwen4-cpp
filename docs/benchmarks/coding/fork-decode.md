@@ -1,5 +1,7 @@
 # Why upstream Seppia decodes faster on some Django continuations
 
+The [follow-up study](fork-shortlist.md) tests a FullTree Q4 shortlist and a stricter history policy against a newer upstream main at both budgets. The measurements below use the earlier revisions.
+
 **The answer changes with the memory budget.** On the 32 GiB RTX 4080, about three quarters of the 64K replay gap came from the continuation. Under a 16 GiB software ceiling, the same comparison attributed only one fifth to the continuation. In both cases the original FullTree needed **fewer verification rounds on identical tokens**. Its rounds cost more.
 
 ![Decode gap split into continuation, round count and time per round](fork-decode.svg)
@@ -231,7 +233,7 @@ foreach ($budget in 'resident','cap') {
 }
 ~~~
 
-In a clean shell, check the fork's `off` policy with `he off`. For the upstream head comparison, replay `path` on the main diagnostic build in the order default, disabled, disabled, default. Set `SEPPIA_PRUNED_UNEMBED=0` only in the two middle processes. For the projection comparison, replay `path` in the order old, updated, updated, old. Use separate tags for each process. The `fork-x` prefix on the published trials requests the extra direct-copy and wide acceptance counters in the exporter. Use `scripts/fork_results.py --collect TAG ...` on completed local tags. To reproduce the rejected screen at `c9ec929`, set `SEPPIA_TREE_WIDE=0` in a separate process and repeat the two 64K replays, live depths 32 and 64 and the HumanEval run. Only that last command needs `--experiment` to retain a result below 157. It is excluded from release qualification. Without tags, `--collect` requires **all** of the historical private logs.
+In a clean shell, check the fork's `off` policy with `he off`. For the upstream head comparison, replay `path` on the main diagnostic build in the order default, disabled, disabled, default. Set `SEPPIA_PRUNED_UNEMBED=0` only in the two middle processes. For the projection comparison, replay `path` in the order old, updated, updated, old. Use separate tags for each process. The `fork-x` prefix on the published trials requests the extra direct-copy and wide acceptance counters in the exporter. Use `scripts/fork_results.py --collect TAG ...` on completed local tags. To reproduce the rejected screen at `c9ec929`, set `SEPPIA_TREE_WIDE=0` in a separate process and repeat the two 64K replays, live depths 32 and 64 and the HumanEval run. Use `--experiment` for the last command. The current harness saves the measurement and exits with a failure for scores below 157. The result is excluded from release qualification. Without tags, `--collect` requires **all** of the historical private logs.
 
 To isolate the two draft repacks as a pair, run `scripts/main_replay.py` again with `--plain-draft` and a new destination. Build the separate export exactly as above. Repeat the resident main64 and tree64 replays with this diagnostic executable. Check the loader marker `[replay-draft] projections=int8 shortlist=q6_k`. For the live head control, use the original ordinary upstream serving executable with `SEPPIA_PRUNED_UNEMBED=0` and `--depth 64` in a fresh process. Unset the variable afterwards.
 

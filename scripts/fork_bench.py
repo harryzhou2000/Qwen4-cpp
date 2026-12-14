@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from coding_bench import ROOT, inputs, run, stream
+from fork_results import UPSTREAM_SHORTLIST
 from he_collect import WORK, collect, sha, tasks, user
 from he_grade import CACHE, extract, save
 from hybrid_copies import CopyStats
@@ -198,9 +199,21 @@ def main():
     p.add_argument(
         "--experiment",
         action="store_true",
-        help="Allow changed hashes above the 155-task gate",
+        help="Allow changed responses if at least 157 of 164 tasks pass",
+    )
+    p.add_argument(
+        "--upstream-reference",
+        action="store_true",
+        help="Record the pinned main HumanEval control separately from fork qualification",
     )
     args = p.parse_args()
+    if args.upstream_reference and (
+        args.test != "he"
+        or args.policy != "off"
+        or args.experiment
+        or args.revision != UPSTREAM_SHORTLIST
+    ):
+        p.error("Use the reference flag only with the pinned main HumanEval control")
     if args.tape != "path" and (args.test != "replay" or args.repeat != 1):
         p.error("Run each 64K replay in a fresh process")
     if args.record and (args.tape, args.policy) not in {
@@ -304,6 +317,14 @@ def main():
         assert re.search(r"\[tree-packet\] rounds=[1-9]", log)
     if config.get("SEPPIA_TREE_GUARD_HISTORY", "0") == "1":
         assert re.search(r"\[tree-history\] deferred=\d+ resumed=\d+", log)
+    if config.get("SEPPIA_TREE_DRAFT_Q4") == "1":
+        assert re.search(r"\[tree-draft\] q4_rows=\d+ hot=512 bytes=\d+", log)
+    if config.get("SEPPIA_TREE_DRAFT_SMALL") == "1":
+        assert "[tree-draft] first=32768 second=65536" in log
+    if config.get("SEPPIA_TREE_DRAFT_SPLIT") == "1":
+        assert re.search(r"\[tree-draft\] first=\d+ second=\d+ splits=32", log)
+    if config.get("SEPPIA_TREE_PROBE_HISTORY") == "1":
+        assert "[tree-history] probes=" in log
     if config.get("SEPPIA_TREE_HEAD_ARGMAX", "0") == "1":
         assert re.search(r"\[tree-head\] rounds=[1-9]", log)
     if config.get("SEPPIA_TREE_MEMORY_STATS", "0") == "1":
@@ -336,11 +357,13 @@ def main():
         raise ValueError("Board peak exceeds software ceiling")
     if args.test == "he":
         score = rows[0]["passed"]
+        if args.upstream_reference:
+            return
         if not args.experiment and (
             rows[0]["changed"] or score != (154 if args.policy == "off" else 157)
         ):
             raise ValueError("Migration parity failed")
-        if args.experiment and score < 155:
+        if args.experiment and score < 157:
             raise ValueError("HumanEval score below gate")
 
 

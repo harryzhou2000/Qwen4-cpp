@@ -15,6 +15,7 @@ RUNTIME = ROOT / ".runtime"
 PROFILE = "_seppia-dflash2-7"
 STOCK = "a0e33c296326dffbea5f23d7e76ab29b635fe69f"
 UPSTREAM_MAIN = "48f951d294d93f1acb1d93a2e8ab03cae82e7c53"
+UPSTREAM_SHORTLIST = "80587d00cd27459cfc9cb71cd83437133e5ad1a9"
 PORT = "d24d511843420c284e21273a2a8e3a7d75a43c45"
 REPLAY_FIX = "9b48b0956a7638c88d7466d6f7d4e4bc1a301be3"
 DECISION = "f2cd0536d8bc92743af897cd29b720d1d1e72dbf"
@@ -78,6 +79,12 @@ def reference(policy):
 
 def telemetry(log):
     r = {}
+    if m := re.search(r"\[tree-draft\] q4_rows=(\d+) hot=(\d+) bytes=(\d+)", log):
+        r["draft_prefix"] = list(map(int, m.groups()))
+    if m := re.search(r"\[tree-draft\] first=(\d+) second=(\d+) splits=(\d+)", log):
+        r["draft_plan"] = list(map(int, m.groups()))
+    if m := re.search(r"codebooks=(\w+)\(([\d.]+) MiB\)", log):
+        r["codebooks"] = [m[1], float(m[2])]
     if "[replay-draft] projections=int8 shortlist=q6_k" in log:
         r["draft_repacks_disabled"] = True
     if "[replay-draft] projections=int4_g32 shortlist=q6_k" in log:
@@ -101,6 +108,8 @@ def telemetry(log):
     for name, rx in [
         ("decision_counts", r"\[tree-decision\] mode=\w+ device=(\d+) total=(\d+)"),
         ("ple_counts", r"\[tree-ple\] rows=(\d+) checked=(\d+) hits=(\d+)"),
+        ("draft_counts", r"\[tree-draft\] launches=(\d+),(\d+),(\d+),(\d+)"),
+        ("probe_counts", r"\[tree-history\] probes=(\d+)"),
         ("packet_counts", r"\[tree-packet\] rounds=(\d+)"),
         ("head_counts", r"\[tree-head\] rounds=(\d+)"),
         ("stage_counts", r"\[tree-stage\] submissions=(\d+)"),
@@ -130,7 +139,7 @@ def collect(tag):
     log = (folder / "server.log").read_text(encoding="utf8", errors="replace")
     if "revision" not in r:
         r["revision"] = EARLY[r["exe_sha256"][:10]]
-    if r["revision"] == UPSTREAM_MAIN:
+    if r["revision"] in (UPSTREAM_MAIN, UPSTREAM_SHORTLIST):
         # A board-wide peak can come from VRAM already in use at process start.
         with (folder / "gpu.csv").open(encoding="utf8") as f:
             samples = [int(row[1]) for row in csv.reader(f) if len(row) == 4]
@@ -163,6 +172,17 @@ def collect(tag):
             if t["changed"]
         ]
     r.update(telemetry(log))
+    if r["test"] == "he" and "probe_counts" in r:
+        # The server's warm-up precedes the 164 measured requests.
+        requests = re.split(r"start id=chatcmpl-[a-z0-9]+ prompt=", log)[1:]
+        assert len(requests) == 165
+        prompts = reference(r["policy"])
+        r["probe_tasks"] = []
+        for task, group in enumerate(requests[1:]):
+            assert group.splitlines()[0] == prompts[task]["prompt"]
+            (probes,) = re.findall(r"\[tree-history\] probes=(\d+)", group)
+            if int(probes):
+                r["probe_tasks"].append([task, int(probes)])
     if r["test"] != "he":
         lines = re.split(r"start id=chatcmpl-[a-z0-9]+ prompt=", log)[1:]
         groups = [
@@ -183,6 +203,13 @@ def collect(tag):
                 and int(perf[3]) == row["tokens"]
             )
             row["accepted_per_round"] = float(perf[4])
+            if "draft_plan" in r:
+                m = re.search(r"\[tree-draft\] launches=(\d+),(\d+),(\d+),(\d+)", group)
+                row["draft_calls"] = list(map(int, m.groups()))
+            if "probe_counts" in r:
+                row["probes"] = int(
+                    re.search(r"\[tree-history\] probes=(\d+)", group)[1]
+                )
             if r["options"].get("SEPPIA_TREE_MEMORY_STATS") == "1":
                 phases = {}
                 if row["cached"]:
@@ -219,7 +246,7 @@ def collect(tag):
                     wide_ms=float(m[3]),
                     repair_ms=float(m[4]),
                 )
-            if tag.startswith("fork-x") and r["policy"] != "off":
+            if tag.startswith(("fork-x", "fork-y")) and r["policy"] != "off":
                 m = re.search(r"\[direct\] (\d+) (\d+)", group)
                 assert int(m[1]) == row["tokens"]
                 row["direct"] = int(m[2])
@@ -246,11 +273,27 @@ def verify(r):
     assert re.fullmatch("[a-f0-9]{40}", r["revision"])
     assert re.fullmatch("[a-f0-9]{64}", r["exe_sha256"])
     assert r["options"]["SEPPIA_QWEN4_TREE"] == r["policy"]
-    if r["revision"] == UPSTREAM_MAIN:
+    if r["revision"] in (UPSTREAM_MAIN, UPSTREAM_SHORTLIST):
         board = r["board_mib"]
         assert all(
             0 <= board["min"] <= board[k] <= r["peak_mib"] for k in ("first", "last")
         )
+    small = r["options"].get("SEPPIA_TREE_DRAFT_SMALL") == "1"
+    split = r["options"].get("SEPPIA_TREE_DRAFT_SPLIT") == "1"
+    compact = r["options"].get("SEPPIA_TREE_DRAFT_Q4") == "1"
+    if compact:
+        n = (65536 if small else 98304) - 512
+        assert r["draft_prefix"] == [n, 512, n * 1152]
+    else:
+        assert "draft_prefix" not in r
+    if small or split or "draft_plan" in r:
+        assert r["policy"] == "fulltree"
+        first, second = (32768, 65536) if small else (65536, 98304)
+        assert r["draft_plan"] == [first, second, 32 if split else 8]
+        assert len(r["draft_counts"]) == 4 and sum(r["draft_counts"][:2]) > 0
+    assert ("probe_counts" in r) == (
+        r["options"].get("SEPPIA_TREE_PROBE_HISTORY") == "1"
+    )
     if r["options"].get("SEPPIA_TREE_DECISION", "host") != "host":
         device, total = r["decision_counts"]
         assert 0 < device <= total
@@ -293,6 +336,11 @@ def verify(r):
             int(t["tokens"]) for t in ref
         )
         assert r["digest"] == digest(ref)
+        if "probe_counts" in r:
+            hits = r["probe_tasks"]
+            assert hits == sorted(hits) and len(dict(hits)) == len(hits)
+            assert all(0 <= task < len(ref) and n > 0 for task, n in hits)
+            assert sum(n for _, n in hits) == r["probe_counts"][0]
         if r["tag"].startswith(("fork-migrate-", "fork-final")) or r["tag"] in {
             "fork-stock0",
             "fork-stagehe1",
@@ -311,6 +359,13 @@ def verify(r):
                 assert post[k] >= pre[k]
             for snapshot in row["memory"].values():
                 assert snapshot["payload"] == snapshot["misses"] * 1703936
+        if "draft_plan" in r:
+            calls = row["draft_calls"]
+            assert len(calls) == 4 and sum(calls) > 0 and min(calls) >= 0
+            if r["test"] == "replay":
+                assert sum(calls) + row["wide"] + row["direct"] == row["rounds"]
+        if "probe_counts" in r:
+            assert 0 <= row["probes"] <= row["direct"]
         if r["test"] == "replay":
             assert row["source"] == r.get("tape", "path")
             cached, ids, text = TAPES[row["source"]]
@@ -322,7 +377,7 @@ def verify(r):
             )
             assert 0 < row["rounds"] <= row["verified_rows"]
             assert math.isclose(row["advance"], 4095 / row["rounds"], abs_tol=0.000005)
-            if r["tag"].startswith("fork-x"):
+            if r["tag"].startswith(("fork-x", "fork-y")):
                 # Server telemetry prints accepted draft tokens to two decimals.
                 assert math.isclose(
                     row["accepted_per_round"], 4095 / row["rounds"] - 1, abs_tol=0.005

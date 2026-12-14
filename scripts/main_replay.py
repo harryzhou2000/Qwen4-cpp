@@ -1,4 +1,4 @@
-"""Export an isolated Seppia 48f951d diagnostic tree for greedy, fixed-ID replay."""
+"""Export an isolated pinned Seppia diagnostic tree for greedy, fixed-ID replay."""
 
 import argparse
 import io
@@ -6,7 +6,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from fork_results import ROOT, RUNTIME, UPSTREAM_MAIN
+from fork_results import ROOT, RUNTIME, UPSTREAM_MAIN, UPSTREAM_SHORTLIST
 
 
 def replace(path, old, new):
@@ -57,10 +57,16 @@ def draft_control(dst, *, keep_int4):
     )
 
 
-def export(repo, dst, *, disable_repacks=False, q6_shortlist=False):
+def export(
+    repo, dst, *, revision=UPSTREAM_MAIN, disable_repacks=False, q6_shortlist=False
+):
+    if revision not in (UPSTREAM_MAIN, UPSTREAM_SHORTLIST):
+        raise ValueError("Unsupported replay revision")
+    if revision != UPSTREAM_MAIN and (disable_repacks or q6_shortlist):
+        raise ValueError("The draft controls are pinned to 48f951d")
     dst.mkdir(parents=True, exist_ok=False)
     data = subprocess.check_output(
-        ["git", "-C", repo, "archive", "--format=zip", UPSTREAM_MAIN]
+        ["git", "-C", repo, "archive", "--format=zip", revision]
     )
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         archive.extractall(dst)
@@ -180,6 +186,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument(
+        "--revision", choices=(UPSTREAM_MAIN, UPSTREAM_SHORTLIST), default=UPSTREAM_MAIN
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
         "--plain-draft",
@@ -195,6 +204,7 @@ if __name__ == "__main__":
     export(
         args.repo,
         args.destination,
+        revision=args.revision,
         disable_repacks=args.plain_draft,
         q6_shortlist=args.q6_shortlist,
     )

@@ -1,5 +1,7 @@
 # IQ4 and ISTA IQ3 coding performance on one 32 GiB RTX 4080
 
+The [latest FullTree study](fork-shortlist.md) compares upstream Seppia at 80587d0 with guarded FullTree, a Q4 draft shortlist, smaller draft tiers, split attention and a new history policy. It separates [live and matched 32K and 64K results](fork-shortlist.svg) at both VRAM budgets and reports [all HumanEval controls](fork-shortlist.md#humaneval).
+
 The [Seppia fork measurements](fork.md) cover upstream parity, TreeConv, FullTree, device-side decisions and memory placement.
 
 The [fixed branch-order comparison](branch-match.md) measures Seppia and qwen4_fast hybrid on the same 4,096 IDs and streamed bytes. It separates live repetition, HumanEval and latency from forced-continuation timing. [Reproduction and profiling](branch-match-reproduction.md).

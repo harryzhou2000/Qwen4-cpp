@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="384" viewBox="0 0 820 384" role="img" aria-labelledby="t d">
+<title id="t">Qwen4 IQ4_XS decode on a modified RTX 4080</title>
+<desc id="d">Live rates include changes in output. Three fixed continuations below compare the same 4096 tokens. Columns show tokens per second.</desc>
+<rect width="820" height="384" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif" fill="#183348" font-size="15">
+<text x="20" y="31" font-size="21" font-weight="bold">Qwen4 decode · tokens per second</text>
+<text x="800" y="30" text-anchor="end">IQ4_XS · DFlash2 · 4,096 output tokens</text>
+<path d="M512 48V338M18 194H802M18 104H802" stroke="#bacbd6"/>
+<text x="359" y="64" text-anchor="middle" font-weight="bold">Resident · 32 GiB</text>
+<text x="265" y="92" text-anchor="middle">Upstream</text>
+<text x="359" y="92" text-anchor="middle">Guarded</text>
+<text x="453" y="92" text-anchor="middle">Probe</text>
+<text x="651" y="64" text-anchor="middle" font-weight="bold">16 GiB ceiling</text>
+<text x="557" y="92" text-anchor="middle">Upstream</text>
+<text x="651" y="92" text-anchor="middle">Guarded</text>
+<text x="745" y="92" text-anchor="middle">Probe</text>
+<text x="20" y="132">Live · 32K</text>
+<text y="132" text-anchor="middle"><tspan x="265">352.9</tspan><tspan x="359">385.8</tspan><tspan x="453">352.6</tspan></text>
+<text y="132" text-anchor="middle"><tspan x="557">177.2</tspan><tspan x="651">180.2</tspan><tspan x="745">181.1</tspan></text>
+<text x="20" y="172">Live · 64K</text>
+<rect x="413" y="151" width="80" height="30" rx="5" fill="#ffdfb2"/>
+<text y="172" text-anchor="middle"><tspan x="265">383.8</tspan><tspan x="359">368.2</tspan><tspan x="453">378.1</tspan></text>
+<text y="172" text-anchor="middle"><tspan x="557">172.8</tspan><tspan x="651">167.8</tspan><tspan x="745">167.9</tspan></text>
+<text x="20" y="226">Fixed · 32K branch</text>
+<rect x="319" y="205" width="80" height="30" rx="5" fill="#b9ede1"/>
+<text y="226" text-anchor="middle"><tspan x="265">375.7</tspan><tspan x="359">380.2</tspan><tspan x="453">376.7</tspan></text>
+<rect x="705" y="205" width="80" height="30" rx="5" fill="#b9ede1"/>
+<text y="226" text-anchor="middle"><tspan x="557">174.5</tspan><tspan x="651">175.2</tspan><tspan x="745">175.9</tspan></text>
+<text x="20" y="266">Fixed · 64K main</text>
+<rect x="225" y="245" width="80" height="30" rx="5" fill="#b9ede1"/>
+<text y="266" text-anchor="middle"><tspan x="265">384.3</tspan><tspan x="359">372.2</tspan><tspan x="453">374.5</tspan></text>
+<rect x="517" y="245" width="80" height="30" rx="5" fill="#b9ede1"/>
+<text y="266" text-anchor="middle"><tspan x="557">172.5</tspan><tspan x="651">166.9</tspan><tspan x="745">168.7</tspan></text>
+<text x="20" y="306">Fixed · 64K guard</text>
+<rect x="225" y="285" width="80" height="30" rx="5" fill="#b9ede1"/>
+<text y="306" text-anchor="middle"><tspan x="265">376.2</tspan><tspan x="359">367.4</tspan><tspan x="453">366.8</tspan></text>
+<rect x="517" y="285" width="80" height="30" rx="5" fill="#b9ede1"/>
+<text y="306" text-anchor="middle"><tspan x="557">174.6</tspan><tspan x="651">167.7</tspan><tspan x="745">171.8</tspan></text>
+<text x="20" y="362" font-size="14">Green = fastest on identical IDs. Orange = live answer repeated at least 1,024 characters.</text></g></svg>
