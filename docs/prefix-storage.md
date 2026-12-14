@@ -38,7 +38,7 @@ Use `K = 1,024 tokens`. For FP8 KV and the compressed sparse index in this model
 R(t) = 10 × (2 × 2 × 256 × t + 128 × ceil(t / 4)) bytes
 ```
 
-This gives 10,240 KV bytes and an average 320 index bytes per token. A 512K history has 5,120 MiB of KV and 160 MiB of index rows. The [target checkpoint](https://github.com/sfumato-ai/seppia/blob/affaaa734dd0f97520c36217207f9d1e2d784b68/src/models/qwen4/qwen4.cpp#L1244-L1283) and [DFlash2 ring](https://github.com/sfumato-ai/seppia/blob/affaaa734dd0f97520c36217207f9d1e2d784b68/src/models/common/dflash2.cpp#L2209-L2212) add a fixed **77,658,112 bytes**. The draft weights are INT8 and the sliding KV ring is BF16.
+This gives 10,240 KV bytes and an average 320 index bytes per token. A 512K history has 5,120 MiB of KV and 160 MiB of index rows. The [target checkpoint](https://github.com/sfumato-ai/seppia/blob/affaaa734dd0f97520c36217207f9d1e2d784b68/src/models/qwen4/qwen4.cpp#L1244-L1283) and [DFlash2 ring](https://github.com/sfumato-ai/seppia/blob/affaaa734dd0f97520c36217207f9d1e2d784b68/src/models/common/dflash2.cpp#L2209-L2212) add a fixed **77,658,112 bytes**. The sliding KV ring is BF16 even with the `draft=int8` weight policy.
 
 | Restart component | Calculation in bytes | MiB |
 |---|---|---:|

@@ -67,6 +67,8 @@ python -m venv .venv
 | Argument | Download | Use |
 | --- | ---: | --- |
 | `iq4` (default) | 29.84 GiB | Two Unsloth UD-IQ4_XS GGUF shards. Shard 1 contains the main model and built-in MTP. Keep shard 2 beside it for n-gram lookups. Open shard 1. |
+| `dflash2` | 0.74 GiB | [RadixArk five-layer draft](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/tree/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8) for Seppia, with its config in `models/dflash2`. |
+| `tokenizer` | 23 MiB | The five `tokenizer-compat` files used to construct the Django inputs. This subset is also in the `iq3` pack. |
 | `iq3` | 25.15 GiB | qwen4_fast's packed GSQ-RCO-IQ3_XXS main weights, IQ4_NL lookup table, DFlash2 drafter, routing profile and tokenizer. Use on the 3060 when preserving VRAM matters. |
 | `gsq-iq3` | 52.62 GiB | ISTA-DASLab GSQ-RCO IQ3_XXS GGUF with the recommended BF16 n-gram table. |
 | `gsq-iq3-q8` | 34.74 GiB | Same trunk with the smaller Q8_0 n-gram table. |
@@ -75,7 +77,7 @@ python -m venv .venv
 | `huihui-iq4` | 29.84 GiB | Huihui abliterated UD-IQ4_XS, two GGUF shards in `models/huihui/unsloth/UD-IQ4_XS`. |
 | `vision-bf16` | 861 MiB | Optional [Qwen4 vision encoder and merger](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-BF16.gguf). Add `--vision models/vision/mmproj-BF16.gguf --quant vision=bf16` to a compatible Seppia IQ4 launch. |
 
-Select a variant with e.g. `.\.venv\Scripts\python scripts/download_model.py huihui-iq3`. Keep both shards together and open shard 1 in a GGUF engine. [SC117 pinned inventory](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/tree/4506910f25535c114bb2139213518677e6c1335e/UD-IQ4_XS) · [Huihui pinned inventory](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/c80969426b9e0715ff2a35c19eed74fa55d7b6e5/unsloth)
+Select a variant with e.g. `.\.venv\Scripts\python scripts/download_model.py huihui-iq3`. Keep both shards together and open shard 1 in a GGUF engine. Use `--verify` to hash existing files against the pinned Hub inventory. This reads local files and remote metadata without downloading weights. [SC117 pinned inventory](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/tree/4506910f25535c114bb2139213518677e6c1335e/UD-IQ4_XS) · [Huihui pinned inventory](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/c80969426b9e0715ff2a35c19eed74fa55d7b6e5/unsloth)
 
 Download the optional 3060 pack with `scripts/download_model.py iq3` using the same Python interpreter. A dry run checks the pinned remote inventory and prints file sizes without fetching weights. The base iq4 and iq3 packs together occupy about 55 GiB on disk. The native pack and GGUF have different loaders. [IQ4 files](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS) · [IQ3 files](https://huggingface.co/chenwainuo/Qwen4-35B-A3B-qwen4_fast/tree/19470ce0e2f23c891123b288879d9396980a437e)
 

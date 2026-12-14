@@ -1,12 +1,29 @@
-"""Download a pinned model pack or the optional Qwen4 vision sidecar."""
+"""Download or verify a pinned Qwen4 model, drafter, tokenizer or vision sidecar."""
 
 import argparse
+import hashlib
 from pathlib import Path
 
 from huggingface_hub import HfApi, hf_hub_download
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
+FAST_REPO = "chenwainuo/Qwen4-35B-A3B-qwen4_fast"
+FAST_REVISION = "19470ce0e2f23c891123b288879d9396980a437e"
+TOKENIZER = (
+    "tokenizer-compat/chat_template.jinja",
+    "tokenizer-compat/merges.txt",
+    "tokenizer-compat/tokenizer.json",
+    "tokenizer-compat/tokenizer_config.json",
+    "tokenizer-compat/vocab.json",
+)
 PACKS = {
+    "dflash2": (
+        MODELS / "dflash2",
+        "RadixArk/Qwen4-35B-A3B-Dflash2",
+        "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+        ("config.json", "model.safetensors"),
+    ),
+    "tokenizer": (MODELS, FAST_REPO, FAST_REVISION, TOKENIZER),
     "vision-bf16": (
         MODELS / "vision",
         "unsloth/Qwen4-35B-A3B-GGUF",
@@ -24,25 +41,24 @@ PACKS = {
     ),
     "iq3": (
         MODELS,
-        "chenwainuo/Qwen4-35B-A3B-qwen4_fast",
-        "19470ce0e2f23c891123b288879d9396980a437e",
+        FAST_REPO,
+        FAST_REVISION,
         (
             "iq3_xxs/qwen4_iq.q4iq",
             "iq3_xxs/Qwen4-35B-A3B-ngram-IQ4_NL.gguf",
             "iq3_xxs/dflash2_q4.q4iq",
             "iq3_xxs/expert_profile_q4ep.bin",
-            "tokenizer-compat/chat_template.jinja",
-            "tokenizer-compat/merges.txt",
-            "tokenizer-compat/tokenizer.json",
-            "tokenizer-compat/tokenizer_config.json",
-            "tokenizer-compat/vocab.json",
+            *TOKENIZER,
         ),
     ),
     "unsloth-iq3": (
         MODELS,
         "unsloth/Qwen4-35B-A3B-GGUF",
         "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
-        tuple(f"UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-{part:05d}-of-00002.gguf" for part in (1, 2)),
+        tuple(
+            f"UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-{part:05d}-of-00002.gguf"
+            for part in (1, 2)
+        ),
     ),
     "sc117-iq4": (
         MODELS / "sc117",
@@ -60,7 +76,10 @@ for choice, quant in (("huihui-iq3", "UD-IQ3_XXS"), ("huihui-iq4", "UD-IQ4_XS"))
         MODELS / "huihui",
         "huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF",
         "c80969426b9e0715ff2a35c19eed74fa55d7b6e5",
-        tuple(f"unsloth/{quant}/Qwen4-35B-A3B-{quant}-{part:05d}-of-00002.gguf" for part in (1, 2)),
+        tuple(
+            f"unsloth/{quant}/Qwen4-35B-A3B-{quant}-{part:05d}-of-00002.gguf"
+            for part in (1, 2)
+        ),
     )
 
 
@@ -87,23 +106,59 @@ def link_gsq(directory, filenames, choice):
     print(f"Open {layout / filenames[0]}")
 
 
+def verify_file(path, entry):
+    """Check the LFS SHA-256 or ordinary Git blob ID advertised by the pinned commit."""
+    if not path.is_file() or path.stat().st_size != entry.size:
+        raise ValueError(f"Missing file or unexpected size for {path}")
+    if entry.lfs:
+        digest = hashlib.sha256()
+        expected = entry.lfs.sha256
+    else:
+        digest = hashlib.sha1(
+            f"blob {entry.size}\0".encode("ascii"), usedforsecurity=False
+        )
+        expected = entry.blob_id
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(8 << 20), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != expected:
+        raise ValueError(f"Hash mismatch for {path}")
+    print(f"Verified {entry.rfilename}  {expected}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pack", nargs="?", choices=PACKS, default="iq4")
-    parser.add_argument("--dry-run", action="store_true", help="Check the remote file list and sizes only")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Check the remote file list and sizes only",
+    )
+    action.add_argument(
+        "--verify",
+        action="store_true",
+        help="Hash existing files against the Hub without downloading weights",
+    )
     args = parser.parse_args()
     destination, repo, revision, filenames = PACKS[args.pack]
     info = HfApi().model_info(repo, revision=revision, files_metadata=True)
-    sizes = {entry.rfilename: entry.size for entry in info.siblings}
+    entries = {entry.rfilename: entry for entry in info.siblings}
     total = 0
     for name in filenames:
-        size = sizes.get(name)
+        size = entries[name].size if name in entries else None
         if not size:
             parser.exit(1, f"Missing file or size at {repo}@{revision}: {name}\n")
         print(f"{size:>15,}  {name}")
         total += size
-    print(f"{total / (1 << 30):.2f} GiB in {len(filenames)} files -> {destination}", flush=True)
-    if not args.dry_run:
+    print(
+        f"{total / (1 << 30):.2f} GiB in {len(filenames)} files -> {destination}",
+        flush=True,
+    )
+    if args.verify:
+        for name in filenames:
+            verify_file(destination / name, entries[name])
+    elif not args.dry_run:
         for name in filenames:
             hf_hub_download(repo, name, revision=revision, local_dir=destination)
         if args.pack.startswith("gsq-"):
