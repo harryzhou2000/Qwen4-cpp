@@ -13,9 +13,20 @@ DOC = ROOT / "docs/benchmarks/coding"
 OUTPUT = DOC / "fork-runs.json"
 RUNTIME = ROOT / ".runtime"
 PROFILE = "_seppia-dflash2-7"
+BELOW_GATE = 3
 STOCK = "a0e33c296326dffbea5f23d7e76ab29b635fe69f"
 UPSTREAM_MAIN = "48f951d294d93f1acb1d93a2e8ab03cae82e7c53"
 UPSTREAM_SHORTLIST = "80587d00cd27459cfc9cb71cd83437133e5ad1a9"
+HYBRID_BRANCH = "78a52840e49ff4274346f39d015260f959ecd61b"
+HYBRID_ORDER = "b9f8314e476476ed4a1a0dc900b09b0ca9b08ed5"
+HYBRID_BACKOFF = "2d0aaff058e78f56e57e36e3e1227be317087b5b"
+MAIN_BUILDS = (
+    UPSTREAM_MAIN,
+    UPSTREAM_SHORTLIST,
+    HYBRID_BRANCH,
+    HYBRID_ORDER,
+    HYBRID_BACKOFF,
+)
 PORT = "d24d511843420c284e21273a2a8e3a7d75a43c45"
 REPLAY_FIX = "9b48b0956a7638c88d7466d6f7d4e4bc1a301be3"
 DECISION = "f2cd0536d8bc92743af897cd29b720d1d1e72dbf"
@@ -79,6 +90,12 @@ def reference(policy):
 
 def telemetry(log):
     r = {}
+    if "qwen4: branch-local Q4_K reduction enabled" in log:
+        r["branch_order"] = True
+    if m := re.search(r"dflash2: projections=(\w+) q4_rows=(\d+)", log):
+        r["draft_packing"] = [m[1], int(m[2])]
+    if m := re.search(r"dflash2: copy=(\w+)", log):
+        r["copy_mode"] = m[1]
     if m := re.search(r"\[tree-draft\] q4_rows=(\d+) hot=(\d+) bytes=(\d+)", log):
         r["draft_prefix"] = list(map(int, m.groups()))
     if m := re.search(r"\[tree-draft\] first=(\d+) second=(\d+) splits=(\d+)", log):
@@ -139,7 +156,7 @@ def collect(tag):
     log = (folder / "server.log").read_text(encoding="utf8", errors="replace")
     if "revision" not in r:
         r["revision"] = EARLY[r["exe_sha256"][:10]]
-    if r["revision"] in (UPSTREAM_MAIN, UPSTREAM_SHORTLIST):
+    if r["revision"] in MAIN_BUILDS:
         # A board-wide peak can come from VRAM already in use at process start.
         with (folder / "gpu.csv").open(encoding="utf8") as f:
             samples = [int(row[1]) for row in csv.reader(f) if len(row) == 4]
@@ -149,7 +166,15 @@ def collect(tag):
     r["fixed"] = "--no-kv-grow" in cmd
     r["vram"] = cmd[cmd.index("--vram-budget") + 1]
     assert cmd[cmd.index("--quant") + 1] == "dense=bf16,kv=fp8,draft=int8"
-    assert cmd[cmd.index("--draft-tokens") + 1] == "7"
+    if r.get("drafter") == "hybrid":
+        assert cmd[cmd.index("--drafter") + 1] == "hybrid"
+        assert "DFlash2 + Suffix drafter" in log and "block=8, ring=2048" in log
+        assert ("--draft-tokens" in cmd) == r["limit_suffix"]
+    if r["options"].get("SEPPIA_KV_HOST_BUDGET") == "off":
+        assert "parking off" in log
+        r["host_parking"] = "off"
+    if r.get("drafter") != "hybrid" or r["limit_suffix"]:
+        assert cmd[cmd.index("--draft-tokens") + 1] == "7"
     assert "tree_bypass" not in log and "tree_ple_host" not in log
     assert "spec_graph=ON" in log and "dense=bf16 expert=iq4_xs/q4_k | kv fp8" in log
     if r["test"] == "he":
@@ -273,7 +298,25 @@ def verify(r):
     assert re.fullmatch("[a-f0-9]{40}", r["revision"])
     assert re.fullmatch("[a-f0-9]{64}", r["exe_sha256"])
     assert r["options"]["SEPPIA_QWEN4_TREE"] == r["policy"]
-    if r["revision"] in (UPSTREAM_MAIN, UPSTREAM_SHORTLIST):
+    assert r.get("branch_order", False) == (
+        r["options"].get("SEPPIA_QWEN4_BRANCH_ORDER") == "1"
+    )
+    assert r.get("host_parking") == r["options"].get("SEPPIA_KV_HOST_BUDGET")
+    if "drafter" in r:
+        assert r["drafter"] == "hybrid" and r["policy"] == "off"
+        assert type(r["limit_suffix"]) is bool
+        assert r.get("copy_mode") == r["options"].get("SEPPIA_DFLASH2_COPY")
+        if any(
+            r["options"].get("SEPPIA_DFLASH2_Q4_" + k) == "0" for k in ("HEAVY", "HEAD")
+        ):
+            assert "draft_packing" in r
+        if "draft_packing" in r:
+            fmt, prefix = r["draft_packing"]
+            assert fmt == (
+                "int8" if r["options"].get("SEPPIA_DFLASH2_Q4_HEAVY") == "0" else "int4"
+            )
+            assert (prefix == 0) == (r["options"].get("SEPPIA_DFLASH2_Q4_HEAD") == "0")
+    if r["revision"] in MAIN_BUILDS:
         board = r["board_mib"]
         assert all(
             0 <= board["min"] <= board[k] <= r["peak_mib"] for k in ("first", "last")
@@ -368,6 +411,10 @@ def verify(r):
             assert 0 <= row["probes"] <= row["direct"]
         if r["test"] == "replay":
             assert row["source"] == r.get("tape", "path")
+            if r.get("drafter") == "hybrid":
+                assert row["lookup_rounds"] + row["branched_rounds"] <= row["rounds"]
+                if r["limit_suffix"]:
+                    assert row["lookup_rounds"] == 0
             cached, ids, text = TAPES[row["source"]]
             assert (row["ids_sha256"], row["text_sha256"]) == (ids, text)
             assert (row["cached"], row["prompt"], row["tokens"]) == (
@@ -377,6 +424,12 @@ def verify(r):
             )
             assert 0 < row["rounds"] <= row["verified_rows"]
             assert math.isclose(row["advance"], 4095 / row["rounds"], abs_tol=0.000005)
+            if r["revision"] in MAIN_BUILDS and r["tag"].startswith("fork-z"):
+                # The tree verifier counts accepted drafts before truncating the
+                # last eight-row block at the output limit. The tape counts IDs.
+                extra = (1 + row["accepted_per_round"]) * row["rounds"] - 4095
+                rounding = 0.005 * row["rounds"]
+                assert -rounding <= extra <= 7 + rounding
             if r["tag"].startswith(("fork-x", "fork-y")):
                 # Server telemetry prints accepted draft tokens to two decimals.
                 assert math.isclose(

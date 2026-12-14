@@ -65,7 +65,7 @@ BUILDS = (
 )
 
 
-def setup(case):
+def setup(case, *, hybrid=False, limit_suffix=False):
     build, draft = case.rsplit("-", 1)
     assert build in BUILDS and draft in ("int4", "int8", "bf16")
 
@@ -75,8 +75,11 @@ def setup(case):
         cmd[cmd.index("--quant") + 1] = f"dense=bf16,kv=fp8,draft={draft}"
         assert cmd[cmd.index("--draft-tokens") + 1] == "7"
         assert cmd[cmd.index("--drafter") + 1] == "dflash2"
-        if build in SUFFIX:
+        if build in SUFFIX or hybrid:
             cmd[cmd.index("--drafter") + 1] = "hybrid"
+        # An explicit seven also caps suffix copies. The checkpoint already
+        # supplies the seven neural slots when this argument is omitted.
+        if build in SUFFIX or (hybrid and not limit_suffix):
             start = cmd.index("--draft-tokens")
             del cmd[start : start + 2]
         (out / "settings.json").write_text(json.dumps(cmd), encoding="utf8")

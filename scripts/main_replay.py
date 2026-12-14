@@ -6,7 +6,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from fork_results import ROOT, RUNTIME, UPSTREAM_MAIN, UPSTREAM_SHORTLIST
+from fork_results import MAIN_BUILDS, ROOT, RUNTIME, UPSTREAM_MAIN
 
 
 def replace(path, old, new):
@@ -60,7 +60,7 @@ def draft_control(dst, *, keep_int4):
 def export(
     repo, dst, *, revision=UPSTREAM_MAIN, disable_repacks=False, q6_shortlist=False
 ):
-    if revision not in (UPSTREAM_MAIN, UPSTREAM_SHORTLIST):
+    if revision not in MAIN_BUILDS:
         raise ValueError("Unsupported replay revision")
     if revision != UPSTREAM_MAIN and (disable_repacks or q6_shortlist):
         raise ValueError("The draft controls are pinned to 48f951d")
@@ -186,9 +186,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", type=Path)
     parser.add_argument("destination", type=Path)
-    parser.add_argument(
-        "--revision", choices=(UPSTREAM_MAIN, UPSTREAM_SHORTLIST), default=UPSTREAM_MAIN
-    )
+    parser.add_argument("--revision", choices=MAIN_BUILDS, default=UPSTREAM_MAIN)
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
         "--plain-draft",

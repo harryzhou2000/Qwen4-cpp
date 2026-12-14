@@ -8,12 +8,13 @@ import json
 import os
 import re
 import statistics
+import sys
 import threading
 from pathlib import Path
 from types import SimpleNamespace
 
 from coding_bench import ROOT, inputs, run, stream
-from fork_results import UPSTREAM_SHORTLIST
+from fork_results import BELOW_GATE, UPSTREAM_SHORTLIST
 from he_collect import WORK, collect, sha, tasks, user
 from he_grade import CACHE, extract, save
 from hybrid_copies import CopyStats
@@ -23,11 +24,19 @@ from seppia_decode import PROFILE, setup
 
 DOC = ROOT / "docs/benchmarks/coding"
 TREE = "SEPPIA_QWEN4_TREE"
+BRANCH_ORDER = "SEPPIA_QWEN4_BRANCH_ORDER"
+HYBRID_OPTIONS = (
+    "SEPPIA_DFLASH2_COPY",
+    "SEPPIA_DFLASH2_Q4_HEAVY",
+    "SEPPIA_DFLASH2_Q4_HEAD",
+)
 
 
 def configure(args):
     def apply(cmd, out):
-        setup("stock-int8")(cmd, out)
+        setup("stock-int8", hybrid=args.hybrid, limit_suffix=args.limit_suffix)(
+            cmd, out
+        )
         cmd[0] = str(args.exe)
         if args.fixed:
             cmd.append("--no-kv-grow")
@@ -190,6 +199,14 @@ def main():
     )
     p.add_argument("--revision", help="Source commit of the supplied binary")
     p.add_argument("--fixed", action="store_true")
+    p.add_argument(
+        "--hybrid", action="store_true", help="Use upstream DFlash2 + suffix"
+    )
+    p.add_argument(
+        "--limit-suffix",
+        action="store_true",
+        help="Cap hybrid suffixes at seven tokens",
+    )
     p.add_argument("--tape", choices=["path", *TRANSFER_TAPES], default="path")
     p.add_argument(
         "--record",
@@ -207,6 +224,10 @@ def main():
         help="Record the pinned main HumanEval control separately from fork qualification",
     )
     args = p.parse_args()
+    if args.limit_suffix and not args.hybrid:
+        p.error("--limit-suffix requires --hybrid")
+    if args.hybrid and (args.policy != "off" or args.record):
+        p.error("Use upstream hybrid with off and existing continuation files")
     if args.upstream_reference and (
         args.test != "he"
         or args.policy != "off"
@@ -245,8 +266,17 @@ def main():
     config = {
         k: v
         for k, v in os.environ.items()
-        if k.startswith(("SEPPIA_TREE_", TREE)) or k == "SEPPIA_PRUNED_UNEMBED"
+        if k.startswith(("SEPPIA_TREE_", TREE))
+        or k
+        in (
+            *HYBRID_OPTIONS,
+            BRANCH_ORDER,
+            "SEPPIA_PRUNED_UNEMBED",
+            "SEPPIA_KV_HOST_BUDGET",
+        )
     }
+    if any(k in config for k in HYBRID_OPTIONS) and not args.hybrid:
+        p.error("Use the DFlash2 experiment options with --hybrid")
     meta = {
         "tag": args.tag,
         "policy": args.policy,
@@ -256,6 +286,8 @@ def main():
     }
     if args.revision:
         meta["revision"] = args.revision
+    if args.hybrid:
+        meta.update(drafter="hybrid", limit_suffix=args.limit_suffix)
     if args.tape != "path":
         meta.update(tape=args.tape, record=args.record)
     if args.budget or args.fixed:
@@ -296,6 +328,8 @@ def main():
             seppia_executable=args.exe,
             seppia_budget=args.budget,
             seppia_fixed=args.fixed,
+            seppia_hybrid=args.hybrid,
+            limit_suffix=args.limit_suffix,
             capture_tape=args.record,
         )
         dst, rows = folder, json.loads((folder / "rows.json").read_bytes())
@@ -310,6 +344,16 @@ def main():
     log = (dst / "server.log").read_text(errors="replace")
     assert "spec_graph=ON" in log and "dense=bf16 expert=iq4_xs/q4_k | kv fp8" in log
     assert "ring=2048, format=int8," in log and "tree_bypass" not in log
+    assert ("DFlash2 + Suffix drafter" in log) == args.hybrid
+    assert ("qwen4: branch-local Q4_K reduction enabled" in log) == (
+        config.get(BRANCH_ORDER) == "1"
+    )
+    if args.hybrid:
+        assert "block=8, ring=2048" in log
+        if mode := config.get("SEPPIA_DFLASH2_COPY"):
+            assert f"dflash2: copy={mode}" in log
+        if any(k in config for k in HYBRID_OPTIONS[1:]):
+            assert "dflash2: projections=" in log
     if config.get("SEPPIA_TREE_DECISION", "host") != "host":
         assert "[tree-decision] mode=" + config["SEPPIA_TREE_DECISION"] in log
         assert "tree_decision_host" not in log
@@ -364,7 +408,8 @@ def main():
         ):
             raise ValueError("Migration parity failed")
         if args.experiment and score < 157:
-            raise ValueError("HumanEval score below gate")
+            print(f"HumanEval score below gate ({score}/164)", file=sys.stderr)
+            raise SystemExit(BELOW_GATE)
 
 
 if __name__ == "__main__":

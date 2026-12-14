@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 914 407" width="914" height="407" role="img" aria-labelledby="t d">
+<title id="t">Seppia on Qwen4 IQ4, RTX 4080</title>
+<desc id="d">Decode tokens per second. Green marks each row’s fastest observation per memory budget. HumanEval passes are shown separately.</desc>
+<rect width="914" height="407" rx="12" fill="#102438"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#edf5ff" font-size="16">
+<text x="25" y="36" font-size="23" font-weight="bold">Qwen4 IQ4 · RTX 4080</text>
+<text x="885" y="34" text-anchor="end" fill="#a4c7dd">Decode tok/s · highest in each group in green</text>
+<path d="M20 110H894M20 183H894M20 256H894M557 57V364" stroke="#476076"/>
+<text x="25" y="135">HumanEval / 164</text>
+<text x="25" y="171">HumanEval tok/s</text>
+<text x="25" y="207">Live 32K</text>
+<text x="25" y="243">Live 64K</text>
+<text x="25" y="279">Fixed 32K</text>
+<text x="25" y="315">Fixed 64K · main</text>
+<text x="25" y="351">Fixed 64K · guard</text>
+<g text-anchor="middle">
+<text x="384" y="70" fill="#9bd9ff" font-weight="bold">32 GiB resident</text>
+<text x="276" y="98" fill="#a4c7dd">Main</text>
+<text x="384" y="98" fill="#a4c7dd">Hybrid</text>
+<text x="492" y="98" fill="#a4c7dd">FullTree</text>
+<text x="276" y="135">154</text>
+<text x="384" y="135">154</text>
+<text x="492" y="135" fill="#67e7b6" font-weight="bold">157</text>
+<text x="276" y="171">723.0</text>
+<text x="384" y="171">891.6</text>
+<text x="492" y="171" fill="#67e7b6" font-weight="bold">901.2</text>
+<text x="276" y="207">352.9</text>
+<text x="384" y="207">343.5</text>
+<text x="492" y="207" fill="#67e7b6" font-weight="bold">385.8</text>
+<text x="276" y="243" fill="#67e7b6" font-weight="bold">383.8</text>
+<text x="384" y="243">364.8</text>
+<text x="492" y="243">368.2</text>
+<text x="276" y="279">375.7</text>
+<text x="384" y="279" fill="#67e7b6" font-weight="bold">385.1</text>
+<text x="492" y="279">380.2</text>
+<text x="276" y="315" fill="#67e7b6" font-weight="bold">384.3</text>
+<text x="384" y="315">382.7</text>
+<text x="492" y="315">372.2</text>
+<text x="276" y="351" fill="#67e7b6" font-weight="bold">376.2</text>
+<text x="384" y="351">376.0</text>
+<text x="492" y="351">367.4</text>
+<text x="728" y="70" fill="#9bd9ff" font-weight="bold">16 GiB ceiling</text>
+<text x="620" y="98" fill="#a4c7dd">Main</text>
+<text x="728" y="98" fill="#a4c7dd">Hybrid</text>
+<text x="836" y="98" fill="#a4c7dd">FullTree</text>
+<text x="620" y="135">154</text>
+<text x="728" y="135">154</text>
+<text x="836" y="135" fill="#67e7b6" font-weight="bold">157</text>
+<text x="620" y="171">554.8</text>
+<text x="728" y="171">590.7</text>
+<text x="836" y="171" fill="#67e7b6" font-weight="bold">598.9</text>
+<text x="620" y="207">177.2</text>
+<text x="728" y="207">168.1</text>
+<text x="836" y="207" fill="#67e7b6" font-weight="bold">180.2</text>
+<text x="620" y="243" fill="#67e7b6" font-weight="bold">172.8</text>
+<text x="728" y="243">162.7</text>
+<text x="836" y="243">167.8</text>
+<text x="620" y="279">174.5</text>
+<text x="728" y="279">173.9</text>
+<text x="836" y="279" fill="#67e7b6" font-weight="bold">175.2</text>
+<text x="620" y="315" fill="#67e7b6" font-weight="bold">172.5</text>
+<text x="728" y="315">168.8</text>
+<text x="836" y="315">166.9</text>
+<text x="620" y="351" fill="#67e7b6" font-weight="bold">174.6</text>
+<text x="728" y="351">169.9</text>
+<text x="836" y="351">167.7</text>
+</g><text x="25" y="388" font-size="14" fill="#a4c7dd">FullTree uses the guard. Django adds 8,205 tokens. Fixed rows match output IDs. Each budget uses the same 4080.</text></g></svg>

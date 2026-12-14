@@ -8,12 +8,24 @@ import subprocess
 import sys
 from pathlib import Path
 
-from fork_results import OUTPUT, ROOT, RUNTIME, UPSTREAM_SHORTLIST, collect, verify
+from fork_results import (
+    BELOW_GATE,
+    OUTPUT,
+    ROOT,
+    RUNTIME,
+    UPSTREAM_SHORTLIST,
+    collect,
+    verify,
+)
 
 
 def repeat(row, builds, suffix, *, execute=False):
     verify(row)
-    if not row["tag"].startswith("fork-y") or row.get("record") or row.get("trace"):
+    if (
+        not row["tag"].startswith(("fork-y", "fork-z"))
+        or row.get("record")
+        or row.get("trace")
+    ):
         raise ValueError("Select an unprofiled draft study run")
     tag = row["tag"] + "-" + suffix
     folder = builds.resolve() / row["revision"]
@@ -35,6 +47,10 @@ def repeat(row, builds, suffix, *, execute=False):
     ]
     if row["fixed"]:
         args.append("--fixed")
+    if row.get("drafter") == "hybrid":
+        args.append("--hybrid")
+        if row["limit_suffix"]:
+            args.append("--limit-suffix")
     if row.get("budget"):
         args.extend(["--budget", str(row["budget"])])
     if row["test"] == "he":
@@ -61,11 +77,34 @@ def repeat(row, builds, suffix, *, execute=False):
         (RUNTIME / "prefill/replay/response").glob(tag + "-*_seppia-*")
     ):
         raise FileExistsError(f"Choose a new --suffix for {tag}")
-    subprocess.run(args, cwd=ROOT, env=env, check=True)
+    result = subprocess.run(args, cwd=ROOT, env=env, check=False)
+    expected_failure = (
+        result.returncode == BELOW_GATE
+        and row["test"] == "he"
+        and "--experiment" in args
+        and row["rows"][0]["passed"] < 157
+    )
+    if not expected_failure:
+        result.check_returncode()
     measured = collect(tag)
     verify(measured)
-    if measured["options"] != row["options"] or measured["vram"] != row["vram"]:
+    if any(
+        measured.get(k) != row.get(k)
+        for k in (
+            "options",
+            "vram",
+            "drafter",
+            "limit_suffix",
+            "draft_packing",
+            "copy_mode",
+            "branch_order",
+        )
+    ):
         raise ValueError(f"Different run configuration for {tag}")
+    if expected_failure:
+        if measured["digest"] != row["digest"]:
+            result.check_returncode()
+        print(f"{tag} reproduced the recorded below-gate control")
     if row["test"] == "he":
         if measured["rows"][0]["passed"] < row["rows"][0]["passed"]:
             raise ValueError(f"{tag} scored below its recorded reference")

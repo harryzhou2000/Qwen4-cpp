@@ -62,6 +62,8 @@ def benchmark(
     seppia_executable=None,
     seppia_budget=None,
     seppia_fixed=False,
+    seppia_hybrid=False,
+    limit_suffix=False,
     capture_tape=False,
 ):
     sources = tuple(sources)
@@ -86,7 +88,11 @@ def benchmark(
     def configure(cmd, out):
         if sep:
             base = case if case in ("guard", "suffix") else "stock"
-            seppia_setup(base + "-" + seppia_draft)(cmd, out)
+            seppia_setup(
+                base + "-" + seppia_draft,
+                hybrid=seppia_hybrid,
+                limit_suffix=limit_suffix,
+            )(cmd, out)
             name = seppia_binary or ("s" if case in ("seppia", "suffix") else case)
             cmd[0] = str(seppia_executable or WORK / (name + "-replay.exe"))
             if seppia_budget is not None:
@@ -197,7 +203,9 @@ def benchmark(
             )
         log = (out / "server.log").read_text(errors="replace")
         if sep:
-            assert ("DFlash2 + Suffix drafter" in log) == (case in ("suffix", "guard"))
+            assert ("DFlash2 + Suffix drafter" in log) == (
+                seppia_hybrid or case in ("suffix", "guard")
+            )
             for s in (
                 "dense=bf16 expert=iq4_xs/q4_k | kv fp8",
                 f"ring=2048, format={seppia_draft},",

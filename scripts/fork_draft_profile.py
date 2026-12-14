@@ -123,9 +123,7 @@ def export(folder):
     write(PROFILES, records)
 
 
-def audit(build, ptxas):
-    (obj,) = (build / "CMakeFiles").rglob("dflash2_kernels.cu.obj")
-
+def kernel_resources(obj, ptxas, families):
     def dump(*args):
         return subprocess.check_output(["cuobjdump", *args, obj], text=True)
 
@@ -134,11 +132,10 @@ def audit(build, ptxas):
     )
     cuda = ptxas.read_text(encoding="utf8", errors="replace").replace("\x00", "")
     frames = dict(re.findall(r"Function properties for (\S+)\s*\n\s*([^\n]+)", cuda))
-    rows = []
-    names = [n for n in usage if any(k in n for k in FAMILIES)]
+    names = [n for n in usage if any(k in n for k in families)]
     bodies = dump("--dump-sass", "--function", ",".join(names)).split("Function : ")[1:]
     by_name = {s.splitlines()[0].strip(): s for s in bodies}
-    for key, count in FAMILIES.items():
+    for key, count in families.items():
         variants = sorted(n for n in names if key in n)
         assert len(variants) == count, (key, len(variants))
         for variant, n in enumerate(variants):
@@ -147,20 +144,27 @@ def audit(build, ptxas):
             assert frames[n].strip() == (
                 "0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads"
             ), n
-            rows.append(
-                {
-                    "kernel": key,
-                    "variant": variant,
-                    "hot": int(key.startswith("q6k_") and "ELb1EEEv" in n),
-                    "registers": fields["REG"],
-                    "shared": fields["SHARED"],
-                    "stack": fields["STACK"],
-                    "local": fields["LOCAL"],
-                    "local_ops": len(re.findall(r"\b(?:LDL|STL)\b", asm)),
-                    "imma": asm.count("IMMA.16832.S8.S8"),
-                    "async_copy": asm.count("LDGSTS."),
-                }
-            )
+            yield key, variant, n, fields, asm
+
+
+def audit(build, ptxas):
+    (obj,) = (build / "CMakeFiles").rglob("dflash2_kernels.cu.obj")
+    rows = []
+    for key, variant, n, fields, asm in kernel_resources(obj, ptxas, FAMILIES):
+        rows.append(
+            {
+                "kernel": key,
+                "variant": variant,
+                "hot": int(key.startswith("q6k_") and "ELb1EEEv" in n),
+                "registers": fields["REG"],
+                "shared": fields["SHARED"],
+                "stack": fields["STACK"],
+                "local": fields["LOCAL"],
+                "local_ops": len(re.findall(r"\b(?:LDL|STL)\b", asm)),
+                "imma": asm.count("IMMA.16832.S8.S8"),
+                "async_copy": asm.count("LDGSTS."),
+            }
+        )
     write(RESOURCES, rows)
 
 
