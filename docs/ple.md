@@ -43,6 +43,8 @@ $$
 
 One 128-element row occupies 72 bytes. The 16 lookups select 1,152 payload bytes per token before cache effects and bus transaction rounding. The pinned table remains compressed. The [GPU gather](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/src/models/qwen4/kernels.cu#L1725-L1823) [decodes the selected rows](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/src/models/qwen4/kernels.cu#L1043-L1059) and writes 4,096 bytes of BF16 activations.
 
+For the example above, the first block of row 9,295,574 has scale $-0.0034923553466796875$. Its first packed byte is `0xb9`. The low nibble selects code 9 for element 0 and the high nibble selects code 11 for element 16. The [codebook](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/src/kernels/common/quant_blocks.cuh#L140-L146) maps those codes to 13 and 38. After multiplying by the scale and rounding to BF16 the values are $-0.04541015625$ and $-0.1328125$.
+
 $$
 e=\operatorname{concat}_{h=0}^{15}\operatorname{dequant}(T[r_h]),\qquad
 k=W_ke,\qquad v=W_ve.
@@ -75,5 +77,7 @@ Run the [header reader](../scripts/ple_lookup.py) with a chronological list of t
 ~~~powershell
 .venv/Scripts/python.exe -S scripts/ple_lookup.py 9 17 42
 ~~~
+
+Add `--block 0` to read the first 18-byte block selected by head 0. The optional block check accepts heads 0 through 15.
 
 [Seppia’s metadata reader and CPU hash](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/src/models/qwen4/ple.cpp#L245-L351) · [GGUF tensor types](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/src/core/gguf.cpp#L179-L185) · [Qwen4 loader](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/src/models/qwen4/load.cpp#L2709-L2720)

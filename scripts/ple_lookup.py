@@ -7,6 +7,7 @@ from pathlib import Path
 DEFAULT = Path(__file__).resolve().parents[1] / "models/UD-IQ4_XS"
 TYPES = {0: "F32", 1: "F16", 20: "IQ4_NL", 30: "BF16"}
 MASK = (1 << 64) - 1
+CODEBOOK = (-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113)
 
 
 def inspect(path, meta, tensors):
@@ -35,21 +36,49 @@ def inspect(path, meta, tensors):
         if f.read(4) != b"GGUF" or number("I") != 3:
             raise ValueError(f"Expected GGUF v3 in {path}")
         n, pairs = number("Q"), number("Q")
+        alignment = 32
+        table = None
         for _ in range(pairs):
             key, kind = value(8), number("I")
             keep = key.startswith("qwen4exp.ple.")
             field = value(kind, keep)
+            if key == "general.alignment":
+                alignment = field
             if keep:
                 meta[key.removeprefix("qwen4exp.ple.")] = field
         for _ in range(n):
             name = value(8)
             shape = tuple(number("Q") for _ in range(number("I")))
             kind = number("I")
-            number("Q")
+            offset = number("Q")
+            if name == "per_layer_token_embd.weight":
+                table = offset
             if ".ple_" in name or name == "per_layer_token_embd.weight":
                 if name in tensors:
                     raise ValueError(f"Duplicate tensor {name}")
                 tensors[name] = (shape, TYPES.get(kind, kind))
+        if table is not None:
+            return ((f.tell() + alignment - 1) // alignment) * alignment + table
+
+
+def bf16(value):
+    """Round a finite FP32 product to BF16, ties to even."""
+    (bits,) = struct.unpack("<I", struct.pack("<f", value))
+    high = (bits + 0x7FFF + ((bits >> 16) & 1)) >> 16
+    return struct.unpack("<f", struct.pack("<I", high << 16))[0]
+
+
+def show_block(path, base, row):
+    with path.open("rb") as f:
+        f.seek(base + 72 * row)
+        scale, codes = struct.unpack("<e16s", f.read(18))
+    print(
+        f"row {row} first IQ4_NL block, FP16 scale {scale}, first packed byte 0x{codes[0]:02x}"
+    )
+    for i, code in ((0, codes[0] & 15), (16, codes[0] >> 4)):
+        print(
+            f"index {i}: code {code}, codebook {CODEBOOK[code]}, BF16 {bf16(scale * CODEBOOK[code])}"
+        )
 
 
 def lookup(ids, meta):
@@ -74,12 +103,19 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("ids", nargs="*", type=int, default=[9, 17, 42])
     p.add_argument("--dir", type=Path, default=DEFAULT)
+    p.add_argument(
+        "--block",
+        type=int,
+        choices=range(16),
+        help="Decode one IQ4_NL block from the selected head",
+    )
     args = p.parse_args()
     meta, tensors = {}, {}
     for i in (1, 2):
-        inspect(
-            args.dir / f"Qwen4-35B-A3B-UD-IQ4_XS-{i:05d}-of-00002.gguf", meta, tensors
-        )
+        shard = args.dir / f"Qwen4-35B-A3B-UD-IQ4_XS-{i:05d}-of-00002.gguf"
+        base = inspect(shard, meta, tensors)
+        assert (base is not None) == (i == 2)
+    assert base + 72 * 160003584 <= shard.stat().st_size
     assert tensors["per_layer_token_embd.weight"] == ((128, 160003584), "IQ4_NL")
     for name, rows in [("key", 8192), ("value", 2048)]:
         assert tensors[f"blk.1.ple_{name}.weight"] == ((2048, rows), "BF16")
@@ -101,6 +137,8 @@ def main():
     for n, h, mixed, row in lookup(args.ids, meta):
         assert row < sum(sizes)
         print(n, h, mixed, meta["head_offsets"][h], meta["head_vocab_sizes"][h], row)
+        if args.block == h:
+            show_block(shard, base, row)
 
 
 if __name__ == "__main__":
