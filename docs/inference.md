@@ -1,5 +1,7 @@
 # Inference design for Qwen4-35B-A3B
 
+See [prefix reuse and restart state storage](prefix-storage.md) for the FP8 KV, sparse index and DFlash2 memory calculations from 64K to 512K.
+
 ## Hardware and model
 
 On 12 December 2026, `nvidia-smi` reported an RTX 4080 with 32,760 MiB (SM89) and an RTX 3060 with 12,288 MiB (SM86), both under Windows WDDM. The host has a Ryzen 9 7900X with 12 physical cores and about 63 GiB of visible RAM. Both GPUs were active during inventory. Recheck free VRAM and host RAM before fixing a context or expert-cache size. For a custom CUDA build, generate native code for SM86 and SM89. Include SM80 separately if an actual SM80 target is wanted.
