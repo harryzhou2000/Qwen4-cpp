@@ -17,15 +17,44 @@ BELOW_GATE = 3
 STOCK = "a0e33c296326dffbea5f23d7e76ab29b635fe69f"
 UPSTREAM_MAIN = "48f951d294d93f1acb1d93a2e8ab03cae82e7c53"
 UPSTREAM_SHORTLIST = "80587d00cd27459cfc9cb71cd83437133e5ad1a9"
+UPSTREAM_LOGPROBS = "21a81fd80afcd753911ef3d6288c83e8aa9ed01f"
+CODING_REFERENCES = (UPSTREAM_SHORTLIST, UPSTREAM_LOGPROBS)
 HYBRID_BRANCH = "78a52840e49ff4274346f39d015260f959ecd61b"
 HYBRID_ORDER = "b9f8314e476476ed4a1a0dc900b09b0ca9b08ed5"
 HYBRID_BACKOFF = "2d0aaff058e78f56e57e36e3e1227be317087b5b"
+TREE_RANK = "2825a5dadfe66456c19e116374821082dec681b3"
+FREQUENCY = "9de8d97b92df19fa1b9fd7b923bdd47b2090a4ac"
+FIXED_EIGHT = "4f997252406c7b67885f463a975e9e693156e27e"
+OVERLAP = "157a229e9aff3f20e9fb663007b6cbe553076c7d"
+COPY_PROBE = "5a502c36688f8ef6fe8d3f8330e1c38f4b651e49"
+SPLIT_UP = "cab10f3c51f9bf798a5bab59e288fe82819e99aa"
+HC_EIGHT = "ffeb18acf78f3b1dcbdae3111d93e1bb7e336859"
+SLOT_BIAS = "8515eb35d5480fe3768bb089be00920952e13b92"
+TREE_IO = "3a4c717d128870df3ff6c9ab00325eff288febfe"
+STAGED = "9735fc3399b08ebd36b49f12c5133bc64014c5ab"
+ELASTIC = "e484a978be51217d640e946393ef67906bf46d65"
+WIDE_PREFILL = "5667d3a80ce695b3bda644287503c928add8a24b"
+CODING_BUILDS = (
+    TREE_RANK,
+    FREQUENCY,
+    FIXED_EIGHT,
+    OVERLAP,
+    COPY_PROBE,
+    SPLIT_UP,
+    HC_EIGHT,
+    SLOT_BIAS,
+    TREE_IO,
+    STAGED,
+    ELASTIC,
+    WIDE_PREFILL,
+)
 MAIN_BUILDS = (
     UPSTREAM_MAIN,
-    UPSTREAM_SHORTLIST,
+    *CODING_REFERENCES,
     HYBRID_BRANCH,
     HYBRID_ORDER,
     HYBRID_BACKOFF,
+    *CODING_BUILDS,
 )
 PORT = "d24d511843420c284e21273a2a8e3a7d75a43c45"
 REPLAY_FIX = "9b48b0956a7638c88d7466d6f7d4e4bc1a301be3"
@@ -108,6 +137,11 @@ def telemetry(log):
         r["draft_q6_shortlist"] = True
     if m := re.search(r"moe-cache (\d+)/(\d+) slots x (\d+) layers", log):
         r["expert_slots"] = list(map(int, m.groups()))
+    if m := re.search(
+        r"moe-cache mean=(\d+)/(\d+) layers=(\d+) range=(\d+)\.\.(\d+)", log
+    ):
+        r["expert_slots"] = list(map(int, m.groups()[:3]))
+        r["slot_range"] = list(map(int, m.groups()[3:]))
     if m := re.search(r"qwen4: PLE io=(ram|mmap|direct) \(([^\n)]+)\)", log):
         r["ple_io"] = m[1]
         r["ple_uva"] = "zero-copy GPU gather" in m[2]
@@ -162,7 +196,9 @@ def collect(tag):
             samples = [int(row[1]) for row in csv.reader(f) if len(row) == 4]
         assert max(samples) == r["peak_mib"]
         r["board_mib"] = {"first": samples[0], "min": min(samples), "last": samples[-1]}
-    r["ctx"] = int(cmd[cmd.index("--ctx") + 1])
+    ctx = int(cmd[cmd.index("--ctx") + 1])
+    assert r.get("ctx", ctx) == ctx
+    r["ctx"] = ctx
     r["fixed"] = "--no-kv-grow" in cmd
     r["vram"] = cmd[cmd.index("--vram-budget") + 1]
     assert cmd[cmd.index("--quant") + 1] == "dense=bf16,kv=fp8,draft=int8"
@@ -173,6 +209,24 @@ def collect(tag):
     if r["options"].get("SEPPIA_KV_HOST_BUDGET") == "off":
         assert "parking off" in log
         r["host_parking"] = "off"
+    if rank := r["options"].get("SEPPIA_QWEN4_TREE_RANK"):
+        assert f"qwen4: greedy tree rank={rank}" in log
+    if m := re.search(r"qwen4: greedy tree I/O=(\w+)", log):
+        r["tree_io"] = m[1]
+    if m := re.search(r"qwen4: wide prefill chunk=(\d+) scratch=(\d+)", log):
+        r["prefill_chunk"], r["prefill_scratch_bytes"] = map(int, m.groups())
+    if "frequency-aware expert eviction enabled" in log:
+        r["frequency"] = True
+    if "fixed eight-row S8TC enabled" in log:
+        r["fixed_eight"] = True
+    if "fixed eight-row HC enabled" in log:
+        r["hc_eight"] = True
+    if "overlapping down-weight transfers with expert up" in log:
+        r["overlap_down"] = True
+    if "partitioning cached and incoming expert routes" in log:
+        r["split_up"] = True
+    if "staging cached expert contributions" in log:
+        r["stage_down"] = True
     if r.get("drafter") != "hybrid" or r["limit_suffix"]:
         assert cmd[cmd.index("--draft-tokens") + 1] == "7"
     assert "tree_bypass" not in log and "tree_ple_host" not in log
@@ -197,6 +251,13 @@ def collect(tag):
             if t["changed"]
         ]
     r.update(telemetry(log))
+    events = re.findall(
+        r"qwen4: elastic ctx=(\d+) slots=(\d+) kv=(\d+) mapped=(\d+) limit=(\d+)",
+        log,
+    )
+    if events:
+        (r["cache_limit"],) = {int(event[-1]) for event in events}
+        r["cache_maps"] = [list(map(int, event[:-1])) for event in events]
     if r["test"] == "he" and "probe_counts" in r:
         # The server's warm-up precedes the 164 measured requests.
         requests = re.split(r"start id=chatcmpl-[a-z0-9]+ prompt=", log)[1:]
@@ -228,6 +289,14 @@ def collect(tag):
                 and int(perf[3]) == row["tokens"]
             )
             row["accepted_per_round"] = float(perf[4])
+            if events:
+                tail = group[group.index("[seppia:perf]") :]
+                remaining = sum(
+                    g.count("qwen4: elastic ctx=") for g in lines[index + 1 :]
+                )
+                row["cache_index"] = (
+                    len(events) - remaining - tail.count("qwen4: elastic ctx=") - 1
+                )
             if "draft_plan" in r:
                 m = re.search(r"\[tree-draft\] launches=(\d+),(\d+),(\d+),(\d+)", group)
                 row["draft_calls"] = list(map(int, m.groups()))
@@ -302,6 +371,86 @@ def verify(r):
         r["options"].get("SEPPIA_QWEN4_BRANCH_ORDER") == "1"
     )
     assert r.get("host_parking") == r["options"].get("SEPPIA_KV_HOST_BUDGET")
+    wide = r["options"].get("SEPPIA_QWEN4_WIDE_PREFILL") == "1"
+    assert wide == ("prefill_chunk" in r) == ("prefill_scratch_bytes" in r)
+    assert wide == ("SEPPIA_PREFILL_CHUNK" in r["options"])
+    if wide:
+        assert r["revision"] in CODING_BUILDS[11:]
+        assert r["ple_uva"] and r["prefill_scratch_bytes"] > 0
+        assert r["prefill_chunk"] in (4096, 8192)
+        assert str(r["prefill_chunk"]) == r["options"]["SEPPIA_PREFILL_CHUNK"]
+    elastic = r["options"].get("SEPPIA_QWEN4_MOE_ELASTIC") == "1"
+    assert ("cache_limit" in r) == ("cache_maps" in r) == elastic
+    if elastic:
+        assert not r["fixed"] and r["revision"] in CODING_BUILDS[10:]
+        assert r["vram"] == "14848mb" and r["peak_mib"] <= 16384
+        init = r["cache_maps"][0]
+        mean, experts, layers = r["expert_slots"]
+        lo, hi = r.get("slot_range", [mean, mean])
+        assert init[:2] == [min(16384, r["ctx"]), mean]
+        assert init[3] == r["cache_limit"] and (experts, layers) == (256, 40)
+        for ctx, slots, kv, mapped in r["cache_maps"]:
+            assert init[0] <= ctx <= r["ctx"] and slots <= mean
+            assert 64 <= slots + lo - mean <= slots + hi - mean < experts
+            assert 0 < kv < mapped <= r["cache_limit"]
+            assert mapped - kv >= slots * layers * 1703936
+        if r["test"] != "he":
+            for row in r["rows"]:
+                idx = row["cache_index"]
+                assert 0 <= idx < len(r["cache_maps"])
+                ctx, slots, *_ = r["cache_maps"][idx]
+                assert ctx >= row["prompt"] + row["tokens"] - 1 and slots < mean
+    assert r.get("frequency", False) == (
+        r["options"].get("SEPPIA_QWEN4_MOE_FREQUENCY") == "1"
+    )
+    if r.get("frequency"):
+        assert (r["fixed"] or elastic) and r["revision"] in CODING_BUILDS[1:]
+    assert r.get("tree_io") == r["options"].get("SEPPIA_QWEN4_TREE_IO")
+    if "tree_io" in r:
+        assert (
+            r["tree_io"] in ("direct", "packed") and r["revision"] in CODING_BUILDS[8:]
+        )
+    bias = r["options"].get("SEPPIA_QWEN4_MOE_BIAS")
+    assert bool(bias) == ("slot_range" in r)
+    if bias:
+        assert (r["fixed"] or elastic) and r["revision"] in CODING_BUILDS[7:]
+        mean, experts, layers = r["expert_slots"]
+        slots = [mean + int(x) for x in bias.split(",")]
+        assert len(slots) == layers and sum(slots) == layers * mean
+        assert 64 <= min(slots) <= max(slots) < experts
+        assert r["slot_range"] == [min(slots), max(slots)]
+    assert r.get("fixed_eight", False) == (
+        r["options"].get("SEPPIA_QWEN4_FIXED_EIGHT") == "1"
+    )
+    if r.get("fixed_eight"):
+        assert r["revision"] in CODING_BUILDS[2:]
+    assert r.get("hc_eight", False) == (
+        r["options"].get("SEPPIA_QWEN4_HC_EIGHT") == "1"
+    )
+    if r.get("hc_eight"):
+        assert r["revision"] in CODING_BUILDS[6:]
+    overlap = r["options"].get("SEPPIA_QWEN4_MOE_OVERLAP")
+    assert r.get("overlap_down", False) == (overlap in ("1", "split", "stage"))
+    assert r.get("split_up", False) == (overlap in ("split", "stage"))
+    assert r.get("stage_down", False) == (overlap == "stage")
+    if r.get("stage_down"):
+        assert r["revision"] in CODING_BUILDS[9:]
+    if r.get("split_up"):
+        assert r["revision"] in CODING_BUILDS[5:]
+    if r.get("overlap_down"):
+        assert (r["fixed"] or elastic) and r["revision"] in CODING_BUILDS[3:]
+    if "min_pass" in r:
+        assert r["test"] == "he" and r["min_pass"] in (154, 157)
+    if r["tag"].startswith("fork-cd-"):
+        assert r["revision"] in (*CODING_BUILDS, *CODING_REFERENCES)
+        assert r["policy"] == "off" and r["host_parking"] == "off"
+        if r["test"] == "he" and r["revision"] not in CODING_REFERENCES:
+            assert r["min_pass"] == 154
+    if rank := r["options"].get("SEPPIA_QWEN4_TREE_RANK"):
+        assert r["revision"] in CODING_BUILDS
+        temp, decay, width = rank.split(",")
+        assert 0.25 <= float(temp) <= 3 and 0.25 <= float(decay) <= 1.5
+        assert 2 <= int(width) <= 7
     if "drafter" in r:
         assert r["drafter"] == "hybrid" and r["policy"] == "off"
         assert type(r["limit_suffix"]) is bool
@@ -424,7 +573,9 @@ def verify(r):
             )
             assert 0 < row["rounds"] <= row["verified_rows"]
             assert math.isclose(row["advance"], 4095 / row["rounds"], abs_tol=0.000005)
-            if r["revision"] in MAIN_BUILDS and r["tag"].startswith("fork-z"):
+            if r["revision"] in MAIN_BUILDS and r["tag"].startswith(
+                ("fork-z", "fork-cd-")
+            ):
                 # The tree verifier counts accepted drafts before truncating the
                 # last eight-row block at the output limit. The tape counts IDs.
                 extra = (1 + row["accepted_per_round"]) * row["rounds"] - 4095

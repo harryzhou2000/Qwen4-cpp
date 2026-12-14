@@ -1,4 +1,4 @@
-"""Repeat one or more published FullTree draft runs from a directory of pinned builds."""
+"""Repeat published FullTree and Seppia main comparisons from pinned builds."""
 
 import argparse
 import json
@@ -10,10 +10,10 @@ from pathlib import Path
 
 from fork_results import (
     BELOW_GATE,
+    CODING_REFERENCES,
     OUTPUT,
     ROOT,
     RUNTIME,
-    UPSTREAM_SHORTLIST,
     collect,
     verify,
 )
@@ -22,7 +22,7 @@ from fork_results import (
 def repeat(row, builds, suffix, *, execute=False):
     verify(row)
     if (
-        not row["tag"].startswith(("fork-y", "fork-z"))
+        not row["tag"].startswith(("fork-y", "fork-z", "fork-cd-"))
         or row.get("record")
         or row.get("trace")
     ):
@@ -54,10 +54,12 @@ def repeat(row, builds, suffix, *, execute=False):
     if row.get("budget"):
         args.extend(["--budget", str(row["budget"])])
     if row["test"] == "he":
-        if row["revision"] == UPSTREAM_SHORTLIST:
+        if row["revision"] in CODING_REFERENCES:
             args.append("--upstream-reference")
-        elif row["changes"]:
+        elif row["changes"] or "min_pass" in row:
             args.append("--experiment")
+            if "min_pass" in row:
+                args.extend(["--min-pass", str(row["min_pass"])])
     if row["test"] == "live":
         args.extend(
             [
@@ -70,6 +72,8 @@ def repeat(row, builds, suffix, *, execute=False):
         args.extend(["--repeat", str(row["repeat"]), "--ctx", str(row["ctx"])])
     if row["test"] == "replay":
         args.extend(["--tape", row.get("tape", "path")])
+        if row["ctx"] != 536576:
+            args.extend(["--ctx", str(row["ctx"])])
     print(json.dumps({"options": row["options"], "argv": args}), flush=True)
     if not execute:
         return
@@ -82,7 +86,7 @@ def repeat(row, builds, suffix, *, execute=False):
         result.returncode == BELOW_GATE
         and row["test"] == "he"
         and "--experiment" in args
-        and row["rows"][0]["passed"] < 157
+        and row["rows"][0]["passed"] < row.get("min_pass", 157)
     )
     if not expected_failure:
         result.check_returncode()
@@ -92,12 +96,25 @@ def repeat(row, builds, suffix, *, execute=False):
         measured.get(k) != row.get(k)
         for k in (
             "options",
+            "ctx",
+            "fixed",
             "vram",
             "drafter",
             "limit_suffix",
             "draft_packing",
             "copy_mode",
             "branch_order",
+            "frequency",
+            "fixed_eight",
+            "hc_eight",
+            "overlap_down",
+            "split_up",
+            "stage_down",
+            "slot_range",
+            "tree_io",
+            "cache_limit",
+            "prefill_chunk",
+            "prefill_scratch_bytes",
         )
     ):
         raise ValueError(f"Different run configuration for {tag}")
@@ -119,6 +136,22 @@ def repeat(row, builds, suffix, *, execute=False):
                 new["sha256"] == old["sha256"],
                 "longest repeated passage",
                 new["longest_nonoverlap"],
+            )
+    elif row["test"] == "replay":
+        for new, old in zip(measured["rows"], row["rows"], strict=True):
+            for field in ("source", "ids_sha256", "prompt", "cached", "tokens"):
+                if new[field] != old[field]:
+                    raise ValueError(f"{tag} changed replay field {field}")
+            print(
+                tag,
+                new["source"],
+                "same speculative work",
+                all(
+                    new[k] == old[k]
+                    for k in ("rounds", "verified_rows", "lookup_rounds")
+                ),
+                "tokens/s",
+                new["tps"],
             )
 
 

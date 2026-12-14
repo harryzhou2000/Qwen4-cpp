@@ -123,7 +123,7 @@ def export(folder):
     write(PROFILES, records)
 
 
-def kernel_resources(obj, ptxas, families):
+def kernel_resources(obj, ptxas, families, *, select=None):
     def dump(*args):
         return subprocess.check_output(["cuobjdump", *args, obj], text=True)
 
@@ -132,7 +132,12 @@ def kernel_resources(obj, ptxas, families):
     )
     cuda = ptxas.read_text(encoding="utf8", errors="replace").replace("\x00", "")
     frames = dict(re.findall(r"Function properties for (\S+)\s*\n\s*([^\n]+)", cuda))
-    names = [n for n in usage if any(k in n for k in families)]
+    names = [
+        n
+        for n in usage
+        if any(k in n for k in families) and (select is None or select(n))
+    ]
+    assert names, obj
     bodies = dump("--dump-sass", "--function", ",".join(names)).split("Function : ")[1:]
     by_name = {s.splitlines()[0].strip(): s for s in bodies}
     for key, count in families.items():

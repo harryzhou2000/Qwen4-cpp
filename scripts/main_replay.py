@@ -57,6 +57,124 @@ def draft_control(dst, *, keep_int4):
     )
 
 
+def record_routes(dst):
+    """Add a synchronous router trace to an isolated replay. Discard timings."""
+    qwen = dst / "src/models/qwen4"
+    marker = "    int32_t* dev_tokens = nullptr;"
+    replace(
+        qwen / "internal.h", marker, marker + "\n    int32_t* trace_routes = nullptr;"
+    )
+    marker = "        const std::size_t o_tok = model::bump_offset(b, k_max_decode_m * sizeof(int32_t), k_align_bytes);"
+    replace(
+        qwen / "qwen4.cpp",
+        marker,
+        marker
+        + """
+        const auto o_routes = model::bump_offset(b, 40 * 64 * sizeof(int32_t), k_align_bytes);""",
+    )
+    marker = "        state_->dev_tokens = reinterpret_cast<int32_t*>(state_->fixed_io_arena.at(o_tok));"
+    replace(
+        qwen / "qwen4.cpp",
+        marker,
+        marker
+        + """
+        state_->trace_routes = reinterpret_cast<int32_t*>(state_->fixed_io_arena.at(o_routes));""",
+    )
+    marker = "            kernels::dense::router(rcall, cfg_.facts, cfg_.profile.precision.paths, c.stream);"
+    replace(
+        qwen / "forward.cpp",
+        marker,
+        marker
+        + """
+            if (tokens == 8) {
+                const auto layer = &lw - weights_->layers.data();
+                if (layer < 0 || layer >= 40 || shape.top_k != 8 || shape.experts != 256) std::abort();
+                CUDA_CHECK(cudaMemcpyAsync(state_->trace_routes + 64 * layer, top_idx.data,
+                                           64 * sizeof(int32_t), cudaMemcpyDeviceToDevice, c.stream));
+            }""",
+    )
+    marker = "    ReplayIds replay(max_new_tokens, model_.vocab_size);"
+    replace(
+        qwen / "spec.cpp",
+        marker,
+        marker
+        + """
+    std::ofstream routes;
+    if (replay.active) {
+        if (model_.num_layers != 40) std::abort();
+        routes.open(REPLAY_ROOT "routes.bin", std::ios::binary | std::ios::trunc);
+        if (!routes) std::abort();
+    }""",
+    )
+    marker = "        replay.count(is_tree ? k_max_decode_m : k_draft + 1, is_wide, is_tree);"
+    replace(
+        qwen / "spec.cpp",
+        marker,
+        marker
+        + """
+        if (replay.active && is_tree) {
+            std::array<int32_t, 40 * 64> rows{};
+            CUDA_CHECK(cudaMemcpyAsync(rows.data(), state_->trace_routes, sizeof(rows),
+                                       cudaMemcpyDeviceToHost, stream_.get()));
+            auto done = cuda::Event::create();
+            done.record(stream_.get());
+            cuda::sync_diagnostic(done);
+            routes.write(reinterpret_cast<const char*>(rows.data()), sizeof(rows));
+            if (!routes) std::abort();
+        }""",
+    )
+
+
+def cache_report(dst):
+    """Read aggregate remap counts around decode in a separate untimed build."""
+    spec = dst / "src/models/qwen4/spec.cpp"
+    marker = "    ReplayIds replay(max_new_tokens, model_.vocab_size);"
+    replace(
+        spec,
+        marker,
+        marker
+        + """
+    auto read_counters = [&]() {
+        std::array<kernels::moe::cache::Stats, 40> counters{};
+        if (!replay.active) return counters;
+        if (weights_->layers.size() != counters.size()) std::abort();
+        for (std::size_t i = 0; i < counters.size(); ++i) {
+            const auto& table = weights_->layers[i].moe.cache;
+            if (!table.active() || !table.stats || table.plane_count != 2) std::abort();
+            CUDA_CHECK(cudaMemcpyAsync(&counters[i], table.stats, sizeof(counters[i]),
+                                       cudaMemcpyDeviceToHost, stream_.get()));
+        }
+        auto done = cuda::Event::create();
+        done.record(stream_.get());
+        cuda::sync_diagnostic(done);
+        return counters;
+    };
+    const auto before_decode = read_counters();""",
+    )
+    marker = "    replay.save();"
+    replace(
+        spec,
+        marker,
+        marker
+        + """
+    if (replay.active) {
+        if (replay.ids.empty() || replay.rounds != replay.trees) std::abort();
+        const auto after_decode = read_counters();
+        std::ofstream counts(REPLAY_ROOT "cache-counts.csv", std::ios::trunc);
+        counts << "layer,slots,stride,hits,misses\\n";
+        for (std::size_t i = 0; i < after_decode.size(); ++i) {
+            const auto& t = weights_->layers[i].moe.cache;
+            counts << i << ',' << t.live_slots << ','
+                   << t.planes[0].stride_bytes + t.planes[1].stride_bytes << ','
+                   << after_decode[i].hits - before_decode[i].hits << ','
+                   << after_decode[i].misses - before_decode[i].misses << '\\n';
+        }
+        counts.close();
+        if (!counts) std::abort();
+    }""",
+    )
+
+
 def export(
     repo, dst, *, revision=UPSTREAM_MAIN, disable_repacks=False, q6_shortlist=False
 ):
@@ -142,10 +260,17 @@ def export(
 """
         + marker,
     )
+    call = "                    state_->dev_emitted, stream_.get());"
+    if "direct ? io.emitted" in spec.read_text(encoding="utf8"):
+        call = (
+            "                    state_->dev_tree_commit, direct ? io.emitted : state_->dev_emitted,\n"
+            "                    stream_.get());"
+        )
     replace(
         spec,
-        "                    state_->dev_emitted, stream_.get());",
-        """                    state_->dev_emitted, stream_.get(),
+        call,
+        call[:-2]
+        + """,
                     replay.ids.empty() ? nullptr : replay.ids.data() + replay.produced.size(),
                     replay.ids.empty() ? 0 : rem_gen);""",
     )
@@ -187,6 +312,17 @@ if __name__ == "__main__":
     parser.add_argument("repo", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--revision", choices=MAIN_BUILDS, default=UPSTREAM_MAIN)
+    diagnostics = parser.add_mutually_exclusive_group()
+    diagnostics.add_argument(
+        "--record-routes",
+        action="store_true",
+        help="Synchronously record 40-layer eight-row expert choices. Never time this binary.",
+    )
+    diagnostics.add_argument(
+        "--cache-report",
+        action="store_true",
+        help="Read expert cache counters before and after decode. Never time this binary.",
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
         "--plain-draft",
@@ -206,3 +342,7 @@ if __name__ == "__main__":
         disable_repacks=args.plain_draft,
         q6_shortlist=args.q6_shortlist,
     )
+    if args.record_routes:
+        record_routes(args.destination)
+    if args.cache_report:
+        cache_report(args.destination)

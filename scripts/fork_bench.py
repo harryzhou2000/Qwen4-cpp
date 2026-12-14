@@ -14,7 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from coding_bench import ROOT, inputs, run, stream
-from fork_results import BELOW_GATE, UPSTREAM_SHORTLIST
+from fork_results import BELOW_GATE, CODING_REFERENCES
 from he_collect import WORK, collect, sha, tasks, user
 from he_grade import CACHE, extract, save
 from hybrid_copies import CopyStats
@@ -25,6 +25,14 @@ from seppia_decode import PROFILE, setup
 DOC = ROOT / "docs/benchmarks/coding"
 TREE = "SEPPIA_QWEN4_TREE"
 BRANCH_ORDER = "SEPPIA_QWEN4_BRANCH_ORDER"
+FREQUENCY = "SEPPIA_QWEN4_MOE_FREQUENCY"
+FIXED_EIGHT = "SEPPIA_QWEN4_FIXED_EIGHT"
+HC_EIGHT = "SEPPIA_QWEN4_HC_EIGHT"
+OVERLAP = "SEPPIA_QWEN4_MOE_OVERLAP"
+BIAS = "SEPPIA_QWEN4_MOE_BIAS"
+ELASTIC = "SEPPIA_QWEN4_MOE_ELASTIC"
+WIDE_PREFILL = "SEPPIA_QWEN4_WIDE_PREFILL"
+PREFILL_CHUNK = "SEPPIA_PREFILL_CHUNK"
 HYBRID_OPTIONS = (
     "SEPPIA_DFLASH2_COPY",
     "SEPPIA_DFLASH2_Q4_HEAVY",
@@ -116,6 +124,25 @@ def gate(args):
     return dst, [result]
 
 
+def trace_chunks(arrivals, begin, mark_at, end):
+    import nvtx
+
+    handle = None
+
+    def mark(timestamp):
+        nonlocal handle
+        arrivals.append(timestamp)
+        if len(arrivals) == begin:
+            handle = nvtx.start_range("forkbench")
+        if len(arrivals) == mark_at:
+            nvtx.mark("decode")
+        if len(arrivals) == end:
+            nvtx.end_range(handle)
+            handle = None
+
+    return mark
+
+
 def live(args):
     config = SimpleNamespace(
         root=WORK, tag=args.tag, ctx=args.ctx, stage="main", sample_ms=100
@@ -138,7 +165,10 @@ def live(args):
                 h = CopyStats()
                 arrivals = []
                 on_first = None
-                if args.trace:
+                on_chunk = arrivals.append
+                if args.trace_chunks:
+                    on_chunk = trace_chunks(arrivals, *args.trace_chunks)
+                elif args.trace:
                     import nvtx
 
                     handle = nvtx.start_range("forkbench")
@@ -155,8 +185,10 @@ def live(args):
                     True,
                     output_hash=h,
                     on_first=on_first,
-                    on_chunk=arrivals.append,
+                    on_chunk=on_chunk,
                 )
+                if args.trace_chunks:
+                    assert len(arrivals) >= args.trace_chunks[2]
                 gaps = [1000 * (b - a) for a, b in itertools.pairwise(arrivals)]
                 if len(gaps) > 1:
                     r["chunk_p95_ms"] = statistics.quantiles(
@@ -195,6 +227,9 @@ def main():
     p.add_argument("--budget", type=int)
     p.add_argument("--ctx", type=int, default=536576)
     p.add_argument(
+        "--trace-chunks", nargs=3, type=int, metavar=("START", "MARK", "END")
+    )
+    p.add_argument(
         "--trace", action="store_true", help="NVTX capture for Nsight Systems"
     )
     p.add_argument("--revision", help="Source commit of the supplied binary")
@@ -216,7 +251,14 @@ def main():
     p.add_argument(
         "--experiment",
         action="store_true",
-        help="Allow changed responses if at least 157 of 164 tasks pass",
+        help="Require a minimum HumanEval score and allow changed responses",
+    )
+    p.add_argument(
+        "--min-pass",
+        type=int,
+        choices=(154, 157),
+        default=157,
+        help="Use 154 for the coding study or 157 for the original gate",
     )
     p.add_argument(
         "--upstream-reference",
@@ -224,6 +266,8 @@ def main():
         help="Record the pinned main HumanEval control separately from fork qualification",
     )
     args = p.parse_args()
+    if args.min_pass != 157 and (not args.experiment or args.test != "he"):
+        p.error("--min-pass 154 is for experimental HumanEval trials")
     if args.limit_suffix and not args.hybrid:
         p.error("--limit-suffix requires --hybrid")
     if args.hybrid and (args.policy != "off" or args.record):
@@ -232,7 +276,7 @@ def main():
         args.test != "he"
         or args.policy != "off"
         or args.experiment
-        or args.revision != UPSTREAM_SHORTLIST
+        or args.revision not in CODING_REFERENCES
     ):
         p.error("Use the reference flag only with the pinned main HumanEval control")
     if args.tape != "path" and (args.test != "replay" or args.repeat != 1):
@@ -251,15 +295,28 @@ def main():
     if not re.fullmatch(r"[a-z0-9-]+", args.tag) or args.repeat < 1:
         p.error("Use a unique lowercase run tag and positive repeat count")
     if args.test != "live" and (
-        args.depth != [32] or args.tokens != 4096 or args.trace or args.ctx != 536576
+        args.depth != [32] or args.tokens != 4096 or args.trace
     ):
         p.error("Depth, tracing and custom lengths apply only to live Django")
+    if args.test == "he" and args.ctx != 536576:
+        p.error("HumanEval has a fixed 8K context")
+    if args.test == "replay":
+        cached = 65558 if args.tape in TRANSFER_TAPES else 32790
+        if args.ctx < cached + 8205 + args.tokens:
+            p.error("The replay context must hold the prime, fresh prompt and response")
     if args.budget is not None and args.budget <= 0:
         p.error("Use a positive budget in MiB")
     if args.revision and not re.fullmatch("[0-9a-f]{40}", args.revision):
         p.error("Use a full source commit")
     if args.trace and (len(args.depth) != 1 or args.repeat != 1):
         p.error("Trace one client request at a time")
+    if args.trace_chunks and not (
+        args.trace
+        and 0 < args.trace_chunks[0] < args.trace_chunks[1] < args.trace_chunks[2]
+    ):
+        p.error(
+            "Use --trace with increasing positive start, mark and end chunk indices"
+        )
     if (args.test == "replay") != ("replay" in args.exe.stem.lower()):
         p.error("Reserve replay binaries for replay and identify them by name")
     os.environ.update(SEPPIA_PLE_PREFAULT="1", SEPPIA_QWEN4_TREE=args.policy)
@@ -271,12 +328,25 @@ def main():
         in (
             *HYBRID_OPTIONS,
             BRANCH_ORDER,
+            FREQUENCY,
+            FIXED_EIGHT,
+            HC_EIGHT,
+            OVERLAP,
+            BIAS,
+            ELASTIC,
+            WIDE_PREFILL,
+            PREFILL_CHUNK,
             "SEPPIA_PRUNED_UNEMBED",
             "SEPPIA_KV_HOST_BUDGET",
         )
     }
     if any(k in config for k in HYBRID_OPTIONS) and not args.hybrid:
         p.error("Use the DFlash2 experiment options with --hybrid")
+    if (WIDE_PREFILL in config or PREFILL_CHUNK in config) and (
+        config.get(WIDE_PREFILL) != "1"
+        or config.get(PREFILL_CHUNK) not in ("4096", "8192")
+    ):
+        p.error("Wide prefill needs both its opt-in and a 4096 or 8192 chunk")
     meta = {
         "tag": args.tag,
         "policy": args.policy,
@@ -286,10 +356,14 @@ def main():
     }
     if args.revision:
         meta["revision"] = args.revision
+    if args.test == "he" and args.experiment:
+        meta["min_pass"] = args.min_pass
     if args.hybrid:
         meta.update(drafter="hybrid", limit_suffix=args.limit_suffix)
     if args.tape != "path":
         meta.update(tape=args.tape, record=args.record)
+    if args.test == "replay" and args.ctx != 536576:
+        meta.update(ctx=args.ctx)
     if args.budget or args.fixed:
         meta.update(budget=args.budget, fixed=args.fixed)
     if args.test == "live":
@@ -302,6 +376,8 @@ def main():
             depths=args.depth,
             repeat=args.repeat,
         )
+        if args.trace_chunks:
+            meta["trace_chunks"] = args.trace_chunks
     folder = (
         TAPES / f"{args.tag}-{args.policy}_{PROFILE}"
         if args.test == "replay"
@@ -331,6 +407,7 @@ def main():
             seppia_hybrid=args.hybrid,
             limit_suffix=args.limit_suffix,
             capture_tape=args.record,
+            ctx=args.ctx,
         )
         dst, rows = folder, json.loads((folder / "rows.json").read_bytes())
         assert all(r["source"] == args.tape for r in rows)
@@ -347,6 +424,29 @@ def main():
     assert ("DFlash2 + Suffix drafter" in log) == args.hybrid
     assert ("qwen4: branch-local Q4_K reduction enabled" in log) == (
         config.get(BRANCH_ORDER) == "1"
+    )
+    if rank := config.get("SEPPIA_QWEN4_TREE_RANK"):
+        assert f"qwen4: greedy tree rank={rank}" in log
+    if tree_io := config.get("SEPPIA_QWEN4_TREE_IO"):
+        assert f"qwen4: greedy tree I/O={tree_io}" in log
+    assert ("frequency-aware expert eviction enabled" in log) == (
+        config.get(FREQUENCY) == "1"
+    )
+    assert ("qwen4: moe-cache mean=" in log) == bool(config.get(BIAS))
+    assert ("qwen4: elastic ctx=" in log) == (config.get(ELASTIC) == "1")
+    assert ("qwen4: wide prefill chunk=" in log) == (config.get(WIDE_PREFILL) == "1")
+    if chunk := config.get(PREFILL_CHUNK):
+        assert f"qwen4: wide prefill chunk={chunk} scratch=" in log
+    assert ("fixed eight-row S8TC enabled" in log) == (config.get(FIXED_EIGHT) == "1")
+    assert ("fixed eight-row HC enabled" in log) == (config.get(HC_EIGHT) == "1")
+    assert ("overlapping down-weight transfers with expert up" in log) == (
+        config.get(OVERLAP) in ("1", "split", "stage")
+    )
+    assert ("partitioning cached and incoming expert routes" in log) == (
+        config.get(OVERLAP) in ("split", "stage")
+    )
+    assert ("staging cached expert contributions" in log) == (
+        config.get(OVERLAP) == "stage"
     )
     if args.hybrid:
         assert "block=8, ring=2048" in log
@@ -407,7 +507,7 @@ def main():
             rows[0]["changed"] or score != (154 if args.policy == "off" else 157)
         ):
             raise ValueError("Migration parity failed")
-        if args.experiment and score < 157:
+        if args.experiment and score < args.min_pass:
             print(f"HumanEval score below gate ({score}/164)", file=sys.stderr)
             raise SystemExit(BELOW_GATE)
 

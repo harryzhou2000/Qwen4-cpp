@@ -65,6 +65,7 @@ def benchmark(
     seppia_hybrid=False,
     limit_suffix=False,
     capture_tape=False,
+    ctx=CTX,
 ):
     sources = tuple(sources)
     sep = seppia_variant or case in (
@@ -77,7 +78,7 @@ def benchmark(
         "leaves",
     )
     profile = ("seppia" if sep else "qwen4_fast") + "-dflash2-7"
-    config = SimpleNamespace(root=root, tag=tag + "-" + case, ctx=CTX, stage="main")
+    config = SimpleNamespace(root=root, tag=tag + "-" + case, ctx=ctx, stage="main")
     if case in ("canopy", "seven"):
         # Proposal-only workers require a tape for every speculative round.
         config.warmup_tokens = 1
