@@ -15,8 +15,8 @@ MASK = (1 << 64) - 1
 CODEBOOK = (-127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113)
 
 
-def inspect(path, meta, tensors):
-    """Read GGUF v3 metadata and tensor descriptors without mapping either shard."""
+def tensor_index(path, meta):
+    """Read tensor shapes, GGML types and absolute file offsets from GGUF v3."""
     with path.open("rb") as f:
 
         def number(fmt):
@@ -42,7 +42,7 @@ def inspect(path, meta, tensors):
             raise ValueError(f"Expected GGUF v3 in {path}")
         n, pairs = number("Q"), number("Q")
         alignment = 32
-        table = None
+        tensors = {}
         for _ in range(pairs):
             key, kind = value(8), number("I")
             keep = key.startswith("qwen4exp.ple.")
@@ -56,14 +56,26 @@ def inspect(path, meta, tensors):
             shape = tuple(number("Q") for _ in range(number("I")))
             kind = number("I")
             offset = number("Q")
-            if name == "per_layer_token_embd.weight":
-                table = offset
-            if ".ple_" in name or name == "per_layer_token_embd.weight":
-                if name in tensors:
-                    raise ValueError(f"Duplicate tensor {name}")
-                tensors[name] = (shape, TYPES.get(kind, kind))
-        if table is not None:
-            return ((f.tell() + alignment - 1) // alignment) * alignment + table
+            if name in tensors:
+                raise ValueError(f"Duplicate tensor {name}")
+            tensors[name] = (shape, kind, offset)
+        base = ((f.tell() + alignment - 1) // alignment) * alignment
+        return {
+            name: (shape, kind, base + offset)
+            for name, (shape, kind, offset) in tensors.items()
+        }
+
+
+def inspect(path, meta, tensors):
+    table = None
+    for name, (shape, kind, offset) in tensor_index(path, meta).items():
+        if name == "per_layer_token_embd.weight":
+            table = offset
+        if ".ple_" in name or name == "per_layer_token_embd.weight":
+            if name in tensors:
+                raise ValueError(f"Duplicate tensor {name}")
+            tensors[name] = (shape, TYPES.get(kind, kind))
+    return table
 
 
 def bf16(value):
