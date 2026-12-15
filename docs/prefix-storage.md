@@ -1,5 +1,7 @@
 # Prefix reuse and checkpoint storage for Qwen4-35B-A3B
 
+The [Seppia feature plan](plans/2026-12-16-seppia-prefix-checkpoints.md) compares vLLM, SGLang and qwen4_fast, then calculates the cost of keeping more checkpoints near the end of a conversation.
+
 **Seppia has no automatic interval checkpointing.** It can reuse a saved prefix when every token in that state matches the start of the next prompt. A match that ends inside a saved sequence gives no restart point by itself. The 30 Gated DeltaNet layers need their recurrent matrices and convolution histories at the exact boundary. Attention rows alone cannot supply them.
 
 The [newer 4080 baseline](https://github.com/sfumato-ai/seppia/commit/df833db2a4e416a7a6d2bf4391ae23c2732a1a23) has the same [session](https://github.com/sfumato-ai/seppia/blob/df833db2a4e416a7a6d2bf4391ae23c2732a1a23/src/engine/session.cpp#L184-L245), chat split and parked-prefix code as the build in the edit test below. The fork isolates changes in Gated DeltaNet, sparse attention and hyper-connection arithmetic under separate fingerprints. Its [optional host slot minimum](benchmarks/coding/fork-4080-parking.md) can reduce fragmentation when a conversation grows. All these options leave the restart locations unchanged.
