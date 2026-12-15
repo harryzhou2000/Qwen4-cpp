@@ -24,6 +24,7 @@ UPSTREAM_PREFILL = "affaaa734dd0f97520c36217207f9d1e2d784b68"
 UPSTREAM_GDN = "a6af8e60ddd299731595009cd28ec717bf28f015"
 UPSTREAM_WY = "9123773462f7c851f601300179e1ef72cfe14e52"
 UPSTREAM_NATIVE = "bfb216e9b404b3c668897a6315e27d534f518f62"
+UPSTREAM_STACKED = "df833db2a4e416a7a6d2bf4391ae23c2732a1a23"
 PREFILL_CONTROLS = {
     "onepart": (UPSTREAM_PREFILL, UPSTREAM_GDN),
     "rounded": (UPSTREAM_PREFILL,),
@@ -39,6 +40,7 @@ CODING_REFERENCES = (
     UPSTREAM_GDN,
     UPSTREAM_WY,
     UPSTREAM_NATIVE,
+    UPSTREAM_STACKED,
 )
 HYBRID_BRANCH = "78a52840e49ff4274346f39d015260f959ecd61b"
 HYBRID_ORDER = "b9f8314e476476ed4a1a0dc900b09b0ca9b08ed5"
@@ -66,7 +68,17 @@ SINGLE_STAGE_GDN = "37e5438071ec36f60a3eb72a734c56ba2003c4d8"
 ORDERED_SPARSE = "2a89d48ce2ab2daf35d0a2aedae8ecd4761fb7e2"
 MERGED_WY = "4172a7a24c5a37a4be8f875bb993bb14155e5857"
 MERGED_NATIVE = "17d4bc39260bbb04cb35a129b06c0e489593073b"
-REQUEST_TELEMETRY = (UPSTREAM_NATIVE, MERGED_NATIVE)
+HOST_SLOTS = "781159547d1b28022ebc224b204a4f71bf7b94ea"
+MERGED_STACKED = "29de24e607a09b6a090d5b8b3d8fdaa826bb2da2"
+STACKED_HC = "a804d768d95ee37a360ca90c25240a8a64298257"
+REQUEST_TELEMETRY = (
+    UPSTREAM_NATIVE,
+    MERGED_NATIVE,
+    HOST_SLOTS,
+    UPSTREAM_STACKED,
+    MERGED_STACKED,
+    STACKED_HC,
+)
 CODING_BUILDS = (
     TREE_RANK,
     FREQUENCY,
@@ -91,6 +103,9 @@ CODING_BUILDS = (
     ORDERED_SPARSE,
     MERGED_WY,
     MERGED_NATIVE,
+    HOST_SLOTS,
+    MERGED_STACKED,
+    STACKED_HC,
 )
 MAIN_BUILDS = (
     UPSTREAM_MAIN,
@@ -157,12 +172,16 @@ def native_chunk(revision, options):
             UPSTREAM_GDN,
             UPSTREAM_WY,
             UPSTREAM_NATIVE,
+            UPSTREAM_STACKED,
             MERGED_PREFILL,
             MERGED_GDN,
             SINGLE_STAGE_GDN,
             ORDERED_SPARSE,
             MERGED_WY,
             MERGED_NATIVE,
+            HOST_SLOTS,
+            MERGED_STACKED,
+            STACKED_HC,
         )
         and "SEPPIA_QWEN4_WIDE_PREFILL" not in options
         and options.get("SEPPIA_PREFILL_CHUNK") in ("4096", "8192")
@@ -546,7 +565,7 @@ def verify(r):
             assert budget < r["request_tokens"]
             assert all(0 <= t["reasoning_tokens"] <= budget for t in r["rows"])
         assert not r["tag"].startswith(("fork-r89-", "fork-cd-"))
-    if r["tag"].startswith("fork-s89-"):
+    if r["tag"].startswith(("fork-s89-", "fork-t89-")):
         assert "sampling" in r
         assert "thinking_budget_tokens" not in r["sampling"]
     if r["tag"].startswith("fork-b89-"):
@@ -652,7 +671,9 @@ def verify(r):
         assert r["revision"] in CODING_BUILDS[CODING_BUILDS.index(first) :]
     if "min_pass" in r:
         assert r["test"] == "he" and r["min_pass"] in (154, 157)
-    if r["tag"].startswith(("fork-cd-", "fork-r89-", "fork-s89-", "fork-b89-")):
+    if r["tag"].startswith(
+        ("fork-cd-", "fork-r89-", "fork-s89-", "fork-b89-", "fork-t89-")
+    ):
         assert r["revision"] in (*CODING_BUILDS, *CODING_REFERENCES)
         assert r["policy"] == "off" and r["host_parking"] == "off"
         if r["test"] == "he" and r["revision"] not in CODING_REFERENCES:

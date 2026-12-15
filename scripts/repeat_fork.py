@@ -114,6 +114,7 @@ def repeat(row, builds, suffix, *, execute=False):
                 "fork-cd-",
                 "fork-r89-",
                 "fork-s89-",
+                "fork-t89-",
                 "fork-b89-",
                 "fork-rank125-",
                 "fork-rank160-",

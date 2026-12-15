@@ -14,9 +14,11 @@ from fork_draft_profile import write
 from fork_results import (
     CODING_REFERENCES,
     DOC,
+    HOST_SLOTS,
     PROFILE,
     REQUEST_TELEMETRY,
     RUNTIME,
+    STACKED_HC,
     check_generation,
     spec_replays,
     telemetry,
@@ -31,6 +33,23 @@ SINGLE = "fork-r89-"
 DEPTH = 65536
 PROMPT = DEPTH + 8227
 OUTPUT = 4096
+SLOT_MIN = "SEPPIA_KV_HOST_MIN_SLOT_MIB"
+
+
+def slot_minimum(trial):
+    value = trial["options"].get(SLOT_MIN, "0")
+    assert re.fullmatch(r"0|[1-9][0-9]*", value)
+    if value != "0":
+        assert trial["revision"] in (HOST_SLOTS, STACKED_HC)
+        host = re.fullmatch(r"([1-9][0-9]*)mb", trial["host"])
+        assert host and int(value) <= int(host[1])
+    return int(value)
+
+
+def host_evictions(log):
+    entries = re.findall(r"tier_lru_evict\(x(\d+):", log)
+    assert len(entries) == log.count("tier_lru_evict(")
+    return sum(map(int, entries))
 
 
 def summarize(rows):
@@ -107,6 +126,11 @@ def collect(tag):
     assert cmd[cmd.index("--max-queue") + 1] == "8"
     assert cmd[cmd.index("--ctx") + 1] == str(trial["ctx"])
     assert cmd[cmd.index("--kv-host-budget") + 1] == trial["host"]
+    floor = slot_minimum(trial)
+    assert re.findall(r"tier: host slot minimum (\d+) MiB", log) == (
+        [str(floor)] if floor else []
+    )
+    trial["host_evictions"] = host_evictions(log)
     assert ("--kv-disk" in cmd) == trial.setdefault("disk", False)
     if trial["disk"]:
         assert cmd[cmd.index("--kv-disk-budget") + 1] == "16gb"
@@ -137,6 +161,7 @@ def config(trial):
     options = dict(trial["options"])
     assert options.pop("SEPPIA_PLE_PREFAULT") == "1"
     assert options.pop("SEPPIA_KV_HOST_BUDGET") == trial["host"]
+    assert int(options.pop(SLOT_MIN, "0")) == slot_minimum(trial)
     assert options.pop("SEPPIA_QWEN4_TREE", "off") == "off"
     return Config(
         trial["revision"],
@@ -200,6 +225,9 @@ def tables(trials):
     fresh = set()
     for t in sorted(trials, key=lambda r: (r["tag"].rsplit("-n", 1)[0], r["clients"])):
         cfg = config(t)
+        assert t["host_evictions"] >= 0
+        if t["host"] == "off":
+            assert t["host_evictions"] == 0
         he = labels[cfg, t["binary_sha256"]]
         score = min(r["rows"][0]["passed"] for r in he)
         assert score >= GATE or cfg.revision in CODING_REFERENCES
@@ -222,7 +250,10 @@ def tables(trials):
         for r in rows:
             check_row(r)
             if cfg.revision in REQUEST_TELEMETRY:
-                assert 0 < r["spec_graph_replays"] <= r["tokens"]
+                rounds = r["timings"]["spec_rounds"]
+                assert 0 < r["spec_graph_replays"] <= rounds <= r["tokens"]
+                if not cfg.hybrid:
+                    assert r["spec_graph_replays"] == rounds
             i = r["client"]
             assert inputs.setdefault(i, r["prefix_sha256"]) == r["prefix_sha256"]
             fresh.add(r["fresh_sha256"])
@@ -274,6 +305,8 @@ def tables(trials):
                     temperature=int(base_seed is not None),
                     base_seed=base_seed,
                     host=t["host"],
+                    min_slot_mib=slot_minimum(t),
+                    host_evictions=t["host_evictions"],
                     disk=t["disk"],
                     **stats,
                     **worker_times(rows, stats["wall_s"]),

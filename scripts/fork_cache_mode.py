@@ -12,9 +12,20 @@ from types import SimpleNamespace
 from fork_bursts import SINGLE
 from fork_coding import study
 from fork_draft_profile import write
-from fork_results import DOC, ORDERED_SPARSE, SINGLE_STAGE_GDN, verified_inputs
+from fork_results import (
+    DOC,
+    MERGED_NATIVE,
+    ORDERED_SPARSE,
+    SINGLE_STAGE_GDN,
+    verified_inputs,
+)
 
 REPORT = DOC / "fork-4080-cache.csv"
+VERSIONS = {
+    SINGLE_STAGE_GDN: (REPORT, (None,)),
+    ORDERED_SPARSE: (DOC / "fork-4080-cache-ordered.csv", (None, "1")),
+    MERGED_NATIVE: (DOC / "fork-4080-cache-grouped.csv", (None, "1", "grouped")),
+}
 MODE = "SEPPIA_QWEN4_GDN_SINGLE_STAGE"
 SPARSE = "SEPPIA_QWEN4_ORDERED_SPARSE"
 SPEED = {
@@ -24,14 +35,12 @@ SPEED = {
 }
 
 
-def launches(ordered):
-    keys = [(False, False), (True, False)]
-    if ordered:
-        keys.extend(((False, True), (True, True)))
+def launches(revision):
+    keys = [(a, b) for b in VERSIONS[revision][1] for a in (False, True)]
     return [(a, b, False) for a, b in keys] + [(a, b, True) for a, b in reversed(keys)]
 
 
-def measure(exe, root, ordered):
+def measure(exe, root, revision):
     from coding_bench import run, stream
     from seppia_decode import PROFILE, setup
 
@@ -71,18 +80,19 @@ def measure(exe, root, ordered):
         return result, digest.hexdigest()
 
     os.environ["SEPPIA_PLE_PREFAULT"] = "1"
-    for i, (single, sparse, fast) in enumerate(launches(ordered)):
-        for name, enabled in ((MODE, single), (SPARSE, sparse)):
+    for i, (single, sparse, fast) in enumerate(launches(revision)):
+        for name, value in ((MODE, "1" if single else None), (SPARSE, sparse)):
             os.environ.pop(name, None)
-            if enabled:
-                os.environ[name] = "1"
+            if value:
+                os.environ[name] = value
         if fast:
             os.environ.update(SPEED)
         cfg = SimpleNamespace(root=root, tag=f"test-{i}", ctx=16384, stage="main")
         r, output = run(cfg, PROFILE, data, callback=request, configure=configure)
         log = (root / f"{cfg.tag}_{PROFILE}" / "server.log").read_text(errors="replace")
         assert ("single-stage GDN prefill enabled" in log) == single
-        assert ("ordered sparse prefill enabled" in log) == sparse
+        assert ("ordered sparse prefill enabled" in log) == (sparse == "1")
+        assert ("ordered grouped FP8 prefill enabled" in log) == (sparse == "grouped")
         assert ("fixed eight-row S8TC enabled" in log) == fast
         assert ("fixed eight-row HC enabled" in log) == fast
         assert ("tree I/O=direct" in log) == fast
@@ -92,12 +102,12 @@ def measure(exe, root, ordered):
             in log
         )
         row = {
-            "revision": ORDERED_SPARSE if ordered else SINGLE_STAGE_GDN,
+            "revision": revision,
             "exe_sha256": binary,
             "launch": i + 1,
             "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
             "single_stage": int(single),
-            "ordered_sparse": int(sparse),
+            "ordered_sparse": int(sparse == "1"),
             "speed": int(fast),
             "prompt": r["prompt"],
             "cached": r["cached"],
@@ -106,13 +116,14 @@ def measure(exe, root, ordered):
             "namespaces": len({p.name.split("_")[0] for p in cache.glob("*.kv")}),
             "output_sha256": output,
         }
+        if revision == MERGED_NATIVE:
+            row["ordered_grouped"] = int(sparse == "grouped")
         print(row, flush=True)
         yield row
 
 
-def check(rows, published, ordered):
-    order = launches(ordered)
-    revision = ORDERED_SPARSE if ordered else SINGLE_STAGE_GDN
+def check(rows, published, revision):
+    order = launches(revision)
     assert len(rows) == len(order)
     for field in ("revision", "exe_sha256", "prompt_sha256", "prompt"):
         assert len({r[field] for r in rows}) == 1
@@ -124,7 +135,8 @@ def check(rows, published, ordered):
         }
     for i, ((single, sparse, fast), r) in enumerate(zip(order, rows, strict=True)):
         assert r["revision"] == revision and int(r["launch"]) == i + 1
-        assert int(r["ordered_sparse"]) == sparse
+        assert int(r["ordered_sparse"]) == (sparse == "1")
+        assert int(r.get("ordered_grouped", 0)) == (sparse == "grouped")
         assert (int(r["single_stage"]), int(r["speed"])) == (single, fast)
         assert int(r["namespaces"]) == min(len(order) // 2, i + 1)
         assert int(r["prompt"]) > 2048 and int(r["tokens"]) == 64
@@ -132,9 +144,8 @@ def check(rows, published, ordered):
         assert r["reuse"] == ("parked" if fast else "none")
         for field in ("exe_sha256", "prompt_sha256", "output_sha256"):
             assert re.fullmatch("[0-9a-f]{64}", r[field])
-        assert (
-            r["output_sha256"] == rows[int(single) + 2 * int(sparse)]["output_sha256"]
-        )
+        cold = order.index((single, sparse, False))
+        assert r["output_sha256"] == rows[cold]["output_sha256"]
 
 
 def main():
@@ -146,27 +157,38 @@ def main():
         "--scratch", type=Path, help="Parent of a private temporary directory"
     )
     parser.add_argument("--report", type=Path)
-    parser.add_argument(
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument(
         "--ordered",
-        action="store_true",
+        dest="revision",
+        action="store_const",
+        const=ORDERED_SPARSE,
+        default=SINGLE_STAGE_GDN,
         help="Check both sparse policies as well as GDN",
+    )
+    variant.add_argument(
+        "--grouped",
+        dest="revision",
+        action="store_const",
+        const=MERGED_NATIVE,
+        help="Cross all three sparse schedules with both GDN algorithms",
     )
     args = parser.parse_args()
     if not args.report:
-        args.report = DOC / "fork-4080-cache-ordered.csv" if args.ordered else REPORT
+        args.report = VERSIONS[args.revision][0]
     if args.run:
         exe = args.run.resolve(strict=True)
         if "replay" in exe.stem.lower():
             parser.error("Use the ordinary server binary")
         with tempfile.TemporaryDirectory(dir=args.scratch) as root:
-            rows = list(measure(exe, Path(root), args.ordered))
-        check(rows, False, args.ordered)
+            rows = list(measure(exe, Path(root), args.revision))
+        check(rows, False, args.revision)
         write(args.report, rows)
     else:
         with args.report.open(encoding="ascii") as f:
-            check(list(csv.DictReader(f)), True, args.ordered)
+            check(list(csv.DictReader(f)), True, args.revision)
     print(
-        f"Verified {len(launches(args.ordered)) // 2} separate disk namespaces and cross-process reuse."
+        f"Verified {len(launches(args.revision)) // 2} separate disk namespaces and cross-process reuse."
     )
 
 

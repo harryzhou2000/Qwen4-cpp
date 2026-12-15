@@ -139,7 +139,12 @@ def trial(args):
         k.startswith("SEPPIA_")
         and not k.startswith(("SEPPIA_QWEN4_", "SEPPIA_DFLASH2_"))
         and k
-        not in ("SEPPIA_PLE_PREFAULT", "SEPPIA_KV_HOST_BUDGET", "SEPPIA_PREFILL_CHUNK")
+        not in (
+            "SEPPIA_PLE_PREFAULT",
+            "SEPPIA_KV_HOST_BUDGET",
+            "SEPPIA_KV_HOST_MIN_SLOT_MIB",
+            "SEPPIA_PREFILL_CHUNK",
+        )
         for k in os.environ
     ):
         raise ValueError("Use a clean environment with just the benchmark switches")
