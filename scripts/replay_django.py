@@ -65,9 +65,15 @@ def benchmark(
     seppia_hybrid=False,
     limit_suffix=False,
     capture_tape=False,
+    local_reference=None,
     ctx=CTX,
 ):
     sources = tuple(sources)
+    if local_reference is not None:
+        if len(sources) != 1 or not tag.startswith("local-") or not seppia_variant:
+            raise ValueError("Independent recordings require a separate local run")
+        if capture_tape and local_reference.exists():
+            raise FileExistsError(local_reference)
     sep = seppia_variant or case in (
         "seppia",
         "suffix",
@@ -157,9 +163,14 @@ def benchmark(
             rounds, verified, lookups, trees = map(int, header.split())
             tokens = list(map(int, ids.split()))
             assert len(tokens) == 4096 and all(0 <= t < 248320 for t in tokens)
-            assert h.hexdigest() == original(source), (source, case, h.hexdigest())
+            if local_reference is None:
+                assert h.hexdigest() == original(source), (source, case, h.hexdigest())
             if recording:
-                assert case == source or (capture_tape and source in TRANSFER_TAPES)
+                assert (
+                    case == source
+                    or (capture_tape and source in TRANSFER_TAPES)
+                    or local_reference is not None
+                )
                 if dest.exists():
                     assert dest.read_text(encoding="ascii") == ids
                 else:
@@ -189,6 +200,13 @@ def benchmark(
             }
             if check_copies:
                 row.update(h.summarize(prompt))
+            if local_reference is not None:
+                hashes = {k: row[k] for k in ("cached", "text_sha256", "ids_sha256")}
+                if recording:
+                    with local_reference.open("x", encoding="utf8") as f:
+                        json.dump(hashes, f)
+                elif hashes != json.loads(local_reference.read_bytes()):
+                    raise ValueError("Replay differs from the local continuation")
             rows.append(row)
             print(
                 tag,

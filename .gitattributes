@@ -8,6 +8,7 @@ scripts/seppia-tree.patch text eol=lf
 scripts/build-coding-wsl.sh text eol=lf
 docs/benchmarks/coding/*.csv text eol=lf
 docs/benchmarks/coding/*.svg text eol=lf
+docs/benchmarks/coding/offload/* text eol=lf
 docs/benchmarks/followup/*.csv text eol=lf
 docs/benchmarks/followup/*.svg text eol=lf
 docs/benchmarks/2026-12-12-unsloth.md text eol=lf
