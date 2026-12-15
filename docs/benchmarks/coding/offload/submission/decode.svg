@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="856" height="441" viewBox="0 0 856 441">
+<title>Matched Django decode on a 32 GiB RTX 4080, tokens per second</title>
+<style>text{font:14px Arial,sans-serif;fill:#193349;font-variant-numeric:tabular-nums}.h{font:bold 20px Arial}.k{font-size:12px;fill:#526476}.f{fill:#007769;font-weight:bold}</style>
+<rect width="100%" height="100%" fill="#f9faf9"/>
+<text x="22" y="31" class="h">Django decode · Same 4,096 output tokens</text>
+<text x="22" y="54">RTX 4080 · IQ4_XS · FP8 KV · Memory-mapped PLE · 8K new input</text>
+<g class="k"><text x="22" y="87">Placement</text><text x="120" y="87">Cached</text>
+<text x="197" y="87">0</text><text x="462" y="87">400 tok/s</text>
+<text x="546" y="87">Main</text><text x="610" y="87" class="f">PR</text><text x="675" y="87">Change</text><text x="777" y="87">Pairs</text></g>
+<g transform="translate(0 113)"><text x="22" y="5">8 GiB</text><text x="124" y="5">32K</text>
+<path d="M198 -5h72.0" stroke="#6c8296" stroke-width="7"/>
+<path d="M198 5h76.4" stroke="#007769" stroke-width="7"/>
+<text x="546" y="5">91.5</text><text x="610" y="5" class="f">97.0</text>
+<text x="675" y="5">+6.0%</text><text x="788" y="5">1</text></g>
+<g transform="translate(0 155)"><text x="22" y="5">12 GiB</text><text x="124" y="5">32K</text>
+<path d="M198 -5h169.9" stroke="#6c8296" stroke-width="7"/>
+<path d="M198 5h200.3" stroke="#007769" stroke-width="7"/>
+<text x="546" y="5">215.8</text><text x="610" y="5" class="f">254.3</text>
+<text x="675" y="5">+18.3%</text><text x="788" y="5">3</text></g>
+<g transform="translate(0 197)"><text x="22" y="5">12 GiB</text><text x="124" y="5">64K</text>
+<path d="M198 -5h172.5" stroke="#6c8296" stroke-width="7"/>
+<path d="M198 5h204.2" stroke="#007769" stroke-width="7"/>
+<text x="546" y="5">219.0</text><text x="610" y="5" class="f">259.4</text>
+<text x="675" y="5">+18.4%</text><text x="788" y="5">3</text></g>
+<g transform="translate(0 239)"><text x="22" y="5">16 GiB</text><text x="124" y="5">32K</text>
+<path d="M198 -5h218.2" stroke="#6c8296" stroke-width="7"/>
+<path d="M198 5h237.4" stroke="#007769" stroke-width="7"/>
+<text x="546" y="5">277.1</text><text x="610" y="5" class="f">301.4</text>
+<text x="675" y="5">+8.6%</text><text x="788" y="5">3</text></g>
+<g transform="translate(0 281)"><text x="22" y="5">16 GiB</text><text x="124" y="5">64K</text>
+<path d="M198 -5h225.4" stroke="#6c8296" stroke-width="7"/>
+<path d="M198 5h246.4" stroke="#007769" stroke-width="7"/>
+<text x="546" y="5">286.2</text><text x="610" y="5" class="f">312.9</text>
+<text x="675" y="5">+9.4%</text><text x="788" y="5">3</text></g>
+<g transform="translate(0 323)"><text x="22" y="5">Resident</text><text x="124" y="5">32K</text>
+<path d="M198 -5h285.2" stroke="#6c8296" stroke-width="7"/>
+<path d="M198 5h285.7" stroke="#007769" stroke-width="7"/>
+<text x="546" y="5">362.2</text><text x="610" y="5" class="f">362.8</text>
+<text x="675" y="5">+0.2%</text><text x="788" y="5">1</text></g>
+<g transform="translate(0 365)"><text x="22" y="5">Resident</text><text x="124" y="5">64K</text>
+<path d="M198 -5h296.8" stroke="#6c8296" stroke-width="7"/>
+<path d="M198 5h294.5" stroke="#007769" stroke-width="7"/>
+<text x="546" y="5">376.8</text><text x="610" y="5" class="f">374.0</text>
+<text x="675" y="5">-0.8%</text><text x="788" y="5">1</text></g>
+<text x="22" y="422" class="k">Software placement targets on one board. Changes are medians of paired ratios. Each one-pair result is preliminary.</text></svg>

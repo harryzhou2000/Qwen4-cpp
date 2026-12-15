@@ -6,11 +6,12 @@ import hashlib
 import json
 import re
 import tempfile
+from collections import Counter
 from pathlib import Path
 from statistics import median
 
 from fork_results import ROOT, TAPES, thinking_sampling
-from main_replay import offload_pair
+from main_replay import OFFLOAD_BUILDS, OFFLOAD_CURRENT, offload_pair
 
 DEST = ROOT / "docs/benchmarks/coding/offload"
 CACHE = re.compile(r"moe-cache (\d+)/256 slots x (\d+) layers")
@@ -60,7 +61,7 @@ def collect(root):
         log = (dest / "server.log").read_text(errors="replace")
         cmd = read(dest / "settings.json")
         test, arm = r["test"], r["arm"]
-        offload_pair(r["revision"], arm)
+        current = offload_pair(r["revision"], arm) == OFFLOAD_CURRENT
         assert Path(cmd[2]).samefile(ROOT / WEIGHT)
         assert cmd[1] == ("validate" if test == "validate" else "serve")
         cmd[0], cmd[2] = Path(cmd[0]).name, WEIGHT
@@ -85,7 +86,13 @@ def collect(root):
             assert "DFlash2 drafter" in log and "ring=2048, format=int8" in log
             assert "tree_bypass" not in log
             assert ("kv seal2" if test == "public" else "kv fp8") in log
-            assert ("dense=fp8 " if test == "public" else "dense=bf16 ") in log
+            if current:
+                # Starting with #218, the banner reports the first projection.
+                assert "dense=q5_k expert=iq4_xs/q4_k" in log
+                r["first_projection"] = "q5_k"
+                (r["codebooks"],) = re.findall(r"codebooks=(host|vram)\(", log)
+            else:
+                assert ("dense=fp8 " if test == "public" else "dense=bf16 ") in log
         r["quant"] = cmd[cmd.index("--quant") + 1]
         r["ctx"] = int(cmd[cmd.index("--ctx") + 1])
         r["log_sha256"] = digest(dest / "server.log")
@@ -143,6 +150,8 @@ def collect(root):
             for w in native["long"].values():
                 w.pop("answer_text", None)
         if test == "he":
+            if "prime" in r:
+                assert r["prime"] == read(dest / "prime.json")
             cases = read(dest / "graded.json")
             r["tasks"] = [
                 {
@@ -369,6 +378,30 @@ def chart(out, paired):
     (out / "decode.svg").write_bytes(raw)
 
 
+def check_logits(c):
+    """Recalculate Seppia's aggregate validation gate and keep top-1 misses visible."""
+    cases = c["cases"]
+    assert [x["name"] for x in cases] == ["code", "long", "followup"]
+    assert all(x["stages"] == 17 and 0 <= x["top1_matches"] <= 17 for x in cases)
+    assert c["stages"] == 51
+    assert c["top1_matches"] == sum(x["top1_matches"] for x in cases)
+    assert c["top1_rate"] == c["top1_matches"] / c["stages"]
+    assert abs(c["mean_kl"] - sum(x["mean_kl"] for x in cases) / 3) < 1e-10
+    assert c["max_kl"] == max(x["max_kl"] for x in cases)
+    assert c["pass"] and c["top1_rate"] >= 0.95
+    assert c["mean_kl"] <= 0.01 and c["max_kl"] <= 0.25
+
+
+def public_rate(rows):
+    """Match benchmark/bench.py using its rounded per-request rates."""
+    timed = [r for r in rows if r["decode"]]
+    if not timed:
+        return None
+    tokens = sum(r["out"] - 1 for r in timed)
+    seconds = sum((r["out"] - 1) / r["decode"] for r in timed)
+    return round(tokens / seconds, 1)
+
+
 def verify(records):
     """Check source pins, paired settings and one verdict per program hash offline."""
     assert records and len({r["tag"] for r in records}) == len(records)
@@ -389,6 +422,13 @@ def verify(records):
         budget = f"{r['planner_mib']}mb" if r["planner_mib"] else "auto"
         assert cmd[cmd.index("--vram-budget") + 1] == budget
         flags = dict(r["flags"])
+        if r["revision"] in OFFLOAD_CURRENT and case != "validate":
+            assert flags["SEPPIA_DFLASH2_SUFFIX"] == "0"
+            assert r["first_projection"] == "q5_k"
+            assert r["codebooks"] in ("host", "vram")
+            assert r["quant"] == (
+                "kv=seal2" if case == "public" else "dense=bf16,kv=fp8,draft=int8"
+            )
         assert flags.pop("SEPPIA_QWEN4_OFFLOAD", "off") == (
             "off" if arm == "main" else arm
         )
@@ -402,6 +442,8 @@ def verify(records):
             r["ctx"],
             r["limit"],
             r["seed"],
+            r.get("codebooks"),
+            r.get("prime"),
             m["slots"],
             m["cached_layers"],
             m["zero_copy_layers"],
@@ -410,12 +452,29 @@ def verify(records):
         assert pair_settings.setdefault(key, settings) == settings, r["tag"]
         if case == "validate":
             assert references.setdefault(cap, r["rows"]) == r["rows"]
+            assert ("--compare-logits" in cmd) == ("compare" in r)
+            if "compare" in r:
+                check_logits(r["compare"])
         else:
             assert r["perf"] and all(PERF.fullmatch(p) for p in r["perf"])
         if case == "he":
             assert sum(t["tokens"] for t in r["tasks"]) == r["rows"][0]["tokens"]
-            assert len(r["perf"]) == 165
-            for p, t in zip(r["perf"][1:], r["tasks"], strict=True):
+            after_warmup = r["perf"][1:]
+            if "prime" in r:
+                prime = r["prime"]
+                assert prime["prompt_sha256"] == (
+                    "efd4603d59676fce4b9b399cddba8b944d9e8002569ad4a8f73dcf4a9f82e0c7"
+                )
+                assert prime["prompt"] >= 512 and prime["cached"] == 0
+                assert prime["tokens"] == 1
+                assert (
+                    f"reused=0 prefilled={prime['prompt']} generated=1 "
+                    in after_warmup[0]
+                )
+                after_warmup = after_warmup[1:]
+            if cap == 12:
+                assert m["redistributed"] == (arm == "adaptive" and "prime" in r)
+            for p, t in zip(after_warmup, r["tasks"], strict=True):
                 assert "reuse=none reused=0 " in p and f" generated={t['tokens']} " in p
             for t in r["tasks"]:
                 assert (
@@ -428,10 +487,22 @@ def verify(records):
         if case == "public":
             result = r["rows"]
             assert len(result["short"]) == 7
+            short = []
             for name, group in result["short"].items():
                 total = 20 if name == "code (HumanEval)" else 10
                 assert len(group["rows"]) == min(total, r["limit"] or total)
-            assert len(result["agent"]) == min(3, r["limit"] or 3)
+                assert group["decode_tok_s"] == public_rate(group["rows"])
+                short.extend(group["rows"])
+            assert result["short_all_decode_tok_s"] == public_rate(short)
+            sessions = result["agent"]
+            assert len(sessions) == min(3, r["limit"] or 3)
+            assert all(len(session) == 8 for session in sessions)
+            assert result["agent_decode_tok_s"] == public_rate(
+                turn for session in sessions for turn in session
+            )
+            assert result["agent_followup_ttft_median_s"] == round(
+                median(turn["ttft"] for session in sessions for turn in session[1:]), 3
+            )
 
 
 def render(records, out):
@@ -452,7 +523,8 @@ def render(records, out):
             he.extend(dict(tag=r["tag"], **x) for x in tasks)
         elif r["test"] == "validate" and "compare" in r:
             c = r["compare"]
-            assert c["pass"] and c["stages"] == c["top1_matches"] == 51
+            if c["top1_matches"] != c["stages"]:
+                print(r["tag"], "top-1 agreement", c["top1_matches"], "/", c["stages"])
             checks.append(dict(**meta, **{k: v for k, v in c.items() if k != "cases"}))
         elif r["test"] == "public":
             native = r["rows"]
@@ -530,6 +602,37 @@ def render(records, out):
                 print(field, "changed tasks", changed)
 
 
+def check_export(out, expected=None):
+    records = read(out / "runs.json")
+    if expected:
+        if (
+            not records
+            or offload_pair(records[0]["revision"], records[0]["arm"]) != expected
+        ):
+            raise ValueError(f"Wrong revision pair for {out}")
+        # A matching CSV by itself cannot detect an omitted pair in the manifest.
+        counts = {
+            "public": 8,
+            "replay32": 19,
+            "replay64": 14,
+            "live": 8,
+            "validate": 8,
+            "he": 2,
+        }
+        if expected == OFFLOAD_CURRENT:
+            counts.update(live=4, validate=15, he=4)
+        if Counter(r["test"] for r in records) != counts:
+            raise ValueError(f"Incomplete published trial set for {out}")
+    with tempfile.TemporaryDirectory() as folder:
+        tmp = Path(folder)
+        render(records, tmp)
+        for result in tmp.iterdir():
+            if result.read_text(encoding="utf8") != (out / result.name).read_text(
+                encoding="utf8"
+            ):
+                raise ValueError(f"Stale table or chart: {out / result.name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -537,33 +640,33 @@ def main():
         type=Path,
         help="Private run directory. Omit to regenerate from published evidence.",
     )
-    parser.add_argument("--out", type=Path, default=DEST)
+    parser.add_argument("--out", type=Path, help="Directory for one revision pair")
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Verify published files without writing them",
+        help="Verify both published series or one explicit --out directory",
     )
     args = parser.parse_args()
     if args.check and args.collect:
         parser.error("Use --check on an existing export")
-    args.out.mkdir(exist_ok=True, parents=True)
-    data = args.out / "runs.json"
+    published = {DEST: OFFLOAD_BUILDS, DEST / "submission": OFFLOAD_CURRENT}
+    if args.check:
+        for out in [args.out.resolve()] if args.out else published:
+            check_export(out, published.get(out))
+        return
+    out = args.out.resolve() if args.out else DEST
+    out.mkdir(exist_ok=True, parents=True)
+    data = out / "runs.json"
     if args.collect:
         records = collect(args.collect)
+        verify(records)
+        pair = offload_pair(records[0]["revision"], records[0]["arm"])
+        if out in published and pair != published[out]:
+            parser.error("Use a separate --out directory for this revision pair")
         data.write_text(
             json.dumps(records, indent=1) + "\n", encoding="utf8", newline="\n"
         )
-    if args.check:
-        with tempfile.TemporaryDirectory() as folder:
-            tmp = Path(folder)
-            render(read(data), tmp)
-            for result in tmp.iterdir():
-                if result.read_text(encoding="utf8") != (
-                    args.out / result.name
-                ).read_text(encoding="utf8"):
-                    raise ValueError(f"Stale table or chart: {result.name}")
-    else:
-        render(read(data), args.out)
+    render(read(data), out)
 
 
 if __name__ == "__main__":

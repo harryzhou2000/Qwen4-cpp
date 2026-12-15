@@ -1,0 +1,17 @@
+arm,cap,block,tag,planner_mib,pin_limit_mib,ple,slots,cached_layers,zero_copy_layers,resident_layers,redistributed,min_slots,max_slots,peak_mib,cuda_gib,limit,window,short_code_tps,code_tps,agent_tps,agent_followup_s,prompt_tokens,runs,prefill_tok_s,prefill_std,ttft_s,decode_at_depth_tok_s,decode_std,followup_ttft_s,answer,correct
+adaptive,12,12,of-12-adaptive-public-12,10752,,mmap,110,40,0,0,True,94,126,11382,15.07,0,32K,299.0,352.5,247.1,0.395,29380,3,6195.3,2.7,4.742,283.1,18.4,0.136,no answer within 256 tokens,
+main,12,12,of-12-main-public-12,10752,,mmap,110,40,0,0,False,110,110,11370,14.06,0,32K,262.3,296.6,215.4,0.391,29380,3,5934.1,54.6,4.951,238.1,26.6,0.128,no answer within 256 tokens,
+adaptive,16,11,of-16-adaptive-public-11,14848,11264,mmap,124,25,0,15,False,124,124,15460,16.04,0,4K,363.3,484.3,303.5,0.26,2055,3,5850.4,106.9,0.351,327.2,10.4,0.08,no answer within 256 tokens,
+adaptive,16,11,of-16-adaptive-public-11,14848,11264,mmap,124,25,0,15,False,124,124,15460,16.04,0,8K,363.3,484.3,303.5,0.26,6168,3,7392.7,10.2,0.834,338.8,21.6,0.078,no answer within 256 tokens,
+adaptive,16,11,of-16-adaptive-public-11,14848,11264,mmap,124,25,0,15,False,124,124,15460,16.04,0,16K,363.3,484.3,303.5,0.26,13520,3,7795.5,18.7,1.734,390.7,27.2,0.078,no answer within 256 tokens,
+adaptive,16,11,of-16-adaptive-public-11,14848,11264,mmap,124,25,0,15,False,124,124,15460,16.04,0,32K,363.3,484.3,303.5,0.26,29380,3,8061.1,5.6,3.645,312.9,21.0,0.093,no answer within 256 tokens,
+main,16,11,of-16-main-public-11,14848,11264,mmap,124,25,0,15,False,124,124,15460,16.04,0,4K,339.2,423.5,284.4,0.257,2055,3,5704.0,90.6,0.36,277.8,9.0,0.082,no answer within 256 tokens,
+main,16,11,of-16-main-public-11,14848,11264,mmap,124,25,0,15,False,124,124,15460,16.04,0,8K,339.2,423.5,284.4,0.257,6168,3,7242.6,56.9,0.852,324.2,22.8,0.081,no answer within 256 tokens,
+main,16,11,of-16-main-public-11,14848,11264,mmap,124,25,0,15,False,124,124,15460,16.04,0,16K,339.2,423.5,284.4,0.257,13520,3,7581.3,2.5,1.783,343.5,59.9,0.081,no answer within 256 tokens,
+main,16,11,of-16-main-public-11,14848,11264,mmap,124,25,0,15,False,124,124,15460,16.04,0,32K,339.2,423.5,284.4,0.257,29380,3,7831.9,3.2,3.751,303.8,10.1,0.096,no answer within 256 tokens,
+adaptive,32,12,of-32-adaptive-public-12,,,mmap,256,0,0,40,False,256,256,20554,21.02,1,32K,385.7,638.4,380.2,0.085,29380,3,12814.8,14.1,2.293,381.2,25.6,0.064,no answer within 256 tokens,
+main,32,12,of-32-main-public-12,,,mmap,256,0,0,40,False,256,256,20554,21.02,1,32K,383.0,636.2,323.9,0.079,29380,3,12751.7,14.6,2.304,422.7,80.3,0.064,no answer within 256 tokens,
+adaptive,8,12,of-8-adaptive-public-12,6656,,mmap,64,29,11,0,False,64,64,6826,9.67,1,4K,101.6,121.3,94.5,0.39,2055,3,2506.1,13.4,0.82,103.6,7.9,0.164,no answer within 256 tokens,
+adaptive,8,12,of-8-adaptive-public-12,6656,,mmap,64,29,11,0,False,64,64,6826,9.67,1,8K,101.6,121.3,94.5,0.39,6168,3,2602.5,5.8,2.37,104.2,4.1,0.173,no answer within 256 tokens,
+main,8,12,of-8-main-public-12,6656,,mmap,64,29,11,0,False,64,64,6826,9.67,1,4K,98.8,125.6,100.3,0.411,2055,3,2422.5,14.6,0.848,94.5,3.0,0.17,B,True
+main,8,12,of-8-main-public-12,6656,,mmap,64,29,11,0,False,64,64,6826,9.67,1,8K,98.8,125.6,100.3,0.411,6168,3,2514.8,9.3,2.453,100.5,8.5,0.182,no answer within 256 tokens,

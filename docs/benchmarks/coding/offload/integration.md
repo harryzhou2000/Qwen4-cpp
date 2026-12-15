@@ -1,13 +1,13 @@
 # Seppia PR #223 on the submission base
 
-[Draft PR](https://github.com/sfumato-ai/seppia/pull/223) · [Submitted diff](https://github.com/harryzhou2000/seppia/compare/40ce0740cc988f578a4ccd7182c0555a5b7420e0...c502159b74bb0840304ec46303c1419e15480878) · [Model results](README.md) · [Run a new pair](reproduce.md#select-a-revision-pair)
+[Draft PR](https://github.com/sfumato-ai/seppia/pull/223) · [Submitted diff](https://github.com/harryzhou2000/seppia/compare/40ce0740cc988f578a4ccd7182c0555a5b7420e0...c502159b74bb0840304ec46303c1419e15480878) · [Model results](submission/README.md) · [Run a new pair](reproduce.md#select-a-revision-pair)
 
-**The model results belong to the first pair.** The second pair has new builds, GPU tests, CPU tests and profiling. The end-to-end public, Django, logit and HumanEval runs still need a repeat on this base. There was insufficient free Windows commit to repeat them under the same memory safeguards.
+**Use the [submission measurements](submission/README.md) when reviewing this PR.** After Windows commit headroom recovered, both servers were rebuilt and benchmarked at the exact submitted revisions. The original series remains separate for comparison.
 
 | Series | Upstream main | Opt-in branch | Scope |
 |---|---|---|---|
 | Original measurements | [6156af6](https://github.com/sfumato-ai/seppia/commit/6156af6ad80e21e8f6c1a204f96cf3000c64a5a8) | [2e3fec5](https://github.com/harryzhou2000/seppia/commit/2e3fec58979086c6c13e09b1922a237bc07e0716) | [59 model trials](runs.json) and [original checks](checks.md) |
-| Submitted | [40ce074](https://github.com/sfumato-ai/seppia/commit/40ce0740cc988f578a4ccd7182c0555a5b7420e0) | [c502159](https://github.com/harryzhou2000/seppia/commit/c502159b74bb0840304ec46303c1419e15480878) | Four commits, 15 files, +849/−94 |
+| Submitted | [40ce074](https://github.com/sfumato-ai/seppia/commit/40ce0740cc988f578a4ccd7182c0555a5b7420e0) | [c502159](https://github.com/harryzhou2000/seppia/commit/c502159b74bb0840304ec46303c1419e15480878) | [64 model trials](submission/runs.json) and checks below. Four commits, 15 files, +849/−94. |
 
 The four patches match under `git range-diff`. Between bases, [#220](https://github.com/sfumato-ai/seppia/pull/220) added NVFP4 support, [#218](https://github.com/sfumato-ai/seppia/pull/218) changed output scheduling, DFlash2 codebook placement, warm TTFT and telemetry, and [#221](https://github.com/sfumato-ai/seppia/pull/221) changed dense INT8 prefill. In particular, drafter placement and streaming can affect timing even when expert machine code matches. The 152/164 HumanEval scores on the original pair are below the study's 153-pass gate. Those short prompts never triggered adaptive allocation.
 
@@ -77,8 +77,34 @@ Use the [Nsight Systems commands](checks.md#do-the-expert-copies-run-concurrentl
 python -S scripts/offload_trace.py "$pr/pipeline.sqlite"
 ~~~
 
+## Compatibility after submission
+
+[#222](https://github.com/sfumato-ai/seppia/pull/222) changed HybridDFlash2 and sparse-attention index updates. [#224](https://github.com/sfumato-ai/seppia/pull/224) added Blackwell NVFP4 prefill and refactored the shared MoE dispatcher. [#225](https://github.com/sfumato-ai/seppia/pull/225) then changed CUDA kernel namespaces and the NVFP4 decode test, and [#226](https://github.com/sfumato-ai/seppia/pull/226) updated verification scripts and documentation. Neither benchmark series includes these changes.
+
+Git merged the draft cleanly into both `dc5a13c` and `f5a7159` in memory. The resulting tree IDs were `87388571e5e7590f4decf295151b58aecb6d0270` and `dead535c2b63f9a50293dad09ecc5340d28abad4` respectively. **All nine changed units compiled on both trees** with SM89 Release settings, including the six production and three test units. This check did not link the server, run the merged tests or change the revisions in the draft.
+
+Use the same developer shell as the [Release builds](reproduce.md#build-both-servers), with a fresh output directory under `$root`. The fork checkout needs the upstream history.
+
+~~~powershell
+git -C $pr fetch https://github.com/sfumato-ai/seppia.git main
+$tip = 'f5a715947588905716fecbc12ce240824f9fb2db'
+$tree = git -C $pr merge-tree --write-tree $tip c502159
+if ($LASTEXITCODE) { throw 'Resolve conflicts before testing' }
+$src = "$root/merge-$($tip.Substring(0,7))"
+New-Item -ItemType Directory -Path $src -ErrorAction Stop | Out-Null
+git -C $pr archive --format=tar --output="$src/merge.tar" $tree
+tar -xf "$src/merge.tar" -C $src
+cmake -S $src -B "$src/build/sm89" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSEPPIA_BUILD_TESTS=ON -DCMAKE_CUDA_ARCHITECTURES=89
+$changed = git -C $pr diff --name-only 40ce074 c502159 -- '*.cpp' '*.cu'
+$objects = Get-Content "$src/build/sm89/compile_commands.json" -Raw | ConvertFrom-Json |
+    Where-Object { [IO.Path]::GetRelativePath($src, $_.file).Replace('\','/') -in $changed } |
+    ForEach-Object { $_.output.Replace('\','/') }
+if ($objects.Count -ne 9) { throw 'Check source selection' }
+cmake --build "$src/build/sm89" -j 3 --target @objects
+~~~
+
 ## Open gates
 
 At submission the [host CI](https://github.com/sfumato-ai/seppia/actions/runs/49547878757) and [CUDA workflow](https://github.com/sfumato-ai/seppia/actions/runs/49547877676) required approval. The [CLA workflow](https://github.com/sfumato-ai/seppia/actions/runs/49547877463) reported a startup failure with zero jobs. The contributor handles the personal signature. Check the PR for later changes.
 
-The next model checks are the matched 12 GiB and 16 GiB Django runs, public serving benchmark, target logits and HumanEval on this exact pair. Other outstanding checks include full racecheck coverage, the Linux profiler failures, the [WSL2 NVML reports](checks.md#linux-sanitizer-and-memory-checks), empirical cold-L2 comparisons, native Linux GPU memory profiling and physical low-memory devices. No shared overflow implementation is part of the PR.
+Outstanding checks include end-to-end quality on long tasks, full racecheck coverage, the Linux profiler failures, the [WSL2 NVML reports](checks.md#linux-sanitizer-and-memory-checks), empirical cold-L2 comparisons, native Linux GPU memory profiling and physical low-memory devices. The [HumanEval test after cache calibration](submission/README.md#accuracy) grades independent short prompts. No shared overflow implementation is part of the PR.

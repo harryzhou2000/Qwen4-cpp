@@ -10,16 +10,22 @@ Use Python 3.10 or later at the root of this repository with assertions enabled.
 python -X utf8 -S scripts/offload_report.py --check
 ~~~
 
-The [report generator](../../../../scripts/offload_report.py) checks engine revisions, paired settings, cache placement, exact input and continuation lengths, replay hashes, graph and prefix reuse, the recorded peak versus each software target, logit comparisons, prompt hashes and verdict consistency. It recomputes the CSVs, chart and telemetry extract in a temporary directory and compares them with Git. Omit `--check` to rewrite those files. Each manifest record contains the source and binary digests, configuration, sanitized measurements and hashes of the original server log and GPU samples. Rebuilding on another system can change the binary digest. The raw prompts, responses, grading programs, binaries, weights and full logs stay local.
+The [report generator](../../../../scripts/offload_report.py) checks engine revisions, paired settings, cache placement, exact input and continuation lengths, replay hashes, graph and prefix reuse, the recorded peak versus each software target, logit comparisons, prompt hashes and verdict consistency. It also recomputes the driver's short, code and agent decode aggregates from the rounded individual rates and verifies median follow-up TTFT. The public driver only saves summaries of the long trials. The checker regenerates the CSVs, chart and telemetry extract in a temporary directory and compares them with Git. Omit `--check` to rewrite those files. Each manifest record contains the source and binary digests, configuration, sanitized measurements and hashes of the original server log and GPU samples. Rebuilding on another system can change the binary digest. The raw prompts, responses, grading programs, binaries, weights and full logs stay local.
+
+The check covers both revision pairs independently. Pass `--out docs/benchmarks/coding/offload/submission` to select only the [PR measurements](submission/README.md), including when regenerating the tables. The report rejects mixed input and will not collect one pair into the other pair's published directory.
 
 ## Select a revision pair
 
-The commands below reproduce the measured pair. For [draft PR #223](https://github.com/sfumato-ai/seppia/pull/223), use a fresh `$root`, clone the fork branch `codex/qwen4-expert-offload-main` and substitute both IDs below before checking out either repository. Keep each pair in its own output directory. Use unique block numbers for live and HumanEval trials on the same host. The runner checks each arm's revision and the report rejects a mixture of revision pairs. The [submission checks](integration.md) document the build and test results for these pins.
+The [build example](#build-both-servers) defaults to the original series. For [draft PR #223](https://github.com/sfumato-ai/seppia/pull/223), use a fresh `$root`, clone the fork branch `codex/qwen4-expert-offload-main` and substitute both IDs below before checking out either repository. Keep each pair in its own output directory. Use unique block numbers for live and HumanEval trials on the same host. The runner checks each arm's revision and the report rejects a mixture of revision pairs. The [submission checks](integration.md) document the build and test results for these pins.
 
 ~~~powershell
 $baseId = '40ce0740cc988f578a4ccd7182c0555a5b7420e0'
 $headId = 'c502159b74bb0840304ec46303c1419e15480878'
 ~~~
+
+The newer [DFlash2 factory](https://github.com/sfumato-ai/seppia/blob/40ce0740cc988f578a4ccd7182c0555a5b7420e0/src/models/common/dflash2_config.cpp#L224-L228) can enable suffix lookup even with `--drafter dflash2`. The runner sets `SEPPIA_DFLASH2_SUFFIX=0` for both newer serving binaries to keep the original DFlash2-only comparison. Include that variable in both shells if launching the newer servers manually. It has no role in target-only validation.
+
+The [new banner](https://github.com/sfumato-ai/seppia/blob/40ce0740cc988f578a4ccd7182c0555a5b7420e0/src/engine/live.cpp#L282-L289) prints the format of the first layer's input projection. With these weights this is `dense=q5_k` for both the BF16 policy and the public profile. The harness checks this separately from the actual quantization arguments. The [MoE telemetry](https://github.com/sfumato-ai/seppia/blob/40ce0740cc988f578a4ccd7182c0555a5b7420e0/src/models/qwen4/qwen4.cpp#L320-L326) now recognizes S8TC experts, so `moe_mma=ON` alone does not indicate an arithmetic change. The exporter checks the DFlash2 codebook location within each pair.
 
 ## Build both servers
 
@@ -168,3 +174,55 @@ foreach ($arm in 'prefill','overlap','frequency') { Invoke-OffloadStudy $arm rep
 ~~~
 
 Use a fresh working directory for a new campaign. The shared harness also stores HumanEval and live files in `.runtime/followup/`. Run labels must be unique there. The exporter removes request IDs, chat text and machine-specific paths. Recorded CLI arguments use relative paths and a representative loopback port of 8003 in place of the ephemeral port. It retains exact `[seppia:perf]` lines, per-task verdicts and hashes, public numerical records, placement messages and measured rates.
+
+## Reproduce the submission series
+
+Select the [submission IDs](#select-a-revision-pair) and build the Release and diagnostic executables using the instructions above. Define `Invoke-OffloadStudy` and keep the same memory guards. Use a fresh output directory. For independent matched samples use [local recording and replay](#record-an-independent-comparison) in place of the replay commands. The public, live, validation and HumanEval commands do not require tapes.
+
+Both the 16 and 12 GiB public runs use all short, code and agent entries. The long windows remain 4K through 32K at 16 GiB and 32K at 12 GiB. The 8 GiB and resident runs are limited screens. Blocks 11 and 12 contain the initial logit checks. A top-choice mismatch on the long prompt motivated further runs against the same reference file in blocks 13–16. The [upstream comparison](https://github.com/sfumato-ai/seppia/blob/40ce0740cc988f578a4ccd7182c0555a5b7420e0/src/cli/validate.cpp#L465-L469) uses aggregate top-1 agreement of at least 95%, mean KL at most 0.01 and maximum KL at most 0.25. The report checks these thresholds and prints any top-1 misses separately.
+
+HumanEval block 11 is the primary run. Block 12 adds `--he-prime` to send the first 8,192 characters of the first `long.jsonl` context as an independent one-token request immediately after the normal warm-up. Both servers receive it. Only the candidate redistributes expert slots. The prime is excluded from the 164 task scores and timing. The exporter checks its prompt hash, length, allocation log and zero KV reuse on every graded request.
+
+We deferred grading until Docker Desktop could restart after the GPU runs. The first arm had already saved all 164 answers when Docker was unavailable. The other three used `--he-generate-only`. The commands below defer all four. With Docker running, rerun the same calls without that flag to reuse the saved completions and grade any new programs. The runner rejects a changed build, placement or warm-up on a deferred run. You can also omit the flag and grade immediately if there is enough host memory.
+
+~~~powershell
+function Invoke-SubmissionPair([string]$test, [int]$cap, [int]$block, [string[]]$extra = @()) {
+    $order = if ($block % 2) { 'main','adaptive' } else { 'adaptive','main' }
+    foreach ($arm in $order) { Invoke-OffloadStudy $arm $test $cap $block $extra }
+}
+Invoke-OffloadStudy main validate 12 11
+Invoke-OffloadStudy adaptive validate 12 11
+Invoke-SubmissionPair replay32 12 13
+Invoke-SubmissionPair replay64 12 12
+Invoke-SubmissionPair replay32 16 11
+Invoke-SubmissionPair replay64 16 12
+Invoke-SubmissionPair public 16 11
+Invoke-SubmissionPair replay32 32 11
+Invoke-SubmissionPair replay64 32 12
+Invoke-SubmissionPair replay32 8 11
+Invoke-SubmissionPair public 32 12 @('--limit','1')
+Invoke-SubmissionPair public 8 12 @('--limit','1')
+Invoke-SubmissionPair public 12 12
+Invoke-SubmissionPair live 12 11
+Invoke-SubmissionPair live 16 11
+Invoke-OffloadStudy main validate 12 12 @('--compare')
+foreach ($arm in 'off','prefill','overlap','frequency','adaptive') {
+    Invoke-OffloadStudy $arm validate 12 12
+}
+foreach ($i in 1,2) {
+    Invoke-SubmissionPair replay32 12 (13+$i)
+    Invoke-SubmissionPair replay64 12 (12+$i)
+    Invoke-SubmissionPair replay32 16 (11+$i)
+    Invoke-SubmissionPair replay64 16 (12+$i)
+}
+foreach ($arm in 'prefill','overlap','frequency') { Invoke-OffloadStudy $arm replay32 12 15 }
+Invoke-SubmissionPair he 12 11 @('--he-generate-only')
+foreach ($block in 13,14,15) { Invoke-SubmissionPair validate 12 $block @('--compare') }
+Invoke-OffloadStudy main validate 12 16 @('--compare')
+Invoke-SubmissionPair he 12 12 @('--he-prime','--he-generate-only')
+# Docker must be available for uncached grades from this point.
+Invoke-SubmissionPair he 12 11
+Invoke-SubmissionPair he 12 12 @('--he-prime')
+& $py -X utf8 scripts/offload_report.py --collect $out --out "$root/submission-report"
+& $py -X utf8 -S scripts/offload_report.py --check --out "$root/submission-report"
+~~~

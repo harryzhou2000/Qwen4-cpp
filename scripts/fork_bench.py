@@ -69,7 +69,7 @@ def configure(args):
     return apply
 
 
-def gate(args):
+def gate(args, *, prime=None):
     problems = tasks()
     dst = WORK / (args.tag + "_" + PROFILE)
     reference = "stock" if args.policy == "off" else args.policy
@@ -81,7 +81,7 @@ def gate(args):
             if r["case"] == reference + "-int8"
         }
     assert len(refs) == len(problems) == 164
-    collect(PROFILE, problems, args.tag, configure(args))
+    collect(PROFILE, problems, args.tag, configure(args), prime=prime)
     rows = []
     for i, problem in enumerate(problems):
         r = json.loads((dst / f"{i}.json").read_bytes())

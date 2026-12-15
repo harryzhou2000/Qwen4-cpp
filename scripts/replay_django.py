@@ -58,6 +58,7 @@ def benchmark(
     seppia_variant=False,
     check_copies=False,
     seppia_draft="int8",
+    seppia_dense_label="bf16",
     seppia_binary=None,
     seppia_executable=None,
     seppia_budget=None,
@@ -226,7 +227,7 @@ def benchmark(
                 seppia_hybrid or case in ("suffix", "guard")
             )
             for s in (
-                "dense=bf16 expert=iq4_xs/q4_k | kv fp8",
+                f"dense={seppia_dense_label} expert=iq4_xs/q4_k | kv fp8",
                 f"ring=2048, format={seppia_draft},",
                 "spec_graph=ON",
             ):

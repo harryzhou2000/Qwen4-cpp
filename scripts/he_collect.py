@@ -40,11 +40,16 @@ def sha(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
 
-def collect(profile, rows, tag, configure=None):
+def collect(profile, rows, tag, configure=None, *, prime=None):
     args = SimpleNamespace(root=WORK, tag=tag, stage="he", ctx=8192)
     out = WORK / (tag + "_" + profile)
 
     def request(base, model, out):
+        if prime is not None:
+            stats = stream(base, model, [{"role": "user", "content": prime}], 1, False)
+            meta = {k: stats[k] for k in ("prompt", "cached", "tokens")}
+            meta["prompt_sha256"] = sha(prime)
+            (out / "prime.json").write_text(json.dumps(meta), encoding="utf8")
         for i, r in enumerate(rows):
             dest = out / f"{i}.json"
             if dest.exists():

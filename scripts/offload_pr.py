@@ -14,10 +14,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from coding_bench import ROOT, run
-from fork_bench import PROFILE, gate, live
+from fork_bench import PROFILE, configure, gate, live
 from fork_results import TAPES, thinking_sampling, verified_inputs
 from hybrid_cross import ROOT as RESPONSES
-from main_replay import offload_pair
+from main_replay import OFFLOAD_CURRENT, offload_pair
 from replay_django import ACTION, benchmark
 
 BUDGETS = {32: None, 16: 14848, 12: 10752, 8: 6656}
@@ -193,11 +193,23 @@ def main():
     p.add_argument("--ple", choices=("mmap", "ram"), default="mmap")
     p.add_argument("--compare", action="store_true", help="Self-compare main logits")
     p.add_argument(
+        "--he-prime",
+        action="store_true",
+        help="Before HumanEval, send a separate public code prompt for cache calibration",
+    )
+    p.add_argument(
+        "--he-generate-only",
+        action="store_true",
+        help="Save HumanEval responses, then rerun without this flag to grade in Docker",
+    )
+    p.add_argument(
         "--local-tape",
         choices=("record", "replay"),
         help="Use a new local Django continuation, separate from the archived study",
     )
     a = p.parse_args()
+    if (a.he_prime or a.he_generate_only) and a.test != "he":
+        p.error("HumanEval options require the he test")
     if a.limit < 0:
         p.error("--limit must be non-negative")
     a.source = a.source.resolve()
@@ -216,7 +228,7 @@ def main():
         ["git", "-C", a.source, "rev-parse", "HEAD"], text=True
     ).strip()
     try:
-        offload_pair(rev, a.arm)
+        current = offload_pair(rev, a.arm) == OFFLOAD_CURRENT
     except ValueError as exc:
         p.error(str(exc))
     if subprocess.check_output(
@@ -249,9 +261,12 @@ def main():
     }
     if a.arm not in ("main", "off"):
         flags[OFFLOAD] = a.arm
+    if current and a.test != "validate":
+        # The new DFlash2 factory enables the suffix hybrid even for explicit dflash2.
+        flags["SEPPIA_DFLASH2_SUFFIX"] = "0"
     if a.pin_mib:
         flags["SEPPIA_HOST_PIN_LIMIT_MB"] = str(a.pin_mib)
-    if a.test in ("public", "validate"):
+    if a.test in ("public", "validate") or a.he_prime:
         check_data()
     if a.cap != 32:
         flags["SEPPIA_PREFILL_CHUNK"] = "2048" if a.cap == 8 else "4096"
@@ -271,7 +286,33 @@ def main():
     elif a.test == "validate":
         dst, result = validate(a, dst)
     elif a.test == "he":
-        dst, result = gate(a)
+        prime = None
+        if a.he_prime:
+            row = json.loads((DATA / "long.jsonl").read_bytes().splitlines()[0])
+            prime = row["context"][:8192]
+        if prior.exists() and (prior / "prime.json").exists() != a.he_prime:
+            p.error("The completed generation used a different HumanEval warm-up")
+        generation = prior / "generation.json"
+        identity = {
+            "revision": rev,
+            "exe_sha256": sha(a.exe),
+            "planner_mib": a.budget,
+            "flags": flags,
+        }
+        if generation.exists() and json.loads(generation.read_bytes()) != identity:
+            p.error("The saved HumanEval run used a different build or placement")
+        if a.he_generate_only:
+            from he_collect import collect, tasks
+
+            if prior.exists():
+                p.error("Use a new block to generate another HumanEval run")
+            collect(PROFILE, tasks(), a.tag, configure(a), prime=prime)
+            generation.write_text(json.dumps(identity), encoding="utf8")
+            print(
+                "Saved HumanEval responses. Rerun without --he-generate-only to grade."
+            )
+            return
+        dst, result = gate(a, prime=prime)
     elif replay:
         ACTION.parent.mkdir(exist_ok=True, parents=True)
         tape = "path" if a.test == "replay32" else "main64"
@@ -303,6 +344,8 @@ def main():
             verified_inputs(),
             a.out,
             seppia_variant=True,
+            # The new banner reports wproj[0] instead of the dense policy.
+            seppia_dense_label="q5_k" if current else "bf16",
             seppia_executable=a.exe,
             seppia_budget=a.budget,
             capture_tape=a.local_tape == "record",
@@ -349,6 +392,12 @@ def main():
         "limit": a.limit if a.test == "public" else None,
         "rows": result,
     }
+    if a.he_prime:
+        meta["prime"] = json.loads((dst / "prime.json").read_bytes())
+        assert (
+            meta["prime"]["prompt_sha256"] == hashlib.sha256(prime.encode()).hexdigest()
+        )
+        assert meta["prime"]["prompt"] >= 512 and meta["prime"]["cached"] == 0
     assert peak <= 1024 * a.cap, "Software VRAM limit exceeded"
     if a.test != "validate":
         assert "spec_graph=ON" in log
