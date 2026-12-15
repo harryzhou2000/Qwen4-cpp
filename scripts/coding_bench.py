@@ -249,7 +249,7 @@ def stream(
         {"Content-Type": "application/json"},
     )
     usage, timings = {}, {}
-    first = visible = last = finish = None
+    first = visible = nonspace = last = finish = None
     nr = nc = 0
     if send_barrier is not None:
         send_barrier.wait(timeout=30)
@@ -292,6 +292,8 @@ def stream(
                         if capture is not None:
                             capture.append(c)
                         visible = visible or last
+                        if nonspace is None and c.strip():
+                            nonspace = last
                         nc += 1
                     if r:
                         nr += 1
@@ -299,7 +301,7 @@ def stream(
     tokens = usage.get("completion_tokens")
     if not tokens or (n > 1 and not first):
         raise ValueError((usage, finish, first))
-    return {
+    result = {
         "prompt": usage["prompt_tokens"],
         "cached": (usage.get("prompt_tokens_details") or {}).get(
             "cached_tokens", timings.get("cache_n", 0)
@@ -315,6 +317,12 @@ def stream(
         "finish": finish,
         "timings": timings,
     }
+    if "thinking_budget_tokens" in body:
+        result["nonspace"] = nonspace
+        result["reasoning_tokens"] = usage["completion_tokens_details"][
+            "reasoning_tokens"
+        ]
+    return result
 
 
 def cases(a):

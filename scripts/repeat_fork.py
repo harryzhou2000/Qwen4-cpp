@@ -114,6 +114,7 @@ def repeat(row, builds, suffix, *, execute=False):
                 "fork-cd-",
                 "fork-r89-",
                 "fork-s89-",
+                "fork-b89-",
                 *(f"fork-{key}-" for key in PREFILL_CONTROLS),
             )
         )
@@ -168,6 +169,8 @@ def repeat(row, builds, suffix, *, execute=False):
         args.extend(["--repeat", str(row["repeat"]), "--ctx", str(row["ctx"])])
         if "sampling" in row:
             args.extend(["--sample-seed", str(row["sampling"]["seed"])])
+            if budget := row["sampling"].get("thinking_budget_tokens"):
+                args.extend(["--thinking-budget", str(budget)])
     if row["test"] == "replay":
         args.extend(["--tape", row.get("tape", "path")])
         if row["ctx"] != 536576:

@@ -22,6 +22,7 @@ UPSTREAM_FP8 = "1cff9ab020add3a63c71c30699a7116f17050536"
 UPSTREAM_OCCUPANCY = "37ee4f5438f241bf30e46017b31a88f1da3bd529"
 UPSTREAM_PREFILL = "affaaa734dd0f97520c36217207f9d1e2d784b68"
 UPSTREAM_GDN = "a6af8e60ddd299731595009cd28ec717bf28f015"
+UPSTREAM_WY = "9123773462f7c851f601300179e1ef72cfe14e52"
 PREFILL_CONTROLS = {
     "onepart": (UPSTREAM_PREFILL, UPSTREAM_GDN),
     "rounded": (UPSTREAM_PREFILL,),
@@ -35,6 +36,7 @@ CODING_REFERENCES = (
     UPSTREAM_OCCUPANCY,
     UPSTREAM_PREFILL,
     UPSTREAM_GDN,
+    UPSTREAM_WY,
 )
 HYBRID_BRANCH = "78a52840e49ff4274346f39d015260f959ecd61b"
 HYBRID_ORDER = "b9f8314e476476ed4a1a0dc900b09b0ca9b08ed5"
@@ -60,6 +62,7 @@ MERGED_PREFILL = "db03a3fe209145eeb1c4ceb2be12af65f7f22c70"
 MERGED_GDN = "423d63f8700e5255fdf20d2f9fd5bfe1dcdb39d1"
 SINGLE_STAGE_GDN = "37e5438071ec36f60a3eb72a734c56ba2003c4d8"
 ORDERED_SPARSE = "2a89d48ce2ab2daf35d0a2aedae8ecd4761fb7e2"
+MERGED_WY = "4172a7a24c5a37a4be8f875bb993bb14155e5857"
 CODING_BUILDS = (
     TREE_RANK,
     FREQUENCY,
@@ -82,6 +85,7 @@ CODING_BUILDS = (
     MERGED_GDN,
     SINGLE_STAGE_GDN,
     ORDERED_SPARSE,
+    MERGED_WY,
 )
 MAIN_BUILDS = (
     UPSTREAM_MAIN,
@@ -93,11 +97,11 @@ MAIN_BUILDS = (
 )
 
 
-def thinking_sampling(seed):
+def thinking_sampling(seed, budget=None):
     """Qwen4 thinking defaults. Pass the same request fields to every server."""
     if not isinstance(seed, int) or not 0 <= seed < 2**31:
         raise ValueError("Expected a non-negative 31-bit seed")
-    return {
+    request = {
         "temperature": 1.0,
         "top_p": 0.95,
         "top_k": 20,
@@ -107,6 +111,11 @@ def thinking_sampling(seed):
         "repetition_penalty": 1.0,
         "seed": seed,
     }
+    if budget is not None:
+        if type(budget) is not int or budget < 1:
+            raise ValueError("Expected a positive thinking budget")
+        request["thinking_budget_tokens"] = budget
+    return request
 
 
 def verified_inputs():
@@ -133,10 +142,12 @@ def native_chunk(revision, options):
         in (
             UPSTREAM_PREFILL,
             UPSTREAM_GDN,
+            UPSTREAM_WY,
             MERGED_PREFILL,
             MERGED_GDN,
             SINGLE_STAGE_GDN,
             ORDERED_SPARSE,
+            MERGED_WY,
         )
         and "SEPPIA_QWEN4_WIDE_PREFILL" not in options
         and options.get("SEPPIA_PREFILL_CHUNK") in ("4096", "8192")
@@ -146,7 +157,8 @@ def native_chunk(revision, options):
 def logs_chunk(revision, options):
     """The merged fork also reports scratch for native chunks above 2,048."""
     return options.get("SEPPIA_QWEN4_WIDE_PREFILL") == "1" or (
-        revision in (MERGED_PREFILL, MERGED_GDN, SINGLE_STAGE_GDN, ORDERED_SPARSE)
+        revision
+        in (MERGED_PREFILL, MERGED_GDN, SINGLE_STAGE_GDN, ORDERED_SPARSE, MERGED_WY)
         and native_chunk(revision, options)
     )
 
@@ -479,10 +491,17 @@ def verify(r):
         assert not r.get("budget") and not r["fixed"]
     if "sampling" in r:
         assert r["test"] == "live" and r["repeat"] == 1
-        assert r["sampling"] == thinking_sampling(r["sampling"]["seed"])
+        budget = r["sampling"].get("thinking_budget_tokens")
+        assert r["sampling"] == thinking_sampling(r["sampling"]["seed"], budget)
+        if budget is not None:
+            assert budget < r["request_tokens"]
+            assert all(0 <= t["reasoning_tokens"] <= budget for t in r["rows"])
         assert not r["tag"].startswith(("fork-r89-", "fork-cd-"))
     if r["tag"].startswith("fork-s89-"):
         assert "sampling" in r
+        assert "thinking_budget_tokens" not in r["sampling"]
+    if r["tag"].startswith("fork-b89-"):
+        assert "thinking_budget_tokens" in r["sampling"]
     assert re.fullmatch("[a-f0-9]{40}", r["revision"])
     assert re.fullmatch("[a-f0-9]{64}", r["exe_sha256"])
     assert r["options"]["SEPPIA_QWEN4_TREE"] == r["policy"]
@@ -574,15 +593,15 @@ def verify(r):
         r["options"].get("SEPPIA_QWEN4_GDN_SINGLE_STAGE") == "1"
     )
     if r.get("gdn_single_stage"):
-        assert r["revision"] in (SINGLE_STAGE_GDN, ORDERED_SPARSE)
+        assert r["revision"] in (SINGLE_STAGE_GDN, ORDERED_SPARSE, MERGED_WY)
     assert r.get("ordered_sparse", False) == (
         r["options"].get("SEPPIA_QWEN4_ORDERED_SPARSE") == "1"
     )
     if r.get("ordered_sparse"):
-        assert r["revision"] == ORDERED_SPARSE
+        assert r["revision"] in (ORDERED_SPARSE, MERGED_WY)
     if "min_pass" in r:
         assert r["test"] == "he" and r["min_pass"] in (154, 157)
-    if r["tag"].startswith(("fork-cd-", "fork-r89-", "fork-s89-")):
+    if r["tag"].startswith(("fork-cd-", "fork-r89-", "fork-s89-", "fork-b89-")):
         assert r["revision"] in (*CODING_BUILDS, *CODING_REFERENCES)
         assert r["policy"] == "off" and r["host_parking"] == "off"
         if r["test"] == "he" and r["revision"] not in CODING_REFERENCES:

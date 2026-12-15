@@ -6,7 +6,14 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from fork_results import MAIN_BUILDS, ORDERED_SPARSE, ROOT, RUNTIME, UPSTREAM_MAIN
+from fork_results import (
+    MAIN_BUILDS,
+    MERGED_WY,
+    ORDERED_SPARSE,
+    ROOT,
+    RUNTIME,
+    UPSTREAM_MAIN,
+)
 
 
 def replace(path, old, new):
@@ -311,7 +318,7 @@ def export(
     )
     marker = "    return stats;\n}\n\n}  // namespace seppia::models::qwen4"
     replace(spec, marker, "    replay.save();\n" + marker)
-    if revision == ORDERED_SPARSE:
+    if revision in (ORDERED_SPARSE, MERGED_WY):
         # Allow recording real sampled completions. Forcing IDs still requires greedy verification.
         replace(
             spec,

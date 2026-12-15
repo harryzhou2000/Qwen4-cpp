@@ -175,6 +175,7 @@ def live(args):
                     messages.append({"role": "assistant", "content": "OK"})
                 messages.append({"role": "user", "content": data["swe"]})
                 h = CopyStats()
+                answer = [] if args.thinking_budget else None
                 arrivals = []
                 on_first = None
                 on_chunk = arrivals.append
@@ -195,11 +196,18 @@ def live(args):
                     messages,
                     args.tokens,
                     True,
+                    capture=answer,
                     output_hash=h,
                     on_first=on_first,
                     on_chunk=on_chunk,
                     sampling=args.sampling,
                 )
+                if answer is not None:
+                    content = CopyStats()
+                    content.update("".join(answer).encode("utf8"))
+                    r["answer_stats"] = dict(
+                        sha256=content.hexdigest(), **content.summarize(messages)
+                    )
                 if args.trace_chunks:
                     assert len(arrivals) >= args.trace_chunks[2]
                 gaps = [1000 * (b - a) for a, b in itertools.pairwise(arrivals)]
@@ -242,6 +250,11 @@ def main():
         help="Use Qwen4 thinking sampling on the live extension",
     )
     p.add_argument("--tokens", type=int, default=4096)
+    p.add_argument(
+        "--thinking-budget",
+        type=int,
+        help="Ask Seppia to end reasoning before the sampled reply reaches --tokens",
+    )
     p.add_argument("--budget", type=int)
     p.add_argument("--ctx", type=int, default=536576)
     p.add_argument(
@@ -294,12 +307,16 @@ def main():
     )
     args = p.parse_args()
     args.sampling = None
+    if args.thinking_budget is not None and (
+        args.sample_seed is None or not 0 < args.thinking_budget < args.tokens
+    ):
+        p.error("Use --sample-seed and a positive thinking budget below --tokens")
     if args.sample_seed is not None:
         if args.test != "live" or args.repeat != 1:
             p.error(
                 "Use one live process per sample seed. Accuracy and replay remain greedy."
             )
-        args.sampling = thinking_sampling(args.sample_seed)
+        args.sampling = thinking_sampling(args.sample_seed, args.thinking_budget)
     if args.min_pass != 157 and (not args.experiment or args.test != "he"):
         p.error("--min-pass 154 is for experimental HumanEval trials")
     if args.limit_suffix and not args.hybrid:

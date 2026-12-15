@@ -22,6 +22,7 @@ from fork_results import (
     UPSTREAM_LOGPROBS,
     UPSTREAM_PREFILL,
     UPSTREAM_SHORTLIST,
+    UPSTREAM_WY,
     WIDE_PREFILL,
     native_chunk,
     reference,
@@ -372,7 +373,7 @@ def aggregate(tests, control=UPSTREAM_SHORTLIST):
             upstream = statistics.median(t["tps"] for _, t in reference)
             result["vs_upstream_pct"] = round(100 * (median / upstream - 1), 2)
             expected = hashes(reference, key)
-            if control != UPSTREAM_GDN or he:
+            if control not in (UPSTREAM_GDN, UPSTREAM_WY) or he:
                 assert len(expected) == 1
             result["matches_upstream"] = expected == hashes(trials, key)
         results[cfg, ctx, key] = result
