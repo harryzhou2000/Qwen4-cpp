@@ -2,6 +2,8 @@
 
 [Reproduce](reproduce.md) · [Source comparison](https://github.com/harryzhou2000/seppia/compare/6156af6ad80e21e8f6c1a204f96cf3000c64a5a8...2e3fec58979086c6c13e09b1922a237bc07e0716) · [Paired trials](pairs.csv) · [Public benchmark](public.csv) · [HumanEval](humaneval.csv) · [Validation](validation.csv) · [Telemetry](perf.txt)
 
+**Revision scope.** The 59 model runs below compare `6156af6` with `2e3fec5`. [Seppia draft PR #223](https://github.com/sfumato-ai/seppia/pull/223) carries the same four patches on `40ce074`. See the [submission checks](integration.md) for that build, the upstream NVFP4 failure and the limits on transferring the results to the newer serving code.
+
 **The largest repeatable benefit came from faster decoding when all 40 expert layers had partial GPU caches.** With a 12 GiB software target, the candidate saved 2.71 s at 32K and 2.79 s at 64K on the same 4,096 output tokens, including time to first token. Three pairs per depth all improved. The first token arrived slightly later. The full 16 GiB public suite gained 7.1% across short and code prompts and 1.3% on agent turns.
 
 **Keep the feature opt-in.** Both engines passed 152/164 on the 12 GiB greedy HumanEval comparison. Every answer, extracted program and verdict matched. Both missed this study's 153-pass threshold. The measurements are evidence for a draft, with no claim of accuracy qualification or guaranteed fit on smaller cards.

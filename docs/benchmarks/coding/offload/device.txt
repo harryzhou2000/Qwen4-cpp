@@ -1,0 +1,25 @@
+Main 6156af6 -> 40ce074
+seppia.exe 95b5c2877e7faf11bfcdc747b3a629a136440bb99c5f864db8c3d89b9177bdc2
+seppia.exe 306300a83dd840b770e3aa520887e7adb2a542003d82efcd7d67a5d5a9d07d4c
+group                measured  updated  identical
+modules                    53       54         46
+code                     9666     9711       9614
+moe5cache                   7        7          7
+moe_up_s8tc                48       48         48
+moe_down_s8tc              24       24         24
+wgemm_q8_kernel            50       50         50
+Old sections with no exact match 52
+Of these, named nvfp4 8
+
+Candidate 2e3fec5 -> c502159
+seppia.exe 758d72821a33aa995127d0baae5c8469893c585b71663eef4e64cf7b27f48385
+seppia.exe 698654b7e8a0959fad2e451371fc2e4497d912e1d282534246152a1f0a1ccfe5
+group                measured  updated  identical
+modules                    53       54         46
+code                     9669     9714       9614
+moe5cache                  10       10         10
+moe_up_s8tc                48       48         48
+moe_down_s8tc              24       24         24
+wgemm_q8_kernel            50       50         50
+Old sections with no exact match 55
+Of these, named nvfp4 8

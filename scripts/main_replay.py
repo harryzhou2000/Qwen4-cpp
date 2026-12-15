@@ -19,6 +19,18 @@ OFFLOAD_BUILDS = (
     "6156af6ad80e21e8f6c1a204f96cf3000c64a5a8",
     "2e3fec58979086c6c13e09b1922a237bc07e0716",
 )
+OFFLOAD_CURRENT = (
+    "40ce0740cc988f578a4ccd7182c0555a5b7420e0",
+    "c502159b74bb0840304ec46303c1419e15480878",
+)
+REPLAY_BUILDS = (*MAIN_BUILDS, *OFFLOAD_BUILDS, *OFFLOAD_CURRENT)
+
+
+def offload_pair(revision, arm):
+    for pair in (OFFLOAD_BUILDS, OFFLOAD_CURRENT):
+        if revision == pair[int(arm != "main")]:
+            return pair
+    raise ValueError(f"Unexpected engine revision for {arm}: {revision}")
 
 
 def replace(path, old, new):
@@ -190,7 +202,7 @@ def cache_report(dst):
 def export(
     repo, dst, *, revision=UPSTREAM_MAIN, disable_repacks=False, q6_shortlist=False
 ):
-    if revision not in (*MAIN_BUILDS, *OFFLOAD_BUILDS):
+    if revision not in REPLAY_BUILDS:
         raise ValueError("Unsupported replay revision")
     if revision != UPSTREAM_MAIN and (disable_repacks or q6_shortlist):
         raise ValueError("The draft controls are pinned to 48f951d")
@@ -336,9 +348,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", type=Path)
     parser.add_argument("destination", type=Path)
-    parser.add_argument(
-        "--revision", choices=(*MAIN_BUILDS, *OFFLOAD_BUILDS), default=UPSTREAM_MAIN
-    )
+    parser.add_argument("--revision", choices=REPLAY_BUILDS, default=UPSTREAM_MAIN)
     diagnostics = parser.add_mutually_exclusive_group()
     diagnostics.add_argument(
         "--record-routes",

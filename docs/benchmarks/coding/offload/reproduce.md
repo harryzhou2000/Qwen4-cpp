@@ -12,6 +12,15 @@ python -X utf8 -S scripts/offload_report.py --check
 
 The [report generator](../../../../scripts/offload_report.py) checks engine revisions, paired settings, cache placement, exact input and continuation lengths, replay hashes, graph and prefix reuse, the recorded peak versus each software target, logit comparisons, prompt hashes and verdict consistency. It recomputes the CSVs, chart and telemetry extract in a temporary directory and compares them with Git. Omit `--check` to rewrite those files. Each manifest record contains the source and binary digests, configuration, sanitized measurements and hashes of the original server log and GPU samples. Rebuilding on another system can change the binary digest. The raw prompts, responses, grading programs, binaries, weights and full logs stay local.
 
+## Select a revision pair
+
+The commands below reproduce the measured pair. For [draft PR #223](https://github.com/sfumato-ai/seppia/pull/223), use a fresh `$root`, clone the fork branch `codex/qwen4-expert-offload-main` and substitute both IDs below before checking out either repository. Keep each pair in its own output directory. Use unique block numbers for live and HumanEval trials on the same host. The runner checks each arm's revision and the report rejects a mixture of revision pairs. The [submission checks](integration.md) document the build and test results for these pins.
+
+~~~powershell
+$baseId = '40ce0740cc988f578a4ccd7182c0555a5b7420e0'
+$headId = 'c502159b74bb0840304ec46303c1419e15480878'
+~~~
+
 ## Build both servers
 
 Use a Visual Studio 2022 x64 developer PowerShell with Ninja, CMake 3.28+, CUDA 13.5 and the benchmark Python environment. The measurements used Python 3.13.7 and `tokenizers==0.23.3`. Unlike the offline checker, the runner imports the tokenizer even for the public benchmark. Follow the [model checks](../fork-4080-reproduction.md#prepare-binaries-and-inputs) for the IQ4 pair, DFlash2 and tokenizer. Use the [Django setup](../fork-coding-reproduction.md#prepare-the-measurements) and [HumanEval setup](../fork.md#reproduction) for the corresponding workloads. The public HTTP benchmark can run without the Django trajectory or any recorded model output. The [runner](../../../../scripts/offload_pr.py) downloads and verifies all four [v3.3 dataset files](https://huggingface.co/datasets/Francesco/llm-serving-bench/tree/v3.3) before running the pinned upstream driver.

@@ -2,6 +2,8 @@
 
 [Measured results](README.md) · [Reproduction](reproduce.md) · [Engine code](https://github.com/harryzhou2000/seppia/tree/2e3fec58979086c6c13e09b1922a237bc07e0716)
 
+These checks cover the measured builds. The [submission checks](integration.md) cover the four patches rebased onto `40ce074`, including the additional CUDA 12.8 and 13.4 compilation tests.
+
 The release and diagnostic builds used [main 6156af6](https://github.com/sfumato-ai/seppia/tree/6156af6ad80e21e8f6c1a204f96cf3000c64a5a8) and [candidate 2e3fec5](https://github.com/harryzhou2000/seppia/tree/2e3fec58979086c6c13e09b1922a237bc07e0716). The next upstream commit, [eb112b5](https://github.com/sfumato-ai/seppia/commit/eb112b50f0f05bacbec404e03eb64592dcf3c47a), only updated the CLA registry. The four commits add 849 lines and remove 94 in 15 files. Tests account for 370 additions and eight removals. No replay adapter, output file or shared overflow implementation is in the proposed engine changes.
 
 ## Local checks

@@ -17,7 +17,7 @@ from coding_bench import ROOT, run
 from fork_bench import PROFILE, gate, live
 from fork_results import TAPES, thinking_sampling, verified_inputs
 from hybrid_cross import ROOT as RESPONSES
-from main_replay import OFFLOAD_BUILDS
+from main_replay import offload_pair
 from replay_django import ACTION, benchmark
 
 BUDGETS = {32: None, 16: 14848, 12: 10752, 8: 6656}
@@ -215,8 +215,10 @@ def main():
     rev = subprocess.check_output(
         ["git", "-C", a.source, "rev-parse", "HEAD"], text=True
     ).strip()
-    if rev != OFFLOAD_BUILDS[int(a.arm != "main")]:
-        p.error("Unexpected engine revision")
+    try:
+        offload_pair(rev, a.arm)
+    except ValueError as exc:
+        p.error(str(exc))
     if subprocess.check_output(
         ["git", "-C", a.source, "status", "--porcelain", "--untracked-files=no"]
     ):

@@ -10,7 +10,7 @@ from pathlib import Path
 from statistics import median
 
 from fork_results import ROOT, TAPES, thinking_sampling
-from main_replay import OFFLOAD_BUILDS
+from main_replay import offload_pair
 
 DEST = ROOT / "docs/benchmarks/coding/offload"
 CACHE = re.compile(r"moe-cache (\d+)/256 slots x (\d+) layers")
@@ -60,7 +60,7 @@ def collect(root):
         log = (dest / "server.log").read_text(errors="replace")
         cmd = read(dest / "settings.json")
         test, arm = r["test"], r["arm"]
-        assert r["revision"] == OFFLOAD_BUILDS[int(arm != "main")]
+        offload_pair(r["revision"], arm)
         assert Path(cmd[2]).samefile(ROOT / WEIGHT)
         assert cmd[1] == ("validate" if test == "validate" else "serve")
         cmd[0], cmd[2] = Path(cmd[0]).name, WEIGHT
@@ -372,11 +372,13 @@ def chart(out, paired):
 def verify(records):
     """Check source pins, paired settings and one verdict per program hash offline."""
     assert records and len({r["tag"] for r in records}) == len(records)
+    if len({offload_pair(r["revision"], r["arm"]) for r in records}) != 1:
+        raise ValueError("Do not combine trials from different Seppia revision pairs")
     pair_settings, prompts, programs, references = {}, {}, {}, {}
     binaries = {}
     for r in records:
         arm, case, cap = r["arm"], r["test"], r["cap"]
-        assert arm in ORDER and r["revision"] == OFFLOAD_BUILDS[int(arm != "main")]
+        assert arm in ORDER
         assert r["tag"] == f"of-{cap}-{arm}-{case}-{r['block']}"
         executable = r["revision"], case.startswith("replay")
         assert binaries.setdefault(executable, r["exe_sha256"]) == r["exe_sha256"]
