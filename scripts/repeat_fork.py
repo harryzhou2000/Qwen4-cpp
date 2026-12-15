@@ -115,6 +115,8 @@ def repeat(row, builds, suffix, *, execute=False):
                 "fork-r89-",
                 "fork-s89-",
                 "fork-b89-",
+                "fork-rank125-",
+                "fork-rank160-",
                 *(f"fork-{key}-" for key in PREFILL_CONTROLS),
             )
         )
@@ -127,6 +129,8 @@ def repeat(row, builds, suffix, *, execute=False):
     binary = "test-replay.exe" if row["test"] == "replay" else "seppia.exe"
     if "prefill_control" in row:
         binary = row["prefill_control"] + ".exe"
+    if "sampled_rank" in row:
+        binary = "rank125.exe"
     env = environment(row["options"])
     args = [
         sys.executable,
@@ -222,6 +226,7 @@ def repeat(row, builds, suffix, *, execute=False):
             "ordered_sparse",
             "prefill_scratch_bytes",
             "prefill_control",
+            "sampled_rank",
         )
     ):
         raise ValueError(f"Different run configuration for {tag}")

@@ -27,7 +27,7 @@ PREFILL_CONTROLS = {
     "onepart": (UPSTREAM_PREFILL, UPSTREAM_GDN),
     "rounded": (UPSTREAM_PREFILL,),
     "selective": (UPSTREAM_PREFILL,),
-    "chunk32": (UPSTREAM_GDN,),
+    "chunk32": (UPSTREAM_GDN, UPSTREAM_WY),
 }
 CODING_REFERENCES = (
     UPSTREAM_SHORTLIST,
@@ -318,6 +318,8 @@ def collect(tag):
         r["host_parking"] = "off"
     if rank := r["options"].get("SEPPIA_QWEN4_TREE_RANK"):
         assert f"qwen4: greedy tree rank={rank}" in log
+    if m := re.search(r"qwen4: diagnostic sampled rank=([0-9.,]+)", log):
+        r["sampled_rank"] = m[1]
     if m := re.search(r"qwen4: (?:greedy )?tree I/O=(\w+)", log):
         r["tree_io"] = m[1]
     if m := re.search(r"qwen4: wide prefill chunk=(\d+) scratch=(\d+)", log):
@@ -481,6 +483,13 @@ def collect(tag):
 
 
 def verify(r):
+    assert ("sampled_rank" in r) == r["tag"].startswith("fork-rank125-")
+    if "sampled_rank" in r:
+        assert r["sampled_rank"] == "1.25,0.95,4" and r["revision"] == MERGED_WY
+    if r["tag"].startswith(("fork-rank125-", "fork-rank160-")):
+        assert r["policy"] == "off" and r["host_parking"] == "off"
+        assert not r.get("budget") and not r.get("fixed") and not r.get("drafter")
+        assert r["test"] == "he" or (r["test"] == "live" and "sampling" in r)
     for kind in PREFILL_CONTROLS:
         assert (r.get("prefill_control") == kind) == r["tag"].startswith(
             f"fork-{kind}-"

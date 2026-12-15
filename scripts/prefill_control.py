@@ -7,7 +7,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-from fork_results import PREFILL_CONTROLS, UPSTREAM_GDN, UPSTREAM_PREFILL
+from fork_results import PREFILL_CONTROLS, UPSTREAM_GDN, UPSTREAM_PREFILL, UPSTREAM_WY
 from main_replay import replace
 
 SOURCES = {
@@ -70,7 +70,9 @@ if __name__ == "__main__":
     parser.add_argument("destination", type=Path)
     parser.add_argument("--kind", choices=SOURCES, default="onepart")
     parser.add_argument(
-        "--revision", choices=(UPSTREAM_PREFILL, UPSTREAM_GDN), default=UPSTREAM_PREFILL
+        "--revision",
+        choices=(UPSTREAM_PREFILL, UPSTREAM_GDN, UPSTREAM_WY),
+        default=UPSTREAM_PREFILL,
     )
     args = parser.parse_args()
     print(

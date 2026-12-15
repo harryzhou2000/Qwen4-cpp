@@ -52,6 +52,10 @@ REVISION_ANSWERS = {
         False: "7bcddc6df79c8f53b155dce404e19389b077dd315be968aaea18a1c0f149f544",
         True: "9e09b0bc5878d9cca60c1f6cb80b22b274dc81bab7ba2780fb8aeccb2a053c3e",
     },
+    UPSTREAM_WY: {
+        False: "f95ab9dd379f25fe41550b1c336916703b42eaf4584f2f3327d8f3bc9d0b5d9f",
+        True: "05dfced352ca9839d251fd01f06c1c9fb3de9a3c81783cea3a980552d7ce542c",
+    },
 }
 WORK = ("live32", "live64", "path", "main64")
 GROUPS = (

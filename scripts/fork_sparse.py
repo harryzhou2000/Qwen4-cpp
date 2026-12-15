@@ -11,10 +11,11 @@ import zipfile
 from pathlib import Path
 
 from fork_draft_profile import write
-from fork_results import DOC, UPSTREAM_GDN
+from fork_results import DOC, UPSTREAM_GDN, UPSTREAM_WY
 from main_replay import replace
 
 REPORT = DOC / "fork-4080-sparse.csv"
+UPDATED = DOC / "fork-4080-update-sparse.csv"
 VARIANTS = ("grouped", "ordered")
 
 
@@ -44,9 +45,9 @@ def instructions(obj):
     return sorted(programs)
 
 
-def prepare(repo, out, variant):
+def prepare(repo, out, variant, revision):
     archive = subprocess.check_output(
-        ["git", "-C", repo, "archive", "--format=zip", UPSTREAM_GDN]
+        ["git", "-C", repo, "archive", "--format=zip", revision]
     )
     out.mkdir(parents=True, exist_ok=False)
     with zipfile.ZipFile(io.BytesIO(archive)) as source:
@@ -62,7 +63,7 @@ def prepare(repo, out, variant):
         )
 
 
-def collect(folder):
+def collect(folder, revision):
     fields = (
         "prefix",
         "rows",
@@ -80,16 +81,16 @@ def collect(folder):
         for line in lines:
             if line.startswith("GQA,"):
                 yield {
-                    "revision": UPSTREAM_GDN,
+                    "revision": revision,
                     "path": name,
                     **dict(zip(fields, line.split(",")[1:], strict=True)),
                 }
 
 
-def verify(rows):
+def verify(rows, revision):
     keys = set()
     for r in rows:
-        assert r["revision"] == UPSTREAM_GDN
+        assert r["revision"] == revision
         assert r["path"] in VARIANTS and int(r["prefix"]) in (32768, 65536)
         assert int(r["shared_blocks"]) in (0, 384, 512) and int(r["repeat"]) in range(
             1, 9
@@ -113,7 +114,13 @@ def main():
         "--compare-objects", type=Path, nargs=2, metavar=("STOCK", "FORK")
     )
     action.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--updated", action="store_true", help="Use the pipelined prefill snapshot"
+    )
     args = parser.parse_args()
+    revision, report = (
+        (UPSTREAM_WY, UPDATED) if args.updated else (UPSTREAM_GDN, REPORT)
+    )
     if args.compare_objects:
         stock, fork = map(instructions, args.compare_objects)
         assert stock == fork
@@ -124,15 +131,15 @@ def main():
     if args.prepare:
         repo, root = args.prepare
         for name in VARIANTS:
-            prepare(repo, root / name, name)
+            prepare(repo, root / name, name, revision)
         return
     if args.collect:
-        rows = list(collect(args.collect))
-        verify(rows)
-        write(REPORT, rows)
+        rows = list(collect(args.collect, revision))
+        verify(rows, revision)
+        write(report, rows)
     else:
-        with REPORT.open(encoding="ascii") as f:
-            verify(list(csv.DictReader(f)))
+        with report.open(encoding="ascii") as f:
+            verify(list(csv.DictReader(f)), revision)
     print("Verified 192 sparse prefill comparisons.")
 
 

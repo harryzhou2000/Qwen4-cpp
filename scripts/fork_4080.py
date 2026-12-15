@@ -231,7 +231,7 @@ def conversion(tests, diagnostics):
         baseline = (
             UPSTREAM_OCCUPANCY
             if run["prefill_control"] in ("onepart", "rounded", "selective")
-            else UPSTREAM_PREFILL
+            else (UPSTREAM_GDN if cfg.revision == UPSTREAM_WY else UPSTREAM_PREFILL)
         )
         for revision in (baseline, cfg.revision):
             ref = replace(cfg, revision=revision)
@@ -249,7 +249,7 @@ def conversion(tests, diagnostics):
                 b = tests[ref, 536576, live]
                 ((experiment, row),) = a
                 assert experiment["exe_sha256"] == run["exe_sha256"]
-                if revision != UPSTREAM_GDN:
+                if revision not in (UPSTREAM_GDN, UPSTREAM_WY):
                     assert len(hashes(b, live)) == 1
                 result[live + "_tag"] = experiment["tag"]
                 result[live + "_control_tag"] = " ".join(r["tag"] for r, _ in b)

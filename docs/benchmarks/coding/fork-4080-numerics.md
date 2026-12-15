@@ -2,7 +2,7 @@
 
 [RTX 4080 results](fork-4080.md) · [Reproduce the probes](fork-4080-reproduction.md#isolate-numerical-changes) · [Per-task changes](fork-4080-verdicts.csv)
 
-The stock plain DFlash2 score moved from 154 to 153 when we rebuilt Seppia main on the same machine. The model files, prompt hashes and grading procedure stayed fixed. Turning on the fork's three resident speed switches alone reproduced all 164 programs from the corresponding control. Two independent prefill changes and a separate sampling issue warrant care when interpreting the results.
+The stock plain DFlash2 score moved from 154 to 153 and then 151 as Seppia main changed. The model files, prompt hashes and grading procedure stayed fixed on the same machine. Turning on the fork's three resident speed switches alone reproduced all 164 programs from the corresponding control. Two prefill changes and a separate sampling issue affect how we interpret the results.
 
 ## Short-prompt accuracy
 
@@ -18,6 +18,7 @@ Each score is a single, nearly deterministic greedy HumanEval pass with speculat
 | `a6af8e6` stock | 153 | 153 |
 | `a6af8e6` unsplit FP8 conversion | 152 | 152 |
 | `a6af8e6` single-stage Gated DeltaNet | 154 | 151 |
+| `9123773` stock | 151 | 151 |
 
 **FP8 conversion.** The BF16 dense policy leaves GGUF projections on their format-specific paths. When a packed S8TC weight matrix is expanded to FP8 for prefill, [the converter](https://github.com/sfumato-ai/seppia/blob/affaaa734dd0f97520c36217207f9d1e2d784b68/src/kernels/dense/s8tc.cu) may divide a row among several CUDA thread blocks. For a positive maximum absolute weight `a`, the one-block kernel normalizes by `448 / a`. The split kernel first stores the row scale `s = a × (1 / 448)` in FP32, then multiplies weights by `1 / s`. Both formulas are equivalent in real arithmetic. A different last bit can move a value across an E4M3 rounding boundary. This step concerns weight conversion. The FP8 attention cache and the IQ4_XS/Q4_K expert data stay fixed.
 
@@ -38,6 +39,19 @@ The [synthetic GDN probe](fork-4080-gdn.csv) compares the two paths with identic
 
 The scratch is reused between layers. The table gives the workspace of this operation, so multiplying it by 30 would overstate the memory cost. The end-to-end results include the rest of the model.
 
+### Pipelined upstream prefill
+
+[Upstream `9123773`](https://github.com/sfumato-ai/seppia/commit/9123773462f7c851f601300179e1ef72cfe14e52) changed the Gated DeltaNet and sparse attention prefill kernels. Compared with `a6af8e6`, 55 plain HumanEval responses and 50 extracted programs changed. The shortest changed program came from a 130-token prompt. Tasks 81 and 93 moved from pass to fail. Main and the default fork matched on all 164 responses. With single-stage GDN and ordered sparse prefill, the optimized fork matched the preceding optimized fork on all 164 prompts, scoring 154. Relative to this newer main it gained 75, 81, 93 and 108 and lost 129.
+
+The [same synthetic GDN test](fork-4080-update-gdn.csv) shows a real reason to keep the faster upstream path available. At 2,048 rows the median two-stage scan used about 25% less time than the one-stage scan. Both had a relative recurrent-state error below 0.00000035 versus sequential execution for each tested shape. The one-stage output difference counts and reported relative errors matched the earlier probe at all six lengths. Similar aggregate error does not imply identical generated programs.
+
+| Rows | Single stage, µs | Pipelined two stages, µs | Changed BF16 output words |
+|---:|---:|---:|---:|
+| 128 | 37.43 | 32.03 | 54 / 524,288 |
+| 512 | 132.88 | 89.15 | 196 / 2,097,152 |
+| 2,048 | 495.39 | 373.56 | 811 / 8,388,608 |
+| 4,096 | 1,043.89 | 841.81 | 1,641 / 16,777,216 |
+
 ## Why a matched continuation can take a different number of rounds
 
 We started the same upstream `a6af8e6` executable twice, with the same prompts and greedy settings. At 32K the live replies differed, took 1,170 and 1,132 verification rounds, and reached 367.9 and 380.7 tok/s. At 64K the counts were 1,151 and 1,193. Even when a separate replay binary forced the **same 4,096 token IDs**, its 32K round count moved from 1,137 to 1,146. See runs `fork-r89-na1-*` and `fork-r89-na2-*` in the [manifest](fork-runs.json). Replaying tokens fixes the text. The drafter still sees the actual target hidden states, so the proposals and acceptance can vary.
@@ -55,6 +69,8 @@ In the [isolated probe](fork-4080-sparse.csv), the input queries, selected block
 These are medians for 256 queries with sorted indices. Sharing reads pays off when many blocks overlap. The probe does not estimate the overlap distribution in Django. Use the measured TTFT to assess the service cost.
 
 The [fork switch](https://github.com/harryzhou2000/seppia/commit/2a89d48ce2ab2daf35d0a2aedae8ecd4761fb7e2) selects the existing per-query kernel during sparse prefill. The default still groups queries. We compared the SM89 instructions and register and stack allocations of all 31 compiled functions in the prefill object against upstream. They matched, including 69,520 instructions and zero local loads or stores. The ordered tests also compare eager execution to two graph launches after poisoning the output. Against a separate decode implementation, the seven BF16, FP8 and Seal fixtures had relative L2 error at most 0.00311 and cosine similarity at least 0.999995 at the reported precision.
+
+The [updated sparse probe](fork-4080-update-sparse.csv) repeated this comparison after the upstream pipeline change. Again the grouped path differed on 96/96 repetitions, and the ordered path on 0/96. For sorted blocks, 10.40–15.83% of grouped BF16 words changed with relative L2 error below 0.00121. At 384 shared blocks the new grouped kernel took 240.4 / 265.6 µs at 32K / 64K, against 463.5 / 539.6 µs ordered. With no shared blocks the corresponding times were 517.7 / 531.0 and 488.9 / 527.0 µs. All 73,616 SM89 instructions in the 31 compiled prefill functions matched between upstream `9123773` and fork `4172a7a`.
 
 ### Disk checkpoint isolation
 
