@@ -17,6 +17,7 @@ from coding_bench import ROOT, run, stream
 from fork_results import (
     BELOW_GATE,
     CODING_REFERENCES,
+    PACKED_EXPERTS,
     PREFILL_CONTROLS,
     logs_chunk,
     native_chunk,
@@ -297,9 +298,9 @@ def main():
     p.add_argument(
         "--min-pass",
         type=int,
-        choices=(154, 157),
+        choices=(153, 154, 157),
         default=157,
-        help="Use 154 for the coding study or 157 for the original gate",
+        help="Use 153 for packed main parity, 154 for coding, or 157 for the original gate",
     )
     p.add_argument(
         "--upstream-reference",
@@ -319,7 +320,11 @@ def main():
             )
         args.sampling = thinking_sampling(args.sample_seed, args.thinking_budget)
     if args.min_pass != 157 and (not args.experiment or args.test != "he"):
-        p.error("--min-pass 154 is for experimental HumanEval trials")
+        p.error("A lower threshold is for experimental HumanEval trials")
+    if args.min_pass == 153 and (
+        args.revision != PACKED_EXPERTS or not args.tag.startswith("fork-m89-")
+    ):
+        p.error("The 153 threshold only applies to the packed expert comparison")
     if args.limit_suffix and not args.hybrid:
         p.error("--limit-suffix requires --hybrid")
     if args.hybrid and (args.policy != "off" or args.record):

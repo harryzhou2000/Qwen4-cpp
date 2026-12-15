@@ -1,6 +1,6 @@
 # Reproduce the RTX 4080 comparisons
 
-[Findings](fork-4080.md) · [Single-request records](fork-runs.json) · [Concurrent records](fork-4080-clients.json) · [Workload hashes](pilot.json)
+[Packed expert results](fork-4080-packed.md) · [Earlier results](fork-4080.md) · [Single-request records](fork-runs.json) · [Concurrent records](fork-4080-clients.json) · [Workload hashes](pilot.json)
 
 ## Check the public records
 
@@ -8,6 +8,7 @@ From the benchmark repository root, run these with Python 3.10 or later. The off
 
 ~~~powershell
 python -X utf8 -S scripts/fork_results.py
+python -X utf8 -S scripts/fork_packed.py --check
 python -X utf8 -S scripts/fork_coding.py --check
 python -X utf8 -S scripts/fork_4080.py --check
 python -X utf8 -S scripts/fork_samples.py --check
@@ -31,7 +32,7 @@ python -X utf8 -S scripts/fork_gdn.py --check
 python -X utf8 -S scripts/fork_charts.py --check
 ~~~
 
-Omit `--check` on the table and chart generators to rewrite their outputs. The first command validates the redacted trial manifest, including reconstructed 164-task suite digests, replay hashes, precision and memory limits. It checks that each task used the same prompt, identical answers produced the same extracted program and each program hash has one consistent grader verdict across builds. The next three check the comparisons, sampling settings, gates, queue times and reports from the individual clients. The probe checkers validate measurements from separate diagnostics. The [older study](fork-coding-reproduction.md) has its own offline checker and charts.
+Omit `--check` on the table and chart generators to rewrite their outputs. The first command validates the redacted trial manifest, including reconstructed 164-task suite digests, replay hashes, precision and memory limits. It checks that each task used the same prompt, identical answers produced the same extracted program and each program hash has one consistent grader verdict across builds. The second command checks the complete packed expert matrix and regenerates its comparisons in memory. The other commands cover earlier comparisons, sampling settings, gates, queue times, client reports and separate diagnostics. The [older study](fork-coding-reproduction.md) has its own offline checker and charts.
 
 ## Prepare binaries and inputs
 
@@ -58,9 +59,9 @@ The local files matched all nine objects in the pinned inventories. The large LF
 | `dflash2/model.safetensors` | `50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d` |
 | `tokenizer-compat/tokenizer.json` | `acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e` |
 
-Use the [native Windows build and data instructions](fork-coding-reproduction.md#prepare-the-measurements), including the `Build-SeppiaBenchmark` function. Fetch branch `codex/qwen4-hybrid` from the [fork](https://github.com/harryzhou2000/seppia). Its history includes the upstream commits. Use an empty directory on an SSD. The commands below assume `$py`, `$src` and `$bins` from the linked instructions. The [revision definitions](../../../scripts/fork_results.py) contain every full commit ID.
+Use the [native Windows build and data instructions](fork-coding-reproduction.md#prepare-the-measurements), including the `Build-SeppiaBenchmark` function. Fetch branch `codex/qwen4-moe89` from the [fork](https://github.com/harryzhou2000/seppia). Its history includes the upstream commits and the earlier `codex/qwen4-hybrid` comparison. Use an empty directory on an SSD. The commands below assume `$py`, `$src` and `$bins` from the linked instructions. The [revision definitions](../../../scripts/fork_results.py) contain every full commit ID.
 
-**For the main comparison, build just two revisions.** The default loop below produces the live and instrumented executables for both. Set `$revisions = $history + $revisions` before the loop only if you want to rebuild the earlier comparisons and diagnostic programs. Check the [recording instructions](fork-decode.md#reproduce-the-experiment) for the original two builds needed to create missing token tapes.
+**For packed experts, build just two revisions.** The default loop below produces the live and instrumented executables for both. For the previous comparison set `$revisions = @($stacked, $reduction)` before the loop. Include `$history` only to rebuild earlier comparisons and diagnostic programs. Check the [recording instructions](fork-decode.md#reproduce-the-experiment) for the original two builds needed to create missing token tapes.
 
 ~~~powershell
 $both = '37ee4f5438f241bf30e46017b31a88f1da3bd529'
@@ -79,7 +80,9 @@ $stacked = 'df833db2a4e416a7a6d2bf4391ae23c2732a1a23'
 $stackedFork = '29de24e607a09b6a090d5b8b3d8fdaa826bb2da2'
 $stackedHC = 'a804d768d95ee37a360ca90c25240a8a64298257'
 $reduction = 'cc7301875669f8c4f7e547fe7c2b65e4b10bf5ec'
-$revisions = @($stacked, $reduction)
+$packedMain = 'b1442270268de1f419895c15f7dd8edd03e02ba9'
+$packedFork = 'd717334e7f50fa70a7faf5e9e254408e2bec55d8'
+$revisions = @($packedMain, $packedFork)
 $history = @($both, $stock, $opt, $gdn, $merged, $single, $ordered, $wy, $update, $native, $grouped, $slots, $stackedFork, $stackedHC)
 foreach ($rev in $revisions) {
     $dir = "$bins/$rev"
@@ -105,7 +108,37 @@ Recreate the `path.ids` and `main64.ids` continuations using the [recording proc
 
 [repeat_fork.py](../../../scripts/repeat_fork.py) prints the commands and environment by default. Add `--execute` to start one server at a time. Supply a new suffix on every repetition. Generate model answers locally and grade programs only with the [isolated grader](../followup/reproduce.md#humaneval). Keep the Docker image pinned as in the grader. The harness reuses verdicts for identical program hashes.
 
-### Short comparison on the two primary builds
+### Packed expert comparison
+
+Start with the upstream control and the fork with its experiments disabled. The replay process checks a single extension. Each live process checks both depths. These commands print the build, flags and arguments.
+
+~~~powershell
+& $py -S scripts/repeat_fork.py $bins fork-m89-r-main-h fork-m89-r-off-h fork-m89-r-speed-h --suffix parity
+& $py -S scripts/repeat_fork.py $bins fork-m89-r-main-p fork-m89-r-speed-p fork-m89-r-speed-m fork-m89-r-main-m --suffix resident
+& $py -S scripts/repeat_fork.py $bins fork-m89-r-main-s42 fork-m89-r-speed-s42 --suffix sampled
+& $py -S scripts/repeat_fork.py $bins fork-m89-e-main-h fork-m89-e-spipe-h --suffix capped
+& $py -S scripts/repeat_fork.py $bins fork-m89-e-spipe-p2 fork-m89-e-main-p2 fork-m89-e-main-m2 fork-m89-e-spipe-m2 --suffix capped
+& $py -S scripts/repeat_fork.py $bins fork-m89-f-main-h fork-m89-f-spipe-h fork-m89-f-spipe-p fork-m89-f-main-p --suffix fixed
+& $py -S scripts/fork_packed.py --tags
+~~~
+
+Tags have the form `fork-m89-{placement}-{arm}-{trial}`. Use `r` for resident, `e` for growing KV and `f` for fixed KV. The two cache size checks use `g` for 13,312 MiB and `a` for 15,498 MiB. Trials are `h` for HumanEval, `p` and `m` for matched 32K and 64K, `l` for live greedy and `s` plus a seed for sampling. A trailing 2 or 3 on the replay names identifies a later block. The `b42` requests cap thinking at 2,048 tokens. See the [packed report](fork-4080-packed.md) for arm definitions and sample counts.
+
+The following loop prints the commands in their original order. Add `--execute` to the `repeat_fork.py` line to repeat the campaign. Repetitions generate new local files and leave published runs intact.
+
+~~~powershell
+$blocks = & $py -X utf8 -S scripts/fork_packed.py --blocks
+if ($LASTEXITCODE) { throw 'Invalid packed campaign' }
+foreach ($line in $blocks) {
+    $tags = $line.Split(' ')
+    & $py -X utf8 -S scripts/repeat_fork.py $bins @tags --suffix rerun
+    if ($LASTEXITCODE) { throw "Failed to repeat $line" }
+}
+~~~
+
+On Windows check free **commit** as well as available RAM. Expert offload keeps 16.70 GiB of packed weights in pinned host memory in addition to the 10.73 GiB n-gram table. GPU mappings can consume substantial Windows commit. Run only one server at a time, allow for other applications and let memory return between runs. Keep all runs with a sampled peak above the ceiling out of the comparison.
+
+### Previous comparison on the two stacked builds
 
 The first three commands cover both resident HumanEval scores, both matched depths, both greedy depths and one sampled pair. The live trials run 32K and 64K in one process. To include Control, add the matching `cr-gdn` tags. These commands print dry runs and can be checked before loading either model.
 

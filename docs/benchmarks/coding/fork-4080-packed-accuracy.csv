@@ -1,0 +1,14 @@
+tag,placement,arm,compared_with,passed,answers_changed,gains,losses,tps,peak_mib,suite_sha256
+fork-m89-a-spipe-h,Larger bounded cache,spipe,fork-m89-e-main-h,153,0,,,670.9794,15726,0a68ffceab135ccd953adb065fd9162a3e30a57a353c869c2fd6d76a051cb4df
+fork-m89-e-main-h,Growing,main,fork-m89-e-main-h,153,0,,,538.2558,15086,0a68ffceab135ccd953adb065fd9162a3e30a57a353c869c2fd6d76a051cb4df
+fork-m89-e-spipe-h,Growing,spipe,fork-m89-e-main-h,153,0,,,653.7355,15038,0a68ffceab135ccd953adb065fd9162a3e30a57a353c869c2fd6d76a051cb4df
+fork-m89-e-stage-h,Growing,stage,fork-m89-e-main-h,153,0,,,638.0347,15040,0a68ffceab135ccd953adb065fd9162a3e30a57a353c869c2fd6d76a051cb4df
+fork-m89-f-main-h,Fixed,main,fork-m89-f-main-h,153,0,,,554.6349,15086,0a68ffceab135ccd953adb065fd9162a3e30a57a353c869c2fd6d76a051cb4df
+fork-m89-f-spipe-h,Fixed,spipe,fork-m89-f-main-h,153,0,,,654.4548,15038,0a68ffceab135ccd953adb065fd9162a3e30a57a353c869c2fd6d76a051cb4df
+fork-m89-r-gdn-h,Resident,gdn,fork-m89-r-main-h,153,56,12 75 130,93 101 129,711.6121,20174,693f3f3d6738c3ae724d61b1a82ce8509b7d399135785991d4a84e8d37d15819
+fork-m89-r-go-h,Resident,go,fork-m89-r-main-h,153,56,12 75 130,93 101 129,711.3353,20174,693f3f3d6738c3ae724d61b1a82ce8509b7d399135785991d4a84e8d37d15819
+fork-m89-r-goh-h,Resident,goh,fork-m89-r-main-h,153,57,12 75,93 101,715.5774,20174,120cd730b4c5ba895843cbe36255f15f1accdbe49df45f7cfb6335e5f5a11b37
+fork-m89-r-hc-h,Resident,hc,fork-m89-r-main-h,153,27,,,718.947,20192,8dbf455b323ef6e6e6c6f79bdeb43949058cd8f31bea77f43477285f96404d29
+fork-m89-r-main-h,Resident,main,fork-m89-r-main-h,153,0,,,717.2263,20192,0a68ffceab135ccd953adb065fd9162a3e30a57a353c869c2fd6d76a051cb4df
+fork-m89-r-off-h,Resident,off,fork-m89-r-main-h,153,0,,,717.8509,20192,0a68ffceab135ccd953adb065fd9162a3e30a57a353c869c2fd6d76a051cb4df
+fork-m89-r-speed-h,Resident,speed,fork-m89-r-main-h,153,0,,,727.2189,20192,0a68ffceab135ccd953adb065fd9162a3e30a57a353c869c2fd6d76a051cb4df

@@ -1,0 +1,5 @@
+placement,mode,depth,baseline,candidate,pairs,before_tps,after_tps,paired_pct,min_pct,max_pct,wins,same_text,before_ms,after_ms,delta_ms,saved_s,before_rounds,after_rounds,rounds_s_pct,before_peak,after_peak,before_repeat,after_repeat
+Resident,Matched,32,main,speed,2,373.4865,380.898,1.9844,1.9702,1.9986,2,2,694.8515,681.6255,-13.226,0.2266,1137.0,1135.5,1.8501,20602,20602,,
+Resident,Matched,64,main,speed,2,381.1555,386.234,1.332,0.971,1.6931,2,2,703.4565,713.176,9.7195,0.1313,1103.0,1104.5,1.4711,20942,20942,,
+Growing,Matched,32,main,spipe,2,311.0975,338.7335,8.8831,8.5664,9.1998,2,2,1112.2965,1108.559,-3.7375,1.0775,1140.5,1146.0,9.407,15416,15090,,
+Growing,Matched,64,main,spipe,2,322.779,344.44,6.7116,6.303,7.1203,2,2,1134.4615,1147.8025,13.341,0.7845,1100.5,1103.0,6.9527,15756,15090,,

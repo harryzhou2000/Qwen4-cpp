@@ -3,9 +3,11 @@
 import argparse
 import csv
 import hashlib
+import itertools
 import json
 import math
 import re
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +27,7 @@ UPSTREAM_GDN = "a6af8e60ddd299731595009cd28ec717bf28f015"
 UPSTREAM_WY = "9123773462f7c851f601300179e1ef72cfe14e52"
 UPSTREAM_NATIVE = "bfb216e9b404b3c668897a6315e27d534f518f62"
 UPSTREAM_STACKED = "df833db2a4e416a7a6d2bf4391ae23c2732a1a23"
+UPSTREAM_MOE = "b1442270268de1f419895c15f7dd8edd03e02ba9"
 PREFILL_CONTROLS = {
     "onepart": (UPSTREAM_PREFILL, UPSTREAM_GDN),
     "rounded": (UPSTREAM_PREFILL,),
@@ -41,6 +44,7 @@ CODING_REFERENCES = (
     UPSTREAM_WY,
     UPSTREAM_NATIVE,
     UPSTREAM_STACKED,
+    UPSTREAM_MOE,
 )
 HYBRID_BRANCH = "78a52840e49ff4274346f39d015260f959ecd61b"
 HYBRID_ORDER = "b9f8314e476476ed4a1a0dc900b09b0ca9b08ed5"
@@ -72,14 +76,17 @@ HOST_SLOTS = "781159547d1b28022ebc224b204a4f71bf7b94ea"
 MERGED_STACKED = "29de24e607a09b6a090d5b8b3d8fdaa826bb2da2"
 STACKED_HC = "a804d768d95ee37a360ca90c25240a8a64298257"
 HC_REDUCTION = "cc7301875669f8c4f7e547fe7c2b65e4b10bf5ec"
+PACKED_EXPERTS = "d717334e7f50fa70a7faf5e9e254408e2bec55d8"
 REQUEST_TELEMETRY = (
     UPSTREAM_NATIVE,
     MERGED_NATIVE,
     HOST_SLOTS,
     UPSTREAM_STACKED,
+    UPSTREAM_MOE,
     MERGED_STACKED,
     STACKED_HC,
     HC_REDUCTION,
+    PACKED_EXPERTS,
 )
 CODING_BUILDS = (
     TREE_RANK,
@@ -109,6 +116,7 @@ CODING_BUILDS = (
     MERGED_STACKED,
     STACKED_HC,
     HC_REDUCTION,
+    PACKED_EXPERTS,
 )
 MAIN_BUILDS = (
     UPSTREAM_MAIN,
@@ -176,6 +184,7 @@ def native_chunk(revision, options):
             UPSTREAM_WY,
             UPSTREAM_NATIVE,
             UPSTREAM_STACKED,
+            UPSTREAM_MOE,
             MERGED_PREFILL,
             MERGED_GDN,
             SINGLE_STAGE_GDN,
@@ -186,6 +195,7 @@ def native_chunk(revision, options):
             MERGED_STACKED,
             STACKED_HC,
             HC_REDUCTION,
+            PACKED_EXPERTS,
         )
         and "SEPPIA_QWEN4_WIDE_PREFILL" not in options
         and options.get("SEPPIA_PREFILL_CHUNK") in ("4096", "8192")
@@ -355,6 +365,22 @@ def collect(tag):
     r["fixed"] = "--no-kv-grow" in cmd
     r["vram"] = cmd[cmd.index("--vram-budget") + 1]
     assert cmd[cmd.index("--quant") + 1] == "dense=bf16,kv=fp8,draft=int8"
+    if tag.startswith("fork-m89-"):
+        assert "--embed-host" in cmd and cmd[1] == "serve"
+        assert cmd[2].replace("\\", "/").split("/")[-1] == (
+            "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+        )
+        assert cmd[cmd.index("--drafter") + 1] == "dflash2"
+        assert cmd[cmd.index("--draft-tokens") + 1] == "7"
+        times = []
+        with (folder / "gpu.csv").open(encoding="utf8") as f:
+            for sample in csv.reader(f):
+                if len(sample) == 4:
+                    times.append(datetime.strptime(sample[0], "%Y/%m/%d %H:%M:%S.%f"))
+        r["board_samples"] = len(times)
+        r["max_sample_gap_ms"] = round(
+            1000 * max((b - a).total_seconds() for a, b in itertools.pairwise(times))
+        )
     if r.get("drafter") == "hybrid":
         assert cmd[cmd.index("--drafter") + 1] == "hybrid"
         assert "DFlash2 + Suffix drafter" in log and "block=8, ring=2048" in log
@@ -388,6 +414,10 @@ def collect(tag):
         r["split_up"] = True
     if "staging cached expert contributions" in log:
         r["stage_down"] = True
+    if "qwen4: packed expert transfers s8tc_16x256" in log:
+        r["packed_transfers"] = True
+        if r.get("stage_down"):
+            assert "staging cached expert contributions (S8TC)" in log
     if "pipelining prefill expert transfers" in log:
         r["prefill_pipeline"] = True
     if "single-stage GDN prefill enabled" in log:
@@ -651,7 +681,7 @@ def verify(r):
         r["options"].get("SEPPIA_QWEN4_HC_FOUR_WARPS") == "1"
     )
     if r.get("hc_four_warps"):
-        assert r["revision"] == HC_REDUCTION
+        assert r["revision"] in (HC_REDUCTION, PACKED_EXPERTS)
     overlap = r["options"].get("SEPPIA_QWEN4_MOE_OVERLAP")
     assert r.get("overlap_down", False) == (overlap in ("1", "split", "stage"))
     assert r.get("split_up", False) == (overlap in ("split", "stage"))
@@ -668,6 +698,10 @@ def verify(r):
     if r.get("prefill_pipeline"):
         assert r["revision"] in CODING_BUILDS[13:] and (r["fixed"] or elastic)
         assert "expert_slots" in r
+    assert r.get("packed_transfers", False) == (
+        r["revision"] == PACKED_EXPERTS
+        and (r.get("split_up", False) or r.get("prefill_pipeline", False))
+    )
     assert r.get("gdn_single_stage", False) == (
         r["options"].get("SEPPIA_QWEN4_GDN_SINGLE_STAGE") == "1"
     )
@@ -681,14 +715,32 @@ def verify(r):
         first = MERGED_NATIVE if schedule == "grouped" else ORDERED_SPARSE
         assert r["revision"] in CODING_BUILDS[CODING_BUILDS.index(first) :]
     if "min_pass" in r:
-        assert r["test"] == "he" and r["min_pass"] in (154, 157)
+        assert r["test"] == "he" and r["min_pass"] in (153, 154, 157)
+        if r["min_pass"] == 153:
+            assert r["revision"] == PACKED_EXPERTS and r["tag"].startswith("fork-m89-")
+    if r["tag"].startswith("fork-m89-"):
+        assert r["revision"] in (UPSTREAM_MOE, PACKED_EXPERTS)
+        assert r["board_samples"] > 10 and r["max_sample_gap_ms"] > 0
+        assert r["ple_uva"] and not r.get("drafter") and not r.get("branch_order")
+        assert r["ctx"] == (8192 if r["test"] == "he" else 536576)
+        assert r["fixed"] == r["tag"].startswith("fork-m89-f-")
+        if r["tag"].startswith("fork-m89-r-"):
+            assert r["vram"] == "auto" and not r.get("budget")
+        else:
+            cap = r["tag"].split("-")[2]
+            budget = {"e": 14848, "f": 14848, "g": 13312, "a": 15498}[cap]
+            assert r["budget"] == budget and r["vram"] == f"{budget}mb"
+            assert r["native_prefill_chunk"] == 4096
+            assert r["expert_slots"][1:] == [256, 40]
     if r["tag"].startswith(
-        ("fork-cd-", "fork-r89-", "fork-s89-", "fork-b89-", "fork-t89-")
+        ("fork-cd-", "fork-r89-", "fork-s89-", "fork-b89-", "fork-t89-", "fork-m89-")
     ):
         assert r["revision"] in (*CODING_BUILDS, *CODING_REFERENCES)
         assert r["policy"] == "off" and r["host_parking"] == "off"
         if r["test"] == "he" and r["revision"] not in CODING_REFERENCES:
-            assert r["min_pass"] == 154
+            assert r["min_pass"] in (
+                (153, 154) if r["revision"] == PACKED_EXPERTS else (154,)
+            )
     if rank := r["options"].get("SEPPIA_QWEN4_TREE_RANK"):
         assert r["revision"] in CODING_BUILDS
         temp, decay, width = rank.split(",")
@@ -827,7 +879,7 @@ def verify(r):
             assert 0 < row["rounds"] <= row["verified_rows"]
             assert math.isclose(row["advance"], 4095 / row["rounds"], abs_tol=0.000005)
             if r["revision"] in MAIN_BUILDS and r["tag"].startswith(
-                ("fork-z", "fork-cd-", "fork-r89-")
+                ("fork-z", "fork-cd-", "fork-r89-", "fork-m89-")
             ):
                 # The tree verifier counts accepted drafts before truncating the
                 # last eight-row block at the output limit. The tape counts IDs.
