@@ -30,6 +30,8 @@ def simulate(
     multiplicity=False,
     recency=0,
     ratio=False,
+    initial_heat=32,
+    initial_age=8,
     per_layer=False,
 ):
     """Pin every current hit. Assign misses in expert order, like cache.cu."""
@@ -37,6 +39,8 @@ def simulate(
 
     if not 64 <= slots <= 256:
         raise ValueError("At least 64 slots are required for this trace")
+    if ratio and (initial_heat < 0 or initial_age < 1):
+        raise ValueError("Invalid frequency smoothing parameters")
     resident = np.tile(np.arange(slots), (40, 1))
     batch = np.arange(40)[:, None]
     last = np.zeros((40, 256), dtype=np.int64)
@@ -53,7 +57,9 @@ def simulate(
             heat += (count if multiplicity else need) * 64
         age = np.minimum(step - last[batch, resident], 65535)
         if ratio:
-            priority = ((heat[batch, resident] + 32) << 16) // (age + 8)
+            priority = ((heat[batch, resident] + initial_heat) << 16) // (
+                age + initial_age
+            )
             score = (priority << 16) - age
         else:
             score = heat[batch, resident] * 65536 - age * (recency * 65536 + 1)
@@ -114,7 +120,7 @@ def read_bias(path):
     return distribute(costs)
 
 
-def calibrated(trace, slots, bias):
+def calibrated(trace, slots, bias, shift=7, initial_heat=32, initial_age=8):
     """Expert tables are independent across layers. Group equal capacities."""
     import numpy as np
 
@@ -122,7 +128,15 @@ def calibrated(trace, slots, bias):
         raise ValueError("Expected 40 zero-sum adjustments")
     misses = 0
     for delta in sorted(set(bias)):
-        by_layer = simulate(trace, slots + delta, 7, ratio=True, per_layer=True)
+        by_layer = simulate(
+            trace,
+            slots + delta,
+            shift,
+            ratio=True,
+            per_layer=True,
+            initial_heat=initial_heat,
+            initial_age=initial_age,
+        )
         misses += int(by_layer[np.array(bias) == delta].sum())
     return misses
 
