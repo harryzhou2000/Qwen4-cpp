@@ -701,7 +701,7 @@ def verify(r):
             assert not r["changes"] and len(now) == (
                 154 if r["policy"] == "off" else 157
             )
-        return
+        return ref
     for row in r["rows"]:
         if r["options"].get("SEPPIA_TREE_MEMORY_STATS") == "1":
             pre, post = (row["memory"][k] for k in ("prefill", "decode"))
@@ -774,6 +774,39 @@ def verify(r):
         assert all(x[5] == 0 for x in row["graphs"])
 
 
+def verify_manifest(rows):
+    """Check the shared task set and cached verdicts across every engine build."""
+    assert rows and len({r["tag"] for r in rows}) == len(rows)
+    prompts, extracted, verdicts = {}, {}, {}
+    for r in rows:
+        try:
+            suite = verify(r)
+            if r["test"] != "he":
+                continue
+            for i, row in enumerate(suite):
+                assert i == int(row["task"])
+                prompt = row["prompt_sha256"]
+                answer, program = row["sha256"], row["program_sha256"]
+                assert all(
+                    re.fullmatch("[0-9a-f]{64}", value)
+                    for value in (prompt, answer, program)
+                )
+                assert row["result"] in {
+                    "pass",
+                    "assertion",
+                    "syntax",
+                    "exception",
+                    "timeout",
+                }
+                assert prompts.setdefault(i, prompt) == prompt
+                assert extracted.setdefault((i, answer), program) == program
+                result = (i, row["result"])
+                assert verdicts.setdefault(program, result) == result
+        except Exception as e:
+            raise ValueError(r["tag"]) from e
+    return len(verdicts)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -789,12 +822,7 @@ def main():
         for tag in args.collect or list(existing):
             existing[tag] = collect(tag)
         rows = [existing[tag] for tag in sorted(existing)]
-    assert rows and len({r["tag"] for r in rows}) == len(rows)
-    for r in rows:
-        try:
-            verify(r)
-        except Exception as e:
-            raise ValueError(r["tag"]) from e
+    programs = verify_manifest(rows)
     if args.collect is not None:
         OUTPUT.write_text(
             json.dumps(rows, indent=2, sort_keys=True) + "\n",
@@ -806,7 +834,9 @@ def main():
         len(rows),
         "runs and",
         sum(r["test"] == "he" for r in rows),
-        "HumanEval suites.",
+        "HumanEval suites covering",
+        programs,
+        "distinct programs.",
     )
 
 
