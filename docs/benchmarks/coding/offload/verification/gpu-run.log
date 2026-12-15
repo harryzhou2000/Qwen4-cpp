@@ -1,0 +1,14 @@
+SM80 parity 2026年 12月 15日 星期二 15:15:13 UTC
+kernels_moe_cache: PASS (19.93 ms)
+nn_moe_prefill: PASS (3241.68 ms)
+racecheck kernels_moe_cache 2026年 12月 15日 星期二 15:15:17 UTC
+kernels_moe_cache: PASS (1336.62 ms)
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.15
+	Maximum resident set size (kbytes): 1004288
+racecheck nn_moe_prefill 2026年 12月 15日 星期二 15:15:19 UTC
+nn_moe_prefill: PASS (1020691.47 ms)
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 17:03.71
+	Maximum resident set size (kbytes): 28670288
+done 2026年 12月 15日 星期二 15:32:23 UTC

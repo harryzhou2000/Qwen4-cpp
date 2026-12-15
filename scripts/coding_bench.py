@@ -217,6 +217,7 @@ def stream(
     send_barrier=None,
     request_trace=None,
     sampling=None,
+    api_key=None,
 ):
     effort = "high" if thinking else "off"
     body = {
@@ -243,11 +244,10 @@ def stream(
         if qwen4_mode not in ("dflash2", "hybrid"):
             raise ValueError(qwen4_mode)
         body["qwen4_mode"] = qwen4_mode
-    req = Request(
-        base + "/chat/completions",
-        json.dumps(body).encode(),
-        {"Content-Type": "application/json"},
-    )
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = "Bearer " + api_key
+    req = Request(base + "/chat/completions", json.dumps(body).encode(), headers)
     usage, timings = {}, {}
     first = visible = nonspace = last = finish = None
     nr = nc = 0

@@ -5,13 +5,14 @@ import json
 import sys
 
 from swe_pilot import ROOT, D, source
-from tokenizers import Tokenizer
 
 
 def inputs():
     path = D / "inputs.json"
     if path.exists():
         return json.loads(path.read_text(encoding="utf8"))
+    from tokenizers import Tokenizer
+
     issue, files = source()
     tok = Tokenizer.from_file(str(ROOT / "models/tokenizer-compat/tokenizer.json"))
 

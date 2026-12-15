@@ -4,6 +4,8 @@
 
 **Use the [submission measurements](submission/README.md) when reviewing this PR.** After Windows commit headroom recovered, both servers were rebuilt and benchmarked at the exact submitted revisions. The original series remains separate for comparison.
 
+The [verification follow-up](verification.md) covers later upstream merges, the SM89 error diagnostic, the Linux profiler, unfiltered A100 racecheck, compiler comparisons, cold-cache transfers and full-model cache resizing. The results below describe the submission date.
+
 | Series | Upstream main | Opt-in branch | Scope |
 |---|---|---|---|
 | Original measurements | [6156af6](https://github.com/sfumato-ai/seppia/commit/6156af6ad80e21e8f6c1a204f96cf3000c64a5a8) | [2e3fec5](https://github.com/harryzhou2000/seppia/commit/2e3fec58979086c6c13e09b1922a237bc07e0716) | [59 model trials](runs.json) and [original checks](checks.md) |
