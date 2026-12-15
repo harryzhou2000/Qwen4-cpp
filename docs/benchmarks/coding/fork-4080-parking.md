@@ -51,4 +51,6 @@ The [full histogram](fork-4080-slot-orders.csv) shows 5.53 hits on average with 
 
 For these eight similar requests, `SEPPIA_KV_HOST_MIN_SLOT_MIB=832` reserves 6.5 GiB inside the existing 7 GiB host allocation. Each extension fits in the original slot. The extra space is available to that slot alone. Payload lengths, restart positions, copy sizes, the disk format and model arithmetic stay unchanged. Unset or zero retains default allocation. The option applies to every nonempty host snapshot, so it can substantially reduce capacity for short conversations. Larger extensions can outgrow it.
 
+**The 832 MiB result is an allocator test.** The Windows host had 35.73 GiB of commit headroom after the primary trials, below the 41.5 GiB reserved for an additional RAM-only model run. We skipped that run. The [timed eight-client comparison](fork-4080.md#independent-64k-requests) uses SSD parking and has no host slot minimum. It provides no measurement of this option's effect on throughput.
+
 This setting addresses fragmentation. It does not add periodic checkpoints or let the engine resume from an arbitrary shared substring. See the [prefix-storage comparison](../../prefix-storage.md) for the difference.

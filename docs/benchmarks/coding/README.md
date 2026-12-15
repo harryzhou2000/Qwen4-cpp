@@ -1,5 +1,9 @@
 # IQ4 and ISTA IQ3 coding performance on one 32 GiB RTX 4080
 
+The [latest Seppia comparison](fork-4080.md) found a **10.7% / 8.2%** matched decode gain at 32K / 64K with growing KV under a 16 GiB software limit and about **1.6%** at either depth with resident experts. The fork scored **154/164** against upstream's **151/164**. The study includes sampled live replies, [HumanEval score changes](fork-4080-numerics.md), [per-client queue and decode times](fork-4080-requests.csv), [host cache fragmentation](fork-4080-parking.md), [earlier upstream snapshots](fork-4080-history.md) and [reproduction commands](fork-4080-reproduction.md).
+
+![Matched and sampled decode on the 4080 with resident experts or a 16 GiB software limit](fork-4080-stacked.svg)
+
 The [Seppia coding study](fork-coding.md) compares upstream plain DFlash2, upstream hybrid and the opt-in fork on cached 32K and 64K Django with 8,205 new input tokens. With a 16 GiB software ceiling, the fork improved live decode by 32–34% at the full fixed reservation and 8–9% with growing KV. It kept the plain upstream replies and **154/164 HumanEval**. See [prefill overlap](fork-coding-prefill.svg), [KV and expert capacity to 512K](fork-coding-depth.svg), [accuracy changes](fork-coding-accuracy.csv), [kernel measurements](fork-coding-kernels.md) and [reproduction](fork-coding-reproduction.md).
 
 ![Live versus matched Django throughput at two budgets and four placement policies](fork-coding.svg)
