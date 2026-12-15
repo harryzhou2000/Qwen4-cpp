@@ -14,6 +14,7 @@ from fork_coding import study
 from fork_draft_profile import write
 from fork_results import (
     DOC,
+    HC_REDUCTION,
     MERGED_NATIVE,
     ORDERED_SPARSE,
     SINGLE_STAGE_GDN,
@@ -25,9 +26,11 @@ VERSIONS = {
     SINGLE_STAGE_GDN: (REPORT, (None,)),
     ORDERED_SPARSE: (DOC / "fork-4080-cache-ordered.csv", (None, "1")),
     MERGED_NATIVE: (DOC / "fork-4080-cache-grouped.csv", (None, "1", "grouped")),
+    HC_REDUCTION: (DOC / "fork-4080-cache-hc.csv", ("grouped",)),
 }
 MODE = "SEPPIA_QWEN4_GDN_SINGLE_STAGE"
 SPARSE = "SEPPIA_QWEN4_ORDERED_SPARSE"
+FOUR = "SEPPIA_QWEN4_HC_FOUR_WARPS"
 SPEED = {
     "SEPPIA_QWEN4_FIXED_EIGHT": "1",
     "SEPPIA_QWEN4_HC_EIGHT": "1",
@@ -36,8 +39,14 @@ SPEED = {
 
 
 def launches(revision):
-    keys = [(a, b) for b in VERSIONS[revision][1] for a in (False, True)]
-    return [(a, b, False) for a, b in keys] + [(a, b, True) for a, b in reversed(keys)]
+    widths = (False, True) if revision == HC_REDUCTION else (False,)
+    keys = [
+        (single, sparse, four)
+        for four in widths
+        for sparse in VERSIONS[revision][1]
+        for single in (False, True)
+    ]
+    return [(*key, False) for key in keys] + [(*key, True) for key in reversed(keys)]
 
 
 def measure(exe, root, revision):
@@ -80,8 +89,12 @@ def measure(exe, root, revision):
         return result, digest.hexdigest()
 
     os.environ["SEPPIA_PLE_PREFAULT"] = "1"
-    for i, (single, sparse, fast) in enumerate(launches(revision)):
-        for name, value in ((MODE, "1" if single else None), (SPARSE, sparse)):
+    for i, (single, sparse, four, fast) in enumerate(launches(revision)):
+        for name, value in (
+            (MODE, "1" if single else None),
+            (SPARSE, sparse),
+            (FOUR, "1" if four else None),
+        ):
             os.environ.pop(name, None)
             if value:
                 os.environ[name] = value
@@ -95,6 +108,7 @@ def measure(exe, root, revision):
         assert ("ordered grouped FP8 prefill enabled" in log) == (sparse == "grouped")
         assert ("fixed eight-row S8TC enabled" in log) == fast
         assert ("fixed eight-row HC enabled" in log) == fast
+        assert ("four-warp HC reduction enabled" in log) == four
         assert ("tree I/O=direct" in log) == fast
         reuse = "parked" if r["cached"] else "none"
         assert (
@@ -116,8 +130,10 @@ def measure(exe, root, revision):
             "namespaces": len({p.name.split("_")[0] for p in cache.glob("*.kv")}),
             "output_sha256": output,
         }
-        if revision == MERGED_NATIVE:
+        if revision in (MERGED_NATIVE, HC_REDUCTION):
             row["ordered_grouped"] = int(sparse == "grouped")
+        if revision == HC_REDUCTION:
+            row["four_warps"] = int(four)
         print(row, flush=True)
         yield row
 
@@ -133,10 +149,13 @@ def check(rows, published, revision):
             for r in study(SINGLE)
             if r["revision"] == revision and r["test"] == "he"
         }
-    for i, ((single, sparse, fast), r) in enumerate(zip(order, rows, strict=True)):
+    for i, ((single, sparse, four, fast), r) in enumerate(
+        zip(order, rows, strict=True)
+    ):
         assert r["revision"] == revision and int(r["launch"]) == i + 1
         assert int(r["ordered_sparse"]) == (sparse == "1")
         assert int(r.get("ordered_grouped", 0)) == (sparse == "grouped")
+        assert int(r.get("four_warps", 0)) == four
         assert (int(r["single_stage"]), int(r["speed"])) == (single, fast)
         assert int(r["namespaces"]) == min(len(order) // 2, i + 1)
         assert int(r["prompt"]) > 2048 and int(r["tokens"]) == 64
@@ -144,7 +163,7 @@ def check(rows, published, revision):
         assert r["reuse"] == ("parked" if fast else "none")
         for field in ("exe_sha256", "prompt_sha256", "output_sha256"):
             assert re.fullmatch("[0-9a-f]{64}", r[field])
-        cold = order.index((single, sparse, False))
+        cold = order.index((single, sparse, four, False))
         assert r["output_sha256"] == rows[cold]["output_sha256"]
 
 
@@ -172,6 +191,13 @@ def main():
         action="store_const",
         const=MERGED_NATIVE,
         help="Cross all three sparse schedules with both GDN algorithms",
+    )
+    variant.add_argument(
+        "--hc",
+        dest="revision",
+        action="store_const",
+        const=HC_REDUCTION,
+        help="Cross both HC reductions and GDN algorithms with ordered grouped sparse attention",
     )
     args = parser.parse_args()
     if not args.report:
