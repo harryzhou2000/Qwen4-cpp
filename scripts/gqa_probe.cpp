@@ -2,7 +2,25 @@
 #include "gqa_original.inc"
 #undef main
 
+#include <array>
+#include <string_view>
+
 namespace {
+
+#ifdef SEPPIA_PROBE_SCHEDULES
+constexpr std::array modes{"grouped", "ordered", "ordered_grouped"};
+
+void select_schedule(attn::GqaPrefill& p, int index) {
+    using Schedule = attn::SparseSchedule;
+    constexpr std::array schedules{Schedule::native, Schedule::per_query,
+                                   Schedule::ordered_grouped};
+    p.sparse_schedule = schedules[index];
+}
+#else
+constexpr std::array modes{""};
+
+void select_schedule(attn::GqaPrefill&, int) {}
+#endif
 
 void repeat_sparse(GpuContext& ctx, int prefix) {
     constexpr int rows = 256;
@@ -31,6 +49,7 @@ void repeat_sparse(GpuContext& ctx, int prefix) {
                 ids[i * blocks + b] = (j * 131 + (i / 4) * 37) % (prefix / k_qsa_r);
             }
         }
+        std::vector<uint16_t> unsorted;
         for (const bool sorted : {false, true}) {
             if (sorted) {
                 for (int i = 0; i < rows; ++i) {
@@ -54,10 +73,28 @@ void repeat_sparse(GpuContext& ctx, int prefix) {
             p.out = out.get();
             p.shape = shape;
             const auto launch = [&](int) { attn::gqa_prefill(p, ctx.stream.get()); };
-            launch(0);
-            ctx.sync();
-            const auto ref = out.download();
-            for (int rep = 0; rep < 8; ++rep) {
+            constexpr int count = static_cast<int>(modes.size());
+            std::array<std::vector<uint16_t>, count> refs;
+            for (int mode = 0; mode < count; ++mode) {
+                select_schedule(p, mode);
+                launch(0);
+                ctx.sync();
+                refs[mode] = out.download();
+                if (std::string_view(modes[mode]) == "ordered_grouped") {
+                    if (sorted) {
+                        SEPPIA_TEST_CHECK(refs[mode] == unsorted);
+                    } else {
+                        unsorted = refs[mode];
+                    }
+                }
+            }
+            constexpr int repeats = count == 1 ? 8 : 9;
+            for (int trial = 0; trial < repeats * count; ++trial) {
+                const int rep = trial / count;
+                const int mode = (trial + rep) % count;
+                select_schedule(p, mode);
+                const auto& ref = refs[mode];
+                if constexpr (count > 1) out.poison_nan(ctx.stream.get());
                 const double us = graph_avg_us(ctx.stream.get(), 20, launch);
                 ctx.sync();
                 const auto current = out.download();
@@ -72,8 +109,10 @@ void repeat_sparse(GpuContext& ctx, int prefix) {
                 }
                 const double rel = std::sqrt(error / norm);
                 SEPPIA_TEST_CHECK(std::isfinite(rel) && rel < 0.01);
-                std::printf("GQA,%d,%d,%d,%d,%d,%zu,%zu,%.10g,%.6f\n",
-                            prefix, rows, common, int(sorted), rep + 1, words, diff, rel, us);
+                if (mode > 0) SEPPIA_TEST_CHECK(diff == 0);
+                std::printf("GQA%s,%d,%d,%d,%d,%d,%zu,%zu,%.10g,%.6f\n",
+                            modes[mode], prefix, rows, common, int(sorted), rep + 1,
+                            words, diff, rel, us);
             }
         }
     }

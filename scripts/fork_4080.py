@@ -26,6 +26,7 @@ from fork_results import (
     DOC,
     MERGED_FP8,
     MERGED_GDN,
+    MERGED_NATIVE,
     MERGED_OCCUPANCY,
     MERGED_PREFILL,
     MERGED_WY,
@@ -35,6 +36,7 @@ from fork_results import (
     SINGLE_STAGE_GDN,
     UPSTREAM_FP8,
     UPSTREAM_GDN,
+    UPSTREAM_NATIVE,
     UPSTREAM_OCCUPANCY,
     UPSTREAM_PREFILL,
     UPSTREAM_WY,
@@ -56,6 +58,7 @@ BASES = {
     UPSTREAM_PREFILL: (MERGED_PREFILL,),
     UPSTREAM_GDN: (MERGED_GDN, SINGLE_STAGE_GDN, ORDERED_SPARSE),
     UPSTREAM_WY: (MERGED_WY,),
+    UPSTREAM_NATIVE: (MERGED_NATIVE,),
 }
 
 
@@ -297,14 +300,21 @@ def verify_baselines(tests, results):
                 assert (rev, "resident", mode, test) in references
 
 
-def verify_profiles(tests, current=False):
+def verify_profiles(tests, current=False, *, grouped=False):
     """Cross-check trace manifests with the binaries used for the accuracy gate."""
     from fork_coding import study
 
+    assert not grouped or current
+    sample_tags = (
+        {"fork-s89-mr-gdn-42", "fork-s89-mr-fast-42"}
+        if grouped
+        else {"fork-s89-qsbase-42", "fork-s89-qsfast-42"}
+    )
     samples = {
         (r["revision"], r["exe_sha256"], r.get("tree_io"), t["depth"]): t
         for r in study("fork-s89-")
         if r["sampling"]["seed"] == 42
+        and (not current or r["tag"] in sample_tags)
         and not r.get("drafter")
         and not r.get("budget")
         and r["request_tokens"] == 4096
@@ -316,6 +326,9 @@ def verify_profiles(tests, current=False):
     revisions = (
         (ORDERED_SPARSE, ORDERED_SPARSE) if current else (UPSTREAM_FP8, SAMPLED_IO)
     )
+    if grouped:
+        prefix = "fork-4080-native"
+        revisions = (MERGED_NATIVE, MERGED_NATIVE)
     fingerprints = {}
     for name in ("nodes", "graphs"):
         with (DOC / f"{prefix}-{name}.csv").open(encoding="ascii") as f:
@@ -349,6 +362,8 @@ def verify_profiles(tests, current=False):
                 assert float(row["fixed_calls"]) == i * 120
                 assert float(row["hc_calls"]) == i * 160
                 if current:
+                    if grouped:
+                        assert float(row["native_fused_calls"]) == 0
                     assert float(row["draft_int4_g32_calls"]) == 15
                     assert float(row["draft_q4_head_calls"]) == 1
                     assert float(row["target_q6_head_calls"]) == 1

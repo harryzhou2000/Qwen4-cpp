@@ -224,6 +224,7 @@ def repeat(row, builds, suffix, *, execute=False):
             "prefill_pipeline",
             "gdn_single_stage",
             "ordered_sparse",
+            "ordered_grouped",
             "prefill_scratch_bytes",
             "prefill_control",
             "sampled_rank",

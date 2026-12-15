@@ -517,6 +517,9 @@ def main():
     assert ("qwen4: ordered sparse prefill enabled" in log) == (
         config.get(ORDERED_SPARSE) == "1"
     )
+    assert ("qwen4: ordered grouped FP8 prefill enabled" in log) == (
+        config.get(ORDERED_SPARSE) == "grouped"
+    )
     if native:
         profile = json.loads((dst / "prefill-profile.json").read_bytes())
         assert "clamped prefill_chunk" not in log

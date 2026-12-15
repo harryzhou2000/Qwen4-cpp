@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 from coding_bench import ROOT, run, stream
 from fork_bursts import DEPTH, OUTPUT, PROMPT, summarize
-from fork_results import thinking_sampling, verified_inputs
+from fork_results import check_generation, thinking_sampling, verified_inputs
 from he_collect import WORK, sha
 from hybrid_copies import CopyStats
 from seppia_decode import PROFILE, setup
@@ -104,8 +104,8 @@ def batch(base, model, messages, tokens, sample_seed):
         r.update(start_s=r.pop("sent") - start, **text.summarize(messages[i]))
         r["prefix_sha256"] = sha(messages[i][0]["content"])
         r["fresh_sha256"] = sha(messages[i][-1]["content"])
-        assert r["prompt"] == PROMPT and 1 < r["tokens"] <= tokens
-        assert r["finish"] in ("length", "stop")
+        assert r["prompt"] == PROMPT
+        check_generation(r, tokens)
         rows.append(r)
     return rows
 

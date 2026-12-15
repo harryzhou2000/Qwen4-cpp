@@ -15,7 +15,10 @@ from fork_results import (
     CODING_REFERENCES,
     DOC,
     PROFILE,
+    REQUEST_TELEMETRY,
     RUNTIME,
+    check_generation,
+    spec_replays,
     telemetry,
     thinking_sampling,
     verified_inputs,
@@ -85,6 +88,9 @@ def collect(tag):
         ("MOE_ELASTIC", "qwen4: elastic ctx="),
     ):
         assert (marker in log) == (options.get("SEPPIA_QWEN4_" + key) == "1")
+    assert ("ordered grouped FP8 prefill enabled" in log) == (
+        options.get("SEPPIA_QWEN4_ORDERED_SPARSE") == "grouped"
+    )
     assert ("staging cached expert contributions" in log) == (
         options.get("SEPPIA_QWEN4_MOE_OVERLAP") == "stage"
     )
@@ -111,9 +117,19 @@ def collect(tag):
         samples = [int(row[1]) for row in csv.reader(f) if len(row) == 4]
     assert max(samples) == trial["peak_mib"]
     trial["start_mib"] = samples[0]
-    for row in trial["rows"]:
+    extensions = [
+        line
+        for line in log.splitlines()
+        if "[seppia:perf]" in line
+        and " reuse=parked " in line
+        and f" reused={DEPTH + 18} prefilled={PROMPT - DEPTH - 18} " in line
+    ]
+    assert len(extensions) == trial["clients"]
+    for row, line in zip(trial["rows"], extensions, strict=True):
         signature = f"reuse={row['reuse']} reused={row['cached']} prefilled={PROMPT - row['cached']} generated={row['tokens']}"
-        assert signature in log
+        assert signature + " " in line
+        if trial["revision"] in REQUEST_TELEMETRY:
+            row["spec_graph_replays"] = spec_replays(line)
     return trial
 
 
@@ -133,8 +149,7 @@ def config(trial):
 
 def check_row(r):
     assert r["prompt"] == PROMPT
-    assert 1 < r["tokens"] <= OUTPUT and r["finish"] in ("length", "stop")
-    assert r["tokens"] == OUTPUT or r["finish"] == "stop"
+    check_generation(r, OUTPUT)
     if "sampling" in r:
         assert r["sampling"] == thinking_sampling(r["sampling"]["seed"])
     assert r["cached"] == DEPTH + 18 and r["reuse"] == "parked"
@@ -206,6 +221,8 @@ def tables(trials):
         assert rows == sorted(rows, key=lambda r: r["start_s"] + r["ttft"])
         for r in rows:
             check_row(r)
+            if cfg.revision in REQUEST_TELEMETRY:
+                assert 0 < r["spec_graph_replays"] <= r["tokens"]
             i = r["client"]
             assert inputs.setdefault(i, r["prefix_sha256"]) == r["prefix_sha256"]
             fresh.add(r["fresh_sha256"])
@@ -235,6 +252,7 @@ def tables(trials):
                         "decode_tps": r["tps"],
                         "client_tps": r["tokens"] / r["elapsed"],
                         "rounds": r["timings"]["spec_rounds"],
+                        "spec_graph_replays": r.get("spec_graph_replays"),
                         "accepted": r["timings"]["draft_n_accepted"],
                         "repeat_chars": r["longest_nonoverlap"],
                         "duplicate_windows": r["duplicate_windows"],
@@ -260,6 +278,7 @@ def tables(trials):
                     **stats,
                     **worker_times(rows, stats["wall_s"]),
                     visible_answers=sum(r["visible"] is not None for r in rows),
+                    tool_calls=sum(r["finish"] == "tool_calls" for r in rows),
                     ended_early=sum(r["tokens"] < OUTPUT for r in rows),
                     first_ttft_s=rows[0]["start_s"] + rows[0]["ttft"],
                     min_decode_tps=min(r["tps"] for r in rows),

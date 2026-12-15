@@ -23,6 +23,7 @@ UPSTREAM_OCCUPANCY = "37ee4f5438f241bf30e46017b31a88f1da3bd529"
 UPSTREAM_PREFILL = "affaaa734dd0f97520c36217207f9d1e2d784b68"
 UPSTREAM_GDN = "a6af8e60ddd299731595009cd28ec717bf28f015"
 UPSTREAM_WY = "9123773462f7c851f601300179e1ef72cfe14e52"
+UPSTREAM_NATIVE = "bfb216e9b404b3c668897a6315e27d534f518f62"
 PREFILL_CONTROLS = {
     "onepart": (UPSTREAM_PREFILL, UPSTREAM_GDN),
     "rounded": (UPSTREAM_PREFILL,),
@@ -37,6 +38,7 @@ CODING_REFERENCES = (
     UPSTREAM_PREFILL,
     UPSTREAM_GDN,
     UPSTREAM_WY,
+    UPSTREAM_NATIVE,
 )
 HYBRID_BRANCH = "78a52840e49ff4274346f39d015260f959ecd61b"
 HYBRID_ORDER = "b9f8314e476476ed4a1a0dc900b09b0ca9b08ed5"
@@ -63,6 +65,8 @@ MERGED_GDN = "423d63f8700e5255fdf20d2f9fd5bfe1dcdb39d1"
 SINGLE_STAGE_GDN = "37e5438071ec36f60a3eb72a734c56ba2003c4d8"
 ORDERED_SPARSE = "2a89d48ce2ab2daf35d0a2aedae8ecd4761fb7e2"
 MERGED_WY = "4172a7a24c5a37a4be8f875bb993bb14155e5857"
+MERGED_NATIVE = "17d4bc39260bbb04cb35a129b06c0e489593073b"
+REQUEST_TELEMETRY = (UPSTREAM_NATIVE, MERGED_NATIVE)
 CODING_BUILDS = (
     TREE_RANK,
     FREQUENCY,
@@ -86,6 +90,7 @@ CODING_BUILDS = (
     SINGLE_STAGE_GDN,
     ORDERED_SPARSE,
     MERGED_WY,
+    MERGED_NATIVE,
 )
 MAIN_BUILDS = (
     UPSTREAM_MAIN,
@@ -118,6 +123,14 @@ def thinking_sampling(seed, budget=None):
     return request
 
 
+def check_generation(row, cap):
+    """A chat completion can return a tool request without any answer text."""
+    assert 1 < row["tokens"] <= cap
+    assert row["finish"] in ("length", "stop", "tool_calls")
+    if row["finish"] == "length":
+        assert row["tokens"] == cap
+
+
 def verified_inputs():
     """Reject cached or rebuilt prompts that differ from the published workload."""
     from coding_inputs import inputs
@@ -143,11 +156,13 @@ def native_chunk(revision, options):
             UPSTREAM_PREFILL,
             UPSTREAM_GDN,
             UPSTREAM_WY,
+            UPSTREAM_NATIVE,
             MERGED_PREFILL,
             MERGED_GDN,
             SINGLE_STAGE_GDN,
             ORDERED_SPARSE,
             MERGED_WY,
+            MERGED_NATIVE,
         )
         and "SEPPIA_QWEN4_WIDE_PREFILL" not in options
         and options.get("SEPPIA_PREFILL_CHUNK") in ("4096", "8192")
@@ -157,8 +172,7 @@ def native_chunk(revision, options):
 def logs_chunk(revision, options):
     """The merged fork also reports scratch for native chunks above 2,048."""
     return options.get("SEPPIA_QWEN4_WIDE_PREFILL") == "1" or (
-        revision
-        in (MERGED_PREFILL, MERGED_GDN, SINGLE_STAGE_GDN, ORDERED_SPARSE, MERGED_WY)
+        revision in CODING_BUILDS[CODING_BUILDS.index(MERGED_PREFILL) :]
         and native_chunk(revision, options)
     )
 
@@ -281,6 +295,15 @@ def telemetry(log):
     return r
 
 
+def spec_replays(line):
+    """Read a single target graph count and reject partial replay or fallback."""
+    (count,) = re.findall(
+        r"\[seppia:perf\] decode_graph=\S+ spec_graph=ON\(replays=([1-9]\d*)\) ",
+        line,
+    )
+    return int(count)
+
+
 def collect(tag):
     if not re.fullmatch("fork-[a-z0-9-]+", tag):
         raise ValueError(tag)
@@ -346,6 +369,8 @@ def collect(tag):
         r["gdn_single_stage"] = True
     if "ordered sparse prefill enabled" in log:
         r["ordered_sparse"] = True
+    if "ordered grouped FP8 prefill enabled" in log:
+        r["ordered_grouped"] = True
     if r.get("drafter") != "hybrid" or r["limit_suffix"]:
         assert cmd[cmd.index("--draft-tokens") + 1] == "7"
     assert "tree_bypass" not in log and "tree_ple_host" not in log
@@ -353,6 +378,14 @@ def collect(tag):
     if r["test"] == "he":
         tasks = json.loads((folder / "graded.json").read_bytes())
         assert [t["task"] for t in tasks] == list(range(164))
+        if r["revision"] in REQUEST_TELEMETRY:
+            lines = [s for s in log.splitlines() if "[seppia:perf]" in s]
+            assert len(lines) == 1 + len(tasks)
+            counts = []
+            for line, task in zip(lines[1:], tasks, strict=True):
+                assert f" generated={task['tokens']} " in line
+                counts.append(spec_replays(line))
+            r["rows"][0]["spec_graph_replays"] = sum(counts)
         r["digest"] = digest(tasks)
         r["changes"] = [
             {
@@ -408,6 +441,8 @@ def collect(tag):
                 and int(perf[3]) == row["tokens"]
             )
             row["accepted_per_round"] = float(perf[4])
+            if r["revision"] in REQUEST_TELEMETRY:
+                row["spec_graph_replays"] = spec_replays(group)
             if events:
                 tail = group[group.index("[seppia:perf]") :]
                 remaining = sum(
@@ -471,6 +506,9 @@ def collect(tag):
                 )
                 row["deferred"], row["resumed"] = map(int, guard.groups())
             if r["test"] == "live":
+                if row.get("finish") == "tool_calls":
+                    marker = f"prompt={row['prompt']} completion={row['tokens']} finish=tool_calls "
+                    assert marker in log
                 timings = row.pop("timings", None) or {}
                 if "spec_rounds" in timings:
                     assert timings["cache_n"] == row["cached"]
@@ -502,6 +540,8 @@ def verify(r):
         assert r["test"] == "live" and r["repeat"] == 1
         budget = r["sampling"].get("thinking_budget_tokens")
         assert r["sampling"] == thinking_sampling(r["sampling"]["seed"], budget)
+        for row in r["rows"]:
+            check_generation(row, r["request_tokens"])
         if budget is not None:
             assert budget < r["request_tokens"]
             assert all(0 <= t["reasoning_tokens"] <= budget for t in r["rows"])
@@ -602,12 +642,14 @@ def verify(r):
         r["options"].get("SEPPIA_QWEN4_GDN_SINGLE_STAGE") == "1"
     )
     if r.get("gdn_single_stage"):
-        assert r["revision"] in (SINGLE_STAGE_GDN, ORDERED_SPARSE, MERGED_WY)
-    assert r.get("ordered_sparse", False) == (
-        r["options"].get("SEPPIA_QWEN4_ORDERED_SPARSE") == "1"
-    )
-    if r.get("ordered_sparse"):
-        assert r["revision"] in (ORDERED_SPARSE, MERGED_WY)
+        assert r["revision"] in CODING_BUILDS[CODING_BUILDS.index(SINGLE_STAGE_GDN) :]
+    schedule = r["options"].get("SEPPIA_QWEN4_ORDERED_SPARSE")
+    assert schedule in (None, "1", "grouped")
+    assert r.get("ordered_sparse", False) == (schedule == "1")
+    assert r.get("ordered_grouped", False) == (schedule == "grouped")
+    if schedule is not None:
+        first = MERGED_NATIVE if schedule == "grouped" else ORDERED_SPARSE
+        assert r["revision"] in CODING_BUILDS[CODING_BUILDS.index(first) :]
     if "min_pass" in r:
         assert r["test"] == "he" and r["min_pass"] in (154, 157)
     if r["tag"].startswith(("fork-cd-", "fork-r89-", "fork-s89-", "fork-b89-")):
@@ -697,6 +739,8 @@ def verify(r):
             int(t["tokens"]) for t in ref
         )
         assert r["digest"] == digest(ref)
+        if r["revision"] in REQUEST_TELEMETRY:
+            assert len(ref) <= row["spec_graph_replays"] <= row["tokens"]
         if "probe_counts" in r:
             hits = r["probe_tasks"]
             assert hits == sorted(hits) and len(dict(hits)) == len(hits)
@@ -727,6 +771,14 @@ def verify(r):
                 assert sum(calls) + row["wide"] + row["direct"] == row["rounds"]
         if "probe_counts" in r:
             assert 0 <= row["probes"] <= row["direct"]
+        if r["revision"] in REQUEST_TELEMETRY:
+            assert 0 < row["spec_graph_replays"] <= row["rounds"]
+            if r["test"] == "replay":
+                assert row["spec_graph_replays"] + row["lookup_rounds"] == row["rounds"]
+            elif not r.get("drafter") and not r.get("sampling", {}).get(
+                "thinking_budget_tokens"
+            ):
+                assert row["spec_graph_replays"] == row["rounds"]
         if r["test"] == "replay":
             assert row["source"] == r.get("tape", "path")
             if r.get("drafter") == "hybrid":

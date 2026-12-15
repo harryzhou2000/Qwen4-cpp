@@ -20,6 +20,7 @@ from fork_results import (
     TAPES,
     UPSTREAM_GDN,
     UPSTREAM_LOGPROBS,
+    UPSTREAM_NATIVE,
     UPSTREAM_PREFILL,
     UPSTREAM_SHORTLIST,
     UPSTREAM_WY,
@@ -43,6 +44,10 @@ UPSTREAM_ANSWERS = {
     False: "586eebbc8530ecd9217b949b92dd62d2d0e97d4d4e5b719cd14c67ba31b6eb01",
     True: "ebf6a5248d0b81196e0c62b3978be597b21333d71d67631494e0b7b7ea58ea81",
 }
+PIPELINED_ANSWERS = {
+    False: "f95ab9dd379f25fe41550b1c336916703b42eaf4584f2f3327d8f3bc9d0b5d9f",
+    True: "05dfced352ca9839d251fd01f06c1c9fb3de9a3c81783cea3a980552d7ce542c",
+}
 REVISION_ANSWERS = {
     UPSTREAM_PREFILL: {
         False: "359217d7a6970fdae60b75ccfcae1682b5ab1dae2eedfd55dc8c41817b5281a0",
@@ -52,10 +57,8 @@ REVISION_ANSWERS = {
         False: "7bcddc6df79c8f53b155dce404e19389b077dd315be968aaea18a1c0f149f544",
         True: "9e09b0bc5878d9cca60c1f6cb80b22b274dc81bab7ba2780fb8aeccb2a053c3e",
     },
-    UPSTREAM_WY: {
-        False: "f95ab9dd379f25fe41550b1c336916703b42eaf4584f2f3327d8f3bc9d0b5d9f",
-        True: "05dfced352ca9839d251fd01f06c1c9fb3de9a3c81783cea3a980552d7ce542c",
-    },
+    UPSTREAM_WY: PIPELINED_ANSWERS,
+    UPSTREAM_NATIVE: PIPELINED_ANSWERS,
 }
 WORK = ("live32", "live64", "path", "main64")
 GROUPS = (
@@ -377,7 +380,7 @@ def aggregate(tests, control=UPSTREAM_SHORTLIST):
             upstream = statistics.median(t["tps"] for _, t in reference)
             result["vs_upstream_pct"] = round(100 * (median / upstream - 1), 2)
             expected = hashes(reference, key)
-            if control not in (UPSTREAM_GDN, UPSTREAM_WY) or he:
+            if control not in (UPSTREAM_GDN, UPSTREAM_WY, UPSTREAM_NATIVE) or he:
                 assert len(expected) == 1
             result["matches_upstream"] = expected == hashes(trials, key)
         results[cfg, ctx, key] = result

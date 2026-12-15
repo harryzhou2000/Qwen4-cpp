@@ -10,7 +10,7 @@ from fork_4080 import base_revision
 from fork_bursts import SINGLE, rounded
 from fork_coding import GATE, Config, study
 from fork_draft_profile import write
-from fork_results import DOC, thinking_sampling
+from fork_results import DOC, check_generation, thinking_sampling
 
 PREFIX = "fork-s89-"
 DETAIL = DOC / "fork-4080-seeds.csv"
@@ -21,8 +21,7 @@ def check_row(row, cap):
     assert row["depth"] in (32, 64) and row["prime_cached"] == 0
     assert row["cached"] == row["depth"] * 1024 + 22
     assert row["prompt"] == row["cached"] + 8205
-    assert row["finish"] in ("length", "stop") and 1 < row["tokens"] <= cap
-    assert row["tokens"] == cap or row["finish"] == "stop"
+    check_generation(row, cap)
     assert row["rchunks"] > 0 and row["rounds"] > 0
     assert bool(row["chunks"]) == (row["visible"] is not None)
     if row["visible"] is not None:
@@ -139,6 +138,7 @@ def reduce_group(info, rows):
         min_tokens=min(values("tokens")),
         max_tokens=max(values("tokens")),
         stops=values("finish").count("stop"),
+        tool_calls=values("finish").count("tool_calls"),
         visible_answers=len(visible),
         median_first_content_s=stats.median(visible) if visible else None,
         median_tps=stats.median(values("tps")),
