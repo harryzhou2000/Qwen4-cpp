@@ -12,11 +12,13 @@ import statistics
 import subprocess
 import sys
 from collections import Counter, namedtuple
+from dataclasses import dataclass
 from pathlib import Path
 
 from fork_draft_profile import kernel_resources, write
 from fork_results import (
     DOC,
+    HC_REDUCTION,
     MERGED_NATIVE,
     ORDERED_SPARSE,
     PREFILL_PIPELINE,
@@ -39,6 +41,42 @@ Kernel = namedtuple("Kernel", "name start end x y full stream")
 SKEW_NS = 512
 WINDOW = 90
 SAMPLE_TEXT = "c37d3228ac8e7a4329e52d310acb718ad902a731565ad22823b3975ee24b35b7"
+
+
+@dataclass(frozen=True)
+class Profile:
+    revision: str
+    letter: str
+    report: str
+    tags: tuple[str, str]
+    grouped: bool
+    hc_warps: int = 0
+
+
+PROFILES = {
+    "ordered": Profile(
+        ORDERED_SPARSE,
+        "o",
+        "current",
+        ("fork-s89-qsbase-42", "fork-s89-qsfast-42"),
+        False,
+    ),
+    "grouped": Profile(
+        MERGED_NATIVE,
+        "m",
+        "native",
+        ("fork-s89-mr-gdn-42", "fork-s89-mr-fast-42"),
+        True,
+    ),
+    "stacked": Profile(
+        HC_REDUCTION,
+        "c",
+        "stacked",
+        ("fork-s89-cr-gdn-42", "fork-s89-cr-fast-42"),
+        True,
+        4,
+    ),
+}
 
 
 def cache_counters(folder, binary, revision, suffix):
@@ -734,7 +772,15 @@ def node_overlap(seq, end):
 
 
 def measure(
-    path, cap, overlap, split=False, steady=False, *, sampled=False, anchor=None
+    path,
+    cap,
+    overlap,
+    split=False,
+    steady=False,
+    *,
+    sampled=False,
+    anchor=None,
+    hc_warps=0,
 ):
     calls = kernels(path)
     marks = [i for i, c in enumerate(calls) if c.name == "selector_tree_kernel"]
@@ -764,6 +810,9 @@ def measure(
         assert len(remaps) == 40 * cap
         assert len(dense) == 120
         assert len(silu) == len(mix) == 81
+        if hc_warps:
+            assert Counter((k.x, k.y) for k in silu) == {(9, 8): 80, (8, 8): 1}
+            assert all(f"(bool)0, (int){hc_warps}," in k.full for k in silu)
         fixed = sum(bool(re.search(r"\(int\)(?:16|64|128)>", k.full)) for k in dense)
         hc = sum("(bool)1>" in k.full for k in silu + mix)
         concurrent = 0
@@ -796,6 +845,7 @@ def measure(
 
         yield {
             **({"commit_sha256": fingerprint} if steady else {}),
+            **({"hc_warps_per_tile": hc_warps} if hc_warps else {}),
             **(node_overlap(seq, calls[j].start) if anchor is not None else {}),
             **(
                 {
@@ -821,7 +871,7 @@ def measure(
         }
 
 
-def sampled_profiles(folder, builds, suffix, *, ordered_depth=None, grouped=False):
+def sampled_profiles(folder, builds, suffix, *, ordered_depth=None, profile=None):
     """Compare the same 90 top-k verification rounds, anchored on committed tokens."""
     nodes, graphs = [], []
     speed = ["FIXED_EIGHT", "HC_EIGHT", "TREE_IO=direct"]
@@ -831,23 +881,19 @@ def sampled_profiles(folder, builds, suffix, *, ordered_depth=None, grouped=Fals
     if ordered_depth:
         from fork_coding import study
 
-        letter = "m" if grouped else "o"
-        revision = MERGED_NATIVE if grouped else ORDERED_SPARSE
+        letter, revision, grouped = profile.letter, profile.revision, profile.grouped
         sparse = "ORDERED_SPARSE=grouped" if grouped else "ORDERED_SPARSE"
         arithmetic = ["GDN_SINGLE_STAGE", sparse]
+        if profile.hc_warps == 4:
+            arithmetic.append("HC_FOUR_WARPS")
         cases = [
             (f"{letter}c{depth}", revision, arithmetic),
             (f"{letter}f{depth}", revision, arithmetic + speed),
         ]
-        tags = (
-            ("fork-s89-mr-gdn-42", "fork-s89-mr-fast-42")
-            if grouped
-            else ("fork-s89-qsbase-42", "fork-s89-qsfast-42")
-        )
         refs = [
             t
             for trial in study("fork-s89-")
-            if trial["tag"] in tags and trial["revision"] == revision
+            if trial["tag"] in profile.tags and trial["revision"] == revision
             for t in trial["rows"]
             if t["depth"] == depth
         ]
@@ -887,6 +933,7 @@ def sampled_profiles(folder, builds, suffix, *, ordered_depth=None, grouped=Fals
             if ordered_depth:
                 assert record["gdn_single_stage"]
                 assert record["ordered_grouped" if grouped else "ordered_sparse"]
+                assert record.get("hc_four_warps", False) == (profile.hc_warps == 4)
                 assert row["rounds"] == rounds
                 if anchor is None:
                     starts = [
@@ -916,7 +963,15 @@ def sampled_profiles(folder, builds, suffix, *, ordered_depth=None, grouped=Fals
                 )
                 continue
             rows = list(
-                measure(path, False, False, steady=True, sampled=True, anchor=anchor)
+                measure(
+                    path,
+                    False,
+                    False,
+                    steady=True,
+                    sampled=True,
+                    anchor=anchor,
+                    hc_warps=profile.hc_warps if profile else 0,
+                )
             )
             assert len(rows) == WINDOW
             (digest,) = {r.pop("commit_sha256") for r in rows}
@@ -969,16 +1024,14 @@ def main():
     modes.add_argument(
         "--sampled", action="store_true", help="Parse seed-42 graph and node captures"
     )
-    modes.add_argument(
-        "--ordered",
-        action="store_true",
-        help="Profile the same fork binary on 32K and 64K",
-    )
-    modes.add_argument(
-        "--grouped",
-        action="store_true",
-        help="Profile ordered grouped FP8 prefill with and without the decode switches",
-    )
+    for name, profile in PROFILES.items():
+        modes.add_argument(
+            "--" + name,
+            action="store_const",
+            const=profile,
+            dest="profile",
+            help=f"Compare decode switches on {profile.revision[:7]} at 32K and 64K",
+        )
     p.add_argument(
         "--sampled-builds",
         type=Path,
@@ -1012,7 +1065,7 @@ def main():
         help="Trace graph boundaries instead of the individual nodes",
     )
     args = p.parse_args()
-    if args.ordered or args.grouped or args.sampled or args.sampled_builds:
+    if args.profile or args.sampled or args.sampled_builds:
         if (
             not args.folder
             or args.capture
@@ -1021,18 +1074,18 @@ def main():
             or args.prefill
         ):
             p.error("Supply a separate trace folder for --sampled")
-        if args.ordered or args.grouped:
+        if args.profile:
             measurements = [
                 sampled_profiles(
                     args.folder,
                     args.sampled_builds,
                     args.suffix,
                     ordered_depth=depth,
-                    grouped=args.grouped,
+                    profile=args.profile,
                 )
                 for depth in (32, 64)
             ]
-            prefix = "fork-4080-native" if args.grouped else "fork-4080-current"
+            prefix = "fork-4080-" + args.profile.report
         else:
             measurements = [
                 sampled_profiles(args.folder, args.sampled_builds, args.suffix)

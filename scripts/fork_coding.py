@@ -60,6 +60,10 @@ REVISION_ANSWERS = {
     },
     UPSTREAM_WY: PIPELINED_ANSWERS,
     UPSTREAM_NATIVE: PIPELINED_ANSWERS,
+    UPSTREAM_STACKED: {
+        False: "a0523ac2865dc3092c507eb00fa03195e509d3684131cc6198d17b15014e8acb",
+        True: "e6ec0a5f63507052df9ad4ff37a98f4a9facf406199906d786ba4dc1f4a306c3",
+    },
 }
 WORK = ("live32", "live64", "path", "main64")
 GROUPS = (

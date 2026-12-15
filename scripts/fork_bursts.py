@@ -14,6 +14,7 @@ from fork_draft_profile import write
 from fork_results import (
     CODING_REFERENCES,
     DOC,
+    HC_REDUCTION,
     HOST_SLOTS,
     PROFILE,
     REQUEST_TELEMETRY,
@@ -40,7 +41,7 @@ def slot_minimum(trial):
     value = trial["options"].get(SLOT_MIN, "0")
     assert re.fullmatch(r"0|[1-9][0-9]*", value)
     if value != "0":
-        assert trial["revision"] in (HOST_SLOTS, STACKED_HC)
+        assert trial["revision"] in (HOST_SLOTS, STACKED_HC, HC_REDUCTION)
         host = re.fullmatch(r"([1-9][0-9]*)mb", trial["host"])
         assert host and int(value) <= int(host[1])
     return int(value)
@@ -102,6 +103,7 @@ def collect(tag):
         ("ORDERED_SPARSE", "ordered sparse prefill enabled"),
         ("FIXED_EIGHT", "fixed eight-row S8TC enabled"),
         ("HC_EIGHT", "fixed eight-row HC enabled"),
+        ("HC_FOUR_WARPS", "four-warp HC reduction enabled"),
         ("MOE_FREQUENCY", "frequency-aware expert eviction enabled"),
         ("PREFILL_PIPELINE", "pipelining prefill expert transfers"),
         ("MOE_ELASTIC", "qwen4: elastic ctx="),

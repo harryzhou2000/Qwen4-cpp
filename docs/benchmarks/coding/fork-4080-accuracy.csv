@@ -4,8 +4,12 @@ digest,suites,passed,responses_changed_vs_plain,programs_changed_vs_plain,gained
 56af2f04fc50408104473bb9b588e34f6ae54e13bfca26646ae0e7ec122ef0cd,2,150,68,67,12,75 93 102 129 132,fork-r89-auh1-h fork-r89-dbh1-h
 586eebbc8530ecd9217b949b92dd62d2d0e97d4d4e5b719cd14c67ba31b6eb01,12,154,0,0,,,fork-r89-me1-h fork-r89-mf1-h fork-r89-moff-h fork-r89-mopt-h fork-r89-occ1-h fork-r89-om1-h fork-r89-ooff-h fork-r89-tof-h fork-r89-top-h fork-r89-ue1-h fork-r89-uf1-h fork-r89-up1-h
 7bcddc6df79c8f53b155dce404e19389b077dd315be968aaea18a1c0f149f544,6,153,67,66,12 83,75 108 132,fork-r89-geoff-h fork-r89-mg1-h fork-r89-mgoff-h fork-r89-na1-h fork-r89-qsoff-h fork-r89-qsordered-h
+8668ce0e0464a99a7885783a670188439e4a67be70c15ad55906c7eb48f38764,1,151,64,63,12,81 93 102 132,fork-r89-xr-hyfast-h
 9e09b0bc5878d9cca60c1f6cb80b22b274dc81bab7ba2780fb8aeccb2a053c3e,2,153,71,69,12 127,102 108 132,fork-r89-mgh1-h fork-r89-nah1-h
-b92d2f5c8dfb7758be98f3a27c73d853a3f31d32c6b042b08c0c13726248a0e2,1,151,64,63,12,75 102 129 132,fork-r89-mr-hyfast-h
-c2c7b37d694c4689829d179e8b9f05a5dfd8b2a0a09ff1ec60333ba74972b158,10,154,66,66,12 83,129 132,fork-r89-gebase-h fork-r89-gefast-h fork-r89-mr-fast-h fork-r89-mr-gdn-h fork-r89-mr-natural-h fork-r89-mr-perquery-h fork-r89-qsbase-h fork-r89-qsfast-h fork-r89-wr-fast-h fork-r89-wr-gdn-h
+a0523ac2865dc3092c507eb00fa03195e509d3684131cc6198d17b15014e8acb,4,151,75,74,12 83 101,75 81 93 108 132 147,fork-r89-cr-off-h fork-r89-xr-off-h fork-r89-xr-stock-h fork-r89-zr-off-h
+b92d2f5c8dfb7758be98f3a27c73d853a3f31d32c6b042b08c0c13726248a0e2,2,151,64,63,12,75 102 129 132,fork-r89-cr-hyfast-h fork-r89-mr-hyfast-h
+c2c7b37d694c4689829d179e8b9f05a5dfd8b2a0a09ff1ec60333ba74972b158,12,154,66,66,12 83,129 132,fork-r89-cr-fast-h fork-r89-cr-gdn-h fork-r89-gebase-h fork-r89-gefast-h fork-r89-mr-fast-h fork-r89-mr-gdn-h fork-r89-mr-natural-h fork-r89-mr-perquery-h fork-r89-qsbase-h fork-r89-qsfast-h fork-r89-wr-fast-h fork-r89-wr-gdn-h
+d65ef030569bc24ebc4ce29c794088a7b0c56ed2a888585f78554c34d087d311,7,153,71,71,12 83,81 108 132,fork-r89-cr-eight-h fork-r89-cr-eightfast-h fork-r89-xr-fast-h fork-r89-xr-gdn-h fork-r89-xr-perquery-h fork-r89-zr-fast-h fork-r89-zr-gdn-h
+e6ec0a5f63507052df9ad4ff37a98f4a9facf406199906d786ba4dc1f4a306c3,1,151,72,70,12,81 108 132 147,fork-r89-xr-hybrid-h
 ebf6a5248d0b81196e0c62b3978be597b21333d71d67631494e0b7b7ea58ea81,7,154,32,32,130,108,fork-r89-hy1-h fork-r89-mhy-h fork-r89-moh-h fork-r89-och1-h fork-r89-omh-h fork-r89-omh0-h fork-r89-th-h
-f95ab9dd379f25fe41550b1c336916703b42eaf4584f2f3327d8f3bc9d0b5d9f,5,151,74,73,12 83,75 81 93 108 132,fork-r89-mr-off-h fork-r89-mr-sparse-h fork-r89-mr-stock-h fork-r89-wr-off-h fork-r89-wr-stock-h
+f95ab9dd379f25fe41550b1c336916703b42eaf4584f2f3327d8f3bc9d0b5d9f,6,151,74,73,12 83,75 81 93 108 132,fork-r89-cr-four-h fork-r89-mr-off-h fork-r89-mr-sparse-h fork-r89-mr-stock-h fork-r89-wr-off-h fork-r89-wr-stock-h

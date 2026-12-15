@@ -71,6 +71,7 @@ MERGED_NATIVE = "17d4bc39260bbb04cb35a129b06c0e489593073b"
 HOST_SLOTS = "781159547d1b28022ebc224b204a4f71bf7b94ea"
 MERGED_STACKED = "29de24e607a09b6a090d5b8b3d8fdaa826bb2da2"
 STACKED_HC = "a804d768d95ee37a360ca90c25240a8a64298257"
+HC_REDUCTION = "cc7301875669f8c4f7e547fe7c2b65e4b10bf5ec"
 REQUEST_TELEMETRY = (
     UPSTREAM_NATIVE,
     MERGED_NATIVE,
@@ -78,6 +79,7 @@ REQUEST_TELEMETRY = (
     UPSTREAM_STACKED,
     MERGED_STACKED,
     STACKED_HC,
+    HC_REDUCTION,
 )
 CODING_BUILDS = (
     TREE_RANK,
@@ -106,6 +108,7 @@ CODING_BUILDS = (
     HOST_SLOTS,
     MERGED_STACKED,
     STACKED_HC,
+    HC_REDUCTION,
 )
 MAIN_BUILDS = (
     UPSTREAM_MAIN,
@@ -182,6 +185,7 @@ def native_chunk(revision, options):
             HOST_SLOTS,
             MERGED_STACKED,
             STACKED_HC,
+            HC_REDUCTION,
         )
         and "SEPPIA_QWEN4_WIDE_PREFILL" not in options
         and options.get("SEPPIA_PREFILL_CHUNK") in ("4096", "8192")
@@ -376,6 +380,8 @@ def collect(tag):
         r["fixed_eight"] = True
     if "fixed eight-row HC enabled" in log:
         r["hc_eight"] = True
+    if "four-warp HC reduction enabled" in log:
+        r["hc_four_warps"] = True
     if "overlapping down-weight transfers with expert up" in log:
         r["overlap_down"] = True
     if "partitioning cached and incoming expert routes" in log:
@@ -641,6 +647,11 @@ def verify(r):
     )
     if r.get("hc_eight"):
         assert r["revision"] in CODING_BUILDS[6:]
+    assert r.get("hc_four_warps", False) == (
+        r["options"].get("SEPPIA_QWEN4_HC_FOUR_WARPS") == "1"
+    )
+    if r.get("hc_four_warps"):
+        assert r["revision"] == HC_REDUCTION
     overlap = r["options"].get("SEPPIA_QWEN4_MOE_OVERLAP")
     assert r.get("overlap_down", False) == (overlap in ("1", "split", "stage"))
     assert r.get("split_up", False) == (overlap in ("split", "stage"))

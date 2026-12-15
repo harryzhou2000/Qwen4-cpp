@@ -214,6 +214,7 @@ def repeat(row, builds, suffix, *, execute=False):
             "frequency",
             "fixed_eight",
             "hc_eight",
+            "hc_four_warps",
             "overlap_down",
             "split_up",
             "stage_down",

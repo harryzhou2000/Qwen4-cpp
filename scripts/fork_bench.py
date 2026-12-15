@@ -37,6 +37,7 @@ BRANCH_ORDER = "SEPPIA_QWEN4_BRANCH_ORDER"
 FREQUENCY = "SEPPIA_QWEN4_MOE_FREQUENCY"
 FIXED_EIGHT = "SEPPIA_QWEN4_FIXED_EIGHT"
 HC_EIGHT = "SEPPIA_QWEN4_HC_EIGHT"
+HC_FOUR_WARPS = "SEPPIA_QWEN4_HC_FOUR_WARPS"
 OVERLAP = "SEPPIA_QWEN4_MOE_OVERLAP"
 BIAS = "SEPPIA_QWEN4_MOE_BIAS"
 ELASTIC = "SEPPIA_QWEN4_MOE_ELASTIC"
@@ -389,6 +390,7 @@ def main():
             FREQUENCY,
             FIXED_EIGHT,
             HC_EIGHT,
+            HC_FOUR_WARPS,
             OVERLAP,
             BIAS,
             ELASTIC,
@@ -529,6 +531,9 @@ def main():
         assert f"qwen4: wide prefill chunk={chunk} scratch=" in log
     assert ("fixed eight-row S8TC enabled" in log) == (config.get(FIXED_EIGHT) == "1")
     assert ("fixed eight-row HC enabled" in log) == (config.get(HC_EIGHT) == "1")
+    assert ("four-warp HC reduction enabled" in log) == (
+        config.get(HC_FOUR_WARPS) == "1"
+    )
     assert ("overlapping down-weight transfers with expert up" in log) == (
         config.get(OVERLAP) in ("1", "split", "stage")
     )

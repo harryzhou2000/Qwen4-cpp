@@ -20,10 +20,11 @@ from fork_coding import (
     paired,
     suite_answers,
 )
-from fork_coding_profile import SAMPLE_TEXT, WINDOW
+from fork_coding_profile import PROFILES, SAMPLE_TEXT, WINDOW
 from fork_draft_profile import write
 from fork_results import (
     DOC,
+    HC_REDUCTION,
     HOST_SLOTS,
     MERGED_FP8,
     MERGED_GDN,
@@ -50,7 +51,6 @@ TABLE = DOC / "fork-4080.csv"
 SCORES = DOC / "fork-4080-accuracy.csv"
 VERDICTS = DOC / "fork-4080-verdicts.csv"
 PAIRED = DOC / "fork-4080-paired.csv"
-CAPPED = DOC / "fork-4080-16g.csv"
 CONVERSION = DOC / "fork-4080-prefill-controls.csv"
 CONTROLS = tuple(f"fork-{key}-" for key in PREFILL_CONTROLS)
 BLOCK_NAMES = ("ref", "off", "on")
@@ -63,7 +63,7 @@ BASES = {
     UPSTREAM_GDN: (MERGED_GDN, SINGLE_STAGE_GDN, ORDERED_SPARSE),
     UPSTREAM_WY: (MERGED_WY,),
     UPSTREAM_NATIVE: (MERGED_NATIVE, HOST_SLOTS),
-    UPSTREAM_STACKED: (MERGED_STACKED, STACKED_HC),
+    UPSTREAM_STACKED: (MERGED_STACKED, STACKED_HC, HC_REDUCTION),
 }
 
 
@@ -175,60 +175,6 @@ def balanced(tests, results):
         yield {"upstream": upstream.revision, "fork": on.revision, **row}
 
 
-def capped_order():
-    """Each build runs first twice for each workload and allocation policy."""
-    for policy in ("e", "f"):
-        for i in range(4):
-            for j in range(3):
-                k = (i + j) % 3
-                pair = [
-                    f"{SINGLE}low{policy}4{mode}{i + 1}-{'lpm'[k]}"
-                    for mode in ("ref", "on")
-                ]
-                yield i + 1, k, pair, pair[::-1] if (i + k) % 2 else pair
-
-
-def capped(tests, results):
-    by_tag = {
-        (r["tag"], key): (cfg, r, row)
-        for (cfg, _, key), trials in tests.items()
-        for r, row in trials
-    }
-    for block, kind, pair, order in capped_order():
-        for key in (WORK[:2], ("path",), ("main64",))[kind]:
-            (ref, a, x), (opt, b, y) = [by_tag[tag, key] for tag in pair]
-            assert ref == opt.control(base_revision(opt.revision))
-            assert ref.budget == 14848 and not ref.hybrid
-            assert opt.revision in BASES[ref.revision]
-            assert a["ctx"] == b["ctx"] == 536576
-            assert a["native_prefill_chunk"] == b["native_prefill_chunk"] == 4096
-            assert b["prefill_pipeline"] and b["frequency"] and b["stage_down"]
-            for cfg in (ref, opt):
-                assert results[cfg, 8192, "he"]["he_gate"] == "pass"
-            live = key.startswith("live")
-            ttft_ref = 1000 * x["ttft"] if live else x["ttft_ms"]
-            ttft_opt = 1000 * y["ttft"] if live else y["ttft_ms"]
-            yield {
-                "upstream": ref.revision,
-                "fork": opt.revision,
-                "placement": opt.placement(),
-                "block": block,
-                "test": key,
-                "upstream_tps": round(x["tps"], 3),
-                "on_tps": round(y["tps"], 3),
-                "on_vs_upstream_pct": round(100 * (y["tps"] / x["tps"] - 1), 3),
-                "upstream_ttft_ms": round(ttft_ref, 2),
-                "on_ttft_ms": round(ttft_opt, 2),
-                "upstream_peak_mib": a["peak_mib"],
-                "on_peak_mib": b["peak_mib"],
-                "same_text": (x["sha256"] == y["sha256"])
-                if live
-                else (x["ids_sha256"] == y["ids_sha256"]),
-                "same_work": hashes([(a, x)], key) == hashes([(b, y)], key),
-                "launch_order": " ".join(order),
-            }
-
-
 def conversion(tests, diagnostics):
     """Compare isolated prefill changes to both earlier and contemporary stock."""
     for (cfg, ctx, test), trials in sorted(diagnostics.items()):
@@ -305,35 +251,27 @@ def verify_baselines(tests, results):
                 assert (rev, "resident", mode, test) in references
 
 
-def verify_profiles(tests, current=False, *, grouped=False):
+def verify_profiles(tests, generation=None):
     """Cross-check trace manifests with the binaries used for the accuracy gate."""
     from fork_coding import study
 
-    assert not grouped or current
-    sample_tags = (
-        {"fork-s89-mr-gdn-42", "fork-s89-mr-fast-42"}
-        if grouped
-        else {"fork-s89-qsbase-42", "fork-s89-qsfast-42"}
-    )
+    profile = PROFILES[generation] if generation else None
     samples = {
         (r["revision"], r["exe_sha256"], r.get("tree_io"), t["depth"]): t
         for r in study("fork-s89-")
         if r["sampling"]["seed"] == 42
-        and (not current or r["tag"] in sample_tags)
+        and (not profile or r["tag"] in profile.tags)
         and not r.get("drafter")
         and not r.get("budget")
         and r["request_tokens"] == 4096
         and "SEPPIA_PREFILL_CHUNK" not in r["options"]
         for t in r["rows"]
     }
-    depths = (32, 64) if current else (32,)
-    prefix = "fork-4080-current" if current else "fork-4080"
+    depths = (32, 64) if profile else (32,)
+    prefix = "fork-4080-" + profile.report if profile else "fork-4080"
     revisions = (
-        (ORDERED_SPARSE, ORDERED_SPARSE) if current else (UPSTREAM_FP8, SAMPLED_IO)
+        (profile.revision, profile.revision) if profile else (UPSTREAM_FP8, SAMPLED_IO)
     )
-    if grouped:
-        prefix = "fork-4080-native"
-        revisions = (MERGED_NATIVE, MERGED_NATIVE)
     fingerprints = {}
     for name in ("nodes", "graphs"):
         with (DOC / f"{prefix}-{name}.csv").open(encoding="ascii") as f:
@@ -347,7 +285,7 @@ def verify_profiles(tests, current=False, *, grouped=False):
             assert row["revision"] == rev and int(row["rounds"]) == WINDOW
             sample = samples[rev, row["exe_sha256"], "direct" if i else None, depth]
             assert sample["sha256"] == row["text_sha256"]
-            if not current:
+            if not profile:
                 assert row["text_sha256"] == SAMPLE_TEXT
             assert any(
                 cfg.revision == rev and trial["exe_sha256"] == row["exe_sha256"]
@@ -366,8 +304,9 @@ def verify_profiles(tests, current=False, *, grouped=False):
             if name == "nodes":
                 assert float(row["fixed_calls"]) == i * 120
                 assert float(row["hc_calls"]) == i * 160
-                if current:
-                    if grouped:
+                if profile:
+                    assert float(row.get("hc_warps_per_tile", 0)) == profile.hc_warps
+                    if profile.grouped:
                         assert float(row["native_fused_calls"]) == 0
                     assert float(row["draft_int4_g32_calls"]) == 15
                     assert float(row["draft_q4_head_calls"]) == 1
@@ -396,13 +335,9 @@ def main():
     opt.add_argument(
         "--blocks", action="store_true", help="Print the balanced replay order"
     )
-    opt.add_argument(
-        "--capped", action="store_true", help="Print the 16 GiB paired test order"
-    )
     args = parser.parse_args()
-    if args.blocks or args.capped:
-        plan = blocks() if args.blocks else capped_order()
-        print("\n".join(" ".join(order) for _, _, _, order in plan))
+    if args.blocks:
+        print("\n".join(" ".join(order) for _, _, _, order in blocks()))
         return
     tests = groups(SINGLE)
     diagnostics = [groups(prefix) for prefix in CONTROLS]
@@ -438,12 +373,6 @@ def main():
             r["tag"] == SINGLE + "reflbb1" for rows in tests.values() for r, _ in rows
         ):
             outputs[PAIRED] = list(balanced(tests, results))
-        if any(
-            r["tag"].startswith(SINGLE + "lowe4ref1-l")
-            for rows in tests.values()
-            for r, _ in rows
-        ):
-            outputs[CAPPED] = list(capped(tests, results))
         for path, rows in outputs.items():
             write(out / path.name, rows)
             content = (out / path.name).read_bytes()
