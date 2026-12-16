@@ -1,0 +1,1223 @@
+{
+  "date": "2026-12-17",
+  "gpu": "NVIDIA RTX A5000",
+  "driver": "610.57.04",
+  "build": "Release, sm_86, CUDA 13.2",
+  "model": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "revisions": {
+    "main": "be50addbd653642d447a1a326b9cc7d5bc0d333b",
+    "prefill": "c58b1f266e07c4c66023400cf6d548f8248cb479",
+    "checkpoints": "ea8ccc40026fca94ba244203a65995c48c0925a0",
+    "pre_cleanup": "8f64582161869fbd1d38adf7b0bd34c2c0e3d824"
+  },
+  "validation_prompts_sha256": "b1c26ddeed7229e62e0825ffcaf554d6c967c51aa46329c7412f8a1ea2c67d9d",
+  "validation": {
+    "main": {
+      "runs_rounded": [
+        {
+          "mean_kl": 0.0006395,
+          "max_kl": 0.009398
+        },
+        {
+          "mean_kl": 0.0008529,
+          "max_kl": 0.01366
+        }
+      ],
+      "last_run": {
+        "pass": true,
+        "stages": 27,
+        "top1_matches": 27,
+        "top1_rate": 1.0,
+        "mean_kl": 0.0008529239421487977,
+        "max_kl": 0.0136639856540723,
+        "mean_rmse": 0.07365261526963514,
+        "max_rmse": 0.4249144668070079,
+        "mean_cosine": 0.9977261920932716,
+        "min_cosine": 0.9708137057500619,
+        "max_abs_diff": 2.234375,
+        "cases": [
+          {
+            "name": "short-control",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          {
+            "name": "procfs-review",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          {
+            "name": "memory-test",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.002558771826446393,
+            "max_kl": 0.0136639856540723,
+            "mean_rmse": 0.2209578458089054,
+            "mean_cosine": 0.9931785762798143,
+            "max_abs_diff": 2.234375
+          }
+        ]
+      }
+    },
+    "prefill": {
+      "runs_rounded": [
+        {
+          "mean_kl": 0.0005904,
+          "max_kl": 0.004436
+        },
+        {
+          "mean_kl": 0.0008428,
+          "max_kl": 0.006879
+        }
+      ],
+      "last_run": {
+        "pass": true,
+        "stages": 27,
+        "top1_matches": 27,
+        "top1_rate": 1.0,
+        "mean_kl": 0.000842794290519666,
+        "max_kl": 0.00687896127327536,
+        "mean_rmse": 0.08004585622341205,
+        "max_rmse": 0.5988267123418426,
+        "mean_cosine": 0.9974645009022389,
+        "min_cosine": 0.9752281436018881,
+        "max_abs_diff": 3.09375,
+        "cases": [
+          {
+            "name": "short-control",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          {
+            "name": "procfs-review",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          {
+            "name": "memory-test",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0025283828715589977,
+            "max_kl": 0.00687896127327536,
+            "mean_rmse": 0.24013756867023617,
+            "mean_cosine": 0.9923935027067168,
+            "max_abs_diff": 3.09375
+          }
+        ]
+      }
+    },
+    "checkpoints": {
+      "runs_rounded": [
+        {
+          "mean_kl": 0.001408,
+          "max_kl": 0.02572
+        }
+      ],
+      "last_run": {
+        "pass": true,
+        "stages": 27,
+        "top1_matches": 27,
+        "top1_rate": 1.0,
+        "mean_kl": 0.001407605298236309,
+        "max_kl": 0.025721632761659376,
+        "mean_rmse": 0.0845867134611753,
+        "max_rmse": 0.6227724667296765,
+        "mean_cosine": 0.9971425509043963,
+        "min_cosine": 0.9718637946503658,
+        "max_abs_diff": 3.65625,
+        "cases": [
+          {
+            "name": "short-control",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          {
+            "name": "procfs-review",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          {
+            "name": "memory-test",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.004222815894708927,
+            "max_kl": 0.025721632761659376,
+            "mean_rmse": 0.2537601403835259,
+            "mean_cosine": 0.991427652713189,
+            "max_abs_diff": 3.65625
+          }
+        ]
+      }
+    },
+    "pre_cleanup": {
+      "last_run": {
+        "pass": true,
+        "stages": 27,
+        "top1_matches": 27,
+        "top1_rate": 1.0,
+        "mean_kl": 0.0022359340575167372,
+        "max_kl": 0.03825794226303125,
+        "mean_rmse": 0.08834682319889628,
+        "max_rmse": 0.6704027607973364,
+        "mean_cosine": 0.996671577566736,
+        "min_cosine": 0.9616358942268101,
+        "max_abs_diff": 3.56640625,
+        "cases": [
+          {
+            "name": "short-control",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          {
+            "name": "procfs-review",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          {
+            "name": "memory-test",
+            "stages": 9,
+            "top1_matches": 9,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0067078021725502125,
+            "max_kl": 0.03825794226303125,
+            "mean_rmse": 0.2650404695966888,
+            "mean_cosine": 0.9900147327002077,
+            "max_abs_diff": 3.56640625
+          }
+        ]
+      }
+    }
+  },
+  "memory": {
+    "main_validate": [
+      {
+        "run_index": 1,
+        "exit_code": 0,
+        "peak_rss_mb": 20213.7,
+        "peak_vram_mb": 10176.0,
+        "vram_leak_mb": 0,
+        "orphan_count": 0
+      },
+      {
+        "run_index": 2,
+        "exit_code": 0,
+        "peak_rss_mb": 20208.38,
+        "peak_vram_mb": 10176.0,
+        "vram_leak_mb": 0,
+        "orphan_count": 0
+      }
+    ],
+    "prefill_validate": [
+      {
+        "run_index": 1,
+        "exit_code": 0,
+        "peak_rss_mb": 20214.07,
+        "peak_vram_mb": 10210.0,
+        "vram_leak_mb": 0,
+        "orphan_count": 0
+      },
+      {
+        "run_index": 2,
+        "exit_code": 0,
+        "peak_rss_mb": 20213.52,
+        "peak_vram_mb": 10210.0,
+        "vram_leak_mb": 0,
+        "orphan_count": 0
+      }
+    ],
+    "checkpoints_chat": [
+      {
+        "run_index": 1,
+        "exit_code": 0,
+        "peak_rss_mb": 18089.45,
+        "peak_vram_mb": 4018.0,
+        "vram_leak_mb": 0,
+        "orphan_count": 0
+      },
+      {
+        "run_index": 2,
+        "exit_code": 0,
+        "peak_rss_mb": 18089.29,
+        "peak_vram_mb": 4018.0,
+        "vram_leak_mb": 0,
+        "orphan_count": 0
+      }
+    ]
+  },
+  "live": {
+    "main_one": {
+      "max_batch": 1,
+      "requested": null,
+      "fitted": 0,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 0
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 0
+        }
+      ],
+      "return_B_controls": [],
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "budget_mib": 5632,
+      "total_reused": 0
+    },
+    "main_two": {
+      "max_batch": 2,
+      "requested": null,
+      "fitted": 32,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 4192,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 4048,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [
+        {
+          "history": "aligned3072",
+          "hits": [
+            3072,
+            4048
+          ],
+          "cold_equal_original": true,
+          "first_equal_branch": true,
+          "repeat_equal_return": true,
+          "first_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "repeat_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        },
+        {
+          "history": "original3200",
+          "hits": [
+            3200,
+            4048
+          ],
+          "cold_equal_original": true,
+          "first_equal_branch": true,
+          "repeat_equal_return": true,
+          "first_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "repeat_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        }
+      ],
+      "independent_B_controls": [
+        {
+          "reused": 0,
+          "gap_token_four": 0.5,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.25,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.0,
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.0,
+            0.625
+          ]
+        }
+      ],
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "budget_mib": 5632,
+      "total_reused": 22672
+    },
+    "four": {
+      "max_batch": 1,
+      "requested": 4,
+      "fitted": 4,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 4192,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [],
+      "independent_B_controls": [],
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "budget_mib": 5632,
+      "total_reused": 21824
+    },
+    "auto_two": {
+      "max_batch": 2,
+      "requested": null,
+      "fitted": 32,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 4192,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 4048,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [
+        {
+          "history": "aligned3072",
+          "hits": [
+            3072,
+            4048
+          ],
+          "cold_equal_original": true,
+          "first_equal_branch": true,
+          "repeat_equal_return": true,
+          "first_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "repeat_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        },
+        {
+          "history": "original3200",
+          "hits": [
+            3200,
+            4048
+          ],
+          "cold_equal_original": true,
+          "first_equal_branch": false,
+          "repeat_equal_return": false,
+          "first_vs_cold": {
+            "equal": false,
+            "first_changed_index": 3,
+            "top2_gaps": [
+              0.0,
+              0.375
+            ]
+          },
+          "repeat_vs_cold": {
+            "equal": false,
+            "first_changed_index": 3,
+            "top2_gaps": [
+              0.0,
+              0.375
+            ]
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        }
+      ],
+      "independent_B_controls": [
+        {
+          "reused": 0,
+          "gap_token_four": 0.375,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.5,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        }
+      ],
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "budget_mib": 5632,
+      "total_reused": 22672
+    },
+    "audit_four": {
+      "max_batch": 1,
+      "requested": 4,
+      "fitted": 4,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 4192,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [],
+      "independent_B_controls": [],
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "audit": {
+        "saved": 13,
+        "verified": 10,
+        "reported_hits": 9
+      },
+      "budget_mib": 5632,
+      "total_reused": 21824
+    },
+    "audit_two": {
+      "max_batch": 2,
+      "requested": null,
+      "fitted": 32,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 4192,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 4048,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [],
+      "independent_B_controls": [],
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "audit": {
+        "saved": 12,
+        "verified": 10,
+        "reported_hits": 9
+      },
+      "budget_mib": 5632,
+      "total_reused": 22672
+    }
+  },
+  "cross_build_text_equality": {
+    "main_two__auto_two": {
+      "seed": true,
+      "retry_A": true,
+      "extend_A": true,
+      "branch_B": true,
+      "return_A": true,
+      "redirect_C": true,
+      "return_B": true,
+      "other_tenant": true
+    },
+    "four__audit_four": {
+      "seed": true,
+      "retry_A": true,
+      "extend_A": true,
+      "branch_B": true,
+      "return_A": true,
+      "redirect_C": true,
+      "return_B": true,
+      "other_tenant": true
+    },
+    "auto_two__audit_two": {
+      "seed": true,
+      "retry_A": true,
+      "extend_A": true,
+      "branch_B": true,
+      "return_A": true,
+      "redirect_C": true,
+      "return_B": true,
+      "other_tenant": true
+    },
+    "main_two__four": {
+      "seed": true,
+      "retry_A": true,
+      "extend_A": true,
+      "branch_B": true,
+      "return_A": true,
+      "redirect_C": true,
+      "return_B": true,
+      "other_tenant": true
+    }
+  },
+  "earlier_controls": {
+    "main_two": {
+      "fitted": 32,
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "branch_B_equal_return_B": true,
+      "history3072": {
+        "history": "aligned3072",
+        "hits": [
+          3072,
+          4048
+        ],
+        "cold_equal_original": true,
+        "first_equal_branch": true,
+        "repeat_equal_return": false,
+        "first_vs_cold": {
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        "repeat_vs_cold": {
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.0,
+            0.375
+          ]
+        },
+        "first_vs_repeat": {
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.125,
+            0.0
+          ]
+        }
+      }
+    },
+    "pre_cleanup_two": {
+      "fitted": 32,
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": false
+      },
+      "branch_B_equal_return_B": true,
+      "history3072": {
+        "history": "aligned3072",
+        "hits": [
+          3072,
+          4048
+        ],
+        "cold_equal_original": true,
+        "first_equal_branch": false,
+        "repeat_equal_return": false,
+        "first_vs_cold": {
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        "repeat_vs_cold": {
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        "first_vs_repeat": {
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        }
+      }
+    },
+    "pre_cleanup_off": {
+      "fitted": 0,
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "branch_B_equal_return_B": true,
+      "history3072": {
+        "history": "aligned3072",
+        "hits": [
+          0,
+          0
+        ],
+        "cold_equal_original": true,
+        "first_equal_branch": false,
+        "repeat_equal_return": true,
+        "first_vs_cold": {
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.0,
+            0.125
+          ]
+        },
+        "repeat_vs_cold": {
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        "first_vs_repeat": {
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.0,
+            0.125
+          ]
+        }
+      }
+    }
+  },
+  "sanitizers": {
+    "memcheck": "ERROR SUMMARY: 0 errors",
+    "synccheck": "ERROR SUMMARY: 0 errors",
+    "racecheck": "RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+  },
+  "spill": {
+    "architecture": "sm_86",
+    "entries": 14537,
+    "hot": 9,
+    "report_sha256": "5264e8f0c449a6b185678203f1737bf8bfc70da45b679c324eaf91eb606342e2"
+  },
+  "gates": {
+    "main": {
+      "cpu": 61,
+      "mt": 22,
+      "mt_repeats": 5,
+      "strict_hot_spills": 9
+    },
+    "prefill": {
+      "cpu": 61,
+      "mt": 22,
+      "mt_repeats": 5,
+      "strict_hot_spills": 9,
+      "asan": 58,
+      "tsan": 58
+    },
+    "checkpoints": {
+      "cpu": 61,
+      "mt": 22,
+      "mt_repeats": 5,
+      "strict_hot_spills": 9,
+      "asan": 58,
+      "tsan": 58
+    }
+  }
+}

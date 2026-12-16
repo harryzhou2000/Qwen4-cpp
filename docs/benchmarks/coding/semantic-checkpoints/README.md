@@ -1,6 +1,6 @@
 # Qwen4 turn checkpoints
 
-**Current results** · [PR #275 after upstream #274](after-274.md). Upstream now retains exact appends and can allocate multiple checkpoints automatically when at least two active slots fit. The remaining use case is bounded history with one active request.
+**Current results** · [A5000 checks on #223 and #275 after upstream #278](after-278.md) · [Earlier A100 comparison after #274](after-274.md). Upstream retains exact appends and can allocate multiple checkpoints automatically when at least two active slots fit. The remaining use case is bounded history with one active request.
 
 ## Original comparison before #274
 

@@ -17,9 +17,6 @@ int main(int argc, char** argv) {
     spec.checkpoint_slots = 32;
     spec.max_slots = 64;
     spec.recommended_max_slots = 32;
-#ifdef SEMANTIC_CHECKPOINTS
-    spec.supports_semantic_checkpoints = true;
-#endif
     constexpr int ctx = 65536;
     FakeBatchRuntime runtime(spec, ctx);
     plan::RuntimePoolOptions in{};
@@ -28,15 +25,15 @@ int main(int argc, char** argv) {
     in.free_vram_bytes = std::size_t{4} << 30;
     in.vram_floor_bytes = 320u << 20;
 #ifdef SEMANTIC_CHECKPOINTS
-    in.requested_checkpoint_slots = slots;
+    if (slots >= 0) in.requested_checkpoint_slots = slots;
 #endif
     const auto pool = plan::init_runtime_pool(runtime, nullptr, in).pool;
     if (runtime.init_batch_pool_calls != 1 || pool.max_slots != batch) return 8;
     engine::LoopConfig config{};
 #ifdef SEMANTIC_CHECKPOINTS
-    config.turn_checkpoints = slots > 0 && pool.checkpoint_slots > 0;
+    runtime.check_state = true;
 #else
-    if (slots != 0) return 9;
+    if (slots != -1) return 9;
 #endif
     config.cache_isolation = tier::CacheIsolation::tenant;
     config.prefill_chunk_tokens = 512;

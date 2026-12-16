@@ -37,7 +37,7 @@ The two-slot control processed 48 fewer tokens than the four-checkpoint configur
 
 ## Reproduce
 
-Use separate source directories for the pinned main and fork. Run from this benchmark checkout on Linux with Ninja, Python 3.10+ and the Seppia build prerequisites. The CPU fixture needs no weights or session.
+Use [benchmark revision ba561a5](https://github.com/harryzhou2000/Qwen4-cpp/tree/ba561a5c9c0453e357f845b47de9621fe63d02c2) for the historical checkpoint API and separate source directories for the pinned main and fork. Run from this benchmark checkout on Linux with Ninja, Python 3.10+ and the Seppia build prerequisites. The CPU fixture needs no weights or session.
 
 ```bash
 for src in "$MAIN" "$FORK"; do

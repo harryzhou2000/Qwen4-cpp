@@ -6,10 +6,10 @@ source identifiers or generated tokens are written to the report or to disk.
 
 import argparse
 import json
-from pathlib import Path
 import shlex
 import subprocess
 import tempfile
+from pathlib import Path
 
 
 def messages(path):
@@ -29,12 +29,18 @@ def messages(path):
             if role not in ("user", "assistant"):
                 continue
             text = "".join(
-                item.get("text", "") for item in data.get("content", [])
+                item.get("text", "")
+                for item in data.get("content", [])
                 if item.get("type") in ("input_text", "output_text")
             )
-            if not text.strip() or text.startswith((
-                "<environment_context>", "# AGENTS.md", "<permissions", "<turn_aborted>",
-            )):
+            if not text.strip() or text.startswith(
+                (
+                    "<environment_context>",
+                    "# AGENTS.md",
+                    "<permissions",
+                    "<turn_aborted>",
+                )
+            ):
                 continue
             rows.append((role, text))
     return rows
@@ -83,10 +89,16 @@ def fixture():
     root = [11] * 3203
     common = root + header + [12] * 792
     a = [21] * 18
-    return branch([
-        ([], root), (common, a), (common + a + header, [22] * 177),
-        ([], [31] * 53), ([], [41] * 14),
-    ], header)
+    return branch(
+        [
+            ([], root),
+            (common, a),
+            (common + a + header, [22] * 177),
+            ([], [31] * 53),
+            ([], [41] * 14),
+        ],
+        header,
+    )
 
 
 def private_cases(session, tokenizer):
@@ -109,7 +121,9 @@ def build(build_dir, exe, feature):
         cmd.append("-DSEMANTIC_CHECKPOINTS")
     subprocess.run(cmd, cwd=build_dir, check=True)
     commands = subprocess.check_output(
-        ["ninja", "-t", "commands", "test_engine_loop"], cwd=build_dir, text=True,
+        ["ninja", "-t", "commands", "test_engine_loop"],
+        cwd=build_dir,
+        text=True,
     )
     link = shlex.split(commands.strip().splitlines()[-1].split("&&")[1])
     link[link.index(old_obj)] = str(obj)
@@ -122,15 +136,25 @@ def run(exe, slots, cases, batch=1):
         f"{len(ids)} {split} {stop} {tenant} " + " ".join(map(str, ids)) + "\n"
         for _, ids, split, stop, tenant in cases
     )
-    out = subprocess.run([exe, str(slots), str(batch)], text=True, input=data, stdout=subprocess.PIPE,
-                         check=True, timeout=60)
+    out = subprocess.run(
+        [exe, str(slots), str(batch)], text=True, input=data, stdout=subprocess.PIPE, check=True, timeout=60
+    )
     observations = []
     for case, line in zip(cases, out.stdout.splitlines(), strict=True):
         capacity, used, reused, processed, generated = map(int, line.split())
         label, ids, split, _, _ = case
-        observations.append(dict(step=label, prompt=len(ids), boundary=split, reused=reused,
-                                 prefilled=processed, generated=generated, used=used))
-    return dict(capacity=capacity, steps=observations)
+        observations.append(
+            {
+                "step": label,
+                "prompt": len(ids),
+                "boundary": split,
+                "reused": reused,
+                "prefilled": processed,
+                "generated": generated,
+                "used": used,
+            }
+        )
+    return {"capacity": capacity, "steps": observations}
 
 
 def main():
@@ -150,12 +174,22 @@ def main():
         feature = Path(work) / "feature"
         build(args.stock.resolve(), stock, False)
         build(args.feature.resolve(), feature, True)
-        result = dict(stock=run(stock, 0, cases), off=run(feature, 0, cases),
-                      stock_batch_2=run(stock, 0, cases, 2), off_batch_2=run(feature, 0, cases, 2))
+        result = {
+            "stock": run(stock, -1, cases),
+            "auto": run(feature, -1, cases),
+            "stock_batch_2": run(stock, -1, cases, 2),
+            "auto_batch_2": run(feature, -1, cases, 2),
+            "off": run(feature, 0, cases),
+            "off_batch_2": run(feature, 0, cases, 2),
+        }
         for size in (1, 2, 3, 4):
             result[f"semantic_{size}"] = run(feature, size, cases)
-    if result["stock"] != result["off"] or result["stock_batch_2"] != result["off_batch_2"]:
-        raise RuntimeError("Default behavior diverged")
+    if result["stock"] != result["auto"] or (
+        args.fixture and result["stock_batch_2"] != result["auto_batch_2"]
+    ):
+        raise RuntimeError("Automatic policy diverged on the control")
+    if result["off"] != result["stock"] or result["off_batch_2"] != result["stock"]:
+        raise RuntimeError("Disabling checkpoints still reused a branch")
     if result["stock"]["capacity"] or not result["stock_batch_2"]["capacity"]:
         raise RuntimeError("Stock checkpoint allocation changed. Revisit the control.")
     steps = result["semantic_4"]["steps"]
@@ -163,7 +197,15 @@ def main():
         if steps[index]["reused"] < steps[previous]["boundary"] // 16 * 16:
             raise RuntimeError(f"Unexpected reuse at {steps[index]['step']}")
     if args.fixture and [s["reused"] for s in steps] != [
-        0, 3200, 4016, 4016, 3200, 4192, 3200, 4000, 0,
+        0,
+        3200,
+        4016,
+        4016,
+        3200,
+        4192,
+        3200,
+        4000,
+        0,
     ]:
         raise RuntimeError("Public fixture reuse changed")
     if steps[-1]["reused"] != 0:
