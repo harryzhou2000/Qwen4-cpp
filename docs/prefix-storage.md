@@ -1,6 +1,6 @@
 # Prefix reuse and checkpoint storage for Qwen4-35B-A3B
 
-The [Seppia feature plan](plans/2026-12-16-seppia-prefix-checkpoints.md) compares vLLM, SGLang and qwen4_fast, then calculates the cost of keeping more checkpoints near the end of a conversation.
+The [semantic checkpoint replay](benchmarks/coding/semantic-checkpoints/README.md) tests Seppia's newer paged runtime at `30a9613`. Four opt-in device checkpoints cost 252.45 MiB of state for the tested Qwen4 configuration. The [earlier proposal](plans/2026-12-16-seppia-prefix-checkpoints.md) compares vLLM, SGLang and qwen4_fast and estimates the cost of denser checkpoints near the end of a conversation. The measurements below describe the older session runtime.
 
 **Seppia has no automatic interval checkpointing.** It can reuse a saved prefix when every token in that state matches the start of the next prompt. A match that ends inside a saved sequence gives no restart point by itself. The 30 Gated DeltaNet layers need their recurrent matrices and convolution histories at the exact boundary. Attention rows alone cannot supply them.
 

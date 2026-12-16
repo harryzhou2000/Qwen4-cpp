@@ -1,5 +1,7 @@
 # Partial prefix reuse for Qwen4 in Seppia
 
+**Superseded design.** The [first implementation](2026-12-16-seppia-semantic-checkpoints.md) uses upstream's shared radix tree and bounded turn checkpoints. The interval policies and host storage calculations below remain candidates for arbitrary edits.
+
 **Plan, 16 December 2026.** Start `codex/qwen4-prefix-checkpoints` at [upstream main `6e87c56`](https://github.com/sfumato-ai/seppia/blob/6e87c56c6aeeeb10b7d37c087c29d58d21a93256/DESIGN.md). Keep it independent of [expert-offload PR #223](https://github.com/sfumato-ai/seppia/pull/223). First target one active conversation on a GeForce RTX 4080, with text, FP8 KV and either plain decoding or DFlash2. The feature is opt-in. The service stays unchanged during development.
 
 ## Why keep intermediate state?

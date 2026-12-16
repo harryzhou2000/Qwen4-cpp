@@ -1,0 +1,128 @@
+{
+  "requested": 4,
+  "fitted": 4,
+  "bytes_per_slot": 66179072,
+  "steps": [
+    {
+      "step": "seed",
+      "prompt": 3208,
+      "reused": 0,
+      "generated": 12
+    },
+    {
+      "step": "interrupt_A",
+      "disconnected_after_events": 7
+    },
+    {
+      "step": "retry_A",
+      "prompt": 4023,
+      "reused": 4016,
+      "generated": 12
+    },
+    {
+      "step": "extend_A",
+      "prompt": 4205,
+      "reused": 4016,
+      "generated": 12
+    },
+    {
+      "step": "branch_B",
+      "prompt": 4058,
+      "reused": 3200,
+      "generated": 12
+    },
+    {
+      "step": "return_A",
+      "prompt": 4205,
+      "reused": 4192,
+      "generated": 12
+    },
+    {
+      "step": "redirect_C",
+      "prompt": 4019,
+      "reused": 3200,
+      "generated": 12
+    },
+    {
+      "step": "return_B",
+      "prompt": 4058,
+      "reused": 3200,
+      "generated": 12
+    },
+    {
+      "step": "other_tenant",
+      "prompt": 4058,
+      "reused": 0,
+      "generated": 12
+    }
+  ],
+  "same_as_cold": {
+    "retry_A": false,
+    "return_A": true,
+    "return_B": true
+  },
+  "retry_controls": [
+    {
+      "history": "cold",
+      "hits": [
+        0,
+        4016
+      ],
+      "repeat_equal": true,
+      "same_as_retry": false,
+      "same_as_cold": true
+    },
+    {
+      "history": "aligned",
+      "hits": [
+        3072,
+        4016
+      ],
+      "repeat_equal": false,
+      "same_as_retry": true,
+      "same_as_cold": false
+    },
+    {
+      "history": "original",
+      "hits": [
+        3200,
+        4016
+      ],
+      "repeat_equal": true,
+      "same_as_retry": false,
+      "same_as_cold": true
+    },
+    {
+      "history": "original_repeat",
+      "hits": [
+        3200,
+        4016
+      ],
+      "repeat_equal": true,
+      "same_as_retry": true,
+      "same_as_cold": false
+    }
+  ],
+  "chat": [
+    {
+      "step": "root",
+      "prompt": 185,
+      "reused": 0
+    },
+    {
+      "step": "repeat",
+      "prompt": 185,
+      "reused": 176
+    },
+    {
+      "step": "extend",
+      "prompt": 208,
+      "reused": 176
+    },
+    {
+      "step": "sibling",
+      "prompt": 207,
+      "reused": 192
+    }
+  ]
+}
