@@ -1,0 +1,9 @@
+--- a/src/models/qwen4/forward.cpp
++++ b/src/models/qwen4/forward.cpp
+@@ -3671,5 +3671,6 @@
+     }
+
+     emit_prefill_batch_logits(c, hc_state, final_h_all, reqs, slices, results);
++    log::info("audit: packed prefill");
+
+     if (active_drafter != nullptr) {

@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from semantic_replay import fixture, private_cases
@@ -195,6 +196,44 @@ def fitted_checkpoints(logs, args):
     return int(pool[2])
 
 
+def packed_smoke(request, model):
+    """Send two concurrent code prompts, then edit the last token of each."""
+    ready = threading.Barrier(2, timeout=10)
+
+    def send(i, suffix):
+        code = "Which of these tests fails?\n\ndef double(x):\n    return x * 2\n\n"
+        code += "".join(
+            f"assert double({j}) == {2 * j + (j == i + 41)}\n"
+            for j in range(74 + i * 3)
+        )
+        ready.wait()
+        result = request(
+            "/v1/completions",
+            {
+                "model": model,
+                "prompt": code + "Explain the failure. Case " + suffix,
+                "max_tokens": 4,
+                "temperature": 0,
+                "seed": 1,
+            },
+            namespace=f"packed-{i}",
+        )
+        usage = result["usage"]
+        n = usage["prompt_tokens"]
+        hits = usage["prompt_tokens_details"]["cached_tokens"]
+        expected = 0 if suffix == "A" else (n - 1) // 16 * 16
+        if n <= 512 or n % 16 == 0 or hits != expected:
+            raise RuntimeError(f"Unexpected prefix for row {i}: {hits}/{n}")
+        return {"prompt": n, "reused": hits, "generated": usage["completion_tokens"]}
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        cold = list(pool.map(send, (0, 1), ("A", "A")))
+        edited = list(pool.map(send, (0, 1), ("B", "B")))
+    if any(a["prompt"] != b["prompt"] for a, b in zip(cold, edited)):
+        raise RuntimeError("An edit changed the token count")
+    return {"cold": cold, "edited": edited}
+
+
 def run(args):
     if args.trace_stdin:
         cases = json.load(sys.stdin)
@@ -328,6 +367,16 @@ def run(args):
                     break
                 except (OSError, RuntimeError, IndexError):
                     time.sleep(1)
+            if args.packed_smoke:
+                result = packed_smoke(request, model)
+                logs = bytes(log)
+                result["fitted"] = fitted_checkpoints(logs, args)
+                if args.audit:
+                    result["packed_calls"] = logs.count(b"audit: packed prefill")
+                    result["verified"] = logs.count(b"audit: verified restore")
+                    if not result["packed_calls"] or result["verified"] != 2:
+                        raise RuntimeError("Missing packed prefill or restore evidence")
+                return result
             if args.timed_replays:
                 rows = timed_replays(request, model, cases, args.timed_replays)
                 logs = bytes(log)
@@ -498,6 +547,11 @@ if __name__ == "__main__":
         "--smoke", action="store_true", help="Only run the four public chat requests"
     )
     parser.add_argument(
+        "--packed-smoke",
+        action="store_true",
+        help="Run two concurrent public prompts and their edits with --max-batch 2",
+    )
+    parser.add_argument(
         "--branch-controls",
         action="store_true",
         help="Compare B across histories and fresh tenants",
@@ -516,6 +570,10 @@ if __name__ == "__main__":
         help="Omit for auto on either build. Zero disables checkpoints on the fork.",
     )
     args = parser.parse_args()
+    if args.packed_smoke:
+        if args.max_batch != 2 or args.smoke or args.session or args.tokenizer:
+            parser.error("--packed-smoke needs --max-batch 2 and no other input")
+        args.smoke = True
     if args.timed_replays < 0 or (
         args.timed_replays and (args.branch_controls or args.smoke or args.audit)
     ):

@@ -66,15 +66,19 @@ def public(prefix, blocks, *, start_block=1):
                     float(r["peak_vram_mib"]),
                     float(r["decode_at_depth_tok_s"]),
                     float(r["prefill_tok_s"]),
+                    float(a["decode"][:-1]) * 1000,
+                    float(b["decode"][:-1]) * 1000,
+                    float(a["total"][:-1]) + float(b["total"][:-1]),
                 )
             )
     print(
         "placement MiB, window, chunk, build, n, median prefill tok/s, first and follow-up ms, "
-        "expert slots, peak MiB, mean follow-up decode tok/s and mean prefill tok/s"
+        "expert slots, peak MiB, mean follow-up decode tok/s, mean prefill tok/s, "
+        "median first and follow-up decode ms and median pair seconds"
     )
     for key, trials in sorted(results.items()):
         columns = list(zip(*trials))
-        rate, first, follow, experts, peak, decode, average = columns
+        rate, first, follow, experts, peak, decode, average, d1, d2, pair = columns
         base = results[(*key[:-1], "main")]
         assert len(trials) == len(base) and set(experts) == {x[3] for x in base}
         print(
@@ -84,6 +88,7 @@ def public(prefix, blocks, *, start_block=1):
             min(experts),
             max(peak),
             f"{mean(decode):.2f} {mean(average):.1f}",
+            f"{median(d1):.1f} {median(d2):.1f} {median(pair):.4f}",
         )
 
 
@@ -189,6 +194,13 @@ def parity(checks):
         if probes := run["independent_B_controls"]:
             assert all(p["reused"] == 0 for p in probes)
             print("Fresh B matches", sum(p["equal"] for p in probes), "of", len(probes))
+    if packed := checks.get("packed_smoke"):
+        assert packed["packed_calls"] > 0 and packed["verified"] == 2
+        assert len(packed["cold"]) == len(packed["edited"]) == 2
+        for cold, edit in zip(packed["cold"], packed["edited"]):
+            assert cold["prompt"] == edit["prompt"] and cold["reused"] == 0
+            assert edit["reused"] == (edit["prompt"] - 1) // 16 * 16
+        print("Packed prefill calls", packed["packed_calls"], "verified restores", 2)
 
 
 if __name__ == "__main__":
@@ -200,12 +212,17 @@ if __name__ == "__main__":
     versions.add_argument(
         "--after-284", action="store_true", help="Use the post-#284 prefill comparison."
     )
+    versions.add_argument(
+        "--after-289", action="store_true", help="Use the post-#289 comparison."
+    )
     args = parser.parse_args()
     prefix = "rtx4080"
     if args.after_282:
         prefix += "-282"
     if args.after_284:
         prefix += "-284"
+    if args.after_289:
+        prefix += "-289"
     checks = json.loads((ROOT / f"{prefix}-checks.json").read_bytes())
     logs = perf_blocks(prefix, checks["revisions"])
     public(prefix, logs)
@@ -214,5 +231,6 @@ if __name__ == "__main__":
         public(prefix, logs, start_block=2)
     else:
         trace(prefix)
-    django(prefix, logs)
+    if not args.after_289:
+        django(prefix, logs)
     parity(checks)

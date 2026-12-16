@@ -1,0 +1,377 @@
+{
+  "date": "2026-12-17",
+  "gpu": "Modified GeForce RTX 4080 32 GiB",
+  "driver": "610.88",
+  "build": "Windows 11 Pro 26300, SM89 Release, CUDA 13.5",
+  "model": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "revisions": {
+    "main": "fb14b1fe5ece5f6c08fb15a93406f3302d5c0ca1",
+    "prefill": "682061e346070656b662464be94594dcc6f945a2",
+    "checkpoints": "dbf00dfc93309e77ba814194a6493b6b43dd62d8"
+  },
+  "validation_prompts_sha256": "b1c26ddeed7229e62e0825ffcaf554d6c967c51aa46329c7412f8a1ea2c67d9d",
+  "executables_sha256": {
+    "main": "73cfe67d9def73234e8c011d5604f69630ac3f443cc806fe0d75a4fc2de03231",
+    "prefill": "4ae1638c72eb9f62e2330d0f411237656d5106edd5f16b2ade359975761fae75",
+    "checkpoints": "b4131e29872ba62b32a454c6b3a11ab2bd62146bb940c66e2fdacc494b028119",
+    "verify": "a430ea491133825563c074b95fe1f54a4cf254798abf16a591f598077fb8fae0",
+    "packed": "0ad323dc437a4dfe163f664c92d9774d35ea6bf8509b3a0c1d8cce3a1c12478c"
+  },
+  "validation": {
+    "main": {
+      "pass": true,
+      "stages": 27,
+      "top1_matches": 27,
+      "top1_rate": 1.0,
+      "mean_kl": 0.0028130233840954807,
+      "max_kl": 0.03182352119129588,
+      "mean_rmse": 0.07547378667288868,
+      "max_rmse": 0.4330452229979597,
+      "mean_cosine": 0.9975080800277881,
+      "min_cosine": 0.9646964653993649,
+      "max_abs_diff": 2.6005859375,
+      "cases": [
+        {
+          "name": "short-control",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "procfs-review",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "memory-test",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.008439070152286442,
+          "max_kl": 0.03182352119129588,
+          "mean_rmse": 0.22642136001866606,
+          "mean_cosine": 0.9925242400833647,
+          "max_abs_diff": 2.6005859375
+        }
+      ]
+    },
+    "prefill": {
+      "pass": true,
+      "stages": 27,
+      "top1_matches": 27,
+      "top1_rate": 1.0,
+      "mean_kl": 0.0022991574886849905,
+      "max_kl": 0.027703360742499086,
+      "mean_rmse": 0.07665688439823636,
+      "max_rmse": 0.4682028901841597,
+      "mean_cosine": 0.9971362897488185,
+      "min_cosine": 0.9559977557381685,
+      "max_abs_diff": 2.5,
+      "cases": [
+        {
+          "name": "short-control",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "procfs-review",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "memory-test",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.006897472466054971,
+          "max_kl": 0.027703360742499086,
+          "mean_rmse": 0.22997065319470908,
+          "mean_cosine": 0.9914088692464552,
+          "max_abs_diff": 2.5
+        }
+      ]
+    },
+    "checkpoints": {
+      "pass": true,
+      "stages": 27,
+      "top1_matches": 27,
+      "top1_rate": 1.0,
+      "mean_kl": 0.0022513060614103384,
+      "max_kl": 0.029385896385636733,
+      "mean_rmse": 0.07835971323741786,
+      "max_rmse": 0.5336620277739317,
+      "mean_cosine": 0.9969562747707665,
+      "min_cosine": 0.9486374291140275,
+      "max_abs_diff": 2.47265625,
+      "cases": [
+        {
+          "name": "short-control",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "procfs-review",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "memory-test",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.006753918184231014,
+          "max_kl": 0.029385896385636733,
+          "mean_rmse": 0.23507913971225358,
+          "mean_cosine": 0.9908688243123002,
+          "max_abs_diff": 2.47265625
+        }
+      ]
+    }
+  },
+  "controls": [
+    {
+      "label": "x-8192-1-1-verify",
+      "max_batch": 1,
+      "requested": 4,
+      "fitted": 4,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 4192,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [],
+      "independent_B_controls": [],
+      "budget_mib": 8192,
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "audit": {
+        "saved": 13,
+        "verified": 10,
+        "reported_hits": 9
+      }
+    }
+  ],
+  "verify": "Separate untimed checkpoint build with semantic_verify.patch retargeted to qwen4/state.cpp.",
+  "packed_smoke": {
+    "cold": [
+      {
+        "prompt": 849,
+        "reused": 0,
+        "generated": 4
+      },
+      {
+        "prompt": 885,
+        "reused": 0,
+        "generated": 4
+      }
+    ],
+    "edited": [
+      {
+        "prompt": 849,
+        "reused": 848,
+        "generated": 4
+      },
+      {
+        "prompt": 885,
+        "reused": 880,
+        "generated": 4
+      }
+    ],
+    "fitted": 4,
+    "packed_calls": 3,
+    "verified": 2
+  },
+  "packed_diagnostic": "Untimed, with semantic_verify.patch on qwen4/state.cpp and semantic_packed.patch. Two requests, four checkpoint slots, 512-token chunks, 8192 MiB budget.",
+  "linux_gates": {
+    "compiler": "CUDA 13.2 sm_86 Release, separate Clang 18 ASan+LSan+UBSan and GCC 13 TSan presets",
+    "premerge_cpu_passed": [
+      "main",
+      "prefill",
+      "checkpoints"
+    ],
+    "cpu_tests": 62,
+    "mt_tests": 23,
+    "mt_repetitions": 5,
+    "asan_ubsan_passed": {
+      "prefill": 59,
+      "checkpoints": 59
+    },
+    "tsan_full_suite_passed": {
+      "prefill": 59,
+      "checkpoints": 59
+    },
+    "tsan_mt_23x5_passed": [
+      "prefill",
+      "checkpoints"
+    ],
+    "test_only_commit": "a104b25fa9cdca469068bc5386f69f2591de7f5b",
+    "fixture_sha256": "70ddbc283cd46338316f507de170fb3f2839fe08009f28e8ebdfeab8df4dc933",
+    "sm86_strict_hot": {
+      "entries": 14870,
+      "hot": 7,
+      "identical_reports_sha256": "31c51d9a92b4a872fd9b3dc557f06f005ef8ac8c5a218117a8d9319d581267dd",
+      "findings": [
+        "| FAIL(hot) | `sm_86` | `seppia::kernels::dense::s8tc_gated_mix_kernel<(seppia::weights::DenseFormat)4, 4, (seppia::kernels::l2::Evict)0>` | `seppia_kernels_dense.dir/src/kernels/dense/s8tc_fused.cu.o` | 80/255 | 4096 | **8** | **0** | **1** | **1** |",
+        "| FAIL(hot) | `sm_86` | `seppia::kernels::dense::s8tc_gated_mix_kernel<(seppia::weights::DenseFormat)4, 4, (seppia::kernels::l2::Evict)1>` | `seppia_kernels_dense.dir/src/kernels/dense/s8tc_fused.cu.o` | 80/255 | 4096 | **8** | **0** | **1** | **1** |",
+        "| FAIL(hot) | `sm_86` | `seppia::kernels::moe::moe_down_fused_generic_kernel<2304, 1152, 128, (seppia::kernels::ExpertFormat)16, true>` | `seppia_kernels_moe.dir/src/kernels/moe/down.cu.o` | 56/96 | 43332 | **8** | **0** | **1** | **1** |",
+        "| FAIL(hot) | `sm_86` | `seppia::kernels::moe::wgemm_generic_kernel<2304, 1152, (seppia::kernels::ExpertFormat)18, (seppia::kernels::moe::detail::WgemmMode)0, false, 2304, 32, false>` | `seppia_kernels_moe.dir/src/kernels/moe/wgemm.cu.o` | 128/128 | 4096 | **8** | **0** | **1** | **1** |",
+        "| FAIL(hot) | `sm_86` | `seppia::kernels::moe::wgemm_generic_kernel<2304, 1152, (seppia::kernels::ExpertFormat)18, (seppia::kernels::moe::detail::WgemmMode)0, false, 2304, 32, true>` | `seppia_kernels_moe.dir/src/kernels/moe/wgemm.cu.o` | 128/128 | 4096 | **8** | **0** | **1** | **1** |",
+        "| FAIL(hot) | `sm_86` | `seppia::kernels::moe::wgemm_generic_kernel<2304, 1152, (seppia::kernels::ExpertFormat)18, (seppia::kernels::moe::detail::WgemmMode)0, true, 2304, 32, false>` | `seppia_kernels_moe.dir/src/kernels/moe/wgemm.cu.o` | 128/128 | 4096 | **8** | **0** | **1** | **1** |",
+        "| FAIL(hot) | `sm_86` | `seppia::kernels::moe::wgemm_generic_kernel<2304, 1152, (seppia::kernels::ExpertFormat)18, (seppia::kernels::moe::detail::WgemmMode)0, true, 2304, 32, true>` | `seppia_kernels_moe.dir/src/kernels/moe/wgemm.cu.o` | 128/128 | 4096 | **8** | **0** | **1** | **1** |"
+      ]
+    }
+  },
+  "windows_gates": {
+    "cpu_tests_passed_on_all_three": [
+      "gpu_memory_plan",
+      "models_qwen4",
+      "engine_options",
+      "engine_loop",
+      "models_kv_pool"
+    ],
+    "prefill_numerical": "nn_moe_prefill: PASS (1727.90 ms)",
+    "prefill_cuda_sanitizers": [
+      "PASS  nn_moe_prefill --fast                        memcheck     2.57s  ERROR SUMMARY: 0 errors",
+      "PASS  nn_moe_prefill --fast                        synccheck    2.54s  ERROR SUMMARY: 0 errors",
+      "PASS  nn_moe_prefill --fast                        racecheck   24.66s  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)",
+      "",
+      "compute-sanitizer summary: 3 passed, 0 skipped, 0 failed in 29.76s"
+    ],
+    "main_prefill_identical_cuda_objects": 98,
+    "checkpoint_changed_cuda_objects": [
+      "CMakeFiles/seppia_model_deepseek.dir/src/models/deepseek/kernels/dspark.cu.obj",
+      "CMakeFiles/seppia_model_deepseek.dir/src/models/deepseek/kernels/engram.cu.obj",
+      "CMakeFiles/seppia_model_deepseek.dir/src/models/deepseek/kernels/vision.cu.obj"
+    ],
+    "sm89_strict_hot": [
+      "## Law 4 Zero-Spill Audit (`cuobjdump`) — 98 target(s), 14870 kernel-arch entries (sm_89)",
+      "",
+      "| Status | Arch | Kernel | File | REGS/cap | SMEM (B) | STACK (B) | LOCAL (B) | STL | LDL |",
+      "|---|---|---|---|---:|---:|---:|---:|---:|---:|",
+      "| FAIL(hot) | `sm_89` | `seppia::kernels::head::pruned::pass1_plane012_b1_kernel<5120, 2>` | `pruned_unembed.cu.obj` | 64/255 | 20616 | **8** | **0** | **5** | **12** |",
+      "",
+      "Summary: **1** hot spill(s), **0** allowlisted cold spill(s), **0** reserved stack frame(s) without local traffic, **14870** total kernel-arch entries checked.",
+      "",
+      "1 target(s) parsed with zero kernel entries (host-only, empty, or stripped object): `l2.cu.obj`"
+    ],
+    "sm89_extra_deepseek_objects": [
+      "## Law 4 Zero-Spill Audit (`cuobjdump`) — 3 target(s), 27 kernel-arch entries (sm_89)",
+      "",
+      "All inspected kernels compiled with `STACK:0 LOCAL:0 0 STL/LDL`.",
+      "",
+      "Summary: **0** hot spill(s), **0** allowlisted cold spill(s), **0** reserved stack frame(s) without local traffic, **27** total kernel-arch entries checked."
+    ]
+  },
+  "watchdog": []
+}
