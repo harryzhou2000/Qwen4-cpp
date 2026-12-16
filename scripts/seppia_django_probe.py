@@ -44,7 +44,7 @@ def probe(args):
         "--ctx",
         "81920",
         "--max-batch",
-        "2",
+        str(args.max_batch),
         "--prefill-chunk",
         "4096",
         "--vram-budget",
@@ -120,6 +120,7 @@ if __name__ == "__main__":
         "--dflash", type=Path, help="DFlash2 directory. Omit for target only."
     )
     parser.add_argument("--device", type=int, default=0)
+    parser.add_argument("--max-batch", type=int, choices=[1, 2], default=2)
     parser.add_argument("--depth", type=int, choices=[32, 64], required=True)
     parser.add_argument("--budget-mib", type=int, required=True)
     parser.add_argument("--tokens", type=int, default=48)

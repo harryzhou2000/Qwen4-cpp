@@ -1,6 +1,8 @@
 """Summarize the published RTX 4080 runs and check comparisons against engine logs."""
 
+import argparse
 import csv
+import json
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -11,16 +13,17 @@ ROOT = (
 )
 
 
-def rows(name):
-    with (ROOT / f"rtx4080-{name}.csv").open(encoding="utf-8", newline="") as source:
+def rows(prefix, name):
+    with (ROOT / f"{prefix}-{name}.csv").open(encoding="utf-8", newline="") as source:
         return list(csv.DictReader(source))
 
 
-def perf_blocks():
+def perf_blocks(prefix, revisions):
     blocks = {}
-    for line in (ROOT / "rtx4080-perf.txt").read_text(encoding="utf-8").splitlines():
+    for line in (ROOT / f"{prefix}-perf.txt").read_text(encoding="utf-8").splitlines():
         if line.startswith("# "):
-            label = line.split()[1]
+            _, label, revision = line.split()
+            assert revision == revisions[label.rsplit("-", 1)[1]]
             if label in blocks:
                 raise ValueError(f"Duplicate log block {label}")
             blocks[label] = []
@@ -29,9 +32,9 @@ def perf_blocks():
     return blocks
 
 
-def public(blocks):
+def public(prefix, blocks):
     results = defaultdict(list)
-    for r in rows("bench"):
+    for r in rows(prefix, "bench"):
         label = "b-" + "-".join(
             r[k] for k in ("budget_mib", "chunk", "window", "block", "arm")
         )
@@ -42,6 +45,9 @@ def public(blocks):
         tokens = int(r["prompt_tokens"])
         assert all(x["reused"] == "0" and int(x["prefilled"]) == tokens for x in first)
         assert all(x["reused"] == r["followup_reused"] for x in follow)
+        assert all(
+            int(x["prefilled"]) + int(x["reused"]) == tokens + 68 for x in follow
+        )
         for group, field in ((first, "ttft_ms"), (follow, "followup_ttft_ms")):
             assert (
                 abs(mean(1000 * float(x["ttft"][:-1]) for x in group) - float(r[field]))
@@ -79,9 +85,9 @@ def public(blocks):
         )
 
 
-def trace():
+def trace(prefix):
     replays = defaultdict(list)
-    for r in rows("trace"):
+    for r in rows(prefix, "trace"):
         replays[
             (r["arm"], r["max_batch"], r["checkpoints"], r["block"], r["trial"])
         ].append(r)
@@ -116,10 +122,10 @@ def trace():
         )
 
 
-def django(blocks):
+def django(prefix, blocks):
     groups = defaultdict(list)
     placements = {}
-    runs = rows("django")
+    runs = rows(prefix, "django")
     pairs = defaultdict(set)
     for r in runs:
         key = (r["budget_mib"], r["depth_k"], r["dflash2"], r["block"])
@@ -131,6 +137,10 @@ def django(blocks):
         )
         first, follow = blocks[label]
         assert first["reused"] == "0" and follow["reused"] == r["reused"]
+        assert int(first["prefilled"]) == int(r["prime_tokens"]) == int(r["reused"])
+        assert int(follow["prefilled"]) == 8205
+        rate = int(follow["prefilled"]) / float(follow["prefill"][:-1])
+        assert abs(rate - float(r["prefill_tok_s"])) < 0.001
         assert int(follow["prefilled"]) + int(r["reused"]) == int(r["prompt"])
         assert follow["generated"] == r["generated"]
         k = (r["budget_mib"], r["depth_k"], r["dflash2"])
@@ -155,8 +165,39 @@ def django(blocks):
         print(*key, len(trials), *(round(median(z), 2) for z in zip(*trials)))
 
 
+def parity(checks):
+    print("build, revision, top-1 matches, steps, mean KL, max KL")
+    for arm, rev in checks["revisions"].items():
+        result = checks["validation"][arm]
+        assert result["pass"]
+        assert sum(c["stages"] for c in result["cases"]) == result["stages"]
+        assert sum(c["top1_matches"] for c in result["cases"]) == result["top1_matches"]
+        print(
+            arm,
+            rev[:7],
+            result["top1_matches"],
+            result["stages"],
+            f"{result['mean_kl']:.6f} {result['max_kl']:.6f}",
+        )
+    for run in checks["controls"]:
+        if audit := run.get("audit"):
+            assert audit["verified"] >= audit["reported_hits"] > 0
+            print(run["label"], "verified restores", audit["verified"])
+        print(run["label"], "text matches cold", run["same_as_cold"])
+        if probes := run["independent_B_controls"]:
+            assert all(p["reused"] == 0 for p in probes)
+            print("Fresh B matches", sum(p["equal"] for p in probes), "of", len(probes))
+
+
 if __name__ == "__main__":
-    logs = perf_blocks()
-    public(logs)
-    trace()
-    django(logs)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--after-282", action="store_true", help="Use the post-#282 comparison."
+    )
+    prefix = "rtx4080-282" if parser.parse_args().after_282 else "rtx4080"
+    checks = json.loads((ROOT / f"{prefix}-checks.json").read_bytes())
+    logs = perf_blocks(prefix, checks["revisions"])
+    public(prefix, logs)
+    trace(prefix)
+    django(prefix, logs)
+    parity(checks)
