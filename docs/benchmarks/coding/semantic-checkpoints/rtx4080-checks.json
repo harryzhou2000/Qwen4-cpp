@@ -1,0 +1,743 @@
+{
+  "date": "2026-12-17",
+  "gpu": "Modified GeForce RTX 4080 32 GiB",
+  "driver": "610.88",
+  "build": "Windows 11 Pro 26300, SM89 Release, CUDA 13.5",
+  "model": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "revisions": {
+    "main": "e607a4e4a2b6a93c75f39d7496d6a83dbec74317",
+    "prefill": "93d5180a8ae2acd07e9a1397ebd7a34bcdece2cb",
+    "checkpoints": "4ca0267f2f468736f09c258c9fff62a6724cd137"
+  },
+  "validation_prompts_sha256": "b1c26ddeed7229e62e0825ffcaf554d6c967c51aa46329c7412f8a1ea2c67d9d",
+  "executables_sha256": {
+    "main": "54ae508903de0d645ffc1f83ee8e07a1084180e12014552362b770584fba6b9e",
+    "prefill": "580eddaac42dd9fa24b5d046c3497a7e01615f037450d6e5518b16d96f039d0d",
+    "checkpoints": "cab6a11ead8c3de799467ded35710a0c4dd42aa1656a57f840f297742d8a693c",
+    "verify": "a5e4048559bb3f8e2a21a85d17964877ce5403cf419d5fccf0bae2c498b19a89"
+  },
+  "verify": "Separate checkpoint diagnostic with semantic_verify.patch adapted to qwen4/state.cpp, excluded from all performance runs",
+  "validation": {
+    "main": {
+      "pass": true,
+      "stages": 27,
+      "top1_matches": 27,
+      "top1_rate": 1.0,
+      "mean_kl": 0.005299983993818769,
+      "max_kl": 0.0789934271838081,
+      "mean_rmse": 0.10822475543550836,
+      "max_rmse": 0.7246426621925376,
+      "mean_cosine": 0.9950160875711783,
+      "min_cosine": 0.9446612958370586,
+      "max_abs_diff": 4.318359375,
+      "cases": [
+        {
+          "name": "short-control",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "procfs-review",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "memory-test",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.015899951981456308,
+          "max_kl": 0.0789934271838081,
+          "mean_rmse": 0.3246742663065251,
+          "mean_cosine": 0.9850482627135355,
+          "max_abs_diff": 4.318359375
+        }
+      ]
+    },
+    "prefill": {
+      "pass": true,
+      "stages": 27,
+      "top1_matches": 27,
+      "top1_rate": 1.0,
+      "mean_kl": 0.003220980755453332,
+      "max_kl": 0.047338513832032095,
+      "mean_rmse": 0.09944807042051665,
+      "max_rmse": 0.6756961187256992,
+      "mean_cosine": 0.9956477133973237,
+      "min_cosine": 0.9490499783909198,
+      "max_abs_diff": 3.6796875,
+      "cases": [
+        {
+          "name": "short-control",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "procfs-review",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "memory-test",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.009662942266359996,
+          "max_kl": 0.047338513832032095,
+          "mean_rmse": 0.29834421126155,
+          "mean_cosine": 0.9869431401919714,
+          "max_abs_diff": 3.6796875
+        }
+      ]
+    },
+    "checkpoints": {
+      "pass": true,
+      "stages": 27,
+      "top1_matches": 27,
+      "top1_rate": 1.0,
+      "mean_kl": 0.0037019159304019504,
+      "max_kl": 0.04219080813402361,
+      "mean_rmse": 0.10131872008075231,
+      "max_rmse": 0.7563839201402006,
+      "mean_cosine": 0.9953780240522548,
+      "min_cosine": 0.946937200069601,
+      "max_abs_diff": 3.953125,
+      "cases": [
+        {
+          "name": "short-control",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "procfs-review",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        {
+          "name": "memory-test",
+          "stages": 9,
+          "top1_matches": 9,
+          "top1_rate": 1.0,
+          "mean_kl": 0.011105747791205852,
+          "max_kl": 0.04219080813402361,
+          "mean_rmse": 0.3039561602422569,
+          "mean_cosine": 0.9861340721567647,
+          "max_abs_diff": 3.953125
+        }
+      ]
+    }
+  },
+  "controls": [
+    {
+      "label": "x-8192-1-1-verify",
+      "max_batch": 1,
+      "requested": 4,
+      "fitted": 4,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 4192,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [],
+      "independent_B_controls": [],
+      "budget_mib": 8192,
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "audit": {
+        "saved": 13,
+        "verified": 10,
+        "reported_hits": 9
+      }
+    },
+    {
+      "label": "x-8192-2-1-main",
+      "max_batch": 2,
+      "requested": null,
+      "fitted": 32,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 4192,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 4048,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [
+        {
+          "history": "aligned",
+          "hits": [
+            3072,
+            4048
+          ],
+          "cold_equal_original": false,
+          "first_equal_branch": true,
+          "repeat_equal_return": false,
+          "first_vs_cold": {
+            "equal": false,
+            "first_changed_index": 3,
+            "top2_gaps": [
+              0.375,
+              0.0
+            ]
+          },
+          "repeat_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "first_vs_repeat": {
+            "equal": false,
+            "first_changed_index": 3,
+            "top2_gaps": [
+              0.375,
+              0.0
+            ]
+          }
+        },
+        {
+          "history": "original",
+          "hits": [
+            3200,
+            4048
+          ],
+          "cold_equal_original": false,
+          "first_equal_branch": false,
+          "repeat_equal_return": false,
+          "first_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "repeat_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        }
+      ],
+      "independent_B_controls": [
+        {
+          "reused": 0,
+          "gap_token_four": 0.5,
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.5,
+            0.0
+          ]
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.5,
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.5,
+            0.0
+          ]
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.25,
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.25,
+            0.0
+          ]
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.125,
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.125,
+            0.0
+          ]
+        }
+      ],
+      "budget_mib": 8192,
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true
+    },
+    {
+      "label": "x-8192-2-1-verify",
+      "max_batch": 2,
+      "requested": null,
+      "fitted": 32,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 3208,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4023,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4205,
+          "reused": 4016,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4058,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4205,
+          "reused": 4192,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4019,
+          "reused": 3200,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4058,
+          "reused": 4048,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4058,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": true
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [
+        {
+          "history": "aligned",
+          "hits": [
+            3072,
+            4048
+          ],
+          "cold_equal_original": false,
+          "first_equal_branch": true,
+          "repeat_equal_return": false,
+          "first_vs_cold": {
+            "equal": false,
+            "first_changed_index": 3,
+            "top2_gaps": [
+              0.125,
+              0.125
+            ]
+          },
+          "repeat_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "first_vs_repeat": {
+            "equal": false,
+            "first_changed_index": 3,
+            "top2_gaps": [
+              0.125,
+              0.0
+            ]
+          }
+        },
+        {
+          "history": "original",
+          "hits": [
+            3200,
+            4048
+          ],
+          "cold_equal_original": false,
+          "first_equal_branch": true,
+          "repeat_equal_return": true,
+          "first_vs_cold": {
+            "equal": false,
+            "first_changed_index": 3,
+            "top2_gaps": [
+              0.5,
+              0.125
+            ]
+          },
+          "repeat_vs_cold": {
+            "equal": false,
+            "first_changed_index": 3,
+            "top2_gaps": [
+              0.375,
+              0.125
+            ]
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        }
+      ],
+      "independent_B_controls": [
+        {
+          "reused": 0,
+          "gap_token_four": 0.5,
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.5,
+            0.125
+          ]
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.375,
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.375,
+            0.125
+          ]
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.5,
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.5,
+            0.125
+          ]
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 0.125,
+          "equal": false,
+          "first_changed_index": 3,
+          "top2_gaps": [
+            0.125,
+            0.125
+          ]
+        }
+      ],
+      "budget_mib": 8192,
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "audit": {
+        "saved": 21,
+        "verified": 14,
+        "reported_hits": 13
+      }
+    }
+  ],
+  "linux_gates": {
+    "compiler": "CUDA 13.2 Release sm_86, separate Clang 18 ASan+LSan+UBSan and GCC 13 TSan builds",
+    "cpu_premerge_passed": [
+      "main",
+      "prefill",
+      "checkpoints",
+      "prefill_merged_712658f",
+      "checkpoints_merged_712658f"
+    ],
+    "cpu_tests": 61,
+    "mt_tests": 22,
+    "mt_repetitions": 5,
+    "asan_ubsan_passed": {
+      "prefill": 58,
+      "checkpoints": 58
+    },
+    "tsan_passed_on_complete_pass": {
+      "main": 58,
+      "prefill": 58,
+      "checkpoints": 58
+    },
+    "tsan_flake": "serve_async_sse. Both prefill and unmodified main reported a race in src/serve/reactor.cpp between stop() at 1128 and accept_pending() at 875. A separate until-fail:60 on main failed on iteration 25. All builds completed a 22 x 5 TSan run on at least one attempt.",
+    "additional_retries": "Main needed retries for test_profile_mem B14 and serve_admin HTTP 404. The merge of prefill with 712658f also saw the HTTP 404 in the initial standalone CPU run before passing the full CPU premerge gate.",
+    "merge_base": "712658f57d696984a56eac726b61465facfd6437",
+    "merge_trees": {
+      "prefill": "4d83d47c12a912aedd91e4d9b799d129d0bc1133",
+      "checkpoints": "02ae4972af08ff4dbf554e9a9fb9ed4ba1f13f9c"
+    },
+    "fixture_sha256": "70ddbc283cd46338316f507de170fb3f2839fe08009f28e8ebdfeab8df4dc933",
+    "sm86_strict_hot": {
+      "entries": 14537,
+      "hot": 9,
+      "identical_reports_sha256": "5264e8f0c449a6b185678203f1737bf8bfc70da45b679c324eaf91eb606342e2"
+    }
+  },
+  "windows_gates": {
+    "cpu_tests_passed_on_all_three": [
+      "gpu_memory_plan",
+      "models_qwen4",
+      "engine_options",
+      "engine_loop",
+      "models_kv_pool"
+    ],
+    "prefill_numerical": "nn_moe_prefill: PASS (2230.17 ms)",
+    "prefill_cuda_sanitizers": [
+      "PASS  nn_moe_prefill --fast                        memcheck     2.79s  ERROR SUMMARY: 0 errors",
+      "PASS  nn_moe_prefill --fast                        synccheck    2.71s  ERROR SUMMARY: 0 errors",
+      "PASS  nn_moe_prefill --fast                        racecheck   28.59s  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)",
+      "",
+      "compute-sanitizer summary: 3 passed, 0 skipped, 0 failed in 34.09s"
+    ],
+    "sm89_strict_hot": [
+      "## Law 4 Zero-Spill Audit (`cuobjdump`) — 98 target(s), 14537 kernel-arch entries (sm_89)",
+      "",
+      "| Status | Arch | Kernel | File | REGS/cap | SMEM (B) | STACK (B) | LOCAL (B) | STL | LDL |",
+      "|---|---|---|---|---:|---:|---:|---:|---:|---:|",
+      "| FAIL(hot) | `sm_89` | `seppia::kernels::head::pruned::pass1_plane012_b1_kernel<5120, 2>` | `pruned_unembed.cu.obj` | 64/255 | 20616 | **8** | **0** | **5** | **12** |",
+      "",
+      "Summary: **1** hot spill(s), **0** allowlisted cold spill(s), **0** reserved stack frame(s) without local traffic, **14537** total kernel-arch entries checked.",
+      "",
+      "1 target(s) parsed with zero kernel entries (host-only, empty, or stripped object): `l2.cu.obj`"
+    ],
+    "sm89_extra_deepseek_objects": [
+      "## Law 4 Zero-Spill Audit (`cuobjdump`) — 3 target(s), 27 kernel-arch entries (sm_89)",
+      "",
+      "All inspected kernels compiled with `STACK:0 LOCAL:0 0 STL/LDL`.",
+      "",
+      "Summary: **0** hot spill(s), **0** allowlisted cold spill(s), **0** reserved stack frame(s) without local traffic, **27** total kernel-arch entries checked."
+    ]
+  },
+  "watchdog": [
+    {
+      "attempt": "d-10752-64-1-1-main",
+      "commit_free_mib": 1786,
+      "physical_free_mib": 18013
+    },
+    {
+      "attempt": "d-10752-64-1-3-main",
+      "commit_free_mib": 1766,
+      "physical_free_mib": 16746
+    },
+    {
+      "attempt": "b-14848-4096-32K-1-prefill",
+      "commit_free_mib": 1787,
+      "physical_free_mib": 17642
+    }
+  ]
+}

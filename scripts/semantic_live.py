@@ -1,4 +1,4 @@
-"""Check Qwen4 cache correctness or time a coding trace over loopback on Linux."""
+"""Check Qwen4 cache correctness or time a coding trace over loopback."""
 
 import argparse
 import http.client
@@ -44,7 +44,11 @@ def compare_choices(a, b):
         (i for i, (x, y) in enumerate(zip(ta, tb)) if x != y),
         common if ta != tb else None,
     )
-    margins = None if k is None or k >= common else [gap(lp["top_logprobs"][k]) for lp in (left, right)]
+    margins = (
+        None
+        if k is None or k >= common
+        else [gap(lp["top_logprobs"][k]) for lp in (left, right)]
+    )
     return {"equal": ta == tb, "first_changed_index": k, "top2_gaps": margins}
 
 
@@ -65,7 +69,9 @@ def branch_controls(request, model, cases, outputs, cold_outputs):
             },
             namespace=namespace,
         )
-        return result["usage"]["prompt_tokens_details"]["cached_tokens"], result["choices"][0]
+        return result["usage"]["prompt_tokens_details"]["cached_tokens"], result[
+            "choices"
+        ][0]
 
     hit, base = ask("b-isolated", ids)
     if hit:
@@ -192,7 +198,9 @@ def fitted_checkpoints(logs, args):
 def run(args):
     if args.trace_stdin:
         cases = json.load(sys.stdin)
-        if [(r[0], r[3], r[4]) for r in cases] != [(r[0], r[3], r[4]) for r in fixture()]:
+        if [(r[0], r[3], r[4]) for r in cases] != [
+            (r[0], r[3], r[4]) for r in fixture()
+        ]:
             raise ValueError("Expected nine semantic_replay.trajectory steps")
     else:
         cases = [] if args.smoke else private_cases(args.session, args.tokenizer)
@@ -282,11 +290,21 @@ def run(args):
         finally:
             client.close()
 
-    with (
-        tempfile.TemporaryDirectory() as temp,
-        os.fdopen(os.memfd_create("server-log"), "w+b") as log,
-    ):
-        proc = subprocess.Popen(cmd, cwd=temp, env=env, stdout=log, stderr=subprocess.STDOUT)
+    with tempfile.TemporaryDirectory() as temp:
+        proc = subprocess.Popen(
+            cmd, cwd=temp, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
+        )
+        # Keep even diagnostic logs off disk. Drain continuously to avoid blocking
+        # the server on Windows as well as Linux.
+        log = bytearray()
+
+        def drain():
+            with proc.stdout as pipe:
+                while chunk := pipe.read1(65536):
+                    log.extend(chunk)
+
+        reader = threading.Thread(target=drain, daemon=True)
+        reader.start()
         stop = threading.Event()
 
         def monitor():
@@ -301,8 +319,7 @@ def run(args):
             deadline = time.monotonic() + 240
             while True:
                 if proc.poll() is not None or time.monotonic() >= deadline:
-                    log.seek(0)
-                    for line in log.read().decode(errors="replace").splitlines()[-8:]:
+                    for line in bytes(log).decode(errors="replace").splitlines()[-8:]:
                         if key not in line:
                             print(line[:300], file=sys.stderr)
                     raise RuntimeError("Server startup failed")
@@ -313,7 +330,7 @@ def run(args):
                     time.sleep(1)
             if args.timed_replays:
                 rows = timed_replays(request, model, cases, args.timed_replays)
-                logs = os.pread(log.fileno(), os.fstat(log.fileno()).st_size, 0)
+                logs = bytes(log)
                 experts = re.search(rb"moe-cache (\d+)/\d+ slots x (\d+) layers", logs)
                 return {
                     "max_batch": args.max_batch,
@@ -336,7 +353,9 @@ def run(args):
                     "stream": bool(cancel),
                     "seed": 1,
                 }
-                value = request("/v1/completions", body, bool(cancel), f"trace-{tenant}")
+                value = request(
+                    "/v1/completions", body, bool(cancel), f"trace-{tenant}"
+                )
                 if cancel:
                     report.append({"step": label, "disconnected_after_events": value})
                     continue
@@ -372,15 +391,20 @@ def run(args):
                 parity[label] = cold_outputs[label] == outputs[label]
             controls, independent = [], []
             if args.branch_controls and cases:
-                controls, independent = branch_controls(request, model, cases, outputs, cold_outputs)
+                controls, independent = branch_controls(
+                    request, model, cases, outputs, cold_outputs
+                )
             chat = []
             root = [
                 {
                     "role": "user",
-                    "content": "Summarize this function.\n" + "def index(xs, i):\n    return xs[i]\n" * 12,
+                    "content": "Summarize this function.\n"
+                    + "def index(xs, i):\n    return xs[i]\n" * 12,
                 }
             ]
-            previous = root + [{"role": "assistant", "content": "It looks up a list element."}]
+            previous = root + [
+                {"role": "assistant", "content": "It looks up a list element."}
+            ]
             for name, history in [
                 ("root", root),
                 ("repeat", root),
@@ -410,7 +434,7 @@ def run(args):
                 raise RuntimeError("Cross-tenant reuse")
             if (args.slots or 0) >= 2 and not all(r["reused"] for r in chat[1:]):
                 raise RuntimeError("Chat did not restore the shared turn")
-            logs = os.pread(log.fileno(), os.fstat(log.fileno()).st_size, 0)
+            logs = bytes(log)
             result = {
                 "max_batch": args.max_batch,
                 "requested": args.slots,
@@ -423,8 +447,12 @@ def run(args):
                 "budget_mib": args.budget_mib,
             }
             if cases:
-                result["branch_B_equal_return_B"] = outputs["branch_B"] == outputs["return_B"]
-                result["tenant_equal_cold_B"] = outputs["other_tenant"] == cold_outputs["return_B"]
+                result["branch_B_equal_return_B"] = (
+                    outputs["branch_B"] == outputs["return_B"]
+                )
+                result["tenant_equal_cold_B"] = (
+                    outputs["other_tenant"] == cold_outputs["return_B"]
+                )
             if args.audit:
                 saved = logs.count(b"audit: captured prefix")
                 verified = logs.count(b"audit: verified restore")
@@ -448,6 +476,7 @@ def run(args):
                 except subprocess.TimeoutExpired:
                     proc.kill()
                     proc.wait()
+            reader.join()
 
 
 if __name__ == "__main__":
@@ -456,14 +485,18 @@ if __name__ == "__main__":
         parser.add_argument("--" + arg, type=Path, required=True)
     parser.add_argument("--session", type=Path)
     parser.add_argument("--tokenizer", type=Path)
-    parser.add_argument("--trace-stdin", action="store_true", help="Pipe nine tokenized cases as JSON")
+    parser.add_argument(
+        "--trace-stdin", action="store_true", help="Pipe nine tokenized cases as JSON"
+    )
     parser.add_argument(
         "--timed-replays",
         type=int,
         default=0,
         help="Time streaming replays with BF16 dense and 2048-token chunks",
     )
-    parser.add_argument("--smoke", action="store_true", help="Only run the four public chat requests")
+    parser.add_argument(
+        "--smoke", action="store_true", help="Only run the four public chat requests"
+    )
     parser.add_argument(
         "--branch-controls",
         action="store_true",
@@ -471,7 +504,9 @@ if __name__ == "__main__":
     )
     parser.add_argument("--device", type=int, required=True)
     parser.add_argument("--max-batch", type=int, default=1)
-    parser.add_argument("--audit", action="store_true", help="Require the diagnostic build")
+    parser.add_argument(
+        "--audit", action="store_true", help="Require the diagnostic build"
+    )
     parser.add_argument("--budget-mib", type=int, default=5632)
     parser.add_argument(
         "--slots",
@@ -481,11 +516,19 @@ if __name__ == "__main__":
         help="Omit for auto on either build. Zero disables checkpoints on the fork.",
     )
     args = parser.parse_args()
-    if args.timed_replays < 0 or (args.timed_replays and (args.branch_controls or args.smoke or args.audit)):
+    if args.timed_replays < 0 or (
+        args.timed_replays and (args.branch_controls or args.smoke or args.audit)
+    ):
         parser.error("Timed replays require a standalone trajectory")
-    if args.trace_stdin and (args.session or args.tokenizer or not args.timed_replays):
-        parser.error("--trace-stdin requires --timed-replays and replaces --session and --tokenizer")
-    if not args.smoke and not args.trace_stdin and (not args.session or not args.tokenizer):
+    if args.trace_stdin and (args.session or args.tokenizer or args.smoke):
+        parser.error(
+            "--trace-stdin replaces --session and --tokenizer and needs a trajectory"
+        )
+    if (
+        not args.smoke
+        and not args.trace_stdin
+        and (not args.session or not args.tokenizer)
+    ):
         parser.error("Provide --session and --tokenizer, or use --smoke")
     if args.smoke and args.branch_controls:
         parser.error("--branch-controls needs a trajectory")

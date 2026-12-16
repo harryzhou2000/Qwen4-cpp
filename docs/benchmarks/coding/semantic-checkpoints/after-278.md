@@ -2,7 +2,7 @@
 
 17 December 2026 · [A5000 performance](a5000-perf-278.md) · [GPU results](a5000-278.json) · [Scheduler counters](cpu-278.json) · [Previous A100 results](after-274.md)
 
-Both local PRs use [upstream main `be50add`](https://github.com/sfumato-ai/seppia/commit/be50addbd653642d447a1a326b9cc7d5bc0d333b). [#223](https://github.com/sfumato-ai/seppia/pull/223) at `c58b1f2` only pipelines host expert staging during prefill. [#275](https://github.com/sfumato-ai/seppia/pull/275) at `ea8ccc4` lets one active request retain a bounded history on the existing recurrent checkpoint path. The PR links may point to older revisions. These are separate builds. The RTX 4080 performance comparison is pending.
+Both local PRs use [upstream main `be50add`](https://github.com/sfumato-ai/seppia/commit/be50addbd653642d447a1a326b9cc7d5bc0d333b). [#223](https://github.com/sfumato-ai/seppia/pull/223) at `c58b1f2` only pipelines host expert staging during prefill. [#275](https://github.com/sfumato-ai/seppia/pull/275) at `ea8ccc4` lets one active request retain a bounded history on the existing recurrent checkpoint path. These are separate builds. The [RTX 4080 results](rtx4080.md) use the same patches on a newer base.
 
 ## What a single agent can reuse
 
@@ -53,7 +53,7 @@ Two memory-profile runs per command showed zero retained VRAM and no orphan proc
 
 All three builds passed the CPU premerge gate, including 61 CPU tests and five repetitions of 22 multithreaded tests. Both PRs passed all 58 tests in each CPU-only sanitizer preset. Five focused #275 tests also passed five repetitions under both Clang 18 ASan/UBSan with leak checks and GCC 13 TSan.
 
-The strict CUDA 13.2 SM86 spill audit failed on the same nine kernels on main and both PRs. These were two DFlash2 GEMV, two dense gated-mix, one MoE down and four generic MoE GEMM specializations. The reports matched byte for byte across 14,537 kernel entries. Dual-toolkit checks, the full GPU suite and fresh RTX 4080 performance evidence remain open.
+The strict CUDA 13.2 SM86 spill audit failed on the same nine kernels on main and both PRs. These were two DFlash2 GEMV, two dense gated-mix, one MoE down and four generic MoE GEMM specializations. The reports matched byte for byte across 14,537 kernel entries. Dual-toolkit checks and the full GPU suite remain open.
 
 ## Reproduce
 

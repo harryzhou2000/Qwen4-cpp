@@ -1,0 +1,162 @@
+"""Summarize the published RTX 4080 runs and check comparisons against engine logs."""
+
+import csv
+import re
+from collections import defaultdict
+from pathlib import Path
+from statistics import mean, median
+
+ROOT = (
+    Path(__file__).resolve().parents[1] / "docs/benchmarks/coding/semantic-checkpoints"
+)
+
+
+def rows(name):
+    with (ROOT / f"rtx4080-{name}.csv").open(encoding="utf-8", newline="") as source:
+        return list(csv.DictReader(source))
+
+
+def perf_blocks():
+    blocks = {}
+    for line in (ROOT / "rtx4080-perf.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("# "):
+            label = line.split()[1]
+            if label in blocks:
+                raise ValueError(f"Duplicate log block {label}")
+            blocks[label] = []
+        if line.startswith("[seppia:perf]"):
+            blocks[label].append(dict(re.findall(r"\b(\w+)=(\S+)", line)))
+    return blocks
+
+
+def public(blocks):
+    results = defaultdict(list)
+    for r in rows("bench"):
+        label = "b-" + "-".join(
+            r[k] for k in ("budget_mib", "chunk", "window", "block", "arm")
+        )
+        records = blocks[label][2:]  # Discard the two built-in warm-ups.
+        first, follow = records[::2], records[1::2]
+        assert len(first) == len(follow) == int(r["runs"])
+        assert all(x["generated"] == "48" and x["kv_format"] == "fp8" for x in records)
+        tokens = int(r["prompt_tokens"])
+        assert all(x["reused"] == "0" and int(x["prefilled"]) == tokens for x in first)
+        assert all(x["reused"] == r["followup_reused"] for x in follow)
+        for group, field in ((first, "ttft_ms"), (follow, "followup_ttft_ms")):
+            assert (
+                abs(mean(1000 * float(x["ttft"][:-1]) for x in group) - float(r[field]))
+                < 0.6
+            )
+        key = (r["budget_mib"], r["window"], r["chunk"], r["arm"])
+        for a, b in zip(first, follow):
+            results[key].append(
+                (
+                    tokens / float(a["prefill"][:-1]),
+                    1000 * float(a["ttft"][:-1]),
+                    1000 * float(b["ttft"][:-1]),
+                    int(r["expert_slots"]),
+                    float(r["peak_vram_mib"]),
+                    float(r["decode_at_depth_tok_s"]),
+                    float(r["prefill_tok_s"]),
+                )
+            )
+    print(
+        "placement MiB, window, chunk, build, n, median prefill tok/s, first and follow-up ms, "
+        "expert slots, peak MiB, mean follow-up decode tok/s and mean prefill tok/s"
+    )
+    for key, trials in sorted(results.items()):
+        columns = list(zip(*trials))
+        rate, first, follow, experts, peak, decode, average = columns
+        base = results[(*key[:-1], "main")]
+        assert len(trials) == len(base) and set(experts) == {x[3] for x in base}
+        print(
+            *key,
+            len(rate),
+            f"{median(rate):.1f} {median(first):.1f} {median(follow):.1f}",
+            min(experts),
+            max(peak),
+            f"{mean(decode):.2f} {mean(average):.1f}",
+        )
+
+
+def trace():
+    replays = defaultdict(list)
+    for r in rows("trace"):
+        replays[
+            (r["arm"], r["max_batch"], r["checkpoints"], r["block"], r["trial"])
+        ].append(r)
+    pooled = defaultdict(list)
+    for key, steps in replays.items():
+        assert len(steps) == 9 and steps[1]["disconnected_after_events"] == "7"
+        done = [s for s in steps if s["generated"]]
+        assert len(done) == 8 and all(s["generated"] == "12" for s in done)
+        assert sum(int(s["prompt"]) for s in done) == 31834
+        assert done[0]["reused"] == done[-1]["reused"] == "0"
+        pooled[key[:3]].append(
+            (
+                sum(int(s["reused"]) for s in done),
+                sum(float(s["ttft_ms"]) for s in done),
+                sum(float(s["ttft_ms"]) for s in done[1:-1]),
+                sum(float(s["wall_ms"]) for s in done),
+                max(int(s["peak_device_mib"]) for s in done),
+            )
+        )
+    print(
+        "build, batch, checkpoints, n, reused, sum TTFT ms, six follow-ups ms, sum wall ms, peak MiB"
+    )
+    for key, samples in sorted(pooled.items()):
+        hits, first, follow, elapsed, peaks = zip(*samples)
+        assert len(set(hits)) == 1
+        print(
+            *key,
+            len(samples),
+            hits[0],
+            *(round(median(z), 1) for z in [first, follow, elapsed]),
+            max(peaks),
+        )
+
+
+def django(blocks):
+    groups = defaultdict(list)
+    placements = {}
+    runs = rows("django")
+    pairs = defaultdict(set)
+    for r in runs:
+        key = (r["budget_mib"], r["depth_k"], r["dflash2"], r["block"])
+        assert r["arm"] not in pairs[key]
+        pairs[key].add(r["arm"])
+    for r in runs:
+        label = "d-" + "-".join(
+            r[k] for k in ("budget_mib", "depth_k", "dflash2", "block", "arm")
+        )
+        first, follow = blocks[label]
+        assert first["reused"] == "0" and follow["reused"] == r["reused"]
+        assert int(follow["prefilled"]) + int(r["reused"]) == int(r["prompt"])
+        assert follow["generated"] == r["generated"]
+        k = (r["budget_mib"], r["depth_k"], r["dflash2"])
+        same = tuple(
+            r[f]
+            for f in ("prime_tokens", "prompt", "reused", "expert_slots", "checkpoints")
+        )
+        assert placements.setdefault(k, same) == same
+        if pairs[k + (r["block"],)] != {"main", "prefill"}:
+            print("Unpaired run excluded", label)
+            continue
+        groups[k + (r["arm"],)].append(
+            [
+                float(r[f])
+                for f in ("prime_ms", "ttft_ms", "prefill_tok_s", "decode_tok_s")
+            ]
+        )
+    print(
+        "placement MiB, depth, DFlash2, build, n, median prime ms, extension TTFT ms, prefill and decode tok/s"
+    )
+    for key, trials in sorted(groups.items()):
+        print(*key, len(trials), *(round(median(z), 2) for z in zip(*trials)))
+
+
+if __name__ == "__main__":
+    logs = perf_blocks()
+    public(logs)
+    trace()
+    django(logs)
