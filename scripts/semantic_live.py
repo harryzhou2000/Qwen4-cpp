@@ -38,7 +38,7 @@ def run(args):
                SEPPIA_API_KEY=key, SEPPIA_ADMIN_API_KEY=key, SEPPIA_PLE_PREFAULT="0")
     env.pop("SEPPIA_CHECKPOINT_SLOTS", None)
     cmd = [str(args.binary.resolve()), "serve", str(args.model.resolve()), "--host", "127.0.0.1",
-           "--port", str(port), "--no-banner", "--max-batch", "1", "--ctx", "8192",
+           "--port", str(port), "--no-banner", "--max-batch", str(args.max_batch), "--ctx", "8192",
            "--prefill-chunk", "512", "--embed-host", "--no-vision", "--kv-host-budget", "off",
            "--kv-disk", "off", "--drafter", "none", "--ple-io", "mmap", "--quant", "kv=fp8",
            "--vram-budget", f"{args.budget_mib}mb", "--stats-history", "0", "--no-qcache",
@@ -152,16 +152,16 @@ def run(args):
                                  reused=usage["prompt_tokens_details"]["cached_tokens"]))
             if report[-1]["reused"] or chat[0]["reused"]:
                 raise RuntimeError("Cross-tenant reuse")
-            if not args.slots and any(r.get("reused") for r in report + chat):
-                raise RuntimeError("Stock server unexpectedly reported hits")
             if args.slots >= 2 and not all(r["reused"] for r in chat[1:]):
                 raise RuntimeError("Chat did not restore the shared turn")
             log.seek(0)
             logs = log.read()
-            match = re.search(rb"prefix checkpoints: fitted (\d+)/(\d+) slots, bytes per slot=(\d+)",
-                              logs)
-            result = dict(requested=args.slots, fitted=int(match[1]) if match else None,
-                          bytes_per_slot=int(match[3]) if match else None, steps=report,
+            match = re.search(rb"engine: batch pool slots=(\d+) ckpt=(\d+)", logs)
+            if not match or int(match[1]) != args.max_batch:
+                raise RuntimeError("Unexpected fitted batch size")
+            if args.slots and int(match[2]) != args.slots:
+                raise RuntimeError("Requested checkpoint count did not fit")
+            result = dict(max_batch=args.max_batch, requested=args.slots, fitted=int(match[2]), steps=report,
                           same_as_cold=parity, retry_controls=controls, chat=chat)
             if args.audit:
                 saved = logs.count(b"audit: captured prefix")
@@ -189,6 +189,7 @@ if __name__ == "__main__":
     for arg in ("binary", "model", "session", "tokenizer"):
         parser.add_argument("--" + arg, type=Path, required=True)
     parser.add_argument("--device", type=int, required=True)
+    parser.add_argument("--max-batch", type=int, default=1)
     parser.add_argument("--audit", action="store_true", help="Require the diagnostic build")
     parser.add_argument("--budget-mib", type=int, default=5632)
     parser.add_argument("--slots", type=int, default=4, help="Use 0 for an unmodified stock server")

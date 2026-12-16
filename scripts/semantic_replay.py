@@ -117,12 +117,12 @@ def build(build_dir, exe, feature):
     subprocess.run(link, cwd=build_dir, check=True)
 
 
-def run(exe, slots, cases):
+def run(exe, slots, cases, batch=1):
     data = "".join(
         f"{len(ids)} {split} {stop} {tenant} " + " ".join(map(str, ids)) + "\n"
         for _, ids, split, stop, tenant in cases
     )
-    out = subprocess.run([exe, str(slots)], text=True, input=data, stdout=subprocess.PIPE,
+    out = subprocess.run([exe, str(slots), str(batch)], text=True, input=data, stdout=subprocess.PIPE,
                          check=True, timeout=60)
     observations = []
     for case, line in zip(cases, out.stdout.splitlines(), strict=True):
@@ -150,14 +150,14 @@ def main():
         feature = Path(work) / "feature"
         build(args.stock.resolve(), stock, False)
         build(args.feature.resolve(), feature, True)
-        result = dict(stock=run(stock, 0, cases), off=run(feature, 0, cases))
+        result = dict(stock=run(stock, 0, cases), off=run(feature, 0, cases),
+                      stock_batch_2=run(stock, 0, cases, 2), off_batch_2=run(feature, 0, cases, 2))
         for size in (1, 2, 3, 4):
-            result[f"manual_{size}"] = run(stock, -size, cases)
             result[f"semantic_{size}"] = run(feature, size, cases)
-    if result["stock"] != result["off"]:
+    if result["stock"] != result["off"] or result["stock_batch_2"] != result["off_batch_2"]:
         raise RuntimeError("Default behavior diverged")
-    if any(step["reused"] for step in result["stock"]["steps"]):
-        raise RuntimeError("Stock now has checkpoint hits. Revisit the control.")
+    if result["stock"]["capacity"] or not result["stock_batch_2"]["capacity"]:
+        raise RuntimeError("Stock checkpoint allocation changed. Revisit the control.")
     steps = result["semantic_4"]["steps"]
     for index, previous in [(1, 0), (2, 1), (3, 1), (4, 0), (5, 3)]:
         if steps[index]["reused"] < steps[previous]["boundary"] // 16 * 16:

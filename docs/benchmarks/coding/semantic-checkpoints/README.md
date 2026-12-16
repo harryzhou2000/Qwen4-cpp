@@ -1,8 +1,12 @@
-# Does Seppia main reuse earlier Qwen4 turns?
+# Qwen4 turn checkpoints
+
+**Current results** · [PR #275 after upstream #274](after-274.md). Upstream now retains exact appends and can allocate multiple checkpoints automatically when at least two active slots fit. The remaining use case is bounded history with one active request.
+
+## Original comparison before #274
 
 **16 December 2026** · [Design and source links](../../../plans/2026-12-16-seppia-semantic-checkpoints.md) · [Upstream `30a9613`](https://github.com/sfumato-ai/seppia/commit/30a9613660a02bdd807fc2ace12cd5802fc58c3b) · [Fork `83370ca`](https://github.com/harryzhou2000/seppia/commit/83370ca3b40909c52adc56c20cac10d4b098ef31)
 
-**Main needs a way to allocate recurrent checkpoints for this workload.** Its radix tree, turn boundaries and state copies are already usable. The live planner starts with zero checkpoint slots and leaves that count at zero. In an isolated, single-request Qwen4 server with host and disk parking disabled, main reported zero cached tokens. Supplying four device slots on the fork recovered **21,824 of 31,834 prompt tokens (68.6%)** across eight completed requests. This measures prefix reuse. We did not time the runs or grade model quality.
+**At the original revision, main needed a way to allocate recurrent checkpoints for this workload.** Its radix tree, turn boundaries and state copies are already usable. The live planner starts with zero checkpoint slots and leaves that count at zero. In an isolated, single-request Qwen4 server with host and disk parking disabled, main reported zero cached tokens. Supplying four device slots on the fork recovered **21,824 of 31,834 prompt tokens (68.6%)** across eight completed requests. This measures prefix reuse. We did not time the runs or grade model quality.
 
 ## Live model
 
@@ -29,13 +33,13 @@ A separate, public `/v1/chat/completions` probe used a short Python function. Th
 
 ### Does a restore preserve the state?
 
-The [diagnostic build](../../../../scripts/semantic_verify.patch) kept a host copy of the active slot's packed KV, sparse index rows and recurrent state at each capture. After restoring into the active slot, it compared all packed bytes, position, PLE token history and the prefix of the newly bound page table. **All 17 restores matched their captures** over 19 saves, including controls. The client counted 16 reported hits. The disconnected stream has no usage record. The [audit report](gpu-audit.json) contains counts only. The diagnostic adds copies and synchronization and is excluded from the fork.
+The [diagnostic build](https://github.com/harryzhou2000/Qwen4-cpp/blob/92fb1ab3e77475a275074662d2c05f1e7e08ffb5/scripts/semantic_verify.patch) kept a host copy of the active slot's packed KV, sparse index rows and recurrent state at each capture. After restoring into the active slot, it compared all packed bytes, position, PLE token history and the prefix of the newly bound page table. **All 17 restores matched their captures** over 19 saves, including controls. The client counted 16 reported hits. The disconnected stream has no usage record. The [audit report](gpu-audit.json) contains counts only. The diagnostic adds copies and synchronization and is excluded from the fork.
 
 **Greedy text still varied.** With temperature zero, seed 1 and 12 output tokens, retry A differed from an isolated cold request on both builds. Returns to A and B matched on both. Of four pairs of identical retries under different preceding histories, one pair differed on each build. On main both requests in that pair had zero reported hits. The audit confirms fidelity to the saved state. It cannot establish that a fresh prefill produces identical values, that every relevant runtime value is captured, or that two decodes will follow the same path. The cause of the variation remains unresolved.
 
 ## Scheduler control
 
-The [CPU harness](../../../../scripts/semantic_replay.cpp) runs Seppia's real planner, loop and radix pool with its fake model. It supplies pre-assistant splits, checks the feature's rolling token digest against uninterrupted prefill, verifies pool invariants, and includes the cancelled request. Main with manually injected slots bypasses its normal allocation decision. These manual counts are unavailable through the tested stock CLI.
+The [CPU harness](https://github.com/harryzhou2000/Qwen4-cpp/blob/92fb1ab3e77475a275074662d2c05f1e7e08ffb5/scripts/semantic_replay.cpp) runs Seppia's real planner, loop and radix pool with its fake model. It supplies pre-assistant splits, checks the feature's rolling token digest against uninterrupted prefill, verifies pool invariants, and includes the cancelled request. Main with manually injected slots bypasses its normal allocation decision. These manual counts are unavailable through the tested stock CLI.
 
 | Device slots | Estimated state | Main with slots supplied, prefilled | Fork prefilled |
 |---:|---:|---:|---:|
@@ -49,7 +53,7 @@ The public fixture uses invented token IDs with the same prompt lengths and page
 
 ### Reproduce
 
-From the benchmark repository, set `MAIN` and `FORK` to separate Seppia source directories at the pinned revisions. Use Linux, Python 3.10+, Ninja and a CUDA-capable Seppia build environment. The scheduler fixture requires neither weights nor a private session.
+For this historical comparison, use [benchmark revision 92fb1ab](https://github.com/harryzhou2000/Qwen4-cpp/tree/92fb1ab3e77475a275074662d2c05f1e7e08ffb5). The newer scripts use the single-shot pool API from #274. Set `MAIN` and `FORK` to separate Seppia source directories at the pinned revisions. Use Linux, Python 3.10+, Ninja and a CUDA-capable Seppia build environment. The scheduler fixture requires neither weights nor a private session.
 
 ```bash
 for src in "$MAIN" "$FORK"; do
@@ -75,7 +79,7 @@ probe=(python3 scripts/semantic_live.py --session "$TRACE" --tokenizer "$TOKENIZ
 "${probe[@]}" --binary "$FORK/build/sm80/seppia" --slots 4 > four.json
 ```
 
-The [live driver](../../../../scripts/semantic_live.py) starts an authenticated loopback server, checks device headroom and stops its own process. Select the appropriate GPU index. For the optional byte audit, apply the patch only in a disposable copy of the fork at `83370ca`. The probe assumes a single worker, four slots and short, text-only requests.
+The [live driver](https://github.com/harryzhou2000/Qwen4-cpp/blob/92fb1ab3e77475a275074662d2c05f1e7e08ffb5/scripts/semantic_live.py) starts an authenticated loopback server, checks device headroom and stops its own process. Select the appropriate GPU index. For the optional byte audit, apply the patch only in a disposable copy of the fork at `83370ca`. The probe assumes a single worker, four slots and short, text-only requests.
 
 ```bash
 git -C "$AUDIT" apply "$PWD/scripts/semantic_verify.patch"

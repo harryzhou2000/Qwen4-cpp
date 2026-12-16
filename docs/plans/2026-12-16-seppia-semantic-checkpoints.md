@@ -2,6 +2,10 @@
 
 **16 December 2026** · [Feature branch](https://github.com/harryzhou2000/seppia/tree/codex/qwen4-prefix-checkpoints) · [Replay and controls](../benchmarks/coding/semantic-checkpoints/README.md)
 
+**Updated after [#274](https://github.com/sfumato-ai/seppia/pull/274).** The [rebased draft](https://github.com/sfumato-ai/seppia/pull/275) uses upstream's single-shot pool setup and KV-first budgeting. Zero keeps upstream's automatic policy. With one active slot that means zero checkpoints, although an exact continuation can extend the idle sequence. With multiple slots the planner can allocate checkpoints automatically. A positive count enables bounded turn history from remaining memory. See the [new comparison](../benchmarks/coding/semantic-checkpoints/after-274.md).
+
+## Original scope before the upstream fix
+
 Start from [Seppia main `30a9613`](https://github.com/sfumato-ai/seppia/commit/30a9613660a02bdd807fc2ace12cd5802fc58c3b). Keep this work independent of [expert offload #223](https://github.com/sfumato-ai/seppia/pull/223). The first use case is a coding agent that retries an interrupted response or forks a conversation. Preserve the last few complete *prompt* boundaries. An assistant response enters a later checkpoint when it is part of a subsequent prompt. Restarting halfway through a generated response still requires replaying its unsaved suffix.
 
 ## What main already provides

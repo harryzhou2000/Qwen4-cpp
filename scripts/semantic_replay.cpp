@@ -6,29 +6,38 @@
 #include <iostream>
 
 int main(int argc, char** argv) {
-    if (argc != 2) return 2;
+    if (argc != 3) return 2;
     const int slots = std::stoi(argv[1]);
+    const int batch = std::stoi(argv[2]);
     models::BatchSpec spec{};
     spec.branch_mode = models::BranchMode::checkpointed;
     spec.checkpoint_bytes = 64u << 20;
     spec.kv_page_bytes = 165u << 10;
+    spec.slot_state_bytes = 64u << 20;
+    spec.checkpoint_slots = 32;
+    spec.max_slots = 64;
+    spec.recommended_max_slots = 32;
 #ifdef SEMANTIC_CHECKPOINTS
     spec.supports_semantic_checkpoints = true;
 #endif
     constexpr int ctx = 65536;
     FakeBatchRuntime runtime(spec, ctx);
-    runtime.finalize_ctx_and_graphs(ctx);
-    plan::PoolPlanInput in{};
-    in.spec = runtime.batch_spec();
+    plan::RuntimePoolOptions in{};
+    in.requested_max_batch_slots = batch;
     in.target_ctx_tokens = ctx;
     in.free_vram_bytes = std::size_t{4} << 30;
+    in.vram_floor_bytes = 320u << 20;
 #ifdef SEMANTIC_CHECKPOINTS
     in.requested_checkpoint_slots = slots;
 #endif
-    auto pool = plan::pool(in).pool;
-    if (slots < 0) pool.checkpoint_slots = -slots;
-    runtime.init_batch_pool(pool);
+    const auto pool = plan::init_runtime_pool(runtime, nullptr, in).pool;
+    if (runtime.init_batch_pool_calls != 1 || pool.max_slots != batch) return 8;
     engine::LoopConfig config{};
+#ifdef SEMANTIC_CHECKPOINTS
+    config.turn_checkpoints = slots > 0 && pool.checkpoint_slots > 0;
+#else
+    if (slots != 0) return 9;
+#endif
     config.cache_isolation = tier::CacheIsolation::tenant;
     config.prefill_chunk_tokens = 512;
     engine::Loop loop(runtime, nullptr, nullptr, config);
@@ -57,8 +66,9 @@ int main(int argc, char** argv) {
         if (runtime.last_digest != digest) return 6;
 #endif
         loop.kv_pool().verify_invariants();
-        const auto kv = loop.stats().kv;
-        if (kv.active_slots != 0 || kv.checkpoint_slots_used > pool.checkpoint_slots) return 7;
+        const auto status = loop.stats();
+        const auto& kv = status.kv;
+        if (status.active_slots != 0 || kv.checkpoint_slots_used > pool.checkpoint_slots) return 7;
         std::cout << pool.checkpoint_slots << ' ' << kv.checkpoint_slots_used << ' '
                   << stats.reused_tokens << ' ' << processed << ' ' << generated << '\n';
     }
