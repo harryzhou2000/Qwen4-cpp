@@ -1,4 +1,4 @@
-"""Run a private, loopback-only Qwen4 cache correctness probe on Linux."""
+"""Check Qwen4 cache correctness or time a coding trace over loopback on Linux."""
 
 import argparse
 import http.client
@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-from semantic_replay import private_cases
+from semantic_replay import fixture, private_cases
 
 
 def free_mib(device):
@@ -40,7 +40,10 @@ def compare_choices(a, b):
     left, right = a["logprobs"], b["logprobs"]
     ta, tb = left["tokens"], right["tokens"]
     common = min(len(ta), len(tb))
-    k = next((i for i, (x, y) in enumerate(zip(ta, tb)) if x != y), common if ta != tb else None)
+    k = next(
+        (i for i, (x, y) in enumerate(zip(ta, tb)) if x != y),
+        common if ta != tb else None,
+    )
     margins = None if k is None or k >= common else [gap(lp["top_logprobs"][k]) for lp in (left, right)]
     return {"equal": ta == tb, "first_changed_index": k, "top2_gaps": margins}
 
@@ -101,8 +104,98 @@ def branch_controls(request, model, cases, outputs, cold_outputs):
     return histories, independent
 
 
+def read_stream(response, start, cancel):
+    """Time the first nonempty completion chunk. Never retain text from the stream."""
+    events, first, usage, timings = 0, None, None, None
+    for line in response:
+        if not line.startswith(b"data: "):
+            continue
+        if line.strip() == b"data: [DONE]":
+            break
+        packet = json.loads(line[6:])
+        if packet.get("usage"):
+            usage = packet["usage"]
+            timings = packet.get("timings")
+        if not packet.get("choices"):
+            continue
+        events += 1
+        if first is None and packet["choices"][0].get("text"):
+            first = time.perf_counter()
+        if events == cancel:
+            response.close()
+            return {"disconnected_after_events": events}
+    if cancel or first is None or not usage:
+        raise RuntimeError("Incomplete timed stream")
+    result = {
+        "prompt": usage["prompt_tokens"],
+        "reused": usage["prompt_tokens_details"]["cached_tokens"],
+        "generated": usage["completion_tokens"],
+        "ttft_ms": round(1000 * (first - start), 3),
+        "wall_ms": round(1000 * (time.perf_counter() - start), 3),
+    }
+    if timings:
+        result["server_prefill_ms"] = round(timings["prompt_ms"], 3)
+        result["server_decode_ms"] = round(timings["predicted_ms"], 3)
+    return result
+
+
+def timed_replays(request, model, cases, count):
+    # Warm the runtime in a throwaway namespace, then start each replay cold.
+    request(
+        "/v1/completions",
+        {
+            "model": model,
+            "prompt": cases[0][1],
+            "temperature": 0,
+            "seed": 1,
+            "max_tokens": 12,
+        },
+        namespace="warm",
+    )
+    replays = []
+    for trial in range(count):
+        rows = []
+        for label, ids, _, cancel, tenant in cases:
+            value = request(
+                "/v1/completions",
+                {
+                    "model": model,
+                    "prompt": ids,
+                    "max_tokens": 128 if cancel else 12,
+                    "temperature": 0,
+                    "seed": 1,
+                    "stream": True,
+                    "stream_options": {"include_usage": True},
+                },
+                namespace=f"trial-{trial}-tenant-{tenant}",
+                timed=True,
+                disconnect=cancel,
+            )
+            if not cancel and value["prompt"] != len(ids):
+                raise RuntimeError("Prompt length changed")
+            rows.append({"step": label, **value})
+        if rows[0]["reused"] or rows[-1]["reused"]:
+            raise RuntimeError("Unexpected reuse across namespaces")
+        replays.append(rows)
+    return replays
+
+
+def fitted_checkpoints(logs, args):
+    pool = re.search(rb"engine: batch pool slots=(\d+) ckpt=(\d+)", logs)
+    if not pool or int(pool[1]) != args.max_batch:
+        raise RuntimeError("Unexpected fitted batch size")
+    if args.slots is not None and int(pool[2]) != args.slots:
+        raise RuntimeError("Requested checkpoint count did not fit")
+    return int(pool[2])
+
+
 def run(args):
-    cases = [] if args.smoke else private_cases(args.session, args.tokenizer)
+    if args.trace_stdin:
+        cases = json.load(sys.stdin)
+        if [(r[0], r[3], r[4]) for r in cases] != [(r[0], r[3], r[4]) for r in fixture()]:
+            raise ValueError("Expected nine semantic_replay.trajectory steps")
+    else:
+        cases = [] if args.smoke else private_cases(args.session, args.tokenizer)
     if cases and max(len(ids) for _, ids, *_ in cases) > 8192 - 128:
         raise ValueError("Select a shorter conversation for this 8K probe")
     if free_mib(args.device) < args.budget_mib + 3000:
@@ -120,6 +213,7 @@ def run(args):
         SEPPIA_PLE_PREFAULT="0",
     )
     env.pop("SEPPIA_CHECKPOINT_SLOTS", None)
+    chunk = 2048 if args.timed_replays else 512
     cmd = [
         str(args.binary.resolve()),
         "serve",
@@ -134,7 +228,7 @@ def run(args):
         "--ctx",
         "8192",
         "--prefill-chunk",
-        "512",
+        str(chunk),
         "--embed-host",
         "--no-vision",
         "--kv-host-budget",
@@ -146,7 +240,7 @@ def run(args):
         "--ple-io",
         "mmap",
         "--quant",
-        "kv=fp8",
+        "dense=bf16,kv=fp8" if args.timed_replays else "kv=fp8",
         "--vram-budget",
         f"{args.budget_mib}mb",
         "--stats-history",
@@ -159,18 +253,22 @@ def run(args):
         cmd.extend(["--checkpoint-slots", str(args.slots)])
     headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
 
-    def request(path, body=None, disconnect=False, namespace="trace"):
+    def request(path, body=None, disconnect=False, namespace="trace", timed=False):
         client = http.client.HTTPConnection("127.0.0.1", port, timeout=120)
         try:
+            payload = None if body is None else json.dumps(body)
+            start = time.perf_counter()
             client.request(
                 "GET" if body is None else "POST",
                 path,
-                None if body is None else json.dumps(body),
+                payload,
                 {**headers, "X-Seppia-Cache-Namespace": namespace},
             )
             response = client.getresponse()
             if response.status != 200:
                 raise RuntimeError(f"{path} returned HTTP {response.status}")
+            if timed:
+                return read_stream(response, start, disconnect)
             if disconnect:
                 seen = 0
                 for line in response:
@@ -184,7 +282,10 @@ def run(args):
         finally:
             client.close()
 
-    with tempfile.TemporaryDirectory() as temp, os.fdopen(os.memfd_create("server-log"), "w+b") as log:
+    with (
+        tempfile.TemporaryDirectory() as temp,
+        os.fdopen(os.memfd_create("server-log"), "w+b") as log,
+    ):
         proc = subprocess.Popen(cmd, cwd=temp, env=env, stdout=log, stderr=subprocess.STDOUT)
         stop = threading.Event()
 
@@ -210,6 +311,20 @@ def run(args):
                     break
                 except (OSError, RuntimeError, IndexError):
                     time.sleep(1)
+            if args.timed_replays:
+                rows = timed_replays(request, model, cases, args.timed_replays)
+                logs = os.pread(log.fileno(), os.fstat(log.fileno()).st_size, 0)
+                experts = re.search(rb"moe-cache (\d+)/\d+ slots x (\d+) layers", logs)
+                return {
+                    "max_batch": args.max_batch,
+                    "chunk": chunk,
+                    "requested": args.slots,
+                    "fitted": fitted_checkpoints(logs, args),
+                    "expert_slots": int(experts[1]) if experts else None,
+                    "backed_layers": int(experts[2]) if experts else None,
+                    "budget_mib": args.budget_mib,
+                    "replays": rows,
+                }
             report = []
             outputs = {}
             for label, ids, _, cancel, tenant in cases:
@@ -242,7 +357,13 @@ def run(args):
                     continue
                 cold = request(
                     "/v1/completions",
-                    {"model": model, "prompt": ids, "temperature": 0, "max_tokens": 12, "seed": 1},
+                    {
+                        "model": model,
+                        "prompt": ids,
+                        "temperature": 0,
+                        "max_tokens": 12,
+                        "seed": 1,
+                    },
                     namespace=f"cold-{label}",
                 )
                 if cold["usage"]["prompt_tokens_details"]["cached_tokens"]:
@@ -268,7 +389,13 @@ def run(args):
             ]:
                 result = request(
                     "/v1/chat/completions",
-                    {"model": model, "messages": history, "max_tokens": 12, "temperature": 0, "seed": 1},
+                    {
+                        "model": model,
+                        "messages": history,
+                        "max_tokens": 12,
+                        "temperature": 0,
+                        "seed": 1,
+                    },
                     namespace="chat",
                 )
                 usage = result["usage"]
@@ -283,17 +410,11 @@ def run(args):
                 raise RuntimeError("Cross-tenant reuse")
             if (args.slots or 0) >= 2 and not all(r["reused"] for r in chat[1:]):
                 raise RuntimeError("Chat did not restore the shared turn")
-            log.seek(0)
-            logs = log.read()
-            match = re.search(rb"engine: batch pool slots=(\d+) ckpt=(\d+)", logs)
-            if not match or int(match[1]) != args.max_batch:
-                raise RuntimeError("Unexpected fitted batch size")
-            if args.slots is not None and int(match[2]) != args.slots:
-                raise RuntimeError("Requested checkpoint count did not fit")
+            logs = os.pread(log.fileno(), os.fstat(log.fileno()).st_size, 0)
             result = {
                 "max_batch": args.max_batch,
                 "requested": args.slots,
-                "fitted": int(match[2]),
+                "fitted": fitted_checkpoints(logs, args),
                 "steps": report,
                 "same_as_cold": parity,
                 "chat": chat,
@@ -311,7 +432,11 @@ def run(args):
                 expected += sum(bool(h) for row in controls for h in row["hits"])
                 if not saved or not expected or verified < expected:
                     raise RuntimeError("Incomplete restore audit")
-                result["audit"] = {"saved": saved, "verified": verified, "reported_hits": expected}
+                result["audit"] = {
+                    "saved": saved,
+                    "verified": verified,
+                    "reported_hits": expected,
+                }
             return result
         finally:
             stop.set()
@@ -331,9 +456,18 @@ if __name__ == "__main__":
         parser.add_argument("--" + arg, type=Path, required=True)
     parser.add_argument("--session", type=Path)
     parser.add_argument("--tokenizer", type=Path)
+    parser.add_argument("--trace-stdin", action="store_true", help="Pipe nine tokenized cases as JSON")
+    parser.add_argument(
+        "--timed-replays",
+        type=int,
+        default=0,
+        help="Time streaming replays with BF16 dense and 2048-token chunks",
+    )
     parser.add_argument("--smoke", action="store_true", help="Only run the four public chat requests")
     parser.add_argument(
-        "--branch-controls", action="store_true", help="Compare B across histories and fresh tenants"
+        "--branch-controls",
+        action="store_true",
+        help="Compare B across histories and fresh tenants",
     )
     parser.add_argument("--device", type=int, required=True)
     parser.add_argument("--max-batch", type=int, default=1)
@@ -347,7 +481,11 @@ if __name__ == "__main__":
         help="Omit for auto on either build. Zero disables checkpoints on the fork.",
     )
     args = parser.parse_args()
-    if not args.smoke and (not args.session or not args.tokenizer):
+    if args.timed_replays < 0 or (args.timed_replays and (args.branch_controls or args.smoke or args.audit)):
+        parser.error("Timed replays require a standalone trajectory")
+    if args.trace_stdin and (args.session or args.tokenizer or not args.timed_replays):
+        parser.error("--trace-stdin requires --timed-replays and replaces --session and --tokenizer")
+    if not args.smoke and not args.trace_stdin and (not args.session or not args.tokenizer):
         parser.error("Provide --session and --tokenizer, or use --smoke")
     if args.smoke and args.branch_controls:
         parser.error("--branch-controls needs a trajectory")

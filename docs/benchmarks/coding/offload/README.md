@@ -1,5 +1,7 @@
 # Seppia expert offload on an RTX 4080
 
+**Current #223 scope** · The [post-#278 A5000 comparison](../semantic-checkpoints/a5000-perf-278.md) isolates double-buffered prefill. The historical 4080 study below tested the original four changes together and in stages.
+
 [Reproduce](reproduce.md) · [Source comparison](https://github.com/harryzhou2000/seppia/compare/6156af6ad80e21e8f6c1a204f96cf3000c64a5a8...2e3fec58979086c6c13e09b1922a237bc07e0716) · [Paired trials](pairs.csv) · [Public benchmark](public.csv) · [HumanEval](humaneval.csv) · [Validation](validation.csv) · [Telemetry](perf.txt)
 
 **For [Seppia draft PR #223](https://github.com/sfumato-ai/seppia/pull/223), see the [new measurements on the submission base](submission/README.md) and [build checks](integration.md).** The 59 runs below compare `6156af6` with `2e3fec5`. The submission carries the same four patches on `40ce074`. Its updated serving code, draft placement and telemetry warrant separate results.
