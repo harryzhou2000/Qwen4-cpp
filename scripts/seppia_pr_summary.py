@@ -32,9 +32,11 @@ def perf_blocks(prefix, revisions):
     return blocks
 
 
-def public(prefix, blocks):
+def public(prefix, blocks, *, start_block=1):
     results = defaultdict(list)
     for r in rows(prefix, "bench"):
+        if int(r["block"]) < start_block:
+            continue
         label = "b-" + "-".join(
             r[k] for k in ("budget_mib", "chunk", "window", "block", "arm")
         )
@@ -179,7 +181,7 @@ def parity(checks):
             result["stages"],
             f"{result['mean_kl']:.6f} {result['max_kl']:.6f}",
         )
-    for run in checks["controls"]:
+    for run in checks.get("controls", []):
         if audit := run.get("audit"):
             assert audit["verified"] >= audit["reported_hits"] > 0
             print(run["label"], "verified restores", audit["verified"])
@@ -191,13 +193,26 @@ def parity(checks):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument(
         "--after-282", action="store_true", help="Use the post-#282 comparison."
     )
-    prefix = "rtx4080-282" if parser.parse_args().after_282 else "rtx4080"
+    versions.add_argument(
+        "--after-284", action="store_true", help="Use the post-#284 prefill comparison."
+    )
+    args = parser.parse_args()
+    prefix = "rtx4080"
+    if args.after_282:
+        prefix += "-282"
+    if args.after_284:
+        prefix += "-284"
     checks = json.loads((ROOT / f"{prefix}-checks.json").read_bytes())
     logs = perf_blocks(prefix, checks["revisions"])
     public(prefix, logs)
-    trace(prefix)
+    if args.after_284:
+        print("Sensitivity check using just the two pairs after the spill audit")
+        public(prefix, logs, start_block=2)
+    else:
+        trace(prefix)
     django(prefix, logs)
     parity(checks)

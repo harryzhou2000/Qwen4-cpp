@@ -1,5 +1,7 @@
 # Seppia on the RTX 4080 after #282
 
+For #223, see the [repeat after #284](after-284.md). The #275 results below use its published head.
+
 17 December 2026 · [Public benchmark](rtx4080-282-bench.csv) · [Cached Django](rtx4080-282-django.csv) · [Branching trace](rtx4080-282-trace.csv) · [Engine timings and warnings](rtx4080-282-perf.txt) · [Correctness and build checks](rtx4080-282-checks.json)
 
 **Double-buffered expert staging improved median prefill by 6.4% on a 29,380-token code prompt.** Four recurrent checkpoints cut cumulative first-token latency by **54.4%** on the single-slot coding replay. Upstream already handles that replay well with two slots and a larger automatic checkpoint pool.
