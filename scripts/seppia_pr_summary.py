@@ -172,20 +172,66 @@ def django(prefix, blocks):
         print(*key, len(trials), *(round(median(z), 2) for z in zip(*trials)))
 
 
-def parity(checks):
-    print("build, revision, top-1 matches, steps, mean KL, max KL")
-    for arm, rev in checks["revisions"].items():
-        result = checks["validation"][arm]
-        assert result["pass"]
-        assert sum(c["stages"] for c in result["cases"]) == result["stages"]
-        assert sum(c["top1_matches"] for c in result["cases"]) == result["top1_matches"]
+def linux_smoke(checks):
+    print("A5000 build, peak MiB, M=1 top-1, mean KL, graph ms/round, identity checks")
+    for arm, mem in checks["profile_mem"].items():
+        assert mem["passed"] and len(mem["runs"]) == 2
+        assert all(r["exit_code"] == r["vram_leak_mb"] == 0 for r in mem["runs"])
+        profile = checks["nsys"][arm]
+        assert profile["passed"] and not profile["violations"]
+        assert profile["rounds"] == profile["api"]["graph_launch"] == 32
+        if arm != "main":
+            assert profile["baseline_diff"]["passed"]
+        logits = checks["offload_m1"][arm]
+        assert logits["top1_matches"] == logits["stages"] == 27
+        serve = checks["serve_identity"][arm]
+        assert serve["batch_responses"] == serve["concurrency"] == 4
+        assert all(serve["solo_matches_main_solo"].values())
+        assert (serve["checks"]["batch"] == "PASS") == all(
+            serve["solo_matches_own_concurrent"].values()
+        )
         print(
             arm,
-            rev[:7],
-            result["top1_matches"],
-            result["stages"],
-            f"{result['mean_kl']:.6f} {result['max_kl']:.6f}",
+            max(r["peak_vram_mb"] for r in mem["runs"]),
+            logits["top1_matches"],
+            f"{logits['mean_kl']:.6f}",
+            profile["gpu_ms_per_round"],
+            serve["checks"],
         )
+    print("Concurrent responses matching main by prompt")
+    for arm, serve in checks["serve_identity"].items():
+        print(arm, serve["concurrent_matches_main_concurrent"])
+
+
+def parity(checks):
+    print("build, revision, shape, top-1 matches, steps, mean KL, max KL, gate")
+    for arm, rev in checks["revisions"].items():
+        result = checks["validation"][arm]
+        assert sum(c["stages"] for c in result["cases"]) == result["stages"]
+        assert sum(c["top1_matches"] for c in result["cases"]) == result["top1_matches"]
+        shapes = result.get("shapes", {"m1": result})
+        assert result["pass"] == all(s["pass"] for s in shapes.values())
+        if "shapes" not in result:
+            assert result["pass"]
+        for key in ("stages", "top1_matches", "mean_kl", "max_kl"):
+            assert shapes["m1"][key] == result[key]
+        for name, shape in shapes.items():
+            if "shapes" in result:
+                assert shape["pass"] == (
+                    shape["stages"] > 0
+                    and shape["top1_matches"] / shape["stages"] >= 0.99
+                    and shape["mean_kl"] <= 0.02
+                    and shape["max_kl"] <= 0.15
+                )
+            print(
+                arm,
+                rev[:7],
+                name,
+                shape["top1_matches"],
+                shape["stages"],
+                f"{shape['mean_kl']:.6f} {shape['max_kl']:.6f}",
+                "PASS" if shape["pass"] else "FAIL",
+            )
     for run in checks.get("controls", []):
         if audit := run.get("audit"):
             assert audit["verified"] >= audit["reported_hits"] > 0
@@ -215,6 +261,9 @@ if __name__ == "__main__":
     versions.add_argument(
         "--after-289", action="store_true", help="Use the post-#289 comparison."
     )
+    versions.add_argument(
+        "--after-307", action="store_true", help="Use the post-#307 comparison."
+    )
     args = parser.parse_args()
     prefix = "rtx4080"
     if args.after_282:
@@ -223,6 +272,8 @@ if __name__ == "__main__":
         prefix += "-284"
     if args.after_289:
         prefix += "-289"
+    if args.after_307:
+        prefix += "-307"
     checks = json.loads((ROOT / f"{prefix}-checks.json").read_bytes())
     logs = perf_blocks(prefix, checks["revisions"])
     public(prefix, logs)
@@ -230,7 +281,12 @@ if __name__ == "__main__":
         print("Sensitivity check using just the two pairs after the spill audit")
         public(prefix, logs, start_block=2)
     else:
+        if args.after_307:
+            print("Sensitivity check using just the reversed process order")
+            public(prefix, logs, start_block=2)
         trace(prefix)
-    if not args.after_289:
+    if not (args.after_289 or args.after_307):
         django(prefix, logs)
     parity(checks)
+    if args.after_307:
+        linux_smoke(checks["a5000"])

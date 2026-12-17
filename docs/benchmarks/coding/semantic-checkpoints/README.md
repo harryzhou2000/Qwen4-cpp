@@ -1,6 +1,6 @@
 # Qwen4 turn checkpoints
 
-**Current results** · [RTX 4080 and packed prefill after #289](after-289.md) · [Expert staging after #284](after-284.md) · [RTX 4080 after #282](after-282.md) · [RTX 4080 after #278](rtx4080.md) · [A5000 performance](a5000-perf-278.md) · [Correctness after upstream #278](after-278.md) · [Earlier A100 comparison after #274](after-274.md). Upstream retains exact appends and can allocate multiple checkpoints automatically when at least two active slots fit. The remaining use case is bounded history with one active request.
+**Current results** · [RTX 4080 after #307](after-307.md) · [RTX 4080 and packed prefill after #289](after-289.md) · [Expert staging after #284](after-284.md) · [RTX 4080 after #282](after-282.md) · [RTX 4080 after #278](rtx4080.md) · [A5000 performance](a5000-perf-278.md) · [Correctness after upstream #278](after-278.md) · [Earlier A100 comparison after #274](after-274.md). Upstream retains exact appends and can allocate multiple checkpoints automatically when at least two active slots fit. The remaining use case is bounded history with one active request.
 
 ## Original comparison before #274
 

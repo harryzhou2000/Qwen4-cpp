@@ -1,0 +1,9 @@
+--- a/src/models/qwen4/forward.cpp
++++ b/src/models/qwen4/forward.cpp
+@@ -3398,5 +3398,6 @@
+     run_prefill_chunk(slices, true, total_tokens, use_ple_async, ple_uva, chunk_ple_slot, {},
+                       nullptr, {}, true, drafter != nullptr ? drafter : drafter_, false, false);
++    log::info("audit: packed prefill");
+
+     for (std::size_t b = 0; b < reqs.size(); ++b) results[b].last_logits_dev = slices[b].logits_out;
+     return results;
