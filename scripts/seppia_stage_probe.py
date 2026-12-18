@@ -4,6 +4,8 @@ Pass the #223 checkout and either "main" or "prefill". Build the output as a
 replacement for tests/l0/nn_primitives.cpp in a disposable copy of that arm.
 The upstream arm calls the original prefill signature. The #223 arm provides
 the transfer stream and two events, just as Qwen4 does for prefill.
+Use --routed on #336 and later to time the output consumed by the fused HC
+path. The standalone combine used to check the result stays outside timing.
 """
 import argparse
 import csv
@@ -12,7 +14,7 @@ import statistics
 from pathlib import Path
 
 
-def source(pr, arm):
+def source(pr, arm, routed=False):
     unit = (pr / "tests/l0/nn_moe_prefill.cpp").read_text(encoding="utf-8")
     setup, rest = unit.split("    auto run = ", 1)
     setup = setup.replace("bool packed, bool fast", "int tokens")
@@ -28,12 +30,33 @@ def source(pr, arm):
         rest.index("        const int start = ") : rest.index("        SEPPIA_TEST_CHECK(ref == compute")
     ]
     transfer = ", nullptr, &pipeline" if arm == "prefill" else ""
-    return '#include <cstdio>\n' + setup + """
+    run = """
     auto run = [&](nn::Ctx& ctx) {
         mod.prefill(ctx, input, router.get(), output, {}, &t, RouterScore::softmax""" + transfer + r""");
     };
     auto measure = nn::Ctx::measure();
-    run(measure);
+"""
+    check = ""
+    if routed:
+        run = """
+    auto measure = nn::Ctx::measure();
+    auto weights_out = measure.alloc<float>(tokens, mod.shape.top_k);
+    auto down_out = measure.alloc<__nv_bfloat16>(tokens * mod.shape.top_k, hidden);
+    auto run = [&](nn::Ctx& ctx) {
+        mod.prefill_routed(ctx, input, router.get(), down_out, weights_out, {}, &t,
+                           RouterScore::softmax""" + transfer + r""");
+    };
+"""
+        route += """
+        weights_out = c.alloc<float>(tokens, mod.shape.top_k);
+        down_out = c.alloc<__nv_bfloat16>(tokens * mod.shape.top_k, hidden);
+"""
+        check = """
+            moe::combine(reinterpret_cast<const uint16_t*>(down_out.data), weights_out.data,
+                         tokens, out.get(), stream, mod.shape);
+            gpu.sync();
+"""
+    return '#include <cstdio>\n' + setup + run + r"""    run(measure);
     cuda::DeviceBuffer arena(measure.peak_bytes);
     auto resident = mod;
     resident.experts.w13 = all_up.get();
@@ -43,7 +66,7 @@ def source(pr, arm):
         for (int trial = 0; trial < 5; ++trial) {
             out.poison_nan(stream);
             const double us = graph_avg_us(stream, 4, [&](int) { run(c); });
-            SEPPIA_TEST_CHECK(ref == out.download());
+""" + check + r"""            SEPPIA_TEST_CHECK(ref == out.download());
             std::printf("stage,%d,%d,%d,%zu,%.3f\n", tokens, active - slots, trial,
                         measure.peak_bytes, us);
         }
@@ -105,9 +128,10 @@ if __name__ == "__main__":
     emit.add_argument("pr", type=Path)
     emit.add_argument("arm", choices=("main", "prefill"))
     emit.add_argument("output", type=Path)
+    emit.add_argument("--routed", action="store_true", help="Time prefill_routed before combine")
     sub.add_parser("summary", help="Recompute the timing table").add_argument("csv", type=Path)
     args = parser.parse_args()
     if args.operation == "summary":
         summarize(args.csv)
     else:
-        args.output.write_text(source(args.pr, args.arm), encoding="utf-8", newline="\n")
+        args.output.write_text(source(args.pr, args.arm, args.routed), encoding="utf-8", newline="\n")
