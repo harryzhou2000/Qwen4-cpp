@@ -1,0 +1,17 @@
+--- a/tests/cpu/elastic_vmm_invariants.cpp
++++ b/tests/cpu/elastic_vmm_invariants.cpp
+@@ -689,6 +689,14 @@
+     SEPPIA_TEST_EQ(g2.generated_tokens, 4);
+     SEPPIA_TEST_EQ(rt.illegal_page_touches(), 0);
+     SEPPIA_TEST_EQ(loop.kv_pool().stats().mapped_pages, rt.mapped_pages());
++
++    auto sibling = big_prompt;
++    sibling.push_back(999);
++    const GenerateStats branch = loop.generate(Prompt{sibling, {}}, 2, Sampling{}, {}, {});
++    SEPPIA_TEST_EQ(branch.reused_tokens, 2032);
++    SEPPIA_TEST_EQ(rt.illegal_page_touches(), 0);
++    SEPPIA_TEST_EQ(loop.kv_pool().stats().mapped_pages, rt.mapped_pages());
++    loop.kv_pool().verify_invariants();
+ 
+     // 4. Short unrelated prompt (prefix miss) after huge prompt must shrink & restore 100% moe_cache
+     std::vector<int32_t> short_prompt(64, 777);

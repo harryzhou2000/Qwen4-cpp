@@ -6,6 +6,23 @@ scripts/qwen4-resident.patch text eol=lf
 scripts/qwen4-fp8.patch text eol=lf
 scripts/seppia-tree.patch text eol=lf
 scripts/semantic_verify.patch text eol=lf
+scripts/semantic_packed_307.patch text eol=lf
+scripts/semantic_verify_428.patch text eol=lf
+scripts/seppia_boundary_428.patch text eol=lf
+scripts/seppia_boundary_451.patch text eol=lf
+scripts/seppia_cancel_probe.py text eol=lf
+scripts/seppia_elastic_428.patch text eol=lf
+scripts/seppia_fp8_plan_470.patch text eol=lf
+scripts/seppia_kv_reuse.py text eol=lf
+# Preserve the single-space context markers on empty lines in the hashed
+# unified diffs. Check the applied changes with git apply --whitespace=error.
+scripts/seppia_overlap_order_448.patch text eol=lf whitespace=-blank-at-eol
+scripts/seppia_reclaim_448.patch text eol=lf
+scripts/seppia_reuse_probe.py text eol=lf
+scripts/seppia_reuse_first_448.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
+scripts/seppia_reuse_regression_448.patch text eol=lf whitespace=-blank-at-eol
+scripts/seppia_seal_failure_428.patch text eol=lf
+scripts/seppia_validate_scratch_428.patch text eol=lf
 scripts/build-coding-wsl.sh text eol=lf
 docs/benchmarks/coding/*.csv text eol=lf
 docs/benchmarks/coding/*.svg text eol=lf

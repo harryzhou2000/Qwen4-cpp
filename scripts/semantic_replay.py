@@ -23,7 +23,11 @@ def messages(path):
                 active = "deepseek" in str(data.get("model", "")).lower()
                 if not active and rows:
                     break
-            if not active or event.get("type") != "response_item" or data.get("type") != "message":
+            if (
+                not active
+                or event.get("type") != "response_item"
+                or data.get("type") != "message"
+            ):
                 continue
             role = data.get("role")
             if role not in ("user", "assistant"):
@@ -59,7 +63,9 @@ def trajectory(rows, tokenizer):
             turns.append((history.copy(), tokens))
         history.extend(tokens)
     if len(turns) < 5:
-        raise ValueError("Select a DeepSeek trace with at least five visible user turns")
+        raise ValueError(
+            "Select a DeepSeek trace with at least five visible user turns"
+        )
     yield from branch(turns[-5:], header)
 
 
@@ -137,7 +143,12 @@ def run(exe, slots, cases, batch=1):
         for _, ids, split, stop, tenant in cases
     )
     out = subprocess.run(
-        [exe, str(slots), str(batch)], text=True, input=data, stdout=subprocess.PIPE, check=True, timeout=60
+        [exe, str(slots), str(batch)],
+        text=True,
+        input=data,
+        stdout=subprocess.PIPE,
+        check=True,
+        timeout=60,
     )
     observations = []
     for case, line in zip(cases, out.stdout.splitlines(), strict=True):
@@ -162,13 +173,28 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--fixture", action="store_true", help="Use invented token IDs")
     source.add_argument("--session", type=Path)
-    parser.add_argument("--tokenizer", type=Path, help="Qwen4 tokenizer.json for --session")
-    parser.add_argument("--stock", type=Path, required=True, help="Ninja build directory")
-    parser.add_argument("--feature", type=Path, required=True, help="Ninja build directory")
+    parser.add_argument(
+        "--after-428",
+        action="store_true",
+        help="Check the exact fixture hits with upstream #417's automatic solo policy",
+    )
+    parser.add_argument(
+        "--tokenizer", type=Path, help="Qwen4 tokenizer.json for --session"
+    )
+    parser.add_argument(
+        "--stock", type=Path, required=True, help="Ninja build directory"
+    )
+    parser.add_argument(
+        "--feature", type=Path, required=True, help="Ninja build directory"
+    )
     args = parser.parse_args()
     if args.session and not args.tokenizer:
         parser.error("--session requires --tokenizer")
-    cases = list(fixture()) if args.fixture else private_cases(args.session, args.tokenizer)
+    if args.after_428 and not args.fixture:
+        parser.error("--after-428 applies only to --fixture")
+    cases = (
+        list(fixture()) if args.fixture else private_cases(args.session, args.tokenizer)
+    )
     with tempfile.TemporaryDirectory() as work:
         stock = Path(work) / "stock"
         feature = Path(work) / "feature"
@@ -188,9 +214,15 @@ def main():
         args.fixture and result["stock_batch_2"] != result["auto_batch_2"]
     ):
         raise RuntimeError("Automatic policy diverged on the control")
-    if result["off"] != result["stock"] or result["off_batch_2"] != result["stock"]:
+    disabled = result["off"]
+    if (
+        disabled["capacity"]
+        or disabled != result["off_batch_2"]
+        or any(step["reused"] or step["used"] for step in disabled["steps"])
+    ):
         raise RuntimeError("Disabling checkpoints still reused a branch")
-    if result["stock"]["capacity"] or not result["stock_batch_2"]["capacity"]:
+    expected_solo = result["semantic_1"] if args.after_428 else disabled
+    if result["stock"] != expected_solo or not result["stock_batch_2"]["capacity"]:
         raise RuntimeError("Stock checkpoint allocation changed. Revisit the control.")
     steps = result["semantic_4"]["steps"]
     for index, previous in [(1, 0), (2, 1), (3, 1), (4, 0), (5, 3)]:
@@ -204,7 +236,7 @@ def main():
         3200,
         4192,
         3200,
-        4000,
+        4048 if args.after_428 else 4000,
         0,
     ]:
         raise RuntimeError("Public fixture reuse changed")

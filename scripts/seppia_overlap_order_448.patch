@@ -1,0 +1,47 @@
+--- a/tests/cpu/engine_loop.cpp
++++ b/tests/cpu/engine_loop.cpp
+@@ -10,7 +10,9 @@
+ #include <algorithm>
+ #include <atomic>
+ #include <chrono>
++#include <cstdio>
+ #include <cstdint>
++#include <cstdlib>
+ #include <cstring>
+ #include <memory>
+ #include <mutex>
+@@ -308,6 +310,9 @@
+         }
+         models::SpecStats st{};
+         auto& s0 = slot_state_[0];
++        if (poison_tag == 44 && s0.tag == poison_tag) {
++            std::fprintf(stderr, "overlap probe: tag 44 entered solo decode\n");
++        }
+         int pos = start_pos;
+         int gen = 0;
+         bool hit_stop = false;
+@@ -1648,6 +1653,7 @@
+                                      .has_offloaded_experts = false};
+         FakeBatchRuntime runtime(spec, 4096);
+         runtime.init_batch_pool({4, 256, 256, 0, 32});
++        runtime.allow_solo_logits_override = std::getenv("TEST_DISABLE_SOLO_LOGITS") == nullptr;
+         runtime.poison_tag = 44;
+         runtime.poison_at_pos = 18;
+         OverlapTestDrafter drafter(4, 4, 7);
+@@ -1676,6 +1682,7 @@
+                 }
+                 ready.fetch_add(1, std::memory_order_acq_rel);
+                 while (ready.load(std::memory_order_acquire) < 4) std::this_thread::yield();
++                if (idx != 3) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+                 try {
+                     stats[static_cast<std::size_t>(idx)] = loop.generate(
+                         Prompt{.ids = prompt}, k_gen_tokens, Sampling{}, stop_ids,
+@@ -1693,6 +1700,8 @@
+         for (auto& worker : workers) worker.join();
+         loop.stop();
+ 
++        std::fprintf(stderr, "overlap probe: threw[3]=%d solo_calls=%d\n",
++                     static_cast<int>(threw[3]), runtime.solo_spec_calls);
+         SEPPIA_TEST_CHECK(!threw[0]);
+         SEPPIA_TEST_CHECK(!threw[1]);
+         SEPPIA_TEST_CHECK(!threw[2]);

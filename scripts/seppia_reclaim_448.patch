@@ -1,0 +1,9 @@
+--- a/src/engine/loop_decode.cpp
++++ b/src/engine/loop_decode.cpp
+@@ -151,5 +151,5 @@
+         }
+         release_idle_slot0();
+-        maybe_reclaim_idle_vmm(/*force_now=*/true);
++        maybe_reclaim_idle_vmm(/*force_now=*/false);
+         return false;
+     }

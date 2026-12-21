@@ -1,0 +1,33 @@
+--- a/src/cli/validate.cpp
++++ b/src/cli/validate.cpp
+@@ -460,8 +460,17 @@
+             for (const auto& row : rows_r20) {
+                 if (row.step_index >= 0 &&
+                     static_cast<std::size_t>(1 + row.step_index) < ref_stages.size()) {
+-                    tot_r20.add(compare_full_logits(
+-                        ref_stages[static_cast<std::size_t>(1 + row.step_index)], row.logits));
++                    const auto& gold = ref_stages[static_cast<std::size_t>(1 + row.step_index)];
++                    const auto score = compare_full_logits(gold, row.logits);
++                    tot_r20.add(score);
++                    if (!score.top1) {
++                        const int ref = argmax_token(gold);
++                        const int got = argmax_token(row.logits);
++                        std::fprintf(stderr,
++                                     "r20 mismatch case=%s slot=%d round=%d step=%d ref_gap=%g got_gap=%g\n",
++                                     name.c_str(), row.slot, row.round, row.step_index,
++                                     gold[ref] - gold[got], row.logits[got] - row.logits[ref]);
++                    }
+                     if (row.round >= 1) ++r20_round2_stages;
+                 }
+             }
+--- a/src/models/qwen4/qwen4.cpp
++++ b/src/models/qwen4/qwen4.cpp
+@@ -927,6 +927,8 @@
+         const std::size_t budget_bytes =
+             avail_bytes > reserve_bytes ? (avail_bytes - reserve_bytes) : 0;
+         const int req_cap = cap;
++        std::fprintf(stderr, "scratch rows=%d need=%zu available=%zu reserved=%zu budget=%zu\n",
++                     cap, peak_prefill, avail_bytes, reserve_bytes, budget_bytes);
+         while (cap > k_min_vram_clamped_chunk && peak_prefill > budget_bytes) {
+             cap = std::max(k_min_vram_clamped_chunk, cap / 2);
+             peak_prefill = measure_prefill_scratch_bytes(cap);

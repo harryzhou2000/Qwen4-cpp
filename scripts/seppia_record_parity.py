@@ -43,12 +43,58 @@ def compare(reference, candidate):
         "top1_matches": int(np.count_nonzero(ref.argmax(axis=1) == new.argmax(axis=1))),
         "mean_kl": float(kl.mean()),
         "max_kl": float(kl.max()),
+        "exact_elements": int(np.count_nonzero(ref == new)),
+        "elements": int(ref.size),
+        "max_abs_diff": float(np.max(np.abs(ref - new))),
     }
+
+
+def compare_prefills(reference, candidate):
+    """Compare only rows whose conditioning is the unmodified prompt."""
+    left, ref = read_record(reference)
+    right, new = read_record(candidate)
+    if left["vocab_size"] != right["vocab_size"]:
+        raise ValueError("Vocabulary sizes differ")
+
+    def margin(row):
+        top = np.partition(row, -2)[-2:]
+        return float(top[1] - top[0])
+
+    cases = []
+    offset = 0
+    for index, (a, b) in enumerate(zip(left["cases"], right["cases"], strict=True), 1):
+        if a["prompt_ids"] != b["prompt_ids"] or a.get("name") != b.get("name"):
+            raise ValueError(f"Prompt mismatch at case {index}")
+        tokens = list(zip(a["decode_tokens"], b["decode_tokens"], strict=True))
+        x, y = ref[offset], new[offset]
+        p, q = log_probs(np.stack((x, y)))
+        cases.append(
+            {
+                "case": index,
+                "prompt_length": len(a["prompt_ids"]),
+                "decode_length": len(tokens),
+                "changed_decode_positions": sum(s != t for s, t in tokens),
+                "same_top1": bool(x.argmax() == y.argmax()),
+                "reference_margin": margin(x),
+                "candidate_margin": margin(y),
+                "kl_ref_candidate": float(np.exp(p) @ (p - q)),
+                "kl_candidate_ref": float(np.exp(q) @ (q - p)),
+                "max_abs_diff": float(np.max(np.abs(x - y))),
+            }
+        )
+        offset += 1 + len(tokens)
+    return cases
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("candidate", type=Path)
+    parser.add_argument(
+        "--prefill-only",
+        action="store_true",
+        help="Compare only initial logits for identical prompts, even if subsequent tokens differ.",
+    )
     args = parser.parse_args()
-    print(json.dumps(compare(args.reference, args.candidate), indent=2))
+    measure = compare_prefills if args.prefill_only else compare
+    print(json.dumps(measure(args.reference, args.candidate), indent=2))

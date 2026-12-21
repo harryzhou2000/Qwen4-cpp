@@ -1,0 +1,321 @@
+# b-8192-2048-8K-1-main 1ae7597219f459bd95e2ba18705456f90a54471e
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 62/256 slots x 40 layers (4.06 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/512 (free=25282 MiB floor=23644 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 50.9% (119560 hits, 115226 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.217s decode=0.154s ttft=0.217s total=0.371s vram=8.24/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.610s decode=0.095s ttft=1.610s total=1.705s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.871s decode=0.543s ttft=1.871s total=2.414s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.237s decode=0.608s ttft=0.237s total=0.845s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.868s decode=0.559s ttft=1.868s total=2.426s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.230s decode=0.581s ttft=0.230s total=0.811s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.851s decode=0.532s ttft=1.851s total=2.383s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.221s decode=0.595s ttft=0.221s total=0.816s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-2048-8K-1-checkpoints f7b7cb2ef3a1f71523cd57b2309da167186d1cbc
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 62/256 slots x 40 layers (4.06 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=4 verify_rows=0 neural=0 suffix=0 kv_pages=128/512 (free=25282 MiB floor=23644 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 50.9% (119560 hits, 115226 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.216s decode=0.155s ttft=0.216s total=0.371s vram=8.44/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.612s decode=0.097s ttft=1.612s total=1.709s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.873s decode=0.524s ttft=1.873s total=2.398s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.238s decode=0.557s ttft=0.238s total=0.794s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.867s decode=0.531s ttft=1.867s total=2.398s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.229s decode=0.546s ttft=0.229s total=0.775s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.850s decode=0.517s ttft=1.850s total=2.367s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.220s decode=0.557s ttft=0.220s total=0.778s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-2048-8K-2-checkpoints f7b7cb2ef3a1f71523cd57b2309da167186d1cbc
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 62/256 slots x 40 layers (4.06 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=4 verify_rows=0 neural=0 suffix=0 kv_pages=128/512 (free=25282 MiB floor=23644 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 50.9% (119560 hits, 115226 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.218s decode=0.154s ttft=0.218s total=0.372s vram=8.44/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.613s decode=0.095s ttft=1.613s total=1.709s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.871s decode=0.517s ttft=1.871s total=2.388s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.239s decode=0.550s ttft=0.239s total=0.789s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.871s decode=0.550s ttft=1.871s total=2.421s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.233s decode=0.565s ttft=0.233s total=0.797s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.851s decode=0.515s ttft=1.851s total=2.366s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.221s decode=0.561s ttft=0.221s total=0.782s vram=8.48/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-2048-8K-2-main 1ae7597219f459bd95e2ba18705456f90a54471e
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 62/256 slots x 40 layers (4.06 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/512 (free=25282 MiB floor=23644 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 50.9% (119560 hits, 115226 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.222s decode=0.155s ttft=0.222s total=0.377s vram=8.24/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.610s decode=0.095s ttft=1.610s total=1.705s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.872s decode=0.522s ttft=1.872s total=2.394s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.237s decode=0.546s ttft=0.237s total=0.783s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.868s decode=0.536s ttft=1.868s total=2.404s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.232s decode=0.547s ttft=0.232s total=0.780s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=6168 generated=48 accept=0.00/rnd prefill=1.851s decode=0.520s ttft=1.851s total=2.371s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=6160 prefilled=76 generated=48 accept=0.00/rnd prefill=0.221s decode=0.557s ttft=0.221s total=0.778s vram=8.28/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-4096-32K-1-prefill 35db6ab360c689391ac3470b0053ac413fcec582
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 60/256 slots x 40 layers (3.98 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=25364 MiB floor=23644 MiB reserve=877 MiB)
+qwen4: moe-cache hit rate 40.8% (100948 hits, 146243 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.219s decode=0.157s ttft=0.219s total=0.376s vram=8.33/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.133s decode=0.097s ttft=1.133s total=1.230s vram=8.41/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.182s decode=0.534s ttft=5.182s total=5.716s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.215s decode=0.532s ttft=0.215s total=0.747s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.184s decode=0.569s ttft=5.184s total=5.754s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.212s decode=0.534s ttft=0.212s total=0.746s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-4096-32K-1-main 1ae7597219f459bd95e2ba18705456f90a54471e
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 60/256 slots x 40 layers (3.98 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=25364 MiB floor=23644 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 40.8% (100948 hits, 146243 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.218s decode=0.157s ttft=0.218s total=0.375s vram=8.33/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.184s decode=0.098s ttft=1.184s total=1.282s vram=8.41/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.566s decode=0.540s ttft=5.566s total=6.106s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.218s decode=0.538s ttft=0.218s total=0.756s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.515s decode=0.565s ttft=5.515s total=6.080s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.212s decode=0.540s ttft=0.212s total=0.751s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-4096-32K-2-main 1ae7597219f459bd95e2ba18705456f90a54471e
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 60/256 slots x 40 layers (3.98 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=25364 MiB floor=23644 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 40.8% (100948 hits, 146243 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.225s decode=0.169s ttft=0.225s total=0.394s vram=8.33/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.188s decode=0.098s ttft=1.188s total=1.286s vram=8.41/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.565s decode=0.525s ttft=5.565s total=6.090s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.216s decode=0.533s ttft=0.216s total=0.748s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.516s decode=0.563s ttft=5.516s total=6.079s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.213s decode=0.535s ttft=0.213s total=0.748s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-4096-32K-2-prefill 35db6ab360c689391ac3470b0053ac413fcec582
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 60/256 slots x 40 layers (3.98 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=25364 MiB floor=23644 MiB reserve=877 MiB)
+qwen4: moe-cache hit rate 40.8% (100948 hits, 146243 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.231s decode=0.169s ttft=0.231s total=0.399s vram=8.33/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.136s decode=0.097s ttft=1.136s total=1.232s vram=8.41/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.183s decode=0.528s ttft=5.183s total=5.712s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.215s decode=0.529s ttft=0.215s total=0.745s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.190s decode=0.566s ttft=5.190s total=5.756s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.212s decode=0.584s ttft=0.212s total=0.796s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-4096-32K-3-main 1ae7597219f459bd95e2ba18705456f90a54471e
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 60/256 slots x 40 layers (3.98 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=25364 MiB floor=23644 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 40.8% (100948 hits, 146243 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.232s decode=0.172s ttft=0.232s total=0.404s vram=8.33/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.192s decode=0.097s ttft=1.192s total=1.289s vram=8.41/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.568s decode=0.527s ttft=5.568s total=6.094s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.216s decode=0.530s ttft=0.216s total=0.746s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.517s decode=0.572s ttft=5.517s total=6.090s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.212s decode=0.542s ttft=0.212s total=0.754s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-4096-32K-3-prefill 35db6ab360c689391ac3470b0053ac413fcec582
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 60/256 slots x 40 layers (3.98 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=25364 MiB floor=23644 MiB reserve=877 MiB)
+qwen4: moe-cache hit rate 40.8% (100948 hits, 146243 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.250s decode=0.172s ttft=0.250s total=0.422s vram=8.33/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.139s decode=0.099s ttft=1.139s total=1.237s vram=8.41/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.189s decode=0.527s ttft=5.189s total=5.715s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.215s decode=0.533s ttft=0.215s total=0.749s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.188s decode=0.571s ttft=5.188s total=5.759s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.213s decode=0.544s ttft=0.213s total=0.757s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-4096-32K-4-prefill 35db6ab360c689391ac3470b0053ac413fcec582
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 60/256 slots x 40 layers (3.98 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=25364 MiB floor=23644 MiB reserve=877 MiB)
+qwen4: moe-cache hit rate 40.8% (100948 hits, 146243 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.246s decode=0.164s ttft=0.246s total=0.410s vram=8.33/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.140s decode=0.097s ttft=1.140s total=1.237s vram=8.41/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.186s decode=0.530s ttft=5.186s total=5.716s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.216s decode=0.530s ttft=0.216s total=0.747s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.199s decode=0.626s ttft=5.199s total=5.825s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.216s decode=0.543s ttft=0.216s total=0.759s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-8192-4096-32K-4-main 1ae7597219f459bd95e2ba18705456f90a54471e
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 60/256 slots x 40 layers (3.98 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=25364 MiB floor=23644 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 40.8% (100948 hits, 146243 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.218s decode=0.156s ttft=0.218s total=0.374s vram=8.33/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=1.185s decode=0.097s ttft=1.185s total=1.282s vram=8.41/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.569s decode=0.529s ttft=5.569s total=6.097s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.218s decode=0.533s ttft=0.218s total=0.751s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=5.519s decode=0.568s ttft=5.519s total=6.087s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.213s decode=0.542s ttft=0.213s total=0.755s vram=8.60/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-14848-4096-32K-1-prefill 35db6ab360c689391ac3470b0053ac413fcec582
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 158/256 slots x 40 layers (10.11 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=19082 MiB floor=16988 MiB reserve=877 MiB)
+qwen4: moe-cache hit rate 72.4% (178949 hits, 68242 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.187s decode=0.145s ttft=0.187s total=0.332s vram=14.46/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=0.740s decode=0.079s ttft=0.740s total=0.819s vram=14.54/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.578s decode=0.443s ttft=3.578s total=4.021s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.097s decode=0.426s ttft=0.097s total=0.523s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.511s decode=0.398s ttft=3.511s total=3.909s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.089s decode=0.409s ttft=0.089s total=0.498s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-14848-4096-32K-1-main 1ae7597219f459bd95e2ba18705456f90a54471e
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 158/256 slots x 40 layers (10.11 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=19082 MiB floor=16988 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 72.4% (178949 hits, 68242 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.162s decode=0.130s ttft=0.162s total=0.293s vram=14.46/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=0.758s decode=0.078s ttft=0.758s total=0.836s vram=14.54/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.718s decode=0.449s ttft=3.718s total=4.168s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.097s decode=0.427s ttft=0.097s total=0.524s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.634s decode=0.403s ttft=3.634s total=4.037s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.091s decode=0.403s ttft=0.091s total=0.494s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-14848-4096-32K-2-main 1ae7597219f459bd95e2ba18705456f90a54471e
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 158/256 slots x 40 layers (10.11 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=19082 MiB floor=16988 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 72.4% (178949 hits, 68242 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.161s decode=0.136s ttft=0.161s total=0.296s vram=14.46/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=0.764s decode=0.080s ttft=0.764s total=0.844s vram=14.54/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.716s decode=0.444s ttft=3.716s total=4.161s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.097s decode=0.427s ttft=0.097s total=0.524s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.632s decode=0.400s ttft=3.632s total=4.032s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.090s decode=0.399s ttft=0.090s total=0.489s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-14848-4096-32K-2-prefill 35db6ab360c689391ac3470b0053ac413fcec582
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 158/256 slots x 40 layers (10.11 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=19082 MiB floor=16988 MiB reserve=877 MiB)
+qwen4: moe-cache hit rate 72.4% (178949 hits, 68242 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.186s decode=0.147s ttft=0.186s total=0.333s vram=14.46/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=0.745s decode=0.080s ttft=0.745s total=0.825s vram=14.54/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.567s decode=0.449s ttft=3.567s total=4.017s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.097s decode=0.425s ttft=0.097s total=0.522s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.510s decode=0.400s ttft=3.510s total=3.910s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.090s decode=0.405s ttft=0.090s total=0.495s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+
+# b-14848-4096-32K-3-main 1ae7597219f459bd95e2ba18705456f90a54471e
+qwen4: moe-host 40/40 layers backed in pinned host RAM
+qwen4: moe-cache 158/256 slots x 40 layers (10.11 GiB VRAM), 16.70 GiB pinned host
+engine: batch pool slots=1 ckpt=1 verify_rows=0 neural=0 suffix=0 kv_pages=128/2048 (free=19082 MiB floor=16988 MiB reserve=872 MiB)
+qwen4: moe-cache hit rate 72.4% (178949 hits, 68242 misses, 40 layers)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=25 generated=8 accept=0.00/rnd prefill=0.160s decode=0.130s ttft=0.160s total=0.291s vram=14.46/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=4310 generated=8 accept=0.00/rnd prefill=0.764s decode=0.077s ttft=0.764s total=0.841s vram=14.54/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x7: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.716s decode=0.440s ttft=3.716s total=4.156s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.097s decode=0.425s ttft=0.097s total=0.522s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=none reused=0 prefilled=29380 generated=48 accept=0.00/rnd prefill=3.631s decode=0.393s ttft=3.631s total=4.024s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)
+[seppia:perf] decode_graph=N/A spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=OFF(runtime 13.3, needs 13.4+) l2_persist=OFF(state exceeds L2) prefill_gemm_pin=ON sliding_l2_split=N/A moe_mma=ON kv_format=fp8 reuse=checkpoint reused=29376 prefilled=72 generated=48 accept=0.00/rnd prefill=0.090s decode=0.395s ttft=0.090s total=0.485s vram=14.74/31.99GiB
+[seppia:perf:warn] batch_graph_bypass(x47: PLE without UVA)

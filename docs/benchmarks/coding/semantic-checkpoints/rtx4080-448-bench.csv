@@ -1,0 +1,5 @@
+order,arm,block,budget_mib,chunk,window,expert_slots,checkpoints,followup_reused,prompt_tokens,runs,prefill_tok_s,prefill_std,ttft_ms,decode_at_depth_tok_s,decode_std,followup_ttft_ms,peak_vram_mib,peak_device_mib,peak_temp_c,busy_median_sm_mhz,busy_median_watts,busy_samples
+19,main,1,8192,2048,8K,62,1,6160,6168,3,3310.85056,16.66999,1862.9968,84.13268,1.50894,232.39927,8483.5,7600,47,2835.0,134.3,57
+20,checkpoints,1,8192,2048,8K,62,4,6160,6168,3,3305.32301,19.26731,1866.123,84.04335,1.73341,232.42013,8683.5,7800,60,2820.0,151.64,54
+21,checkpoints,2,8192,2048,8K,62,4,6160,6168,3,3304.32364,18.22256,1866.683,84.23546,1.1663,233.58177,8683.5,7800,50,2835.0,151.91,51
+22,main,2,8192,2048,8K,62,1,6160,6168,3,3306.92932,17.56225,1865.2094,83.54326,1.62803,232.0894,8483.5,7600,49,2835.0,152.13,57

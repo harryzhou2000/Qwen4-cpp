@@ -1,6 +1,26 @@
 # Qwen4 turn checkpoints
 
-**Current results** · [Routed prefill and disk parking after #336](after-336.md) · [Focused checks after #320](after-320.md) · [RTX 4080 after #307](after-307.md) · [RTX 4080 and packed prefill after #289](after-289.md) · [Expert staging after #284](after-284.md) · [RTX 4080 after #282](after-282.md) · [RTX 4080 after #278](rtx4080.md) · [A5000 performance](a5000-perf-278.md) · [Correctness after upstream #278](after-278.md) · [Earlier A100 comparison after #274](after-274.md). Upstream retains exact appends and can allocate multiple checkpoints automatically when at least two active slots fit. The remaining use case is bounded history with one active request.
+**[Seppia #478 and KV reuse](after-478.md)** · [#470 on the RTX 4080](after-470.md) · [#470 on the A100](a100-470.md) · [#457](after-457.md) · [Wave B](after-448.md) · [0.8.2 release](after-451.md) · [#446](after-446.md) · [#442 integration](after-442.md) · [#439 integration](after-439.md) · [#431 replication](after-431.md) · [First study at #428](after-428.md) · [Commands and public replay](reproduce-428.md) · [Structural review](audit-428.md). Upstream #417 introduced automatic solo checkpoint allocation. This rerun compares that policy with four states on a single active slot and checks return-to-branch behavior with two active slots.
+
+**Previous results** · [Routed prefill and disk parking after #336](after-336.md) · [Focused checks after #320](after-320.md) · [RTX 4080 after #307](after-307.md) · [RTX 4080 and packed prefill after #289](after-289.md) · [Expert staging after #284](after-284.md) · [RTX 4080 after #282](after-282.md) · [RTX 4080 after #278](rtx4080.md) · [A5000 performance](a5000-perf-278.md) · [Correctness after upstream #278](after-278.md) · [Earlier A100 comparison after #274](after-274.md). Upstream retains exact appends and can allocate multiple checkpoints automatically when at least two active slots fit. The remaining use case is bounded history with one active request.
+
+## Results by workload
+
+**[Latest results on #478](after-478.md).** Upstream handles exact retries and restored both alternating long conversations with 4 GiB of host parking. Four device states helped when the user changed the interrupted message or returned to an earlier prompt. On the A100 they cut the summed first-token wait over eight replies by 33.8% with host parking, with two changed texts out of eleven. The [direct cancellation check](after-478.md#what-happens-on-the-first-request-after-cancellation) shows the differences by action.
+
+![A100 total wait for eight coding replies with and without host KV parking](a100-478-parking.svg)
+
+At #478 the [32K prefill test](after-478.md#host-expert-staging-at-32k) gave mixed results. Elapsed time rose 6.41% on the 4080 and fell 1.96% on the A100. The following chart covers the earlier 4080 comparisons with both request timing and branch replays.
+
+![RTX 4080 prefill time and checkpoint replay latency](rtx4080-refresh.svg)
+
+The chart compares three revisions with complete public branch replays and repeated 32K timing blocks. Each comparison uses its own upstream baseline and an 8,192 MiB placement target on a **modified 32 GiB RTX 4080**. Runtime memory can exceed the placement target. The [commands](reproduce-428.md#recompute-the-published-tables) reproduce the chart and tables from the tracked records.
+
+**Returning to older branches.** With one active request, four recurrent checkpoints cut the median sum of time to first token over eight public coding replies from 9.79–9.83 seconds to 4.43–4.48 seconds. Two checkpoints saved about 45%. The archive in automatic mode stayed within 0.5% of main. [With two active slots](after-439.md), main already preserved the branches we tested. Some restored outputs differed from cold execution on both builds. These timings do not establish accuracy.
+
+**Expert staging.** Over the 13 fully paired 32K blocks in the chart, the prefill archive was faster in 12. Summed elapsed time fell 5.05%. The #439 total nevertheless rose 1.32% because of a slow opening request. At 14,848 MiB, six paired blocks on #428 and #431 took 3.17% less time. A [later #457 block](after-457.md#32k-prefill-and-slow-first-requests) went the other way. Its 18.123-second cold request outweighed the second-pair improvement. That later run has a different sample count and is shown separately. The [independent A100 comparison](a100-457.md) saved 2.4% across eight blocks.
+
+**Scope.** The 32K run starts cold. It does not have a 32K cached prefix. The public replay includes an interrupted response, sibling edits, returns to prior states and a tenant change. The [logit checks](after-457.md#full-model-validation-on-the-rtx-4080) test numerical agreement under teacher forcing. They give no HumanEval score. The reports retain failures in the wider validation shapes, compiler spill checks and local release gates.
 
 ## Original comparison before #274
 

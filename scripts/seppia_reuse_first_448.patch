@@ -1,0 +1,27 @@
+--- a/src/engine/loop.cpp
++++ b/src/engine/loop.cpp
+@@ -615,10 +615,14 @@
+     if (!req->committed_gen.empty()) {
+         full_tokens.insert(full_tokens.end(), req->committed_gen.begin(), req->committed_gen.end());
+     }
++    const bool had_idle_slot = idle_slot0_.active;
+     if (try_admit_idle_slot0(req, full_tokens)) return true;
+ 
+     const int page_tokens = kv_pool_.config().page_tokens;
+     KvMatchResult match = kv_pool_.match_prefix(full_tokens, req->image_digests, req->tenant_ns);
++    if (had_idle_slot && match.reused_tokens == 0) {
++        maybe_reclaim_idle_vmm(/*force_now=*/true);
++    }
+     bool radix_tier_hit =
+         match.page_ids.empty() && match.checkpoint_tail_pages.empty() && match.tier_store_id != 0;
+ 
+--- a/src/engine/loop_decode.cpp
++++ b/src/engine/loop_decode.cpp
+@@ -150,7 +150,6 @@
+             (void)park_idle_slot0_to_tier();
+         }
+         release_idle_slot0();
+-        maybe_reclaim_idle_vmm(/*force_now=*/true);
+         return false;
+     }
+ 

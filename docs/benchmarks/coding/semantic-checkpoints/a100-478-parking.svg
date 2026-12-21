@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 337" role="img">
+<title>Waiting for the first token across eight coding replies</title>
+<desc>One active slot on an A100 PCIe, host parking off or 4 GiB. All bars start at zero and use the same scale. Shorter is better.</desc>
+<rect width="100%" height="100%" fill="#f7fafc"/>
+<style>text{font:16px Arial,sans-serif;fill:#163449;font-variant-numeric:tabular-nums}.h{font:bold 22px Arial,sans-serif}.s,.s text{font-size:14px;fill:#496578}.v{text-anchor:end}path{stroke-width:10}</style>
+<text x="24" y="33" class="h">First-token wait across eight coding replies</text>
+<text x="24" y="58" class="s">A100 PCIe · One active request · Median sum of TTFT across four replays · Lower is better</text>
+<g class="s"><text x="24" y="99">Base</text><text x="95" y="99">Host KV</text>
+<text x="181" y="99">Main · 1 state</text><text x="437" y="99">Archive · 2 states</text>
+<text x="693" y="99">Archive · 4 states</text></g>
+<path d="M24 111H920M24 198H920M24 286H920" stroke="#bdcdd8" style="stroke-width:1"/>
+<g transform="translate(0 133)"><text x="24" y="5">#470</text><text x="95" y="5">Off</text>
+<path d="M181 0h150.0" stroke="#587085"/><text x="407" y="5" class="v">10.65 s</text>
+<path d="M437 0h81.4" stroke="#4266ad"/><text x="663" y="5" class="v">5.78 s</text>
+<path d="M693 0h67.4" stroke="#08796c"/><text x="919" y="5" class="v">4.78 s</text>
+</g>
+<g transform="translate(0 177)"><text x="24" y="5">#470</text><text x="95" y="5">4 GiB</text>
+<path d="M181 0h126.4" stroke="#587085"/><text x="407" y="5" class="v">8.97 s</text>
+<path d="M437 0h109.1" stroke="#4266ad"/><text x="663" y="5" class="v">7.74 s</text>
+<path d="M693 0h67.5" stroke="#08796c"/><text x="919" y="5" class="v">4.79 s</text>
+</g>
+<g transform="translate(0 221)"><text x="24" y="5">#478</text><text x="95" y="5">Off</text>
+<path d="M181 0h150.0" stroke="#587085"/><text x="407" y="5" class="v">10.65 s</text>
+<path d="M437 0h81.4" stroke="#4266ad"/><text x="663" y="5" class="v">5.78 s</text>
+<path d="M693 0h67.3" stroke="#08796c"/><text x="919" y="5" class="v">4.78 s</text>
+</g>
+<g transform="translate(0 265)"><text x="24" y="5">#478</text><text x="95" y="5">4 GiB</text>
+<path d="M181 0h102.5" stroke="#587085"/><text x="407" y="5" class="v">7.28 s</text>
+<path d="M437 0h76.9" stroke="#4266ad"/><text x="663" y="5" class="v">5.46 s</text>
+<path d="M693 0h67.9" stroke="#08796c"/><text x="919" y="5" class="v">4.82 s</text>
+</g>
+<text x="24" y="316" class="s">The scale runs from 0 to 11 seconds. The interrupted stream is excluded. The final request switches tenants.</text></svg>

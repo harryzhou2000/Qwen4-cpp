@@ -1,0 +1,97 @@
+{
+  "base": "743ed3d83f34f0b94be972e41ea3ef09f09411d9",
+  "test_revision": "dc0c0767dc25ea3e7b65f2d40afb5e5dad3fa973",
+  "test_sha256": "b6dfb282b5d3ab636aad4ef464f6cd50c6df0aa709fa8bfd893a321eca444f87",
+  "test_object_sha256": "e61cc3f24d655c66ab1591ad5e7bb808a4bee0be85f108a81f16d8750eb49502",
+  "changed_source": "src/kernels/blas/blas.cpp",
+  "source_sha256": "831426c60ca3506057fd7da1b5041a260e45faeba60e99086cbbd2ba8ca3dcae",
+  "old_libraries": {
+    "libseppia_nn.a": "925b1c312261782c9ad8cacca7b37c86b0c3b193f3d66a83b05b28fdd8604e96",
+    "libseppia_kernels_dense.a": "02b6a516b473a3b07c28676ab702fdc4ba74f7086db5de0e68e97d82be7a32d6",
+    "libseppia_kernels_moe.a": "f34f5d80638c122b70c0abc06123d095967ca25cd977c45a3b4036ff5fc92e29",
+    "libseppia_gpu_cuda.a": "a6877629f5f2a74fd99b115109c0d8aae7fac6aa2e137ab6609ef2949a6b5c93",
+    "libseppia_models_common_host.a": "c12937f658b2c882011502da08186e3bc17e3333c408111eb6ed99d865a4f4d5",
+    "libseppia_kernels_norm.a": "b74102a1d6e6e44a78bd5cb2ee6eb1a3e62b540769a6d0a7b02f1161012d2ba0",
+    "libseppia_kernels_rope.a": "a29e3fdff913b035c64159eb99726f0933b4045fe8d5addfdba058693e6ffef8",
+    "libseppia_kernels_blas.a": "d7595e72167f5cad2f2b9897f9291e905e3dcb809e74e93f6db7ac398cb98f18",
+    "libseppia_kernels_attn.a": "1fe1022bc8dc49142279d498b445d7ff09496f14489d2a0455e7ded39f788591",
+    "libseppia_kernels_head.a": "9edb4a09813d86ca47e02501bcfa58eceebaa9ec51a976fb440c8db335f9a5f8",
+    "libseppia_kernels_common.a": "0303564037c919a4b550bbf8a3b235694b90458fb9635b463681f5e8ed4d5439",
+    "libseppia_core_cuda.a": "1f9fd70a34fe4ed817ce4724fa049b93d9f9ab45878c8d7d99d2fccae2a0601d",
+    "libseppia_gpu_host.a": "25b2ad6612fbfb094c8065e4455c141923c9f23d46bb6a0906e437d34a13c054",
+    "libseppia_edit_host.a": "d3a9caa849d0be69f16528af3af4b57f8e6b840a10493b18cde05fc6ece921d8",
+    "libseppia_weights.a": "92d3e46d758d5c715dca64816a88e5da08d06bb897c48f09afb95ab99f265055",
+    "libseppia_text.a": "821c68c916faff7fc996dea490f3231493f619f769d300f7515ca71c755ef3e8",
+    "libseppia_core_host.a": "a2a27800b898fa9d37647e852e186d97d420b218ce97a62297916642ea560f75",
+    "third_party/spdlog/libseppia_third_party_spdlog.a": "b61fce5d8247857d47a756e038bdf3b58139b75fffd0b1e1de1dd782ca9cd69e",
+    "third_party/llama-jinja/libseppia_jinja.a": "0596a8592a531118e8ac91c9cf43966efc61d17f9ec082d347833a4578de3bfe",
+    "third_party/libseppia_utf8proc.a": "e7198ccebacee4027d8b726c234e9badc89eba285d5d6c6766658aae63d27e38",
+    "third_party/libseppia_xgrammar.a": "5f62bb345486296f4c654c9ec2e20e612f67662098d1283cb272132812af4651"
+  },
+  "library_changes": {
+    "libseppia_kernels_blas.a": "1aede2ca9526ffa92c32610c5b58fc5b318cf69f8726a2a9f2c4ce99954c6b5c"
+  },
+  "binaries": {
+    "control": "27dcad0fb49b5259e52b2d15e225d517ba644ef94721941aeb614e90111227bf",
+    "blas": "e027a2e6eed5982a9798958cad874140fa5f498cde3a99d14497a8996f393ecb"
+  },
+  "runs": [
+    {
+      "block": 1,
+      "arm": "control",
+      "exit": 1,
+      "markers": [
+        "FAIL fp8_gemm sm_89 M=128 row0 bit_diffs=266/272"
+      ],
+      "log_sha256": "900d5d5a2d40ca11b362d66b617a827e90608314d9033af23a60f6f573d51392"
+    },
+    {
+      "block": 1,
+      "arm": "blas",
+      "exit": 0,
+      "markers": [
+        "PASS blas::fp8_gemm splitk invariance (272x8192, cc=89)",
+        "kernels_quant_matrix: PASS (2971.18 ms)"
+      ],
+      "log_sha256": "a79054241a516975e3379c09d5ae8fe5d2e74b66cc38caa0f6f6be190299504b"
+    },
+    {
+      "block": 2,
+      "arm": "blas",
+      "exit": 0,
+      "markers": [
+        "PASS blas::fp8_gemm splitk invariance (272x8192, cc=89)",
+        "kernels_quant_matrix: PASS (2381.00 ms)"
+      ],
+      "log_sha256": "8dccb4cd16e0bfaf0e5daefcf0c98d24c7a815390c182c920e32ab4b94f186d6"
+    },
+    {
+      "block": 2,
+      "arm": "control",
+      "exit": 1,
+      "markers": [
+        "FAIL fp8_gemm sm_89 M=128 row0 bit_diffs=266/272"
+      ],
+      "log_sha256": "900d5d5a2d40ca11b362d66b617a827e90608314d9033af23a60f6f573d51392"
+    },
+    {
+      "block": 3,
+      "arm": "control",
+      "exit": 1,
+      "markers": [
+        "FAIL fp8_gemm sm_89 M=128 row0 bit_diffs=266/272"
+      ],
+      "log_sha256": "900d5d5a2d40ca11b362d66b617a827e90608314d9033af23a60f6f573d51392"
+    },
+    {
+      "block": 3,
+      "arm": "blas",
+      "exit": 0,
+      "markers": [
+        "PASS blas::fp8_gemm splitk invariance (272x8192, cc=89)",
+        "kernels_quant_matrix: PASS (2394.82 ms)"
+      ],
+      "log_sha256": "be0784f098ba09b130fa5034d5f8c303875f63e2e41a7685e631e4848f33b559"
+    }
+  ]
+}

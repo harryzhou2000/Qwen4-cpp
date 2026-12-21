@@ -1,0 +1,862 @@
+{
+  "stock": {
+    "capacity": 1,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 3200,
+        "prefilled": 823,
+        "generated": 7,
+        "used": 1
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 4016,
+        "prefilled": 7,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4016,
+        "prefilled": 189,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 0,
+        "prefilled": 4205,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 0,
+        "prefilled": 4019,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 4000,
+        "prefilled": 58,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 1
+      }
+    ]
+  },
+  "auto": {
+    "capacity": 1,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 3200,
+        "prefilled": 823,
+        "generated": 7,
+        "used": 1
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 4016,
+        "prefilled": 7,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4016,
+        "prefilled": 189,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 0,
+        "prefilled": 4205,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 0,
+        "prefilled": 4019,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 4000,
+        "prefilled": 58,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 1
+      }
+    ]
+  },
+  "stock_batch_2": {
+    "capacity": 24,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 3200,
+        "prefilled": 823,
+        "generated": 7,
+        "used": 2
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 4016,
+        "prefilled": 7,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4016,
+        "prefilled": 189,
+        "generated": 16,
+        "used": 3
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 3200,
+        "prefilled": 858,
+        "generated": 16,
+        "used": 4
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4192,
+        "prefilled": 13,
+        "generated": 16,
+        "used": 4
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 3200,
+        "prefilled": 819,
+        "generated": 16,
+        "used": 5
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 4048,
+        "prefilled": 10,
+        "generated": 16,
+        "used": 5
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 6
+      }
+    ]
+  },
+  "auto_batch_2": {
+    "capacity": 24,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 3200,
+        "prefilled": 823,
+        "generated": 7,
+        "used": 2
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 4016,
+        "prefilled": 7,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4016,
+        "prefilled": 189,
+        "generated": 16,
+        "used": 3
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 3200,
+        "prefilled": 858,
+        "generated": 16,
+        "used": 4
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4192,
+        "prefilled": 13,
+        "generated": 16,
+        "used": 4
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 3200,
+        "prefilled": 819,
+        "generated": 16,
+        "used": 5
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 4048,
+        "prefilled": 10,
+        "generated": 16,
+        "used": 5
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 6
+      }
+    ]
+  },
+  "off": {
+    "capacity": 0,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 0,
+        "prefilled": 4023,
+        "generated": 7,
+        "used": 0
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 0,
+        "prefilled": 4023,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 0,
+        "prefilled": 4205,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 0,
+        "prefilled": 4205,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 0,
+        "prefilled": 4019,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 0
+      }
+    ]
+  },
+  "off_batch_2": {
+    "capacity": 0,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 0,
+        "prefilled": 4023,
+        "generated": 7,
+        "used": 0
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 0,
+        "prefilled": 4023,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 0,
+        "prefilled": 4205,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 0,
+        "prefilled": 4205,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 0,
+        "prefilled": 4019,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 0
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 0
+      }
+    ]
+  },
+  "semantic_1": {
+    "capacity": 1,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 3200,
+        "prefilled": 823,
+        "generated": 7,
+        "used": 1
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 4016,
+        "prefilled": 7,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4016,
+        "prefilled": 189,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 0,
+        "prefilled": 4205,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 0,
+        "prefilled": 4019,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 4000,
+        "prefilled": 58,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 1
+      }
+    ]
+  },
+  "semantic_2": {
+    "capacity": 2,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 3200,
+        "prefilled": 823,
+        "generated": 7,
+        "used": 2
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 4016,
+        "prefilled": 7,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4016,
+        "prefilled": 189,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 3200,
+        "prefilled": 858,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 3200,
+        "prefilled": 1005,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 3200,
+        "prefilled": 819,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 4000,
+        "prefilled": 58,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 2
+      }
+    ]
+  },
+  "semantic_3": {
+    "capacity": 3,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 3200,
+        "prefilled": 823,
+        "generated": 7,
+        "used": 2
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 4016,
+        "prefilled": 7,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4016,
+        "prefilled": 189,
+        "generated": 16,
+        "used": 3
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 3200,
+        "prefilled": 858,
+        "generated": 16,
+        "used": 3
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4016,
+        "prefilled": 189,
+        "generated": 16,
+        "used": 3
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 3200,
+        "prefilled": 819,
+        "generated": 16,
+        "used": 3
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 4000,
+        "prefilled": 58,
+        "generated": 16,
+        "used": 3
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 3
+      }
+    ]
+  },
+  "semantic_4": {
+    "capacity": 4,
+    "steps": [
+      {
+        "step": "seed",
+        "prompt": 3208,
+        "boundary": 3203,
+        "reused": 0,
+        "prefilled": 3208,
+        "generated": 16,
+        "used": 1
+      },
+      {
+        "step": "interrupt_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 3200,
+        "prefilled": 823,
+        "generated": 7,
+        "used": 2
+      },
+      {
+        "step": "retry_A",
+        "prompt": 4023,
+        "boundary": 4018,
+        "reused": 4016,
+        "prefilled": 7,
+        "generated": 16,
+        "used": 2
+      },
+      {
+        "step": "extend_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4016,
+        "prefilled": 189,
+        "generated": 16,
+        "used": 3
+      },
+      {
+        "step": "branch_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 3200,
+        "prefilled": 858,
+        "generated": 16,
+        "used": 4
+      },
+      {
+        "step": "return_A",
+        "prompt": 4205,
+        "boundary": 4200,
+        "reused": 4192,
+        "prefilled": 13,
+        "generated": 16,
+        "used": 4
+      },
+      {
+        "step": "redirect_C",
+        "prompt": 4019,
+        "boundary": 4014,
+        "reused": 3200,
+        "prefilled": 819,
+        "generated": 16,
+        "used": 4
+      },
+      {
+        "step": "return_B",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 4048,
+        "prefilled": 10,
+        "generated": 16,
+        "used": 4
+      },
+      {
+        "step": "other_tenant",
+        "prompt": 4058,
+        "boundary": 4053,
+        "reused": 0,
+        "prefilled": 4058,
+        "generated": 16,
+        "used": 4
+      }
+    ]
+  }
+}

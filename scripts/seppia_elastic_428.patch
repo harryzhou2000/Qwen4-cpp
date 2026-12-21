@@ -1,0 +1,40 @@
+--- a/tests/l0/nn_moe_prefill.cpp
++++ b/tests/l0/nn_moe_prefill.cpp
+@@ -23,7 +23,7 @@
+     const int hidden = fast ? 256 : (packed ? 2048 : 512);
+     const int inter = packed && !fast ? 512 : 256;
+     const int experts = one_batch ? 32 : (packed ? 256 : 128);
+-    const int slots = one_batch ? 8 : (packed ? 64 : 24);
++    const int slots = one_batch ? 8 : (packed ? experts : 24);
+     const int blocks = hidden * inter / 256;
+     const auto stream = gpu.stream.get();
+     auto aux = cuda::OwnedStream::create(false);
+@@ -52,7 +52,7 @@
+         weights::repack_moe_s8tc_host_inplace(down.data(), experts, hidden, inter,
+                                                weights::ExpertFormat::q4_k);
+     }
+-    const int fetch = packed ? 8 : 0;
++    const int fetch = 0;
+     DeviceArray<kernels::BlockIQ4_XS> all_up(up), cached_up((slots + fetch) * 2 * blocks);
+     DeviceArray<kernels::BlockQ4_K> all_down(down), cached_down((slots + fetch) * blocks);
+     auto host_up = cuda::try_map(all_up.bytes());
+@@ -152,8 +152,9 @@
+     };
+     for (int active :
+          {slots, slots + 1, slots + 31, slots + 32, slots + 33, slots + 65, experts, -1}) {
++        if (packed && active != experts) continue;
+         if (active > experts || (one_batch && active != experts)) continue;
+-        if (fast && !one_batch && active != slots + 65) continue;
++        if (fast && !one_batch && !packed && active != slots + 65) continue;
+         const int start = active < 0 ? slots : 0;
+         const int span = active < 0 ? experts - slots : active;
+         std::vector<float> scores(tokens * experts, -20.0f);
+@@ -185,7 +186,7 @@
+         SEPPIA_TEST_CHECK(ref == out.download());
+         if (packed && active == experts) {
+             cuda::Graph graph;
+-            for (int live : {slots, slots - 33, slots}) {
++            for (int live : {slots, slots - 33, 31, slots}) {
+                 cache::resize(t, live, stream);
+                 auto captured = nn::Ctx::over(arena.data(), arena.bytes(), stream);
+                 if (!graph.is_ready() || live < slots) {

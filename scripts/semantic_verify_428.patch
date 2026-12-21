@@ -1,0 +1,94 @@
+--- a/src/models/qwen4/state.cpp
++++ b/src/models/qwen4/state.cpp
+@@ -20,12 +20,36 @@
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstring>
++#include <cstdio>
+ #include <vector>
+
+ namespace seppia::models::qwen4 {
+ namespace {
+
+ constexpr std::size_t k_align = model::k_align_bytes;
++
++struct AuditSnapshot {
++    std::vector<std::byte> data;
++    std::vector<int32_t> pages;
++    std::array<int32_t, k_max_ple_ngram - 1> prev;
++    int pos = 0;
++};
++
++thread_local std::array<AuditSnapshot, k_max_checkpoint_slots> audit_snapshots;
++thread_local int audit_pending = -1;
++thread_local int audit_target = -1;
++
++std::vector<std::byte> audit_pack(Qwen4Runtime& rt, std::span<const int32_t> pages, SlotRef active,
++                                  Stream s) {
++    const std::size_t nbytes = rt.pack_pages(pages, active, nullptr, 0);
++    SEPPIA_CHECK(nbytes > 0, "audit: empty snapshot");
++    cuda::DeviceBuffer temp(nbytes);
++    rt.pack_pages(pages, active, temp.data(), nbytes);
++    std::vector<std::byte> actual(nbytes);
++    CUDA_CHECK(cudaMemcpyAsync(actual.data(), temp.data(), nbytes, cudaMemcpyDeviceToHost, s));
++    cuda::sync_download(s);
++    return actual;
++}
+
+ int resolve_phys_slot(const State& st, SlotRef ref) {
+     if (ref.kind == SlotKind::active) {
+@@ -742,6 +766,23 @@
+                  "qwen4::set_slot_pages: slot_id out of range");
+     SEPPIA_CHECK(static_cast<int>(page_ids.size()) <= state_->max_pages_per_slot,
+                  "qwen4::set_slot_pages: page_ids exceeds max_pages_per_slot");
++    if (audit_pending >= 0) {
++        SEPPIA_CHECK(slot_id == audit_target, "audit: wrong slot");
++        const auto& snap = audit_snapshots.at(static_cast<std::size_t>(audit_pending));
++        const auto n = snap.pages.size();
++        SEPPIA_CHECK(n > 0 && page_ids.size() >= n, "audit: missing restored pages");
++        const auto shared = kv::is_sealed(state_->kv_fmt)
++                                ? static_cast<std::size_t>(std::max(0, snap.pos - kv::k_seal_eff_tail_tokens) /
++                                                           kernels::attn::k_kv_page_tokens)
++                                : n;
++        SEPPIA_CHECK(std::equal(snap.pages.begin(), snap.pages.begin() + shared, page_ids.begin()),
++                     "audit: changed shared page IDs");
++        const auto active = SlotRef{slot_id, SlotKind::active};
++        SEPPIA_CHECK(snap.data == audit_pack(*this, page_ids.first(n), active, stream_.get()),
++                     "audit: bytes differ from capture");
++        std::fprintf(stderr, "audit: verified restore\n");
++        audit_pending = -1;
++    }
+     state_->host_slot_pages[static_cast<std::size_t>(slot_id)].assign(page_ids.begin(),
+                                                                       page_ids.end());
+     if (!page_ids.empty() && state_->dev_block_tables != nullptr) {
+@@ -839,6 +880,30 @@
+         state_->host_slot_ple_prev[static_cast<std::size_t>(src)];
+     state_->host_slot_pos[static_cast<std::size_t>(dst)] =
+         state_->host_slot_pos[static_cast<std::size_t>(src)];
++    if (dst_ref.kind != src_ref.kind) {
++        SEPPIA_CHECK(audit_pending < 0, "audit: restore missing page sync");
++        const bool save = dst_ref.kind == SlotKind::checkpoint;
++        const auto active = save ? src_ref : dst_ref;
++        const auto idx = static_cast<std::size_t>(active.id);
++        auto& snap = audit_snapshots.at(static_cast<std::size_t>(save ? dst_ref.id : src_ref.id));
++        const int pos = state_->host_slot_pos.at(idx);
++        SEPPIA_CHECK(pos > 0 && pos % kernels::attn::k_kv_page_tokens == 0, "audit: invalid position");
++        if (save) {
++            snap.pos = pos;
++            snap.prev = state_->host_slot_ple_prev.at(idx);
++            const auto& pages = state_->host_slot_pages.at(idx);
++            const auto n = static_cast<std::size_t>(pos / kernels::attn::k_kv_page_tokens);
++            SEPPIA_CHECK(pages.size() >= n, "audit: truncated prefix");
++            snap.pages.assign(pages.begin(), pages.begin() + n);
++            snap.data = audit_pack(*this, snap.pages, active, s);
++            std::fprintf(stderr, "audit: captured prefix\n");
++        } else {
++            SEPPIA_CHECK(snap.pos == pos && snap.prev == state_->host_slot_ple_prev.at(idx),
++                         "audit: changed position or n-gram history");
++            audit_pending = src_ref.id;
++            audit_target = active.id;
++        }
++    }
+     if (dst_ref.kind == SlotKind::active && src_ref.kind == SlotKind::active &&
+         state_->batch_sampler.is_initialized()) {
+         state_->batch_sampler.copy_slot(dst_ref.id, src_ref.id, s);

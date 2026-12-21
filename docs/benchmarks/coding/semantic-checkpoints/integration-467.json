@@ -1,0 +1,385 @@
+{
+  "460": {
+    "builds": {
+      "main": {
+        "revision": "b2058dd24c2c3bd8d37b8bd2d22c2f3c53e31dae",
+        "tree": "19572736195822be93cb757195c5b11c040d327b",
+        "archive_sha256": "d557b71f652c51a1c967fcb8634ad6387d567fda8f2815917488545f129f6ef4",
+        "cpu": {
+          "tests": 77,
+          "repeat": 2,
+          "log_sha256": "d9bd00d5b476606ff4d6a752843222e716fdd32c8b49034fa1e05a82e0d79aad"
+        },
+        "mt": {
+          "tests": 39,
+          "repeat": 5,
+          "log_sha256": "5eae25f8590c467a49340c0f6407dce1953ac6b4c808b7bc7c775bc733874b46"
+        },
+        "cuda": {
+          "arches": [
+            "sm_89"
+          ],
+          "targets": 114,
+          "total_entries": 18039,
+          "hot_spill_count": 0,
+          "cold_spill_count": 0,
+          "frame_count": 0,
+          "cli_sha256": "7b88175f372cc49828e3cdbc7d9eec0f415d5630c4554d7810134b2f50415a9e",
+          "spill_sha256": "fe698ded6b8393ffde6ca2d92beb1a4d8e5dfa47fa0ad18f3fcd671345fffc1a"
+        },
+        "reachability": {
+          "rc": 0,
+          "stats": {
+            "members": 310,
+            "cuda_tus": 114,
+            "roots": 4,
+            "reachable_nodes": 109220,
+            "total_kernel_instantiations": 18039,
+            "dead_kernel_groups": 21,
+            "has_120a": 0
+          },
+          "new": [],
+          "stale": [],
+          "sha256": "7eed19195ebdaaaa00e552b7868b489b0323031e42391c9ad02dd9f0452d0213"
+        }
+      },
+      "prefill": {
+        "revision": "345d5661beba561bb7ccc689b9e1934181b19525",
+        "tree": "a0ee5c26ce26943c73c3921424495f5efbeb12d2",
+        "archive_sha256": "11ad5b2821cb1b2dbcce4397f12a4d637aacbcce5e7cb580226841065eb548ec",
+        "patch_id": "fb44ee7a44c7bfa0689bfa2494f0979172e78026",
+        "cpu": {
+          "tests": 77,
+          "repeat": 2,
+          "log_sha256": "3e1d88f88aeba234b47ba9be72cb9824f7312ee0dd0baa3d9215ebd896ac22fb"
+        },
+        "mt": {
+          "tests": 39,
+          "repeat": 5,
+          "log_sha256": "a7a1fe3af29b3e31e2cbfa3271a29342057f9ac1d6f00d356ed8f749915400f1"
+        },
+        "cuda": {
+          "arches": [
+            "sm_89"
+          ],
+          "targets": 114,
+          "total_entries": 18039,
+          "hot_spill_count": 0,
+          "cold_spill_count": 0,
+          "frame_count": 0,
+          "cli_sha256": "514fec8760ff337e433ec75a52555b4d0035134b285c733c005d7bb9dcdddb09",
+          "spill_sha256": "fe698ded6b8393ffde6ca2d92beb1a4d8e5dfa47fa0ad18f3fcd671345fffc1a"
+        },
+        "reachability": {
+          "rc": 0,
+          "stats": {
+            "members": 310,
+            "cuda_tus": 114,
+            "roots": 4,
+            "reachable_nodes": 109238,
+            "total_kernel_instantiations": 18039,
+            "dead_kernel_groups": 21,
+            "has_120a": 0
+          },
+          "new": [],
+          "stale": [],
+          "sha256": "c63d15596b79a017b377db08768f6927765427a967fb623614573900522b597c"
+        },
+        "lint_sha256": {
+          "style": "61a200045812f3edd6deafb6400fbc32bdbd48abb0435900bc7b1410b1c70608",
+          "touched": "dcc3a965ac14e3e88ce8d45464b5add3710474d1e56e8a7c9c365a2e9011d11d",
+          "perf": "b9882580665d3db2d1a3d16df89ead29fdffb14d2845780e05a31220dcb68317"
+        }
+      },
+      "checkpoints": {
+        "revision": "6a27a1a118cc120f53f936e9a996a90974ae8fe3",
+        "tree": "444ab3c25f1475982aaa749fcda7bd0b6f627cc1",
+        "archive_sha256": "f343ab804461c127f919f8c126bd45f69c1a156a95b2d37cb32d8a392dcbfc63",
+        "engine_loop": {
+          "tests": 1,
+          "repeat": 30,
+          "log_sha256": "b8557a6c41b081524490c11c20697941d229b4f7a2d5c18649b5db3cf58999de"
+        },
+        "patch_id": "676dbdb6fea17b0003e36ddc61731d9ac51719c1",
+        "cpu": {
+          "tests": 77,
+          "repeat": 2,
+          "log_sha256": "b369e481caab54eed208a9d88830dc573f04abf50510f00cef48513c186b581b"
+        },
+        "mt": {
+          "tests": 39,
+          "repeat": 5,
+          "log_sha256": "0dd2d32d2be28befad7f790ae0ef914c962064304a9e4dde37fb810470139557"
+        },
+        "cuda": {
+          "arches": [
+            "sm_89"
+          ],
+          "targets": 114,
+          "total_entries": 18039,
+          "hot_spill_count": 0,
+          "cold_spill_count": 0,
+          "frame_count": 0,
+          "cli_sha256": "58e3ad4039431702ac51c35bb78621507a94623dc5f586ff62bde853314aa132",
+          "spill_sha256": "fe698ded6b8393ffde6ca2d92beb1a4d8e5dfa47fa0ad18f3fcd671345fffc1a"
+        },
+        "reachability": {
+          "rc": 0,
+          "stats": {
+            "members": 310,
+            "cuda_tus": 114,
+            "roots": 4,
+            "reachable_nodes": 109239,
+            "total_kernel_instantiations": 18039,
+            "dead_kernel_groups": 21,
+            "has_120a": 0
+          },
+          "new": [],
+          "stale": [],
+          "sha256": "c6829bc631ce63ae427469f9cf061e29a69af36ac42e2a915e55a61c45847ca6"
+        },
+        "lint_sha256": {
+          "style": "dadfab855912505500d67ada62193115fa95cfdbecaadf940004428e321616fc",
+          "touched": "3cc8400469958bcf75568da20023e4ba7aee2d63a566a7bdcf6f85f1cdef108f",
+          "perf": "b9882580665d3db2d1a3d16df89ead29fdffb14d2845780e05a31220dcb68317"
+        }
+      },
+      "rollback": {
+        "revision": "ecd452969783e04fe4c14c4f606ae3795377f3fe",
+        "tree": "1f7201028a7e24a65649efb1226a8ba77a21c616",
+        "archive_sha256": "4209b67e7b86901d13e8dffeccd7a70eb192a52f4a7bad069532fa57dcf735f3",
+        "engine_loop": {
+          "tests": 1,
+          "repeat": 30,
+          "log_sha256": "90774b2d57b059ac2f441860d8886b8cd40224dc07d5a0186073343a993672f9"
+        }
+      }
+    },
+    "compiler": "GCC 13.4",
+    "architecture": "sm_89",
+    "cuda": "13.4",
+    "replay_sha256": "d95bfa4a8634dc7ba7e380cc10caabb258435f28081c6655e60593d8efb32992",
+    "injected_failure": {
+      "stock": "../tests/cpu/engine_loop.cpp:3479: FAIL: after.checkpoint_slots_used == 0 (got 1 vs 0)",
+      "patch_sha256": "e1d96e1b3b2fde33e07161219945ceefb10136ac1d9c917728629a9cb503febc"
+    }
+  },
+  "467": {
+    "builds": {
+      "main": {
+        "revision": "743ed3d83f34f0b94be972e41ea3ef09f09411d9",
+        "tree": "a6102ffdbaeefe7cc6983f4f4dfed12d2f8ab6d7",
+        "archive_sha256": "6b0e455660858f7808892f3655ff9b48bcd7f2cc82cf0db27632a88e65dd60e3",
+        "cpu": {
+          "tests": 77,
+          "repeat": 2,
+          "log_sha256": "96d813421893098925a9be0a87656c33258c143ee8d4a97a3e2e30fc38dbd18e"
+        },
+        "mt": {
+          "tests": 39,
+          "repeat": 5,
+          "log_sha256": "ad56edefd478b8f239cf34f346b6780515e12bc5905bc4c028ed1ac8b4f5984b"
+        },
+        "cuda": {
+          "arches": [
+            "sm_89"
+          ],
+          "targets": 114,
+          "total_entries": 18072,
+          "hot_spill_count": 0,
+          "cold_spill_count": 0,
+          "frame_count": 0,
+          "cli_sha256": "c01fd5a7af8999942fe92660310671c32e9a1fa03326db4f2627d9e02d9ee685",
+          "spill_sha256": "307d27f120a6913ae362147b564c007b921e4cf66b2ded212c9be74320af17a5"
+        },
+        "runtime_binaries": {
+          "qwen4_mtp_batch": "2d69470e6f6c607f22cec73c558bbd4ee4fc6a0c4a4178a89f7b1b3b57428411"
+        },
+        "reachability": {
+          "rc": 0,
+          "stats": {
+            "members": 310,
+            "cuda_tus": 114,
+            "roots": 4,
+            "reachable_nodes": 109440,
+            "total_kernel_instantiations": 18072,
+            "dead_kernel_groups": 21,
+            "has_120a": 0
+          },
+          "new": [],
+          "stale": [],
+          "sha256": "c3ef614bcc34b86407c732f179998e3a8940c8f56aaf56b5c3572ecddae95804"
+        },
+        "runtime_tests": {
+          "qwen4_mtp_batch": {
+            "exit": 0,
+            "log_sha256": "52229f2d2101ac94bfd85d8ed725a325cad3b61af05a132ed17b905a09402368",
+            "lines": [
+              "PASS qwen4_mtp_batch (fast=0, VramScope clean)",
+              "qwen4_mtp_batch: PASS (6173.44 ms)"
+            ]
+          }
+        }
+      },
+      "prefill": {
+        "revision": "925bf32bb2323ea37d6ad53afb5ed9480ea18394",
+        "tree": "7991e1f6fe9d5133c20a75cf5c3baace35087b68",
+        "archive_sha256": "f2befa52951641144cdbec5eb7e2daaa8a79d1f74a052709a76efa8ed283d592",
+        "patch_id": "fb44ee7a44c7bfa0689bfa2494f0979172e78026",
+        "cpu": {
+          "tests": 77,
+          "repeat": 2,
+          "log_sha256": "9c413c6307c666a48f8fe6d671f8adde7622f6d794a41db1f5d8a2ab8d91bbc7"
+        },
+        "mt": {
+          "tests": 39,
+          "repeat": 5,
+          "log_sha256": "33b03f92a1357b948e8566b45285334aa7c770b04f8b1d2beb1828517bbee105"
+        },
+        "cuda": {
+          "arches": [
+            "sm_89"
+          ],
+          "targets": 114,
+          "total_entries": 18072,
+          "hot_spill_count": 0,
+          "cold_spill_count": 0,
+          "frame_count": 0,
+          "cli_sha256": "6d3b67b31550ff63b0bb1249325e7cd8a9f332151bd6bb456dd7c8795f2e97ce",
+          "spill_sha256": "307d27f120a6913ae362147b564c007b921e4cf66b2ded212c9be74320af17a5"
+        },
+        "runtime_binaries": {
+          "qwen4_mtp_batch": "8ca496b486bb9a0a0040980bb1ded2d4bce651f9e603bc9df3da7c6dc8eeda1d",
+          "nn_moe_prefill": "6b7737434f7b403d3abeaaae09810411aa9d8554bd9e66c6e7febfd5863a5948"
+        },
+        "reachability": {
+          "rc": 0,
+          "stats": {
+            "members": 310,
+            "cuda_tus": 114,
+            "roots": 4,
+            "reachable_nodes": 109458,
+            "total_kernel_instantiations": 18072,
+            "dead_kernel_groups": 21,
+            "has_120a": 0
+          },
+          "new": [],
+          "stale": [],
+          "sha256": "df692446b1609fea6360fb37797801cf9fecff2285641013a2ba09c210f57a5e"
+        },
+        "lint_sha256": {
+          "style": "909caa2d98a3a9bf4b5198b8aacecf6bbe3e12653cb154cfd80d49b48b0c89ba",
+          "touched": "2df55c6656665cc7e526ee638bedf99609f8683906dee774b633494cbd9efb47",
+          "perf": "b9882580665d3db2d1a3d16df89ead29fdffb14d2845780e05a31220dcb68317"
+        },
+        "runtime_tests": {
+          "qwen4_mtp_batch": {
+            "exit": 0,
+            "log_sha256": "d42919cbd9424b5ffca05cfde90cf7d228b66953e08f2536ff5faa6d5532b9c2",
+            "lines": [
+              "PASS qwen4_mtp_batch (fast=0, VramScope clean)",
+              "qwen4_mtp_batch: PASS (5554.10 ms)"
+            ]
+          },
+          "nn_moe_prefill": {
+            "exit": 0,
+            "log_sha256": "40b439ed07464536c92c16c99be98710d35878d617c5c3a19929ef5bd8bb0696",
+            "lines": [
+              "nn_moe_prefill: PASS (2451.77 ms)"
+            ]
+          }
+        }
+      },
+      "checkpoints": {
+        "revision": "139ed7bc258656bf6a17335acc46d730535c2e3e",
+        "tree": "cf82bca06a950c165660f38e323aef4387eac77f",
+        "archive_sha256": "2185657f11c7bfef16d5f055220ae28684838e69c5a3b723e6d4cd36d925a63a",
+        "engine_loop": {
+          "tests": 1,
+          "repeat": 30,
+          "log_sha256": "9d6b220d9a03f936221d1f064706b4338ff77808a997f0ee13cd27273c236fa8"
+        },
+        "patch_id": "676dbdb6fea17b0003e36ddc61731d9ac51719c1",
+        "cpu": {
+          "tests": 77,
+          "repeat": 2,
+          "log_sha256": "d1dfaa2c4d3a9f8f9fb54d3ce7a341c3bd653f267a1e5be2b7a3a5a22407eb95"
+        },
+        "mt": {
+          "tests": 39,
+          "repeat": 5,
+          "log_sha256": "c3eb2538906a45673646dfb82b9fd2805ea5c0dbee3a564c6b6646a9d30512ce"
+        },
+        "cuda": {
+          "arches": [
+            "sm_89"
+          ],
+          "targets": 114,
+          "total_entries": 18072,
+          "hot_spill_count": 0,
+          "cold_spill_count": 0,
+          "frame_count": 0,
+          "cli_sha256": "7432ba460d79d4a93722ae9f512277d0f1c4d1d03d4c1ef738704609a8ff1f20",
+          "spill_sha256": "307d27f120a6913ae362147b564c007b921e4cf66b2ded212c9be74320af17a5"
+        },
+        "runtime_binaries": {
+          "qwen4_mtp_batch": "3bec9eee479212a3e3721786cde0bbf13444dff7bcb2c2010964dc9cc8ba8614"
+        },
+        "reachability": {
+          "rc": 0,
+          "stats": {
+            "members": 310,
+            "cuda_tus": 114,
+            "roots": 4,
+            "reachable_nodes": 109459,
+            "total_kernel_instantiations": 18072,
+            "dead_kernel_groups": 21,
+            "has_120a": 0
+          },
+          "new": [],
+          "stale": [],
+          "sha256": "f5e46780e05feb37d0827d45a9d18c165f7262e4d32322800dcd19b00d0f9227"
+        },
+        "lint_sha256": {
+          "style": "b466405317d6b8a763410a458d6b2f631b3c6f19453b78ccedae16f8f988eb50",
+          "touched": "3cc8400469958bcf75568da20023e4ba7aee2d63a566a7bdcf6f85f1cdef108f",
+          "perf": "b9882580665d3db2d1a3d16df89ead29fdffb14d2845780e05a31220dcb68317"
+        },
+        "runtime_tests": {
+          "qwen4_mtp_batch": {
+            "exit": 0,
+            "log_sha256": "a9f127b9e905e678ce9613335fdac11dc64eb18b23f2cde403bd5ceb4a37c431",
+            "lines": [
+              "PASS qwen4_mtp_batch (fast=0, VramScope clean)",
+              "qwen4_mtp_batch: PASS (5262.33 ms)"
+            ]
+          }
+        }
+      },
+      "rollback": {
+        "revision": "45a66766d724474e09de613e15b284da17b2a402",
+        "tree": "83d7269e451dee8202a63c66d3bc030956b25cd5",
+        "archive_sha256": "3d4c072aa782d4f22cd457825b393e745494d8a478aa3daa726c0e699ad3de37",
+        "engine_loop": {
+          "tests": 1,
+          "repeat": 30,
+          "log_sha256": "5b6b43d7a4777518fe921e78c4f089f7913384315e0656c1aed5c3fc1e6ad5d6"
+        }
+      }
+    },
+    "compiler": "GCC 13.4",
+    "architecture": "sm_89",
+    "cuda": "13.4",
+    "replay_sha256": "d95bfa4a8634dc7ba7e380cc10caabb258435f28081c6655e60593d8efb32992",
+    "injected_failure": {
+      "stock": "../tests/cpu/engine_loop.cpp:3479: FAIL: after.checkpoint_slots_used == 0 (got 1 vs 0)",
+      "patch_sha256": "e1d96e1b3b2fde33e07161219945ceefb10136ac1d9c917728629a9cb503febc"
+    },
+    "runtime": {
+      "gpu": "Modified GeForce RTX 4080 32 GiB",
+      "driver": "610.88",
+      "os": "Ubuntu 24.04.2 LTS",
+      "kernel": "5.15.167.4-microsoft-standard-WSL2"
+    }
+  }
+}

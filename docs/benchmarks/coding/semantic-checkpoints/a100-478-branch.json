@@ -1,0 +1,961 @@
+{
+  "trace_sha256": "be7c26b62d646b77cd88e0ea0e2a4065d1cc49e5f0e91e05f9a95b99c2128b8b",
+  "scripts": {
+    "semantic_live.py": "678e4fe12076a1c627bf0390fb56594473861dbee27d29051c99c1048ff124b9",
+    "semantic_replay.py": "926384237b3afa659ca599e398b5f5c64118e8072d04c3c92b8c8d797969ad30"
+  },
+  "binaries": {
+    "main": "ff65c103d67894811c5b1abb68b4c96945d7125c46097706f4833fbac9401896",
+    "checkpoints": "680d1a98bc3a66efcad6e60b060245617f8cbb0282cbd51fe54eff8465cb2856"
+  },
+  "parity": {
+    "parity-2-auto": {
+      "max_batch": 2,
+      "requested": null,
+      "fitted": 5,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 4078,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4815,
+          "reused": 4800,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4873,
+          "reused": 4800,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4847,
+          "reused": 4064,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4873,
+          "reused": 4864,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4813,
+          "reused": 4064,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4847,
+          "reused": 4832,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4847,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": false
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [
+        {
+          "history": "aligned",
+          "hits": [
+            3074,
+            4832
+          ],
+          "cold_equal_original": true,
+          "first_equal_branch": false,
+          "repeat_equal_return": false,
+          "first_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "repeat_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        },
+        {
+          "history": "original",
+          "hits": [
+            4064,
+            4832
+          ],
+          "cold_equal_original": true,
+          "first_equal_branch": true,
+          "repeat_equal_return": true,
+          "first_vs_cold": {
+            "equal": false,
+            "first_changed_index": 5,
+            "top2_gaps": [
+              0.125,
+              0.25
+            ]
+          },
+          "repeat_vs_cold": {
+            "equal": false,
+            "first_changed_index": 5,
+            "top2_gaps": [
+              0.125,
+              0.25
+            ]
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        }
+      ],
+      "independent_B_controls": [
+        {
+          "reused": 0,
+          "gap_token_four": 4.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 4.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 4.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 4.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        }
+      ],
+      "budget_mib": 8192,
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "reference": {
+        "max_batch": 2,
+        "requested": null,
+        "fitted": 5,
+        "steps": [
+          {
+            "step": "seed",
+            "prompt": 4078,
+            "reused": 0,
+            "generated": 12
+          },
+          {
+            "step": "interrupt_A",
+            "disconnected_after_events": 7
+          },
+          {
+            "step": "retry_A",
+            "prompt": 4815,
+            "reused": 4800,
+            "generated": 12
+          },
+          {
+            "step": "extend_A",
+            "prompt": 4873,
+            "reused": 4800,
+            "generated": 12
+          },
+          {
+            "step": "branch_B",
+            "prompt": 4847,
+            "reused": 4064,
+            "generated": 12
+          },
+          {
+            "step": "return_A",
+            "prompt": 4873,
+            "reused": 4864,
+            "generated": 12
+          },
+          {
+            "step": "redirect_C",
+            "prompt": 4813,
+            "reused": 4064,
+            "generated": 12
+          },
+          {
+            "step": "return_B",
+            "prompt": 4847,
+            "reused": 4832,
+            "generated": 12
+          },
+          {
+            "step": "other_tenant",
+            "prompt": 4847,
+            "reused": 0,
+            "generated": 12
+          }
+        ],
+        "same_as_cold": {
+          "retry_A": true,
+          "return_A": true,
+          "return_B": false
+        },
+        "chat": [
+          {
+            "step": "root",
+            "prompt": 185,
+            "reused": 0
+          },
+          {
+            "step": "repeat",
+            "prompt": 185,
+            "reused": 176
+          },
+          {
+            "step": "extend",
+            "prompt": 208,
+            "reused": 176
+          },
+          {
+            "step": "sibling",
+            "prompt": 207,
+            "reused": 192
+          }
+        ],
+        "return_B_controls": [
+          {
+            "history": "aligned",
+            "hits": [
+              3074,
+              4832
+            ],
+            "cold_equal_original": true,
+            "first_equal_branch": false,
+            "repeat_equal_return": false,
+            "first_vs_cold": {
+              "equal": true,
+              "first_changed_index": null,
+              "top2_gaps": null
+            },
+            "repeat_vs_cold": {
+              "equal": true,
+              "first_changed_index": null,
+              "top2_gaps": null
+            },
+            "first_vs_repeat": {
+              "equal": true,
+              "first_changed_index": null,
+              "top2_gaps": null
+            }
+          },
+          {
+            "history": "original",
+            "hits": [
+              4064,
+              4832
+            ],
+            "cold_equal_original": true,
+            "first_equal_branch": true,
+            "repeat_equal_return": true,
+            "first_vs_cold": {
+              "equal": false,
+              "first_changed_index": 5,
+              "top2_gaps": [
+                0.125,
+                0.25
+              ]
+            },
+            "repeat_vs_cold": {
+              "equal": false,
+              "first_changed_index": 5,
+              "top2_gaps": [
+                0.125,
+                0.25
+              ]
+            },
+            "first_vs_repeat": {
+              "equal": true,
+              "first_changed_index": null,
+              "top2_gaps": null
+            }
+          }
+        ],
+        "independent_B_controls": [
+          {
+            "reused": 0,
+            "gap_token_four": 4.125,
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          {
+            "reused": 0,
+            "gap_token_four": 4.125,
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          {
+            "reused": 0,
+            "gap_token_four": 4.125,
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          {
+            "reused": 0,
+            "gap_token_four": 4.125,
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        ],
+        "budget_mib": 8192,
+        "branch_B_equal_return_B": true,
+        "tenant_equal_cold_B": true
+      },
+      "same_as_reference": {
+        "seed": true,
+        "retry_A": true,
+        "extend_A": true,
+        "branch_B": true,
+        "return_A": true,
+        "redirect_C": true,
+        "return_B": true,
+        "other_tenant": true,
+        "cold_retry_A": true,
+        "cold_return_A": true,
+        "cold_return_B": true,
+        "isolated_B": true,
+        "aligned_first_B": true,
+        "aligned_repeat_B": true,
+        "original_first_B": true,
+        "original_repeat_B": true,
+        "independent_B_0": true,
+        "independent_B_1": true,
+        "independent_B_2": true,
+        "independent_B_3": true
+      }
+    },
+    "parity-2-4": {
+      "max_batch": 2,
+      "requested": 4,
+      "fitted": 4,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 4078,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4815,
+          "reused": 4800,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4873,
+          "reused": 4800,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4847,
+          "reused": 4064,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4873,
+          "reused": 4864,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4813,
+          "reused": 4064,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4847,
+          "reused": 4832,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4847,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": false
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [
+        {
+          "history": "aligned",
+          "hits": [
+            3074,
+            4832
+          ],
+          "cold_equal_original": true,
+          "first_equal_branch": false,
+          "repeat_equal_return": false,
+          "first_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "repeat_vs_cold": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        },
+        {
+          "history": "original",
+          "hits": [
+            4064,
+            4832
+          ],
+          "cold_equal_original": true,
+          "first_equal_branch": true,
+          "repeat_equal_return": true,
+          "first_vs_cold": {
+            "equal": false,
+            "first_changed_index": 5,
+            "top2_gaps": [
+              0.125,
+              0.25
+            ]
+          },
+          "repeat_vs_cold": {
+            "equal": false,
+            "first_changed_index": 5,
+            "top2_gaps": [
+              0.125,
+              0.25
+            ]
+          },
+          "first_vs_repeat": {
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        }
+      ],
+      "independent_B_controls": [
+        {
+          "reused": 0,
+          "gap_token_four": 4.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 4.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 4.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        },
+        {
+          "reused": 0,
+          "gap_token_four": 4.125,
+          "equal": true,
+          "first_changed_index": null,
+          "top2_gaps": null
+        }
+      ],
+      "budget_mib": 8192,
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "reference": {
+        "max_batch": 2,
+        "requested": null,
+        "fitted": 5,
+        "steps": [
+          {
+            "step": "seed",
+            "prompt": 4078,
+            "reused": 0,
+            "generated": 12
+          },
+          {
+            "step": "interrupt_A",
+            "disconnected_after_events": 7
+          },
+          {
+            "step": "retry_A",
+            "prompt": 4815,
+            "reused": 4800,
+            "generated": 12
+          },
+          {
+            "step": "extend_A",
+            "prompt": 4873,
+            "reused": 4800,
+            "generated": 12
+          },
+          {
+            "step": "branch_B",
+            "prompt": 4847,
+            "reused": 4064,
+            "generated": 12
+          },
+          {
+            "step": "return_A",
+            "prompt": 4873,
+            "reused": 4864,
+            "generated": 12
+          },
+          {
+            "step": "redirect_C",
+            "prompt": 4813,
+            "reused": 4064,
+            "generated": 12
+          },
+          {
+            "step": "return_B",
+            "prompt": 4847,
+            "reused": 4832,
+            "generated": 12
+          },
+          {
+            "step": "other_tenant",
+            "prompt": 4847,
+            "reused": 0,
+            "generated": 12
+          }
+        ],
+        "same_as_cold": {
+          "retry_A": true,
+          "return_A": true,
+          "return_B": false
+        },
+        "chat": [
+          {
+            "step": "root",
+            "prompt": 185,
+            "reused": 0
+          },
+          {
+            "step": "repeat",
+            "prompt": 185,
+            "reused": 176
+          },
+          {
+            "step": "extend",
+            "prompt": 208,
+            "reused": 176
+          },
+          {
+            "step": "sibling",
+            "prompt": 207,
+            "reused": 192
+          }
+        ],
+        "return_B_controls": [
+          {
+            "history": "aligned",
+            "hits": [
+              3074,
+              4832
+            ],
+            "cold_equal_original": true,
+            "first_equal_branch": false,
+            "repeat_equal_return": false,
+            "first_vs_cold": {
+              "equal": true,
+              "first_changed_index": null,
+              "top2_gaps": null
+            },
+            "repeat_vs_cold": {
+              "equal": true,
+              "first_changed_index": null,
+              "top2_gaps": null
+            },
+            "first_vs_repeat": {
+              "equal": true,
+              "first_changed_index": null,
+              "top2_gaps": null
+            }
+          },
+          {
+            "history": "original",
+            "hits": [
+              4064,
+              4832
+            ],
+            "cold_equal_original": true,
+            "first_equal_branch": true,
+            "repeat_equal_return": true,
+            "first_vs_cold": {
+              "equal": false,
+              "first_changed_index": 5,
+              "top2_gaps": [
+                0.125,
+                0.25
+              ]
+            },
+            "repeat_vs_cold": {
+              "equal": false,
+              "first_changed_index": 5,
+              "top2_gaps": [
+                0.125,
+                0.25
+              ]
+            },
+            "first_vs_repeat": {
+              "equal": true,
+              "first_changed_index": null,
+              "top2_gaps": null
+            }
+          }
+        ],
+        "independent_B_controls": [
+          {
+            "reused": 0,
+            "gap_token_four": 4.125,
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          {
+            "reused": 0,
+            "gap_token_four": 4.125,
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          {
+            "reused": 0,
+            "gap_token_four": 4.125,
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          },
+          {
+            "reused": 0,
+            "gap_token_four": 4.125,
+            "equal": true,
+            "first_changed_index": null,
+            "top2_gaps": null
+          }
+        ],
+        "budget_mib": 8192,
+        "branch_B_equal_return_B": true,
+        "tenant_equal_cold_B": true
+      },
+      "same_as_reference": {
+        "seed": true,
+        "retry_A": true,
+        "extend_A": true,
+        "branch_B": true,
+        "return_A": true,
+        "redirect_C": true,
+        "return_B": true,
+        "other_tenant": true,
+        "cold_retry_A": true,
+        "cold_return_A": true,
+        "cold_return_B": true,
+        "isolated_B": true,
+        "aligned_first_B": true,
+        "aligned_repeat_B": true,
+        "original_first_B": true,
+        "original_repeat_B": true,
+        "independent_B_0": true,
+        "independent_B_1": true,
+        "independent_B_2": true,
+        "independent_B_3": true
+      }
+    },
+    "parity-1-4": {
+      "max_batch": 1,
+      "requested": 4,
+      "fitted": 4,
+      "steps": [
+        {
+          "step": "seed",
+          "prompt": 4078,
+          "reused": 0,
+          "generated": 12
+        },
+        {
+          "step": "interrupt_A",
+          "disconnected_after_events": 7
+        },
+        {
+          "step": "retry_A",
+          "prompt": 4815,
+          "reused": 4800,
+          "generated": 12
+        },
+        {
+          "step": "extend_A",
+          "prompt": 4873,
+          "reused": 4800,
+          "generated": 12
+        },
+        {
+          "step": "branch_B",
+          "prompt": 4847,
+          "reused": 4064,
+          "generated": 12
+        },
+        {
+          "step": "return_A",
+          "prompt": 4873,
+          "reused": 4864,
+          "generated": 12
+        },
+        {
+          "step": "redirect_C",
+          "prompt": 4813,
+          "reused": 4064,
+          "generated": 12
+        },
+        {
+          "step": "return_B",
+          "prompt": 4847,
+          "reused": 4832,
+          "generated": 12
+        },
+        {
+          "step": "other_tenant",
+          "prompt": 4847,
+          "reused": 0,
+          "generated": 12
+        }
+      ],
+      "same_as_cold": {
+        "retry_A": true,
+        "return_A": true,
+        "return_B": false
+      },
+      "chat": [
+        {
+          "step": "root",
+          "prompt": 185,
+          "reused": 0
+        },
+        {
+          "step": "repeat",
+          "prompt": 185,
+          "reused": 176
+        },
+        {
+          "step": "extend",
+          "prompt": 208,
+          "reused": 176
+        },
+        {
+          "step": "sibling",
+          "prompt": 207,
+          "reused": 192
+        }
+      ],
+      "return_B_controls": [],
+      "independent_B_controls": [],
+      "budget_mib": 8192,
+      "branch_B_equal_return_B": true,
+      "tenant_equal_cold_B": true,
+      "reference": {
+        "max_batch": 1,
+        "requested": null,
+        "fitted": 1,
+        "steps": [
+          {
+            "step": "seed",
+            "prompt": 4078,
+            "reused": 0,
+            "generated": 12
+          },
+          {
+            "step": "interrupt_A",
+            "disconnected_after_events": 7
+          },
+          {
+            "step": "retry_A",
+            "prompt": 4815,
+            "reused": 4800,
+            "generated": 12
+          },
+          {
+            "step": "extend_A",
+            "prompt": 4873,
+            "reused": 4800,
+            "generated": 12
+          },
+          {
+            "step": "branch_B",
+            "prompt": 4847,
+            "reused": 0,
+            "generated": 12
+          },
+          {
+            "step": "return_A",
+            "prompt": 4873,
+            "reused": 0,
+            "generated": 12
+          },
+          {
+            "step": "redirect_C",
+            "prompt": 4813,
+            "reused": 0,
+            "generated": 12
+          },
+          {
+            "step": "return_B",
+            "prompt": 4847,
+            "reused": 0,
+            "generated": 12
+          },
+          {
+            "step": "other_tenant",
+            "prompt": 4847,
+            "reused": 0,
+            "generated": 12
+          }
+        ],
+        "same_as_cold": {
+          "retry_A": true,
+          "return_A": false,
+          "return_B": true
+        },
+        "chat": [
+          {
+            "step": "root",
+            "prompt": 185,
+            "reused": 0
+          },
+          {
+            "step": "repeat",
+            "prompt": 185,
+            "reused": 176
+          },
+          {
+            "step": "extend",
+            "prompt": 208,
+            "reused": 176
+          },
+          {
+            "step": "sibling",
+            "prompt": 207,
+            "reused": 192
+          }
+        ],
+        "return_B_controls": [],
+        "independent_B_controls": [],
+        "budget_mib": 8192,
+        "branch_B_equal_return_B": true,
+        "tenant_equal_cold_B": true
+      },
+      "same_as_reference": {
+        "seed": true,
+        "retry_A": true,
+        "extend_A": true,
+        "branch_B": false,
+        "return_A": false,
+        "redirect_C": true,
+        "return_B": false,
+        "other_tenant": true,
+        "cold_retry_A": true,
+        "cold_return_A": true,
+        "cold_return_B": true
+      }
+    }
+  },
+  "timing_sha256": "d94f02c8955f2405faa8f729d7da54d2dde2ebed938a77376142d499b1059594"
+}

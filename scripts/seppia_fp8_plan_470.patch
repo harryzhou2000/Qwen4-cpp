@@ -1,0 +1,25 @@
+--- a/src/kernels/blas/blas.cpp
++++ b/src/kernels/blas/blas.cpp
+@@ -13,2 +13,3 @@
+ #include <cstdint>
++#include <cstdio>
+ #include <mutex>
+@@ -534,2 +535,18 @@
+         if (entry.found) {
++            if (g.ab_type == CUDA_R_8F_E4M3 && g.block_scale == BlockScaleMode::none) {
++                const auto get = [&](cublasLtMatmulAlgoConfigAttributes_t attr) {
++                    int32_t val = -1;
++                    std::size_t n = 0;
++                    if (cublasLtMatmulAlgoConfigGetAttribute(&entry.algo, attr, &val, sizeof(val),
++                                                             &n) != CUBLAS_STATUS_SUCCESS ||
++                        n != sizeof(val)) return int32_t{-1};
++                    return val;
++                };
++                std::fprintf(stderr,
++                             "fp8-plan m=%d n=%d k=%d id=%d tile=%d split_k=%d reduce=%d fast=%d\n",
++                             g.m, g.n, g.k, get(CUBLASLT_ALGO_CONFIG_ID),
++                             get(CUBLASLT_ALGO_CONFIG_TILE_ID),
++                             get(CUBLASLT_ALGO_CONFIG_SPLITK_NUM),
++                             get(CUBLASLT_ALGO_CONFIG_REDUCTION_SCHEME), int(g.fast_accum));
++            }
+             if (built.pref != nullptr) {

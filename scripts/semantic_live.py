@@ -32,6 +32,39 @@ def free_mib(device):
     )
 
 
+def wait_for_commit(mib):
+    """Wait outside the timed region, including between paired server processes."""
+    if not mib:
+        return
+    if sys.platform != "win32":
+        raise ValueError("--min-commit-mib requires Windows")
+    import ctypes
+
+    class MemoryStatus(ctypes.Structure):
+        _fields_ = [
+            ("length", ctypes.c_ulong),
+            ("load", ctypes.c_ulong),
+            ("total_physical", ctypes.c_uint64),
+            ("free_physical", ctypes.c_uint64),
+            ("commit_limit", ctypes.c_uint64),
+            ("commit_available", ctypes.c_uint64),
+            ("total_virtual", ctypes.c_uint64),
+            ("free_virtual", ctypes.c_uint64),
+            ("extended_virtual", ctypes.c_uint64),
+        ]
+
+    status = MemoryStatus(ctypes.sizeof(MemoryStatus))
+    deadline = time.monotonic() + 480
+    while True:
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            raise ctypes.WinError()
+        if status.commit_available >= mib * 2**20:
+            return
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"Less than {mib} MiB of free commit")
+        time.sleep(2)
+
+
 def gap(row):
     values = sorted(row.values(), reverse=True)
     return round(values[0] - values[1], 6) if len(values) >= 2 else None
@@ -53,7 +86,7 @@ def compare_choices(a, b):
     return {"equal": ta == tb, "first_changed_index": k, "top2_gaps": margins}
 
 
-def branch_controls(request, model, cases, outputs, cold_outputs):
+def branch_controls(request, model, cases, outputs, cold_outputs, responses):
     prompts = {label: ids for label, ids, *_ in cases}
     ids = prompts["return_B"]
 
@@ -75,6 +108,7 @@ def branch_controls(request, model, cases, outputs, cold_outputs):
         ][0]
 
     hit, base = ask("b-isolated", ids)
+    responses["isolated_B"] = base["text"]
     if hit:
         raise RuntimeError("Unexpected reuse for the isolated branch")
     histories = []
@@ -83,6 +117,8 @@ def branch_controls(request, model, cases, outputs, cold_outputs):
         ask(ns, prefix)
         h1, first = ask(ns, ids)
         h2, second = ask(ns, ids)
+        responses[f"{name}_first_B"] = first["text"]
+        responses[f"{name}_repeat_B"] = second["text"]
         histories.append(
             {
                 "history": name,
@@ -98,6 +134,7 @@ def branch_controls(request, model, cases, outputs, cold_outputs):
     independent = []
     for i in range(4):
         hit, other = ask(f"independent-{i}", ids)
+        responses[f"independent_B_{i}"] = other["text"]
         if hit:
             raise RuntimeError("Unexpected reuse in isolated control")
         top = other["logprobs"]["top_logprobs"]
@@ -245,6 +282,28 @@ def run(args):
         cases = [] if args.smoke else private_cases(args.session, args.tokenizer)
     if cases and max(len(ids) for _, ids, *_ in cases) > 8192 - 128:
         raise ValueError("Select a shorter conversation for this 8K probe")
+    if args.compare_with is None:
+        return run_server(args, cases, {})
+
+    # Keep both sets of completions in memory. Only counters and parity leave here.
+    ref_args = argparse.Namespace(**vars(args))
+    ref_args.binary = args.compare_with
+    ref_args.slots = None
+    ref_args.audit = False
+    if args.replay_boundary is not None:
+        ref_args.replay_boundary = 0
+    before, after = {}, {}
+    reference = run_server(ref_args, cases, before)
+    result = run_server(args, cases, after)
+    if not before or before.keys() != after.keys():
+        raise RuntimeError("Missing completion in the paired replay")
+    result["reference"] = reference
+    result["same_as_reference"] = {k: before[k] == after[k] for k in before}
+    return result
+
+
+def run_server(args, cases, responses):
+    wait_for_commit(args.min_commit_mib)
     if free_mib(args.device) < args.budget_mib + 3000:
         raise RuntimeError("Insufficient VRAM headroom on the selected GPU")
     with socket.socket() as sock:
@@ -260,7 +319,16 @@ def run(args):
         SEPPIA_PLE_PREFAULT="0",
     )
     env.pop("SEPPIA_CHECKPOINT_SLOTS", None)
-    chunk = 2048 if args.timed_replays else 512
+    if args.replay_boundary is not None:
+        target = next(len(t[1]) for t in cases if t[0] == "return_B")
+        if not 0 <= args.replay_boundary < target or args.replay_boundary % 16:
+            raise ValueError("B boundary must be page aligned and inside the prompt")
+        env["SEPPIA_TEST_TARGET"] = str(target)
+        env["SEPPIA_TEST_BOUNDARY"] = str(args.replay_boundary)
+    chunk = args.prefill_chunk or (2048 if args.timed_replays else 512)
+    quant = "kv=" + args.kv
+    if args.timed_replays or args.bf16_dense:
+        quant = "dense=bf16," + quant
     cmd = [
         str(args.binary.resolve()),
         "serve",
@@ -287,17 +355,19 @@ def run(args):
         "--ple-io",
         "mmap",
         "--quant",
-        "dense=bf16,kv=fp8" if args.timed_replays else "kv=fp8",
+        quant,
         "--vram-budget",
         f"{args.budget_mib}mb",
         "--stats-history",
         "0",
         "--no-qcache",
         "--cache-isolation",
-        "tenant",
+        args.cache_isolation,
     ]
     if args.slots is not None:
         cmd.extend(["--checkpoint-slots", str(args.slots)])
+    if args.spill_mode:
+        cmd.extend(["--spill-mode", args.spill_mode])
     headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
 
     def request(path, body=None, disconnect=False, namespace="trace", timed=False):
@@ -438,10 +508,12 @@ def run(args):
                     raise RuntimeError("Unexpected reuse across isolated namespaces")
                 cold_outputs[label] = cold["choices"][0]["text"]
                 parity[label] = cold_outputs[label] == outputs[label]
+            responses.update(outputs)
+            responses.update({f"cold_{k}": v for k, v in cold_outputs.items()})
             controls, independent = [], []
             if args.branch_controls and cases:
                 controls, independent = branch_controls(
-                    request, model, cases, outputs, cold_outputs
+                    request, model, cases, outputs, cold_outputs, responses
                 )
             chat = []
             root = [
@@ -495,6 +567,31 @@ def run(args):
                 "independent_B_controls": independent,
                 "budget_mib": args.budget_mib,
             }
+            if args.cache_isolation == "off":
+                if any(s.get("reused") for s in report + chat) or any(
+                    any(c["hits"]) for c in controls
+                ):
+                    raise RuntimeError("Unexpected cache hit with isolation off")
+                result["cache_isolation"] = "off"
+            if args.replay_boundary is not None:
+                splits = [
+                    {"reused": int(hit), "begin": int(start), "end": int(end)}
+                    for hit, start, end in re.findall(
+                        rb"test-split reused=(\d+) begin=(\d+) end=(\d+)", logs
+                    )
+                ]
+                pages = re.findall(rb"test-pages end=(\d+) shared=(\d+)", logs)
+                for split, (end, count) in zip(splits, pages, strict=True):
+                    if split["end"] != int(end):
+                        raise RuntimeError("Split and page diagnostics disagree")
+                    split["deduplicated_pages"] = int(count)
+                cold = {s["end"] for s in splits if s["reused"] == 0}
+                if target not in cold or (
+                    args.replay_boundary and args.replay_boundary not in cold
+                ):
+                    raise RuntimeError("Missing diagnostic split evidence")
+                result["boundary"] = args.replay_boundary
+                result["prefill_splits"] = splits
             if cases:
                 result["branch_B_equal_return_B"] = (
                     outputs["branch_B"] == outputs["return_B"]
@@ -532,6 +629,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("binary", "model"):
         parser.add_argument("--" + arg, type=Path, required=True)
+    parser.add_argument(
+        "--compare-with",
+        type=Path,
+        help="Replay first on this automatic-budget reference and compare completion text in memory",
+    )
     parser.add_argument("--session", type=Path)
     parser.add_argument("--tokenizer", type=Path)
     parser.add_argument(
@@ -556,12 +658,39 @@ if __name__ == "__main__":
         action="store_true",
         help="Compare B across histories and fresh tenants",
     )
+    parser.add_argument(
+        "--replay-boundary",
+        type=int,
+        help="Use the diagnostic build to force an explicit prefill boundary on B",
+    )
     parser.add_argument("--device", type=int, required=True)
     parser.add_argument("--max-batch", type=int, default=1)
     parser.add_argument(
         "--audit", action="store_true", help="Require the diagnostic build"
     )
     parser.add_argument("--budget-mib", type=int, default=5632)
+    parser.add_argument(
+        "--min-commit-mib",
+        type=int,
+        default=0,
+        help="Wait for this much free Windows commit before each server launch",
+    )
+    parser.add_argument("--spill-mode", choices=("auto", "gpu", "hybrid"))
+    parser.add_argument(
+        "--cache-isolation",
+        choices=("tenant", "off"),
+        default="tenant",
+        help="Use off for a control without radix page sharing or checkpoint restores",
+    )
+    parser.add_argument("--prefill-chunk", type=int)
+    parser.add_argument(
+        "--kv", choices=("fp8", "seal4", "seal42", "seal3", "seal2"), default="fp8"
+    )
+    parser.add_argument(
+        "--bf16-dense",
+        action="store_true",
+        help="Match the timed replay's dense format",
+    )
     parser.add_argument(
         "--slots",
         type=int,
@@ -570,6 +699,10 @@ if __name__ == "__main__":
         help="Omit for auto on either build. Zero disables checkpoints on the fork.",
     )
     args = parser.parse_args()
+    if args.min_commit_mib < 0:
+        parser.error("--min-commit-mib must be nonnegative")
+    if args.prefill_chunk is not None and args.prefill_chunk < 1:
+        parser.error("--prefill-chunk must be positive")
     if args.packed_smoke:
         if args.max_batch != 2 or args.smoke or args.session or args.tokenizer:
             parser.error("--packed-smoke needs --max-batch 2 and no other input")
@@ -590,4 +723,14 @@ if __name__ == "__main__":
         parser.error("Provide --session and --tokenizer, or use --smoke")
     if args.smoke and args.branch_controls:
         parser.error("--branch-controls needs a trajectory")
+    if args.replay_boundary is not None and not args.branch_controls:
+        parser.error("--replay-boundary requires --branch-controls")
+    if args.compare_with is not None and (args.smoke or args.timed_replays):
+        parser.error("--compare-with needs a non-timed trajectory")
+    if args.cache_isolation == "off" and (
+        args.slots or args.audit or args.packed_smoke or args.timed_replays
+    ):
+        parser.error(
+            "The isolation-off control needs an untimed run and no positive slot request"
+        )
     print(json.dumps(run(args), indent=2))

@@ -6,6 +6,20 @@ import json
 from pathlib import Path
 
 
+def identity_prompts(source):
+    for node in ast.parse(source).body:
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "DEFAULT_PROMPTS"
+        ):
+            return [
+                {"name": name, "prompt": prompt}
+                for name, prompt in ast.literal_eval(node.value)
+            ]
+    raise ValueError("Missing DEFAULT_PROMPTS in check_serve_identity.py")
+
+
 def prompts(source):
     tree = ast.parse(source)
 
@@ -66,8 +80,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("upstream", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--identity", action="store_true", help="Use all default serve-identity prompts"
+    )
     args = parser.parse_args()
-    source = (args.upstream / "scripts/profile_mem.py").read_text(encoding="utf-8")
+    script = "check_serve_identity.py" if args.identity else "profile_mem.py"
+    source = (args.upstream / "scripts" / script).read_text(encoding="utf-8")
+    cases = identity_prompts(source) if args.identity else prompts(source)
     args.output.write_text(
-        json.dumps(prompts(source), indent=2) + "\n", encoding="utf-8", newline="\n"
+        json.dumps(cases, indent=2) + "\n", encoding="utf-8", newline="\n"
     )

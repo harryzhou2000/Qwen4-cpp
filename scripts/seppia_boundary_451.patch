@@ -1,0 +1,54 @@
+--- a/src/engine/loop.cpp
++++ b/src/engine/loop.cpp
+@@ -2,11 +2,14 @@
+
+ #include "core/check.h"
+ #include "core/math.h"
++#include "core/os.h"
+ #include "core/perf.h"
+
+ #include <algorithm>
+ #include <array>
+ #include <bit>
++#include <cstdio>
++#include <cstdlib>
+ #include <cstring>
+ #include <limits>
+ #include <stdexcept>
+@@ -93,6 +96,13 @@
+     }
+     req->checkpoint_splits = prompt.checkpoint_splits;
+     req->checkpoint_split_count = std::clamp(prompt.checkpoint_split_count, 0, 4);
++    const int target = std::atoi(os::env_var("SEPPIA_TEST_TARGET").c_str());
++    const int boundary = std::atoi(os::env_var("SEPPIA_TEST_BOUNDARY").c_str());
++    if (target == static_cast<int>(req->prompt_ids.size()) && boundary > 0 && boundary < target &&
++        req->images.empty() && req->checkpoint_split_count == 0) {
++        req->checkpoint_splits[0] = boundary;
++        req->checkpoint_split_count = 1;
++    }
+     req->tenant_ns = prompt.tenant_ns;
+     req->max_new_tokens = max_new_tokens;
+     req->sampling = sampling;
+@@ -227,6 +237,10 @@
+         ar.slot_id,
+         std::span<const int32_t>(ar.all_tokens.data(), static_cast<std::size_t>(kv_tokens)),
+         ar.req->image_digests, force_seal_tail);
++    if (ar.is_prefilling && ar.target_prefill_tokens ==
++                                std::atoi(os::env_var("SEPPIA_TEST_TARGET").c_str())) {
++        std::fprintf(stderr, "test-pages end=%d shared=%d\n", kv_tokens, sr.deduplicated_pages);
++    }
+     if (sr.deduplicated_pages > 0) sync_slot_pages(ar.slot_id);
+ }
+
+@@ -796,6 +810,11 @@
+         }
+     }
+
++    const int target = std::atoi(os::env_var("SEPPIA_TEST_TARGET").c_str());
++    if (target > 0 && target == active_req.target_prefill_tokens) {
++        std::fprintf(stderr, "test-split reused=%d begin=%d end=%d\n",
++                     active_req.req->stats.reused_tokens, active_req.prefill_pos, split.next_pos);
++    }
+     active_req.prefill_pos = split.next_pos;
+     active_req.seq_tokens = split.next_pos;
+     active_req.kv_synced_tokens = split.next_pos;
