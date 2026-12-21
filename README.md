@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+**[Expert transfers after #483](docs/benchmarks/coding/offload/decode-fill-483.md)** · The scheduling change retained a 4.4–6.0% decode gain in the constrained A100 runs. The resident control was flat. Both builds scored 150/164 on HumanEval.
+
 **[Overlapping expert transfers](docs/benchmarks/coding/offload/decode-fill.md)** · Matched A100 Django continuations decoded 4–6% faster with partial offload. The report includes RTX 4080 controls, sampled-output differences, HumanEval results and a script to regenerate the chart.
 
 **[Checkpoint limits after #483](docs/benchmarks/coding/semantic-checkpoints/explicit-limit.md)** · With FP8 KV, four states cut edit TTFT by 43% over the new two-state default. The Seal4 controls show why a 20-token answer can evict a checkpoint that survives 19 tokens.

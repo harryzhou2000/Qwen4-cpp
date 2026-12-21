@@ -57,7 +57,7 @@ def measure(args, cases):
         "--kv-grow",
         "on",
         "--ple-io",
-        "mmap",
+        args.ple_io,
         "--quant",
         "dense=bf16,kv=fp8,draft=int8",
         "--vram-budget",
@@ -148,6 +148,8 @@ def measure(args, cases):
             s,
         )
     ]
+    if args.ple_io == "ram" and not any("PLE io=ram (UVA pinned" in s for s in lines):
+        raise ValueError("Expected the GPU to read the pinned PLE table")
     if len(perf) != 2 or any(key in line for line in perf + placement):
         raise ValueError("Unexpected worker telemetry")
     if prime["cached"] or abs(prime["prompt"] - 1024 * args.depth) > 128:
@@ -186,6 +188,7 @@ def main():
     p.add_argument("--drafter", type=Path, required=True)
     p.add_argument("--depth", type=int, choices=(32, 64), required=True)
     p.add_argument("--budget-mib", type=int, required=True)
+    p.add_argument("--ple-io", choices=("mmap", "ram"), default="mmap")
     p.add_argument("--sample", action="store_true")
     p.add_argument("--seed", type=int, default=42)
     args = p.parse_args()
