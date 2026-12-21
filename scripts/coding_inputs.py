@@ -7,7 +7,7 @@ import sys
 from swe_pilot import ROOT, D, source
 
 
-def inputs():
+def inputs(*, humaneval=None):
     path = D / "inputs.json"
     if path.exists():
         return json.loads(path.read_text(encoding="utf8"))
@@ -89,17 +89,18 @@ def inputs():
             "\n",
             k * 1024,
         )
-    sys.path.insert(0, str(ROOT / ".runtime/qwen4_fast/tools"))
-    import eval_accuracy
+    if humaneval is None:
+        sys.path.insert(0, str(ROOT / ".runtime/qwen4_fast/tools"))
+        import eval_accuracy
 
-    eval_accuracy.DATA_CACHE = ROOT / ".runtime/iq3-replication"
-    tasks = eval_accuracy.load_humaneval()
+        eval_accuracy.DATA_CACHE = ROOT / ".runtime/iq3-replication"
+        humaneval = eval_accuracy.load_humaneval()
     for i in (0, 32, 161):
-        assert tasks[i]["task_id"] == f"HumanEval/{i}"
+        assert humaneval[i]["task_id"] == f"HumanEval/{i}"
         result[f"he{i}"] = (
             "Complete the following Python function. Output ONLY valid Python code"
             " (either the full function or its body) inside a ```python code block, with no explanations.\n\n"
-            f"```python\n{tasks[i]['prompt']}```"
+            f"```python\n{humaneval[i]['prompt']}```"
         )
     path.write_text(json.dumps(result), encoding="utf8")
     return result
