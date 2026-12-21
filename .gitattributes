@@ -33,3 +33,5 @@ docs/benchmarks/coding/semantic-checkpoints/* text eol=lf
 docs/benchmarks/followup/*.csv text eol=lf
 docs/benchmarks/followup/*.svg text eol=lf
 docs/benchmarks/2026-12-12-unsloth.md text eol=lf
+scripts/seppia_checkpoint_slots.py text eol=lf
+scripts/seppia_checkpoint_report.py text eol=lf

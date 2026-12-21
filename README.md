@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+**[Single-request checkpoints and failed saves](docs/benchmarks/coding/semantic-checkpoints/checkpoint-fixes.md)** · One edited code-review prompt reused 8,192 tokens instead of zero on the A100, cutting TTFT by 43% with four states. The report includes independent rollback tests, memory cost, 4080 controls and numerical limitations.
+
 **[Seppia #478 and KV reuse](docs/benchmarks/coding/semantic-checkpoints/after-478.md)** · [#470 on the RTX 4080](docs/benchmarks/coding/semantic-checkpoints/after-470.md) · [Results by workload](docs/benchmarks/coding/semantic-checkpoints/README.md#results-by-workload) · [#457](docs/benchmarks/coding/semantic-checkpoints/after-457.md) · [Wave B](docs/benchmarks/coding/semantic-checkpoints/after-448.md) · [0.8.2 release](docs/benchmarks/coding/semantic-checkpoints/after-451.md) · [Reproduce the public tests](docs/benchmarks/coding/semantic-checkpoints/reproduce-428.md) · The maintainers closed both PRs as superseded. Two separate fork branches test extra history for a single coding agent, rollback on copy failure and overlapped expert transfers.
 
 Earlier comparisons in the same series cover [#446](docs/benchmarks/coding/semantic-checkpoints/after-446.md), [#442](docs/benchmarks/coding/semantic-checkpoints/after-442.md), [#439](docs/benchmarks/coding/semantic-checkpoints/after-439.md), [#431](docs/benchmarks/coding/semantic-checkpoints/after-431.md) and [#428](docs/benchmarks/coding/semantic-checkpoints/after-428.md). The last two include 14,848 MiB placement runs.

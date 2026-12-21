@@ -1,0 +1,2176 @@
+{
+  "revisions": {
+    "main": {
+      "commit": "6e69ee9e34d5673e378ffaa5eaa654f8dc678abc",
+      "windows": "ccf426f305e22e0be81263b8817fcd4da71322dd8a0dbfea8edb595d037c24be",
+      "linux": "ff65c103d67894811c5b1abb68b4c96945d7125c46097706f4833fbac9401896"
+    },
+    "rollback": {
+      "commit": "48ba6990fc2a5cf058f51b4837097ed36884acbd",
+      "windows": "9b3d7bf53f6aa2fda5a1331899bc08406f0299764dda5d53adc900703737ead8",
+      "linux": "2d26414d0a27ccb5b8ca9bdc65ec2b3575bbe7287b119a84ce057055d4e62764"
+    },
+    "slots": {
+      "commit": "71b136173a71609f6fded1957c6512414b696532",
+      "windows": "0bc3ac6d474cb5736e2dab5a7461271359ba948f9469ff2bd8b332c2c768c5a6",
+      "linux": "faedbd977dd0d85129d44efd8e9e80b029cc1986235c44eeb6ed9f86372280ed"
+    }
+  },
+  "weights": {
+    "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+    "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+  },
+  "probe_sha256": "0451ae673b37a8fc5681f10655cbf3d2323c46ba6e44f4292672a9ae6424c5d7",
+  "input_sha256": "f398632f7f23f3c48852a32234c3a0b327f218f42956b66a144e31868bb1bd3b",
+  "review_sha256": "b1c26ddeed7229e62e0825ffcaf554d6c967c51aa46329c7412f8a1ea2c67d9d",
+  "long_sha256": "f94127c127fc07db0b63a84e8ba312cbe02c62577804f0193d286c2edf79859b",
+  "controls": {
+    "red": "3479: FAIL: after.checkpoint_slots_used == 0 (got 1 vs 0)",
+    "rollback_repeat_passes": 30,
+    "rollback": {
+      "release": [
+        77,
+        77,
+        39
+      ],
+      "asan": [
+        77
+      ],
+      "tsan": [
+        77,
+        39
+      ],
+      "windows": 6
+    },
+    "slots": {
+      "release": [
+        77,
+        77,
+        39
+      ],
+      "asan": [
+        77
+      ],
+      "tsan": [
+        77,
+        39
+      ],
+      "windows": 6
+    },
+    "guarded_abort": {
+      "arm": "slots_auto",
+      "block": 1,
+      "minimum_commit_mib": 3493,
+      "threshold_mib": 3500,
+      "included": false,
+      "replacement": "rtx4080_long-1-slots_auto"
+    }
+  },
+  "edits": {
+    "rollback-fp8-env": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=fp8",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 1,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3090.107,
+          "wall_ms": 3386.425,
+          "server_prefill_ms": 3078.915,
+          "server_decode_ms": 295.619
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2917.977,
+          "wall_ms": 3093.764,
+          "server_prefill_ms": 2907.708,
+          "server_decode_ms": 174.977
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 44.06,
+          "wall_ms": 195.201,
+          "server_prefill_ms": 33.14,
+          "server_decode_ms": 150.714
+        },
+        {
+          "trial": 1,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2878.449,
+          "wall_ms": 3030.465,
+          "server_prefill_ms": 2872.558,
+          "server_decode_ms": 151.677
+        },
+        {
+          "trial": 1,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2884.303,
+          "wall_ms": 3035.484,
+          "server_prefill_ms": 2874.438,
+          "server_decode_ms": 150.657
+        },
+        {
+          "trial": 1,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 48.46,
+          "wall_ms": 199.539,
+          "server_prefill_ms": 33.029,
+          "server_decode_ms": 150.587
+        }
+      ],
+      "shared": 8976
+    },
+    "rollback-seal4-env": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=seal4",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 1,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3179.576,
+          "wall_ms": 3475.305,
+          "server_prefill_ms": 3172.063,
+          "server_decode_ms": 294.844
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3024.622,
+          "wall_ms": 3203.308,
+          "server_prefill_ms": 3013.499,
+          "server_decode_ms": 177.872
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 54.808,
+          "wall_ms": 213.171,
+          "server_prefill_ms": 39.161,
+          "server_decode_ms": 157.62
+        },
+        {
+          "trial": 1,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3013.559,
+          "wall_ms": 3170.933,
+          "server_prefill_ms": 2997.635,
+          "server_decode_ms": 157.092
+        },
+        {
+          "trial": 1,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3008.493,
+          "wall_ms": 3166.954,
+          "server_prefill_ms": 2998.056,
+          "server_decode_ms": 157.704
+        },
+        {
+          "trial": 1,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 55.34,
+          "wall_ms": 213.504,
+          "server_prefill_ms": 39.127,
+          "server_decode_ms": 157.756
+        }
+      ],
+      "shared": 8976
+    },
+    "slots-fp8-0": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=fp8",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu",
+        "--checkpoint-slots",
+        "0"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 0,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3033.418,
+          "wall_ms": 3319.498,
+          "server_prefill_ms": 3021.926,
+          "server_decode_ms": 285.743
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2885.859,
+          "wall_ms": 3066.251,
+          "server_prefill_ms": 2876.15,
+          "server_decode_ms": 180.053
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2857.408,
+          "wall_ms": 3009.206,
+          "server_prefill_ms": 2847.412,
+          "server_decode_ms": 151.225
+        }
+      ],
+      "shared": 8976
+    },
+    "slots-fp8-4": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=fp8",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu",
+        "--checkpoint-slots",
+        "4"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 4,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3090.77,
+          "wall_ms": 3369.933,
+          "server_prefill_ms": 3083.52,
+          "server_decode_ms": 278.868
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 8192,
+          "generated": 24,
+          "ttft_ms": 1663.606,
+          "wall_ms": 1825.378,
+          "server_prefill_ms": 1654.556,
+          "server_decode_ms": 161.336
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 42.971,
+          "wall_ms": 180.981,
+          "server_prefill_ms": 32.825,
+          "server_decode_ms": 137.357
+        }
+      ],
+      "shared": 8976
+    },
+    "slots-fp8-auto": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=fp8",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu",
+        "--checkpoint-slots",
+        "auto"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 1,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3096.496,
+          "wall_ms": 3375.769,
+          "server_prefill_ms": 3085.388,
+          "server_decode_ms": 278.658
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2917.501,
+          "wall_ms": 3079.622,
+          "server_prefill_ms": 2907.508,
+          "server_decode_ms": 161.552
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 42.311,
+          "wall_ms": 180.508,
+          "server_prefill_ms": 32.794,
+          "server_decode_ms": 137.631
+        }
+      ],
+      "shared": 8976
+    },
+    "slots-fp8-default": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=fp8",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu"
+      ],
+      "env_slots": null,
+      "pool": {
+        "active": 1,
+        "fitted": 1,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3089.547,
+          "wall_ms": 3370.316,
+          "server_prefill_ms": 3079.22,
+          "server_decode_ms": 280.033
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2917.637,
+          "wall_ms": 3079.789,
+          "server_prefill_ms": 2908.091,
+          "server_decode_ms": 161.523
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 43.259,
+          "wall_ms": 181.827,
+          "server_prefill_ms": 32.919,
+          "server_decode_ms": 137.77
+        }
+      ],
+      "shared": 8976
+    },
+    "slots-fp8-env": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=fp8",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 4,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3087.355,
+          "wall_ms": 3374.426,
+          "server_prefill_ms": 3076.785,
+          "server_decode_ms": 286.444
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 8192,
+          "generated": 24,
+          "ttft_ms": 1661.978,
+          "wall_ms": 1823.902,
+          "server_prefill_ms": 1654.637,
+          "server_decode_ms": 161.332
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 43.178,
+          "wall_ms": 181.203,
+          "server_prefill_ms": 32.779,
+          "server_decode_ms": 137.395
+        },
+        {
+          "trial": 1,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2881.401,
+          "wall_ms": 3020.034,
+          "server_prefill_ms": 2871.95,
+          "server_decode_ms": 137.947
+        },
+        {
+          "trial": 1,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 8192,
+          "generated": 24,
+          "ttft_ms": 1645.307,
+          "wall_ms": 1783.389,
+          "server_prefill_ms": 1632.918,
+          "server_decode_ms": 137.278
+        },
+        {
+          "trial": 1,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 45.176,
+          "wall_ms": 183.374,
+          "server_prefill_ms": 32.773,
+          "server_decode_ms": 137.402
+        }
+      ],
+      "shared": 8976
+    },
+    "slots-seal4-env": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=seal4",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 4,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3194.327,
+          "wall_ms": 3471.456,
+          "server_prefill_ms": 3183.669,
+          "server_decode_ms": 276.622
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 8192,
+          "generated": 24,
+          "ttft_ms": 1725.969,
+          "wall_ms": 1890.14,
+          "server_prefill_ms": 1716.361,
+          "server_decode_ms": 163.377
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 50.62,
+          "wall_ms": 194.907,
+          "server_prefill_ms": 39.094,
+          "server_decode_ms": 143.659
+        },
+        {
+          "trial": 1,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3012.359,
+          "wall_ms": 3155.312,
+          "server_prefill_ms": 2999.179,
+          "server_decode_ms": 142.588
+        },
+        {
+          "trial": 1,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 8192,
+          "generated": 24,
+          "ttft_ms": 1715.424,
+          "wall_ms": 1859.454,
+          "server_prefill_ms": 1705.455,
+          "server_decode_ms": 143.37
+        },
+        {
+          "trial": 1,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 50.842,
+          "wall_ms": 194.81,
+          "server_prefill_ms": 38.949,
+          "server_decode_ms": 143.429
+        }
+      ],
+      "shared": 8976
+    },
+    "slots-seal4-off": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=seal4",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "off",
+        "--spill-mode",
+        "gpu"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 0,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": true,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3128.113,
+          "wall_ms": 3423.234,
+          "server_prefill_ms": 3120.902,
+          "server_decode_ms": 294.48
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2979.672,
+          "wall_ms": 3146.077,
+          "server_prefill_ms": 2969.45,
+          "server_decode_ms": 165.88
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2966.894,
+          "wall_ms": 3123.686,
+          "server_prefill_ms": 2957.917,
+          "server_decode_ms": 156.248
+        }
+      ],
+      "shared": 8976
+    },
+    "main-fp8-env": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=fp8",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 1,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3091.566,
+          "wall_ms": 3382.22,
+          "server_prefill_ms": 3081.084,
+          "server_decode_ms": 289.938
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2917.939,
+          "wall_ms": 3092.733,
+          "server_prefill_ms": 2907.891,
+          "server_decode_ms": 174.174
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 44.344,
+          "wall_ms": 195.03,
+          "server_prefill_ms": 32.857,
+          "server_decode_ms": 149.98
+        },
+        {
+          "trial": 1,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2877.585,
+          "wall_ms": 3028.374,
+          "server_prefill_ms": 2871.287,
+          "server_decode_ms": 150.91
+        },
+        {
+          "trial": 1,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 2880.519,
+          "wall_ms": 3031.364,
+          "server_prefill_ms": 2874.123,
+          "server_decode_ms": 150.136
+        },
+        {
+          "trial": 1,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 42.613,
+          "wall_ms": 193.491,
+          "server_prefill_ms": 32.777,
+          "server_decode_ms": 150.164
+        }
+      ],
+      "shared": 8976
+    },
+    "main-seal4-env": {
+      "config": [
+        "--no-banner",
+        "--max-batch",
+        "1",
+        "--ctx",
+        "32768",
+        "--prefill-chunk",
+        "2048",
+        "--embed-host",
+        "--no-vision",
+        "--kv-host-budget",
+        "off",
+        "--kv-disk",
+        "off",
+        "--kv-grow",
+        "on",
+        "--drafter",
+        "none",
+        "--ple-io",
+        "mmap",
+        "--quant",
+        "dense=bf16,kv=seal4",
+        "--vram-budget",
+        "16384mb",
+        "--stats-history",
+        "0",
+        "--no-qcache",
+        "--cache-isolation",
+        "tenant",
+        "--spill-mode",
+        "gpu"
+      ],
+      "env_slots": 4,
+      "pool": {
+        "active": 1,
+        "fitted": 1,
+        "mapped": 128,
+        "reserved": 2048
+      },
+      "clamp_notice": false,
+      "turns": [
+        {
+          "trial": 0,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3197.545,
+          "wall_ms": 3487.003,
+          "server_prefill_ms": 3187.825,
+          "server_decode_ms": 289.486
+        },
+        {
+          "trial": 0,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3020.546,
+          "wall_ms": 3198.745,
+          "server_prefill_ms": 3012.371,
+          "server_decode_ms": 177.593
+        },
+        {
+          "trial": 0,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 47.71,
+          "wall_ms": 205.692,
+          "server_prefill_ms": 39.068,
+          "server_decode_ms": 157.424
+        },
+        {
+          "trial": 1,
+          "step": "original",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3010.104,
+          "wall_ms": 3167.469,
+          "server_prefill_ms": 2997.271,
+          "server_decode_ms": 156.628
+        },
+        {
+          "trial": 1,
+          "step": "edit",
+          "prompt": 18174,
+          "reused": 0,
+          "generated": 24,
+          "ttft_ms": 3010.405,
+          "wall_ms": 3168.457,
+          "server_prefill_ms": 2997.408,
+          "server_decode_ms": 157.395
+        },
+        {
+          "trial": 1,
+          "step": "repeat",
+          "prompt": 18174,
+          "reused": 18160,
+          "generated": 24,
+          "ttft_ms": 51.596,
+          "wall_ms": 209.684,
+          "server_prefill_ms": 38.78,
+          "server_decode_ms": 157.466
+        }
+      ],
+      "shared": 8976
+    }
+  },
+  "validation": {
+    "rtx4080-fp8": {
+      "reference_sha256": "7622720ad49b0f049600a1596e567637ae3020af22bee363e5c19ce4c0e39595",
+      "reports": {
+        "main": {
+          "sha256": "2fed4fb83f6ed501f358edc08abc58077b7f37628fc657daba4329d994f5872d",
+          "exit": 0
+        },
+        "rollback": {
+          "sha256": "2fed4fb83f6ed501f358edc08abc58077b7f37628fc657daba4329d994f5872d",
+          "exit": 0
+        },
+        "slots": {
+          "sha256": "2fed4fb83f6ed501f358edc08abc58077b7f37628fc657daba4329d994f5872d",
+          "exit": 0
+        }
+      },
+      "shapes": {
+        "m1": {
+          "pass": true,
+          "stages": 27,
+          "top1_matches": 27,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "max_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "min_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        "m8": {
+          "pass": true,
+          "stages": 24,
+          "top1_matches": 24,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0017467801445357686,
+          "max_kl": 0.012253781272333892,
+          "mean_rmse": 0.1181548679682899,
+          "max_rmse": 0.26006760174659105,
+          "mean_cosine": 0.9987537723038243,
+          "min_cosine": 0.9951252654665893,
+          "max_abs_diff": 1.625
+        },
+        "r20": {
+          "pass": true,
+          "stages": 96,
+          "top1_matches": 96,
+          "top1_rate": 1.0,
+          "mean_kl": 0.002137005456419214,
+          "max_kl": 0.015734563076565906,
+          "mean_rmse": 0.12907982659665967,
+          "max_rmse": 0.3507320766078967,
+          "mean_cosine": 0.998466556301802,
+          "min_cosine": 0.991040328430609,
+          "max_abs_diff": 2.177734375,
+          "round2_stages": 36
+        }
+      }
+    },
+    "rtx4080-seal4": {
+      "reference_sha256": "18a52345a11999e33d62b966ed149a7347ded92dfc490f8cf96ac1ff9567d46b",
+      "reports": {
+        "main": {
+          "sha256": "9cb5bd0499c1a8852cc65f1a04dad4faf52edfa2a9d5697a4624e75aa65f3eea",
+          "exit": 0
+        },
+        "rollback": {
+          "sha256": "9cb5bd0499c1a8852cc65f1a04dad4faf52edfa2a9d5697a4624e75aa65f3eea",
+          "exit": 0
+        },
+        "slots": {
+          "sha256": "9cb5bd0499c1a8852cc65f1a04dad4faf52edfa2a9d5697a4624e75aa65f3eea",
+          "exit": 0
+        }
+      },
+      "shapes": {
+        "m1": {
+          "pass": true,
+          "stages": 27,
+          "top1_matches": 27,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "max_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "min_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        "m8": {
+          "pass": true,
+          "stages": 24,
+          "top1_matches": 24,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0010806879098520879,
+          "max_kl": 0.01050140826529687,
+          "mean_rmse": 0.11218657042100381,
+          "max_rmse": 0.3978586182155945,
+          "mean_cosine": 0.9989335499332807,
+          "min_cosine": 0.9927485171803112,
+          "max_abs_diff": 2.03515625
+        },
+        "r20": {
+          "pass": true,
+          "stages": 96,
+          "top1_matches": 96,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0012045924762818505,
+          "max_kl": 0.010657522860911118,
+          "mean_rmse": 0.14541006788633173,
+          "max_rmse": 0.6859012972854742,
+          "mean_cosine": 0.9977479544680493,
+          "min_cosine": 0.9717361960838122,
+          "max_abs_diff": 3.3125,
+          "round2_stages": 36
+        }
+      }
+    },
+    "a100-fp8": {
+      "reference_sha256": "fb520d7d2f5b92576c6cb37c5a6c0ca24930dea59a5f1934b8aeb9b6b0d79800",
+      "reports": {
+        "main": {
+          "sha256": "c3e635d1bce312c2b5dff327b88d6df6677ae6c999cc9e08babe8df3f55d6adb",
+          "exit": 1
+        },
+        "rollback": {
+          "sha256": "c3e635d1bce312c2b5dff327b88d6df6677ae6c999cc9e08babe8df3f55d6adb",
+          "exit": 1
+        },
+        "slots": {
+          "sha256": "c3e635d1bce312c2b5dff327b88d6df6677ae6c999cc9e08babe8df3f55d6adb",
+          "exit": 1
+        }
+      },
+      "shapes": {
+        "m1": {
+          "pass": true,
+          "stages": 27,
+          "top1_matches": 27,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "max_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "min_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        "m8": {
+          "pass": true,
+          "stages": 24,
+          "top1_matches": 24,
+          "top1_rate": 1.0,
+          "mean_kl": 0.004955053545303115,
+          "max_kl": 0.09330643916838698,
+          "mean_rmse": 0.13932313230951954,
+          "max_rmse": 0.4874867505230121,
+          "mean_cosine": 0.9981127002578621,
+          "min_cosine": 0.9851731831007168,
+          "max_abs_diff": 2.46875
+        },
+        "r20": {
+          "pass": false,
+          "stages": 96,
+          "top1_matches": 96,
+          "top1_rate": 1.0,
+          "mean_kl": 0.015918085305978092,
+          "max_kl": 0.3389350534762854,
+          "mean_rmse": 0.1500010600258821,
+          "max_rmse": 0.6019286532015881,
+          "mean_cosine": 0.9976838712259987,
+          "min_cosine": 0.9780969376271679,
+          "max_abs_diff": 3.0,
+          "round2_stages": 36
+        }
+      }
+    },
+    "a100-seal4": {
+      "reference_sha256": "4461eea3e8c33a513d6b18abfe26ac2881d6c7f285870dd618e9596c558e83d2",
+      "reports": {
+        "main": {
+          "sha256": "7b06b96747b3a87fb00641da6b71c859a738340b77dd3b87afaba457171576e0",
+          "exit": 0
+        },
+        "rollback": {
+          "sha256": "7b06b96747b3a87fb00641da6b71c859a738340b77dd3b87afaba457171576e0",
+          "exit": 0
+        },
+        "slots": {
+          "sha256": "7b06b96747b3a87fb00641da6b71c859a738340b77dd3b87afaba457171576e0",
+          "exit": 0
+        }
+      },
+      "shapes": {
+        "m1": {
+          "pass": true,
+          "stages": 27,
+          "top1_matches": 27,
+          "top1_rate": 1.0,
+          "mean_kl": 0.0,
+          "max_kl": 0.0,
+          "mean_rmse": 0.0,
+          "max_rmse": 0.0,
+          "mean_cosine": 1.0,
+          "min_cosine": 1.0,
+          "max_abs_diff": 0.0
+        },
+        "m8": {
+          "pass": true,
+          "stages": 24,
+          "top1_matches": 24,
+          "top1_rate": 1.0,
+          "mean_kl": 0.002402750992113215,
+          "max_kl": 0.022836152028725496,
+          "mean_rmse": 0.15686426028139228,
+          "max_rmse": 0.7036382705382265,
+          "mean_cosine": 0.996925567038248,
+          "min_cosine": 0.9675948416939264,
+          "max_abs_diff": 3.5
+        },
+        "r20": {
+          "pass": true,
+          "stages": 96,
+          "top1_matches": 96,
+          "top1_rate": 1.0,
+          "mean_kl": 0.001451031313837302,
+          "max_kl": 0.010500564917424885,
+          "mean_rmse": 0.16663394372686663,
+          "max_rmse": 0.7829128495673634,
+          "mean_cosine": 0.9965056354433032,
+          "min_cosine": 0.9604913305997189,
+          "max_abs_diff": 3.984375,
+          "round2_stages": 36
+        }
+      }
+    }
+  },
+  "memory": {
+    "main-fp8": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "runs": [
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 19890.0,
+          "peak_rss_mb": 4439.5,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        },
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 19890.0,
+          "peak_rss_mb": 4445.34,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        }
+      ]
+    },
+    "rollback-fp8": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "runs": [
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 19890.0,
+          "peak_rss_mb": 4440.69,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        },
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 19890.0,
+          "peak_rss_mb": 4441.21,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        }
+      ]
+    },
+    "slots-fp8": {
+      "pool": [
+        1,
+        4,
+        512,
+        2048
+      ],
+      "runs": [
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 20090.0,
+          "peak_rss_mb": 4440.99,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        },
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 20090.0,
+          "peak_rss_mb": 4441.75,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        }
+      ]
+    },
+    "main-seal4": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "runs": [
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 19940.0,
+          "peak_rss_mb": 4444.28,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        },
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 19940.0,
+          "peak_rss_mb": 4443.33,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        }
+      ]
+    },
+    "rollback-seal4": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "runs": [
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 19940.0,
+          "peak_rss_mb": 4444.65,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        },
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 19940.0,
+          "peak_rss_mb": 4445.19,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        }
+      ]
+    },
+    "slots-seal4": {
+      "pool": [
+        1,
+        4,
+        512,
+        2048
+      ],
+      "runs": [
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 20162.0,
+          "peak_rss_mb": 4443.89,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        },
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 20162.0,
+          "peak_rss_mb": 4444.83,
+          "orphan_count": 0,
+          "vram_leak_mb": 0,
+          "oom_killed": false
+        }
+      ]
+    }
+  },
+  "bench": {
+    "rtx4080-2-main": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "main",
+      "block": 2,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 4,
+        "prefill_tok_s": 14993.686328619788,
+        "prefill_std": 39.0697726793896,
+        "ttft_ms": 411.37525000000005,
+        "decode_at_depth_tok_s": 122.73920173439896,
+        "decode_std": 0.8837851152714171,
+        "followup_ttft_ms": 47.17812500000001,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080-2-rollback": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "rollback",
+      "block": 2,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 4,
+        "prefill_tok_s": 15017.823288108248,
+        "prefill_std": 35.718597143323244,
+        "ttft_ms": 410.71372499999995,
+        "decode_at_depth_tok_s": 122.23761959679877,
+        "decode_std": 1.4150796476151102,
+        "followup_ttft_ms": 47.030924999999996,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080-2-slots": {
+      "pool": [
+        1,
+        4,
+        512,
+        512
+      ],
+      "arm": "slots",
+      "block": 2,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 4,
+        "prefill_tok_s": 14947.503526434557,
+        "prefill_std": 167.64806206474643,
+        "ttft_ms": 412.68352500000003,
+        "decode_at_depth_tok_s": 111.61906338917724,
+        "decode_std": 1.9362417246229793,
+        "followup_ttft_ms": 48.93255,
+        "peak_vram_mib": 21171.5
+      }
+    },
+    "rtx4080-3-main": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "main",
+      "block": 3,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 4,
+        "prefill_tok_s": 15001.48242586548,
+        "prefill_std": 10.781567009087317,
+        "ttft_ms": 411.159525,
+        "decode_at_depth_tok_s": 118.82376782572355,
+        "decode_std": 2.598881943279772,
+        "followup_ttft_ms": 49.087375,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080-3-rollback": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "rollback",
+      "block": 3,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 4,
+        "prefill_tok_s": 15003.052223864188,
+        "prefill_std": 27.086362665679033,
+        "ttft_ms": 411.11735,
+        "decode_at_depth_tok_s": 123.04477510165667,
+        "decode_std": 0.4555270652419394,
+        "followup_ttft_ms": 47.274249999999995,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080-3-slots": {
+      "pool": [
+        1,
+        4,
+        512,
+        512
+      ],
+      "arm": "slots",
+      "block": 3,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 4,
+        "prefill_tok_s": 14929.660203666008,
+        "prefill_std": 9.173028343380789,
+        "ttft_ms": 413.13745000000006,
+        "decode_at_depth_tok_s": 118.83662546153863,
+        "decode_std": 0.3148138181016293,
+        "followup_ttft_ms": 49.13195,
+        "peak_vram_mib": 21171.5
+      }
+    },
+    "rtx4080-4-main": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "main",
+      "block": 4,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 4,
+        "prefill_tok_s": 14984.606023583669,
+        "prefill_std": 32.95650412722029,
+        "ttft_ms": 411.623925,
+        "decode_at_depth_tok_s": 120.95195921348136,
+        "decode_std": 1.019950268819052,
+        "followup_ttft_ms": 47.4274,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080-4-rollback": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "rollback",
+      "block": 4,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 4,
+        "prefill_tok_s": 14932.928506752985,
+        "prefill_std": 37.819393785817404,
+        "ttft_ms": 413.0489,
+        "decode_at_depth_tok_s": 118.9011002353572,
+        "decode_std": 0.9101069164026823,
+        "followup_ttft_ms": 48.92625,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080-4-slots": {
+      "pool": [
+        1,
+        4,
+        512,
+        512
+      ],
+      "arm": "slots",
+      "block": 4,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 4,
+        "prefill_tok_s": 14983.700317208937,
+        "prefill_std": 31.182931694255753,
+        "ttft_ms": 411.64865,
+        "decode_at_depth_tok_s": 118.39276475443528,
+        "decode_std": 1.8218235002108274,
+        "followup_ttft_ms": 48.3696,
+        "peak_vram_mib": 21171.5
+      }
+    },
+    "rtx4080-1-main": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "main",
+      "block": 1,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 11620.811933369176,
+        "prefill_std": 4906.857558479383,
+        "ttft_ms": 582.7192,
+        "decode_at_depth_tok_s": 112.40099626745604,
+        "decode_std": 2.1448080846787185,
+        "followup_ttft_ms": 51.8776,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080-1-rollback": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "rollback",
+      "block": 1,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 14999.99847965218,
+        "prefill_std": 10.887754129720719,
+        "ttft_ms": 411.20015,
+        "decode_at_depth_tok_s": 117.5274836299113,
+        "decode_std": 0.7880178199535992,
+        "followup_ttft_ms": 48.1154,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080-1-slots": {
+      "pool": [
+        1,
+        4,
+        512,
+        512
+      ],
+      "arm": "slots",
+      "block": 1,
+      "hardware": "rtx4080",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15111.93936733951,
+        "prefill_std": 0.9320324627517895,
+        "ttft_ms": 408.15409999999997,
+        "decode_at_depth_tok_s": 118.00057135706268,
+        "decode_std": 2.3757619530641123,
+        "followup_ttft_ms": 47.981750000000005,
+        "peak_vram_mib": 21171.5
+      }
+    },
+    "a100-1-slots_auto": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "arm": "slots_auto",
+      "block": 1,
+      "hardware": "a100",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 13220.322009945561,
+        "prefill_std": 21.654199440471476,
+        "ttft_ms": 466.555071,
+        "decode_at_depth_tok_s": 179.64491058009497,
+        "decode_std": 0.5090227500273798,
+        "followup_ttft_ms": 81.859235,
+        "peak_vram_mib": 19912.5
+      }
+    },
+    "a100-2-slots_auto": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "arm": "slots_auto",
+      "block": 2,
+      "hardware": "a100",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 13242.004770818527,
+        "prefill_std": 33.99318319309759,
+        "ttft_ms": 465.79203300000006,
+        "decode_at_depth_tok_s": 165.1063766194199,
+        "decode_std": 0.5565071267720693,
+        "followup_ttft_ms": 83.425645,
+        "peak_vram_mib": 19912.5
+      }
+    },
+    "a100-1-rollback": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "arm": "rollback",
+      "block": 1,
+      "hardware": "a100",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 13199.534508027078,
+        "prefill_std": 20.32498268023007,
+        "ttft_ms": 467.28976,
+        "decode_at_depth_tok_s": 179.6244726609159,
+        "decode_std": 0.4394131277666809,
+        "followup_ttft_ms": 81.7859855,
+        "peak_vram_mib": 19912.5
+      }
+    },
+    "a100-2-rollback": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "arm": "rollback",
+      "block": 2,
+      "hardware": "a100",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 13242.508695916738,
+        "prefill_std": 39.72060215854007,
+        "ttft_ms": 465.7748685,
+        "decode_at_depth_tok_s": 179.73260096632382,
+        "decode_std": 0.5125972168009496,
+        "followup_ttft_ms": 81.58561949999999,
+        "peak_vram_mib": 19912.5
+      }
+    },
+    "a100-1-slots": {
+      "pool": [
+        1,
+        4,
+        512,
+        2048
+      ],
+      "arm": "slots",
+      "block": 1,
+      "hardware": "a100",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 13225.911320109932,
+        "prefill_std": 17.031548987945744,
+        "ttft_ms": 466.3576645,
+        "decode_at_depth_tok_s": 165.23528367392618,
+        "decode_std": 0.5593221954907028,
+        "followup_ttft_ms": 81.720524,
+        "peak_vram_mib": 20112.5
+      }
+    },
+    "a100-2-slots": {
+      "pool": [
+        1,
+        4,
+        512,
+        2048
+      ],
+      "arm": "slots",
+      "block": 2,
+      "hardware": "a100",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 13219.074064882963,
+        "prefill_std": 13.761517825821501,
+        "ttft_ms": 466.598743,
+        "decode_at_depth_tok_s": 179.0869273222451,
+        "decode_std": 0.39112785480795637,
+        "followup_ttft_ms": 81.7330675,
+        "peak_vram_mib": 20112.5
+      }
+    },
+    "a100-1-main": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "arm": "main",
+      "block": 1,
+      "hardware": "a100",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 13186.78300318238,
+        "prefill_std": 11.435465153346454,
+        "ttft_ms": 467.7412465,
+        "decode_at_depth_tok_s": 179.74355072297095,
+        "decode_std": 0.611034764053661,
+        "followup_ttft_ms": 81.655541,
+        "peak_vram_mib": 19912.5
+      }
+    },
+    "a100-2-main": {
+      "pool": [
+        1,
+        1,
+        512,
+        2048
+      ],
+      "arm": "main",
+      "block": 2,
+      "hardware": "a100",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 13269.702071286712,
+        "prefill_std": 0.0008478368191807364,
+        "ttft_ms": 464.818273,
+        "decode_at_depth_tok_s": 165.24979654024983,
+        "decode_std": 0.4951842548940849,
+        "followup_ttft_ms": 81.53523,
+        "peak_vram_mib": 19912.5
+      }
+    },
+    "rtx4080_long-1-main": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "main",
+      "block": 1,
+      "hardware": "rtx4080_long",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 11185.912993598868,
+        "prefill_std": 5454.433252541472,
+        "ttft_ms": 625.80675,
+        "decode_at_depth_tok_s": 109.1100887704188,
+        "decode_std": 2.6867234100697637,
+        "followup_ttft_ms": 58.70249999999999,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080_long-1-rollback": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "rollback",
+      "block": 1,
+      "hardware": "rtx4080_long",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15057.327032594094,
+        "prefill_std": 20.82721165081393,
+        "ttft_ms": 409.63485000000003,
+        "decode_at_depth_tok_s": 119.19522945225859,
+        "decode_std": 0.41049482735244314,
+        "followup_ttft_ms": 54.138949999999994,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080_long-1-slots": {
+      "pool": [
+        1,
+        4,
+        512,
+        512
+      ],
+      "arm": "slots",
+      "block": 1,
+      "hardware": "rtx4080_long",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15081.809423339833,
+        "prefill_std": 76.44718220826782,
+        "ttft_ms": 408.97475,
+        "decode_at_depth_tok_s": 120.58407868138406,
+        "decode_std": 0.2958303884213343,
+        "followup_ttft_ms": 56.12395,
+        "peak_vram_mib": 21171.5
+      }
+    },
+    "rtx4080_long-1-slots_auto": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "slots_auto",
+      "block": 1,
+      "hardware": "rtx4080_long",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15280.201477462864,
+        "prefill_std": 38.79588431610743,
+        "ttft_ms": 403.6609,
+        "decode_at_depth_tok_s": 120.9237830591116,
+        "decode_std": 0.1664793267523055,
+        "followup_ttft_ms": 54.73010000000001,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080_long-2-main": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "main",
+      "block": 2,
+      "hardware": "rtx4080_long",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15153.952541646348,
+        "prefill_std": 56.47776465105291,
+        "ttft_ms": 407.02535,
+        "decode_at_depth_tok_s": 119.24630585314978,
+        "decode_std": 2.299207338459299,
+        "followup_ttft_ms": 54.592000000000006,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080_long-2-rollback": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "rollback",
+      "block": 2,
+      "hardware": "rtx4080_long",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15124.592924073988,
+        "prefill_std": 46.42510018052331,
+        "ttft_ms": 407.81455,
+        "decode_at_depth_tok_s": 121.08110190709994,
+        "decode_std": 1.259599491713995,
+        "followup_ttft_ms": 53.8391,
+        "peak_vram_mib": 20971.5
+      }
+    },
+    "rtx4080_long-2-slots": {
+      "pool": [
+        1,
+        4,
+        512,
+        512
+      ],
+      "arm": "slots",
+      "block": 2,
+      "hardware": "rtx4080_long",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15041.213664457706,
+        "prefill_std": 3.008599498703118,
+        "ttft_ms": 410.0733,
+        "decode_at_depth_tok_s": 120.6413491864225,
+        "decode_std": 3.8369576276427146,
+        "followup_ttft_ms": 53.3988,
+        "peak_vram_mib": 21171.5
+      }
+    },
+    "rtx4080_long-2-slots_auto": {
+      "pool": [
+        1,
+        1,
+        512,
+        512
+      ],
+      "arm": "slots_auto",
+      "block": 2,
+      "hardware": "rtx4080_long",
+      "summary": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15119.384258156846,
+        "prefill_std": 9.39240397783956,
+        "ttft_ms": 407.95320000000004,
+        "decode_at_depth_tok_s": 122.84155667865562,
+        "decode_std": 0.0780997174580777,
+        "followup_ttft_ms": 53.5208,
+        "peak_vram_mib": 20971.5
+      }
+    }
+  },
+  "perf_sha256": "9928552d65ad63a167f5a30e1f9019dae7d39d91e25339e3c650d7ba8c403128"
+}
