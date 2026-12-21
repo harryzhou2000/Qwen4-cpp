@@ -1,0 +1,61 @@
+--- a/tests/cpu/engine_loop.cpp
++++ b/tests/cpu/engine_loop.cpp
+@@ -11,6 +11,7 @@
+ #include <atomic>
+ #include <chrono>
+ #include <cstdint>
++#include <cstdio>
+ #include <cstring>
+ #include <memory>
+ #include <mutex>
+@@ -4631,6 +4632,42 @@
+     SEPPIA_TEST_EQ(sync_park_calls.load(std::memory_order_acquire), 0);
+ }
+
++void probe_sealed_checkpoint_pages() {
++    const auto sink = [](std::span<const int32_t>) { return true; };
++    for (const auto fmt : {kv::Format::fp8, kv::Format::seal4}) {
++        for (int initial : {128, 2048}) {
++            for (int slots : {2, 4}) {
++                for (int length : {2, 18, 19, 20, 24}) {
++                    auto spec = make_qwen4_capability_spec();
++                    spec.page_tokens = 16;
++                    spec.min_prefix_align_tokens = 16;
++                    spec.max_kv_pages = 2048;
++                    spec.mapped_kv_pages = initial;
++                    spec.checkpoint_slots = slots;
++                    FakeBatchRuntime runtime(spec, 32768);
++                    runtime.kv_format_override = fmt;
++                    runtime.init_batch_pool({1, 2048, initial, slots, 0});
++                    engine::Loop loop(runtime, nullptr, nullptr, {.prefill_chunk_tokens = 2048});
++                    std::vector<int32_t> ids(18174, 7);
++                    const Prompt prompt{.ids = ids};
++                    const auto first = loop.generate(prompt, length, Sampling{}, {}, sink);
++                    const auto ks = loop.kv_pool().stats();
++                    ids[8976] = 8;
++                    const auto edit = loop.generate(prompt, length, Sampling{}, {}, sink);
++                    const auto repeat = loop.generate(prompt, length, Sampling{}, {}, sink);
++                    loop.kv_pool().verify_invariants();
++                    std::printf("sealed-probe %s %d %d %d %d %d %d %d %d %llu %d %d\n",
++                                fmt == kv::Format::fp8 ? "fp8" : "seal4", initial, slots,
++                                first.generated_tokens, ks.mapped_pages, ks.active_pages,
++                                ks.free_pages, ks.cached_unpinned_pages, ks.checkpoint_slots_used,
++                                static_cast<unsigned long long>(ks.evictions), edit.reused_tokens,
++                                repeat.reused_tokens);
++                }
++            }
++        }
++    }
++}
++
+ void test_plan_pool_kv_grow_batch_slots_and_solo_checkpoints() {
+     constexpr std::size_t k_mib = std::size_t{1} << 20;
+     const models::BatchSpec q4_spec = make_qwen4_capability_spec();
+@@ -4747,6 +4784,7 @@
+
+ int main() {
+     return seppia::test::run("engine_loop", [] {
++        probe_sealed_checkpoint_pages();
+         test_select_head_path_crossover();
+         test_plan_pure_functions();
+         test_plan_pool_24g_and_32g_qwen4_footprints();

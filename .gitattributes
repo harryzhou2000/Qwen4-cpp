@@ -35,3 +35,5 @@ docs/benchmarks/followup/*.svg text eol=lf
 docs/benchmarks/2026-12-12-unsloth.md text eol=lf
 scripts/seppia_checkpoint_slots.py text eol=lf
 scripts/seppia_checkpoint_report.py text eol=lf
+scripts/seppia_seal_483.patch text eol=lf
+scripts/seppia_limit_report.py text eol=lf
