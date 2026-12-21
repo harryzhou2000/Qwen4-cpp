@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+**[Nemotron-Labs Cascade 3 on Seppia](docs/benchmarks/nc3/README.md)** · On a modified 32 GiB RTX 4080, EXL3 with INT8 KV reached 165.0 and 158.4 output tokens/s on the 32K and 64K cached Django cases and passed 147/164 HumanEval tasks. BF16 KV reached the first token sooner and passed 140/164. [Build and reproduce](docs/benchmarks/nc3/reproduce.md)
+
 **[Muse Glimmer 1.5 on the same coding tasks](docs/benchmarks/coding/glimmer-1.5.md)** · The RTX 4080 runner uses a separate llama.cpp build, Meta's INT4 GGUF and the official DFlash2 drafter. It checks prompt hashes, GPU placement, cache reuse and speculative decoding.
 
 ## Seppia follow-ups
