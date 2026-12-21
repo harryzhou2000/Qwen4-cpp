@@ -1,12 +1,16 @@
 # Qwen4 on GeForce
 
-**[Expert transfers after #483](docs/benchmarks/coding/offload/decode-fill-483.md)** · The scheduling change retained a 4.4–6.0% decode gain in the constrained A100 runs. The resident control was flat. Both builds scored 150/164 on HumanEval.
+## Seppia follow-ups
 
-**[Overlapping expert transfers](docs/benchmarks/coding/offload/decode-fill.md)** · Matched A100 Django continuations decoded 4–6% faster with partial offload. The report includes RTX 4080 controls, sampled-output differences, HumanEval results and a script to regenerate the chart.
+[Reproduce all 21 Linux checks on #486](docs/benchmarks/coding/semantic-checkpoints/after-486.md). The performance reports below pin the builds measured on the RTX 4080 and A100 PCIe.
 
-**[Checkpoint limits after #483](docs/benchmarks/coding/semantic-checkpoints/explicit-limit.md)** · With FP8 KV, four states cut edit TTFT by 43% over the new two-state default. The Seal4 controls show why a 20-token answer can evict a checkpoint that survives 19 tokens.
+| Independent change | Finding |
+|---|---|
+| [#484 · Failed saves](https://github.com/sfumato-ai/seppia/pull/484) | [Fault injection](docs/benchmarks/coding/semantic-checkpoints/checkpoint-fixes.md#save-failure-proof) showed that a failed copy could leave an incomplete checkpoint visible. The patch releases it. |
+| [#487 · Checkpoint limit](https://github.com/sfumato-ai/seppia/pull/487) | Four states [cut FP8 edit TTFT by 43%](docs/benchmarks/coding/semantic-checkpoints/explicit-limit.md) on the A100. Seal4 lost the hit when its private tail pages were evicted. |
+| [#488 · Expert transfers](https://github.com/sfumato-ai/seppia/pull/488) | [Matched Django decode](docs/benchmarks/coding/offload/decode-fill-483.md) gained 4.4–6.0% with constrained placement on the A100 and stayed flat when resident. Both builds scored 150/164 on HumanEval. [4080 controls and Nsight traces](docs/benchmarks/coding/offload/decode-fill.md) |
 
-**[Single-request checkpoints and failed saves](docs/benchmarks/coding/semantic-checkpoints/checkpoint-fixes.md)** · One edited code-review prompt reused 8,192 tokens instead of zero on the A100, cutting TTFT by 43% with four states. The report includes independent rollback tests, memory cost, 4080 controls and numerical limitations.
+## Earlier comparisons
 
 **[Seppia #478 and KV reuse](docs/benchmarks/coding/semantic-checkpoints/after-478.md)** · [#470 on the RTX 4080](docs/benchmarks/coding/semantic-checkpoints/after-470.md) · [Results by workload](docs/benchmarks/coding/semantic-checkpoints/README.md#results-by-workload) · [#457](docs/benchmarks/coding/semantic-checkpoints/after-457.md) · [Wave B](docs/benchmarks/coding/semantic-checkpoints/after-448.md) · [0.8.2 release](docs/benchmarks/coding/semantic-checkpoints/after-451.md) · [Reproduce the public tests](docs/benchmarks/coding/semantic-checkpoints/reproduce-428.md) · The maintainers closed both PRs as superseded. Two separate fork branches test extra history for a single coding agent, rollback on copy failure and overlapped expert transfers.
 
