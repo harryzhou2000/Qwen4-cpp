@@ -105,6 +105,17 @@ python -m venv .venv
 | `huihui-iq4` | 29.84 GiB | Huihui abliterated UD-IQ4_XS, two GGUF shards in `models/huihui/unsloth/UD-IQ4_XS`. |
 | `vision-bf16` | 861 MiB | Optional [Qwen4 vision encoder and merger](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-BF16.gguf). Add `--vision models/vision/mmproj-BF16.gguf --quant vision=bf16` to a compatible Seppia IQ4 launch. |
 | `glimmer-1.5-int4` | 17.91 GiB | [Meta Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa) INT4 Q4_K GGUF, DFlash2 drafter and INT4 vision projector in `models/muse-glimmer-1.5-30b/`. |
+| `nc3` | 18.33 GiB | Both Nemotron-Labs Cascade 3 30B-A3B packs below for ExLlamaV3 or TabbyAPI. |
+| `nc3-exl3` | 17.78 GiB | [leventct EXL3 4.50 bpw SC H8](https://huggingface.co/leventct/Nemotron-Labs-Cascade-3-30B-A3B-EXL3-4.50bpw-SC-H8/tree/e776cfd4361a83563554633360e9875053786152), three target shards, index, quantization metadata, tokenizer and chat template. |
+| `nc3-dflash2` | 0.56 GiB | [leventct DFlash2 EXL3 8.0 bpw](https://huggingface.co/leventct/Nemotron-Labs-Cascade-3-30B-A3B-DFlash2-EXL3-8.0bpw/tree/1db54525569d42d426526d58fb274b5eda44338e), the matching community drafter and its configs. |
+
+For Cascade 3, the combined command checks both pinned inventories before downloading. TabbyAPI can use `models/nc3/targets` as its model directory and `models/nc3/drafts` as its draft directory. Each subdirectory keeps the model name from the Hub. The [drafter's published recipe](https://huggingface.co/leventct/Nemotron-Labs-Cascade-3-30B-A3B-DFlash2-EXL3-8.0bpw/blob/1db54525569d42d426526d58fb274b5eda44338e/README.md) uses up to seven proposals with dynamic drafting and a confidence threshold of 0.25.
+
+```powershell
+.\.venv\Scripts\python scripts/download_model.py nc3 --dry-run
+.\.venv\Scripts\python scripts/download_model.py nc3
+.\.venv\Scripts\python scripts/download_model.py nc3 --verify
+```
 
 To download all three Glimmer files together and verify their SHA-256 hashes, run these commands. The separate `dflash2` and `vision-bf16` packs above are for Qwen4.
 

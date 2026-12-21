@@ -1,4 +1,4 @@
-"""Download or verify pinned Qwen4 and Muse Glimmer model files."""
+"""Download or verify pinned Qwen4, Muse Glimmer and Nemotron Cascade 3 files."""
 
 import argparse
 import hashlib
@@ -9,6 +9,8 @@ from huggingface_hub import HfApi, hf_hub_download
 MODELS = Path(__file__).resolve().parents[1] / "models"
 FAST_REPO = "chenwainuo/Qwen4-35B-A3B-qwen4_fast"
 FAST_REVISION = "19470ce0e2f23c891123b288879d9396980a437e"
+NC3_TARGET = "Nemotron-Labs-Cascade-3-30B-A3B-EXL3-4.50bpw-SC-H8"
+NC3_DRAFT = "Nemotron-Labs-Cascade-3-30B-A3B-DFlash2-EXL3-8.0bpw"
 TOKENIZER = (
     "tokenizer-compat/chat_template.jinja",
     "tokenizer-compat/merges.txt",
@@ -17,6 +19,28 @@ TOKENIZER = (
     "tokenizer-compat/vocab.json",
 )
 PACKS = {
+    "nc3-exl3": (
+        MODELS / "nc3" / "targets" / NC3_TARGET,
+        f"leventct/{NC3_TARGET}",
+        "e776cfd4361a83563554633360e9875053786152",
+        (
+            "chat_template.jinja",
+            "config.json",
+            "generation_config.json",
+            "quantization_config.json",
+            "special_tokens_map.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "model.safetensors.index.json",
+            *(f"model-{part:05d}-of-00003.safetensors" for part in (1, 2, 3)),
+        ),
+    ),
+    "nc3-dflash2": (
+        MODELS / "nc3" / "drafts" / NC3_DRAFT,
+        f"leventct/{NC3_DRAFT}",
+        "1db54525569d42d426526d58fb274b5eda44338e",
+        ("config.json", "quantization_config.json", "model.safetensors"),
+    ),
     "glimmer-1.5-int4": (
         MODELS / "muse-glimmer-1.5-30b",
         "meta-models/Muse-Glimmer-1.5-30B-GGUF",
@@ -80,6 +104,7 @@ PACKS = {
         ),
     ),
 }
+BUNDLES = {"nc3": ("nc3-exl3", "nc3-dflash2")}
 
 for choice, quant in (("huihui-iq3", "UD-IQ3_XXS"), ("huihui-iq4", "UD-IQ4_XS")):
     PACKS[choice] = (
@@ -136,9 +161,34 @@ def verify_file(path, entry):
     print(f"Verified {entry.rfilename}  {expected}", flush=True)
 
 
+def inventory(api, choice):
+    destination, repo, revision, filenames = PACKS[choice]
+    info = api.model_info(repo, revision=revision, files_metadata=True)
+    entries = {entry.rfilename: entry for entry in info.siblings}
+    print(f"{choice}: {repo}@{revision}")
+    total = 0
+    for name in filenames:
+        size = entries[name].size if name in entries else None
+        if not size:
+            raise SystemExit(f"Missing file or size at {repo}@{revision}: {name}")
+        print(f"{size:>15,}  {name}")
+        total += size
+    print(
+        f"{total / (1 << 30):.2f} GiB in {len(filenames)} files -> {destination}",
+        flush=True,
+    )
+    return entries, total
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pack", nargs="?", choices=PACKS, default="iq4")
+    parser.add_argument(
+        "pack",
+        nargs="?",
+        choices=(*PACKS, *BUNDLES),
+        default="iq4",
+        help="Default: iq4. Use nc3 for both the EXL3 target and DFlash2 drafter.",
+    )
     action = parser.add_mutually_exclusive_group()
     action.add_argument(
         "--dry-run",
@@ -151,28 +201,25 @@ def main():
         help="Hash existing files against the Hub without downloading weights",
     )
     args = parser.parse_args()
-    destination, repo, revision, filenames = PACKS[args.pack]
-    info = HfApi().model_info(repo, revision=revision, files_metadata=True)
-    entries = {entry.rfilename: entry for entry in info.siblings}
-    total = 0
-    for name in filenames:
-        size = entries[name].size if name in entries else None
-        if not size:
-            parser.exit(1, f"Missing file or size at {repo}@{revision}: {name}\n")
-        print(f"{size:>15,}  {name}")
-        total += size
-    print(
-        f"{total / (1 << 30):.2f} GiB in {len(filenames)} files -> {destination}",
-        flush=True,
-    )
-    if args.verify:
-        for name in filenames:
-            verify_file(destination / name, entries[name])
-    elif not args.dry_run:
-        for name in filenames:
-            hf_hub_download(repo, name, revision=revision, local_dir=destination)
-        if args.pack.startswith("gsq-"):
-            link_gsq(destination, filenames, args.pack)
+    choices = BUNDLES.get(args.pack, (args.pack,))
+    api = HfApi()
+    # Validate both repositories before starting a multi-GB transfer.
+    plan = {choice: inventory(api, choice) for choice in choices}
+    if len(plan) > 1:
+        total = sum(size for _, size in plan.values())
+        print(f"Total: {total / (1 << 30):.2f} GiB", flush=True)
+    if args.dry_run:
+        return
+    for choice, (entries, _) in plan.items():
+        destination, repo, revision, filenames = PACKS[choice]
+        if args.verify:
+            for name in filenames:
+                verify_file(destination / name, entries[name])
+        else:
+            for name in filenames:
+                hf_hub_download(repo, name, revision=revision, local_dir=destination)
+            if choice.startswith("gsq-"):
+                link_gsq(destination, filenames, choice)
 
 
 if __name__ == "__main__":
