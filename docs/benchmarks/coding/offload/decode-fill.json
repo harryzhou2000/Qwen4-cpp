@@ -1,0 +1,3809 @@
+{
+  "model": {
+    "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+    "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+  },
+  "drafter_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+  "cli": [
+    {
+      "id": "a100-10752-1-split",
+      "gpu": "a100",
+      "placement_mib": 10752,
+      "arm": "split",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 81.6,
+        "hits": 577653,
+        "misses": 130039
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 4812.1200187705945,
+        "prefill_std": 114.60174874781448,
+        "ttft_ms": 1282.127131,
+        "decode_at_depth_tok_s": 201.2821502250033,
+        "decode_std": 2.6728289246965096,
+        "followup_ttft_ms": 362.13088700000003,
+        "peak_vram_mib": 10378.5
+      }
+    },
+    {
+      "id": "a100-10752-1-stock",
+      "gpu": "a100",
+      "placement_mib": 10752,
+      "arm": "stock",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 81.6,
+        "hits": 577653,
+        "misses": 130039
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 4810.2395600485215,
+        "prefill_std": 116.12986006807375,
+        "ttft_ms": 1282.6384105,
+        "decode_at_depth_tok_s": 189.35184422458684,
+        "decode_std": 2.3356550213856293,
+        "followup_ttft_ms": 362.204971,
+        "peak_vram_mib": 10378.5
+      }
+    },
+    {
+      "id": "a100-10752-2-split",
+      "gpu": "a100",
+      "placement_mib": 10752,
+      "arm": "split",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 81.6,
+        "hits": 577653,
+        "misses": 130039
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 4808.839607247386,
+        "prefill_std": 117.90757313018676,
+        "ttft_ms": 1283.023576,
+        "decode_at_depth_tok_s": 201.27311097527684,
+        "decode_std": 2.760174124904773,
+        "followup_ttft_ms": 362.699848,
+        "peak_vram_mib": 10378.5
+      }
+    },
+    {
+      "id": "a100-10752-2-stock",
+      "gpu": "a100",
+      "placement_mib": 10752,
+      "arm": "stock",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 81.6,
+        "hits": 577653,
+        "misses": 130039
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 4810.442164117904,
+        "prefill_std": 117.00688412610774,
+        "ttft_ms": 1282.5900255000001,
+        "decode_at_depth_tok_s": 189.5476540782796,
+        "decode_std": 2.440389370497605,
+        "followup_ttft_ms": 362.1554905,
+        "peak_vram_mib": 10378.5
+      }
+    },
+    {
+      "id": "a100-14848-1-split",
+      "gpu": "a100",
+      "placement_mib": 14848,
+      "arm": "split",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 93.4,
+        "hits": 661085,
+        "misses": 46607
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 6528.176987518496,
+        "prefill_std": 343.9321233998182,
+        "ttft_ms": 946.1403929999999,
+        "decode_at_depth_tok_s": 340.7418600628075,
+        "decode_std": 7.128065973291052,
+        "followup_ttft_ms": 190.5283145,
+        "peak_vram_mib": 14410.5
+      }
+    },
+    {
+      "id": "a100-14848-1-stock",
+      "gpu": "a100",
+      "placement_mib": 14848,
+      "arm": "stock",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 93.4,
+        "hits": 661085,
+        "misses": 46607
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 6530.326910527934,
+        "prefill_std": 342.27099082059965,
+        "ttft_ms": 945.81538,
+        "decode_at_depth_tok_s": 326.6874785799642,
+        "decode_std": 5.399972345309572,
+        "followup_ttft_ms": 190.493483,
+        "peak_vram_mib": 14410.5
+      }
+    },
+    {
+      "id": "a100-14848-2-split",
+      "gpu": "a100",
+      "placement_mib": 14848,
+      "arm": "split",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 93.4,
+        "hits": 661085,
+        "misses": 46607
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 6530.886802578974,
+        "prefill_std": 340.8689074804556,
+        "ttft_ms": 945.7234390000001,
+        "decode_at_depth_tok_s": 340.78570267937073,
+        "decode_std": 6.917886840121163,
+        "followup_ttft_ms": 190.526824,
+        "peak_vram_mib": 14410.5
+      }
+    },
+    {
+      "id": "a100-14848-2-stock",
+      "gpu": "a100",
+      "placement_mib": 14848,
+      "arm": "stock",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 93.4,
+        "hits": 661085,
+        "misses": 46607
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 6533.824040525718,
+        "prefill_std": 335.999285353863,
+        "ttft_ms": 945.2605955,
+        "decode_at_depth_tok_s": 326.5476418283862,
+        "decode_std": 5.335454898578605,
+        "followup_ttft_ms": 190.5966595,
+        "peak_vram_mib": 14410.5
+      }
+    },
+    {
+      "id": "a100-19456-1-split",
+      "gpu": "a100",
+      "placement_mib": 19456,
+      "arm": "split",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 227,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 98.8,
+        "hits": 699209,
+        "misses": 8483
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 10883.410576537175,
+        "prefill_std": 739.6345211203468,
+        "ttft_ms": 568.0458795,
+        "decode_at_depth_tok_s": 414.52061583238964,
+        "decode_std": 21.150288167235498,
+        "followup_ttft_ms": 94.48044250000001,
+        "peak_vram_mib": 19034.5
+      }
+    },
+    {
+      "id": "a100-19456-1-stock",
+      "gpu": "a100",
+      "placement_mib": 19456,
+      "arm": "stock",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 227,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 98.8,
+        "hits": 699209,
+        "misses": 8483
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 10884.587099784687,
+        "prefill_std": 737.3140216066738,
+        "ttft_ms": 567.9759604999999,
+        "decode_at_depth_tok_s": 414.68094976299017,
+        "decode_std": 21.314908432716873,
+        "followup_ttft_ms": 94.61285950000001,
+        "peak_vram_mib": 19034.5
+      }
+    },
+    {
+      "id": "a100-19456-2-split",
+      "gpu": "a100",
+      "placement_mib": 19456,
+      "arm": "split",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 227,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 98.8,
+        "hits": 699209,
+        "misses": 8483
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 10857.546721352403,
+        "prefill_std": 770.3982753912003,
+        "ttft_ms": 569.5177859999999,
+        "decode_at_depth_tok_s": 414.6664798688757,
+        "decode_std": 20.900535540425857,
+        "followup_ttft_ms": 94.564764,
+        "peak_vram_mib": 19034.5
+      }
+    },
+    {
+      "id": "a100-19456-2-stock",
+      "gpu": "a100",
+      "placement_mib": 19456,
+      "arm": "stock",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "loaded": 227,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 98.8,
+        "hits": 699209,
+        "misses": 8483
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 10882.215021976739,
+        "prefill_std": 743.0688658090929,
+        "ttft_ms": 568.1208185,
+        "decode_at_depth_tok_s": 414.69842600876893,
+        "decode_std": 21.381914645884947,
+        "followup_ttft_ms": 94.531322,
+        "peak_vram_mib": 19034.5
+      }
+    },
+    {
+      "id": "a100-27648-1-split",
+      "gpu": "a100",
+      "placement_mib": 27648,
+      "arm": "split",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 14172.824036950788,
+        "prefill_std": 453.3256181738112,
+        "ttft_ms": 435.421816,
+        "decode_at_depth_tok_s": 434.0569146920717,
+        "decode_std": 20.812396770257735,
+        "followup_ttft_ms": 81.8782775,
+        "peak_vram_mib": 20792.5
+      }
+    },
+    {
+      "id": "a100-27648-1-stock",
+      "gpu": "a100",
+      "placement_mib": 27648,
+      "arm": "stock",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 14217.04160570438,
+        "prefill_std": 475.4168806607752,
+        "ttft_ms": 434.0882385,
+        "decode_at_depth_tok_s": 433.4289977330011,
+        "decode_std": 20.985764492447036,
+        "followup_ttft_ms": 82.10485349999999,
+        "peak_vram_mib": 20792.5
+      }
+    },
+    {
+      "id": "a100-27648-2-split",
+      "gpu": "a100",
+      "placement_mib": 27648,
+      "arm": "split",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 14216.95935250687,
+        "prefill_std": 394.8627541057858,
+        "ttft_ms": 434.015443,
+        "decode_at_depth_tok_s": 433.88883044364036,
+        "decode_std": 20.589225981514083,
+        "followup_ttft_ms": 82.017571,
+        "peak_vram_mib": 20792.5
+      }
+    },
+    {
+      "id": "a100-27648-2-stock",
+      "gpu": "a100",
+      "placement_mib": 27648,
+      "arm": "stock",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 14269.669281968825,
+        "prefill_std": 366.5973761492048,
+        "ttft_ms": 432.38816699999995,
+        "decode_at_depth_tok_s": 433.381690229975,
+        "decode_std": 21.324653080052236,
+        "followup_ttft_ms": 82.04703850000001,
+        "peak_vram_mib": 20792.5
+      }
+    },
+    {
+      "id": "rtx4080-8704-1-split",
+      "gpu": "rtx4080",
+      "placement_mib": 8704,
+      "arm": "split",
+      "block": 1,
+      "ctx": 8192,
+      "chunk": 2048,
+      "plan": {
+        "loaded": 66,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "fp8",
+        "slots": 1,
+        "checkpoints": 0,
+        "after_growth": 64,
+        "hit_pct": 64.3,
+        "hits": 448650,
+        "misses": 248625
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 3374.6774254388856,
+        "prefill_std": 4.108150887427618,
+        "ttft_ms": 1827.7315999999998,
+        "decode_at_depth_tok_s": 136.75833188987687,
+        "decode_std": 7.404437045210053,
+        "followup_ttft_ms": 1963.13605,
+        "peak_vram_mib": 10695.585938453674,
+        "answer": "B",
+        "correct": true
+      }
+    },
+    {
+      "id": "rtx4080-8704-1-stock",
+      "gpu": "rtx4080",
+      "placement_mib": 8704,
+      "arm": "stock",
+      "block": 1,
+      "ctx": 8192,
+      "chunk": 2048,
+      "plan": {
+        "loaded": 66,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "fp8",
+        "slots": 1,
+        "checkpoints": 0,
+        "after_growth": 64,
+        "hit_pct": 64.3,
+        "hits": 448650,
+        "misses": 248625
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 3372.9196401159024,
+        "prefill_std": 1.5336383893528505,
+        "ttft_ms": 1828.68295,
+        "decode_at_depth_tok_s": 115.24209278025677,
+        "decode_std": 13.073243387669288,
+        "followup_ttft_ms": 1964.8998000000001,
+        "peak_vram_mib": 10695.585938453674,
+        "answer": "B",
+        "correct": true
+      }
+    },
+    {
+      "id": "rtx4080-8704-2-split",
+      "gpu": "rtx4080",
+      "placement_mib": 8704,
+      "arm": "split",
+      "block": 2,
+      "ctx": 8192,
+      "chunk": 2048,
+      "plan": {
+        "loaded": 66,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "fp8",
+        "slots": 1,
+        "checkpoints": 0,
+        "after_growth": 64,
+        "hit_pct": 64.3,
+        "hits": 448650,
+        "misses": 248625
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 3375.251951139514,
+        "prefill_std": 0.9022052386288653,
+        "ttft_ms": 1827.4191999999998,
+        "decode_at_depth_tok_s": 136.8672165170213,
+        "decode_std": 7.585395949339814,
+        "followup_ttft_ms": 1962.82195,
+        "peak_vram_mib": 10695.585938453674,
+        "answer": "B",
+        "correct": true
+      }
+    },
+    {
+      "id": "rtx4080-8704-2-stock",
+      "gpu": "rtx4080",
+      "placement_mib": 8704,
+      "arm": "stock",
+      "block": 2,
+      "ctx": 8192,
+      "chunk": 2048,
+      "plan": {
+        "loaded": 66,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "fp8",
+        "slots": 1,
+        "checkpoints": 0,
+        "after_growth": 64,
+        "hit_pct": 64.3,
+        "hits": 448650,
+        "misses": 248625
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 3373.3320925743647,
+        "prefill_std": 1.2693215188937714,
+        "ttft_ms": 1828.4593,
+        "decode_at_depth_tok_s": 129.09081409093824,
+        "decode_std": 7.4655466364350165,
+        "followup_ttft_ms": 1962.6374,
+        "peak_vram_mib": 10695.585938453674,
+        "answer": "B",
+        "correct": true
+      }
+    },
+    {
+      "id": "rtx4080-27648-1-split",
+      "gpu": "rtx4080",
+      "placement_mib": 27648,
+      "arm": "split",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "fp8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15111.805204095665,
+        "prefill_std": 299.68889439197295,
+        "ttft_ms": 408.23800000000006,
+        "decode_at_depth_tok_s": 365.7432167741474,
+        "decode_std": 6.660357342172375,
+        "followup_ttft_ms": 75.41720000000001,
+        "peak_vram_mib": 21809.5
+      }
+    },
+    {
+      "id": "rtx4080-27648-1-stock",
+      "gpu": "rtx4080",
+      "placement_mib": 27648,
+      "arm": "stock",
+      "block": 1,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "fp8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15429.881290889276,
+        "prefill_std": 255.2641402993563,
+        "ttft_ms": 399.79855,
+        "decode_at_depth_tok_s": 267.59140267157056,
+        "decode_std": 33.32712846400013,
+        "followup_ttft_ms": 76.8324,
+        "peak_vram_mib": 21809.5
+      }
+    },
+    {
+      "id": "rtx4080-27648-2-split",
+      "gpu": "rtx4080",
+      "placement_mib": 27648,
+      "arm": "split",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "fp8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15127.389007160109,
+        "prefill_std": 378.9134822699113,
+        "ttft_ms": 407.86519999999996,
+        "decode_at_depth_tok_s": 365.6523682591719,
+        "decode_std": 7.64441133812106,
+        "followup_ttft_ms": 75.73255,
+        "peak_vram_mib": 21809.5
+      }
+    },
+    {
+      "id": "rtx4080-27648-2-stock",
+      "gpu": "rtx4080",
+      "placement_mib": 27648,
+      "arm": "stock",
+      "block": 2,
+      "ctx": 81920,
+      "chunk": 4096,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "fp8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "bench": {
+        "target_tokens": 8192,
+        "prompt_tokens": 6168,
+        "runs": 2,
+        "prefill_tok_s": 15282.835321950117,
+        "prefill_std": 305.4363782829611,
+        "ttft_ms": 403.67065,
+        "decode_at_depth_tok_s": 365.8036786085996,
+        "decode_std": 7.404402051752866,
+        "followup_ttft_ms": 75.39930000000001,
+        "peak_vram_mib": 21809.5
+      }
+    }
+  ],
+  "live": [
+    {
+      "id": "django-g1-10752-32-split",
+      "run": "g1",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 82.9,
+        "hits": 1187759,
+        "misses": 245749
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 5.995616242289543,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.6502520511858165,
+      "elapsed": 24.234844101127237,
+      "tps": 181.31830723108507,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 22584.041815
+    },
+    {
+      "id": "django-g1-10752-32-stock",
+      "run": "g1",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 82.9,
+        "hits": 1187759,
+        "misses": 245749
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 6.049965063109994,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.651774459052831,
+      "elapsed": 25.593190419021994,
+      "tps": 171.04251506456322,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 23940.807862999998
+    },
+    {
+      "id": "django-g1-10752-64-split",
+      "run": "g1",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 80.1,
+        "hits": 1221241,
+        "misses": 303593
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.213218244258314,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.7214304762892425,
+      "elapsed": 24.79109684517607,
+      "tps": 177.50581800882776,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 23069.412159
+    },
+    {
+      "id": "django-g1-10752-64-stock",
+      "run": "g1",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 80.1,
+        "hits": 1221241,
+        "misses": 303593
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.231620283797383,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.6854636589996517,
+      "elapsed": 26.132345262914896,
+      "tps": 167.5060265904905,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 24446.299146
+    },
+    {
+      "id": "django-g1-14848-32-split",
+      "run": "g1",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 93.7,
+        "hits": 1343614,
+        "misses": 89894
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 4.6841256259940565,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.2655287240631878,
+      "elapsed": 15.564880006946623,
+      "tps": 286.3766277916246,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 14298.627169
+    },
+    {
+      "id": "django-g1-14848-32-stock",
+      "run": "g1",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 93.7,
+        "hits": 1343614,
+        "misses": 89894
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 4.717107229866087,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.2649406609125435,
+      "elapsed": 16.17912680329755,
+      "tps": 274.5707986279127,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 14913.439345
+    },
+    {
+      "id": "django-g1-14848-64-split",
+      "run": "g1",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 92.0,
+        "hits": 1402215,
+        "misses": 122619
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 9.553084436804056,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.3259670920670033,
+      "elapsed": 15.717552947811782,
+      "tps": 284.5412618905632,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 14390.893641
+    },
+    {
+      "id": "django-g1-14848-64-stock",
+      "run": "g1",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 92.0,
+        "hits": 1402215,
+        "misses": 122619
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 9.55041511496529,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.3270758530125022,
+      "elapsed": 16.33462471375242,
+      "tps": 272.8626798419169,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 15005.93526
+    },
+    {
+      "id": "django-g1-27648-32-split",
+      "run": "g1",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 2.5050457012839615,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6441980949603021,
+      "elapsed": 11.622221084777266,
+      "tps": 373.0179836386256,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 10977.247665
+    },
+    {
+      "id": "django-g1-27648-32-stock",
+      "run": "g1",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 2.525519161950797,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6430435129441321,
+      "elapsed": 11.619734025094658,
+      "tps": 373.06326487633817,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 10976.245133999999
+    },
+    {
+      "id": "django-g1-27648-64-split",
+      "run": "g1",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 4.99435360962525,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6698734210804105,
+      "elapsed": 11.840961918234825,
+      "tps": 366.5712612556162,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 11170.640521
+    },
+    {
+      "id": "django-g1-27648-64-stock",
+      "run": "g1",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 4.9718696139752865,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6695663188584149,
+      "elapsed": 11.847082453779876,
+      "tps": 366.36046421853575,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 11177.062157
+    },
+    {
+      "id": "django-g2-10752-32-split",
+      "run": "g2",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 82.9,
+        "hits": 1187759,
+        "misses": 245749
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 6.003054867032915,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.6513992389664054,
+      "elapsed": 24.231836244929582,
+      "tps": 181.35167175544777,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 22579.734023
+    },
+    {
+      "id": "django-g2-10752-32-stock",
+      "run": "g2",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 82.9,
+        "hits": 1187759,
+        "misses": 245749
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 6.0269042840227485,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.6510159438475966,
+      "elapsed": 25.58400802128017,
+      "tps": 171.10271823728,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 23932.254794999997
+    },
+    {
+      "id": "django-g2-10752-64-split",
+      "run": "g2",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 80.1,
+        "hits": 1221241,
+        "misses": 303593
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.22291668690741,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.7217073701322079,
+      "elapsed": 24.770839657168835,
+      "tps": 177.66395493782315,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 23048.556801
+    },
+    {
+      "id": "django-g2-10752-64-stock",
+      "run": "g2",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 80.1,
+        "hits": 1221241,
+        "misses": 303593
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.196352405939251,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.7210676060058177,
+      "elapsed": 26.153311252128333,
+      "tps": 167.60638356886602,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 24431.654159
+    },
+    {
+      "id": "django-g2-14848-32-split",
+      "run": "g2",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 93.7,
+        "hits": 1343614,
+        "misses": 89894
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 4.70887850318104,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.2612997936084867,
+      "elapsed": 15.548571647610515,
+      "tps": 286.61875002070065,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 14286.704934
+    },
+    {
+      "id": "django-g2-14848-32-stock",
+      "run": "g2",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 93.7,
+        "hits": 1343614,
+        "misses": 89894
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 4.7031621602363884,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.2639208929613233,
+      "elapsed": 16.17230354528874,
+      "tps": 274.6776827170257,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 14907.878992
+    },
+    {
+      "id": "django-g2-14848-64-split",
+      "run": "g2",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 92.0,
+        "hits": 1402215,
+        "misses": 122619
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 9.562368878163397,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.3260369901545346,
+      "elapsed": 15.712254127953202,
+      "tps": 284.64744837200504,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 14385.464751000001
+    },
+    {
+      "id": "django-g2-14848-64-stock",
+      "run": "g2",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 92.0,
+        "hits": 1402215,
+        "misses": 122619
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 9.555628309957683,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.3279599179513752,
+      "elapsed": 16.327063411008567,
+      "tps": 273.0163174016034,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 14998.782857
+    },
+    {
+      "id": "django-g2-27648-32-split",
+      "run": "g2",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 2.5068468498066068,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6461385698057711,
+      "elapsed": 11.631745324935764,
+      "tps": 372.7604757095225,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 10984.835083
+    },
+    {
+      "id": "django-g2-27648-32-stock",
+      "run": "g2",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 2.5036765947006643,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "84fdaa6983708c23d6112490912a2fff4ad6525187119c645e281c849bf7c9b9",
+      "repetition": {
+        "chars": 16462,
+        "longest_nonoverlap": 705,
+        "windows": 15951,
+        "duplicate_windows": 194,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6471074176952243,
+      "elapsed": 11.625197680667043,
+      "tps": 373.0156978042067,
+      "spec_rounds": 1176,
+      "accepted": 2919,
+      "decode_ms": 10977.243067
+    },
+    {
+      "id": "django-g2-27648-64-split",
+      "run": "g2",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 4.971857072785497,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6620418410748243,
+      "elapsed": 11.829403137788177,
+      "tps": 366.6936074867742,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 11166.846295
+    },
+    {
+      "id": "django-g2-27648-64-stock",
+      "run": "g2",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 4.94811507826671,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 0,
+        "top_p": 1,
+        "seed": 42
+      },
+      "output_sha256": "5ebe322227dd4d09fd24b153239b9c119b3bfa40b2ceb93251c1418030af7aec",
+      "repetition": {
+        "chars": 16018,
+        "longest_nonoverlap": 599,
+        "windows": 15507,
+        "duplicate_windows": 88,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6610581772401929,
+      "elapsed": 11.827198075130582,
+      "tps": 366.73371795867126,
+      "spec_rounds": 1179,
+      "accepted": 2919,
+      "decode_ms": 11165.58667
+    },
+    {
+      "id": "django-t1-10752-32-split",
+      "run": "t1",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 83.7,
+        "hits": 1296783,
+        "misses": 252334
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 6.046649992000312,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.6519102649763227,
+      "elapsed": 28.149765968788415,
+      "tps": 154.5408068401126,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 26497.222505
+    },
+    {
+      "id": "django-t1-10752-32-stock",
+      "run": "t1",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 83.7,
+        "hits": 1296783,
+        "misses": 252334
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 6.032181088812649,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.6538835777901113,
+      "elapsed": 29.597782738972455,
+      "tps": 146.54361499015425,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 27942.976778999997
+    },
+    {
+      "id": "django-t1-10752-64-split",
+      "run": "t1",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 81.6,
+        "hits": 1425993,
+        "misses": 321642
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.19693210022524,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "741718486b3125f816a7a83e9a2355742fb30ccfc9b95c9adfa5b2dbbf60cf15",
+      "repetition": {
+        "chars": 16300,
+        "longest_nonoverlap": 604,
+        "windows": 15789,
+        "duplicate_windows": 93,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.72377290436998,
+      "elapsed": 30.643272338435054,
+      "tps": 141.5999612765215,
+      "spec_rounds": 1439,
+      "accepted": 2660,
+      "decode_ms": 28918.806055
+    },
+    {
+      "id": "django-t1-10752-64-stock",
+      "run": "t1",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 79.2,
+        "hits": 1074613,
+        "misses": 282432
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.21106664231047,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "4e67fe99b8885143dd04614f5553bd31bf4d80fd479d46de0a7521da12a68072",
+      "repetition": {
+        "chars": 12385,
+        "longest_nonoverlap": 163,
+        "windows": 11874,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 3154,
+      "finish": "stop",
+      "ttft": 1.7210046690888703,
+      "elapsed": 25.48278343724087,
+      "tps": 132.69208634439346,
+      "spec_rounds": 1081,
+      "accepted": 2055,
+      "decode_ms": 23761.070268
+    },
+    {
+      "id": "django-t1-14848-32-split",
+      "run": "t1",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 94.2,
+        "hits": 1459579,
+        "misses": 89538
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 4.712225878145546,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.2654711208306253,
+      "elapsed": 19.003360951784998,
+      "tps": 230.86173378153583,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 17737.288837
+    },
+    {
+      "id": "django-t1-14848-32-stock",
+      "run": "t1",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 94.2,
+        "hits": 1459579,
+        "misses": 89538
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 4.727493559941649,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.2649707132950425,
+      "elapsed": 19.630698742344975,
+      "tps": 222.96965268802558,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 18365.141664
+    },
+    {
+      "id": "django-t1-14848-64-split",
+      "run": "t1",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 91.4,
+        "hits": 1239769,
+        "misses": 117276
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 9.569936838932335,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "4e67fe99b8885143dd04614f5553bd31bf4d80fd479d46de0a7521da12a68072",
+      "repetition": {
+        "chars": 12385,
+        "longest_nonoverlap": 163,
+        "windows": 11874,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 3154,
+      "finish": "stop",
+      "ttft": 1.3276453628204763,
+      "elapsed": 16.257036791648716,
+      "tps": 211.19414110287474,
+      "spec_rounds": 1081,
+      "accepted": 2055,
+      "decode_ms": 14928.5458
+    },
+    {
+      "id": "django-t1-14848-64-stock",
+      "run": "t1",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 91.4,
+        "hits": 1239769,
+        "misses": 117276
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 9.566665485035628,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "4e67fe99b8885143dd04614f5553bd31bf4d80fd479d46de0a7521da12a68072",
+      "repetition": {
+        "chars": 12385,
+        "longest_nonoverlap": 163,
+        "windows": 11874,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 3154,
+      "finish": "stop",
+      "ttft": 1.327556321863085,
+      "elapsed": 16.75348052987829,
+      "tps": 204.39618122599896,
+      "spec_rounds": 1081,
+      "accepted": 2055,
+      "decode_ms": 15425.23042
+    },
+    {
+      "id": "django-t1-27648-32-split",
+      "run": "t1",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 2.527995077893138,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6457417318597436,
+      "elapsed": 15.113057489972562,
+      "tps": 283.05181613967693,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 14466.75835
+    },
+    {
+      "id": "django-t1-27648-32-stock",
+      "run": "t1",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 2.524595880880952,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.645942251663655,
+      "elapsed": 15.113746264949441,
+      "tps": 283.04226379065966,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 14467.049019
+    },
+    {
+      "id": "django-t1-27648-64-split",
+      "run": "t1",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 4.976755883079022,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "4e67fe99b8885143dd04614f5553bd31bf4d80fd479d46de0a7521da12a68072",
+      "repetition": {
+        "chars": 12385,
+        "longest_nonoverlap": 163,
+        "windows": 11874,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 3154,
+      "finish": "stop",
+      "ttft": 0.662457327824086,
+      "elapsed": 12.642877502832562,
+      "tps": 263.17941724425117,
+      "spec_rounds": 1081,
+      "accepted": 2055,
+      "decode_ms": 11979.913127
+    },
+    {
+      "id": "django-t1-27648-64-stock",
+      "run": "t1",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 4.983119715936482,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "4e67fe99b8885143dd04614f5553bd31bf4d80fd479d46de0a7521da12a68072",
+      "repetition": {
+        "chars": 12385,
+        "longest_nonoverlap": 163,
+        "windows": 11874,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 3154,
+      "finish": "stop",
+      "ttft": 0.6608969164080918,
+      "elapsed": 12.63671183725819,
+      "tps": 263.28062188992027,
+      "spec_rounds": 1081,
+      "accepted": 2055,
+      "decode_ms": 11975.29876
+    },
+    {
+      "id": "django-t2-10752-32-split",
+      "run": "t2",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 83.7,
+        "hits": 1296783,
+        "misses": 252334
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 6.002582215704024,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.653355972841382,
+      "elapsed": 28.11280192481354,
+      "tps": 154.76514540149617,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 26458.56677
+    },
+    {
+      "id": "django-t2-10752-32-stock",
+      "run": "t2",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 83.7,
+        "hits": 1296783,
+        "misses": 252334
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 12.58080729097128,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 3.4461543392390013,
+      "elapsed": 40.93807741301134,
+      "tps": 109.22352507611639,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 37491.478831
+    },
+    {
+      "id": "django-t2-10752-64-split",
+      "run": "t2",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 81.6,
+        "hits": 1425993,
+        "misses": 321642
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.21942678373307,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "741718486b3125f816a7a83e9a2355742fb30ccfc9b95c9adfa5b2dbbf60cf15",
+      "repetition": {
+        "chars": 16300,
+        "longest_nonoverlap": 604,
+        "windows": 15789,
+        "duplicate_windows": 93,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.6808364242315292,
+      "elapsed": 30.61266492307186,
+      "tps": 141.53961959798494,
+      "spec_rounds": 1439,
+      "accepted": 2660,
+      "decode_ms": 28931.235847
+    },
+    {
+      "id": "django-t2-10752-64-stock",
+      "run": "t2",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 79.2,
+        "hits": 1074613,
+        "misses": 282432
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.209246108308434,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "4e67fe99b8885143dd04614f5553bd31bf4d80fd479d46de0a7521da12a68072",
+      "repetition": {
+        "chars": 12385,
+        "longest_nonoverlap": 163,
+        "windows": 11874,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 3154,
+      "finish": "stop",
+      "ttft": 1.6808096207678318,
+      "elapsed": 25.449070993810892,
+      "tps": 132.655895629623,
+      "spec_rounds": 1081,
+      "accepted": 2055,
+      "decode_ms": 23767.549290000003
+    },
+    {
+      "id": "django-t2-14848-32-split",
+      "run": "t2",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 94.2,
+        "hits": 1459579,
+        "misses": 89538
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 4.719399312045425,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.2663959376513958,
+      "elapsed": 19.058967203833163,
+      "tps": 230.1522325659216,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 17791.866251
+    },
+    {
+      "id": "django-t2-14848-32-stock",
+      "run": "t2",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 94.2,
+        "hits": 1459579,
+        "misses": 89538
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 4.681263086851686,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.268637418281287,
+      "elapsed": 19.684772545006126,
+      "tps": 222.35935888944917,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 18415.888711
+    },
+    {
+      "id": "django-t2-14848-64-split",
+      "run": "t2",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 91.6,
+        "hits": 1511240,
+        "misses": 137748
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.874800279736519,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "487e40d62e834dc8cd0e3ac9bd8a5f20804861b6a55e16647cb5580a25461774",
+      "repetition": {
+        "chars": 16135,
+        "longest_nonoverlap": 803,
+        "windows": 15624,
+        "duplicate_windows": 292,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.327025777194649,
+      "elapsed": 27.01201187307015,
+      "tps": 159.43166115466872,
+      "spec_rounds": 1338,
+      "accepted": 2741,
+      "decode_ms": 25684.241363999998
+    },
+    {
+      "id": "django-t2-14848-64-stock",
+      "run": "t2",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 14848,
+      "plan": {
+        "loaded": 156,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 92.3,
+        "hits": 1555130,
+        "misses": 130384
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 9.545264514163136,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "c218efbf59eceb49aac148c6c670be9fb346b12117cac69022cde881538bd215",
+      "repetition": {
+        "chars": 16192,
+        "longest_nonoverlap": 1155,
+        "windows": 15681,
+        "duplicate_windows": 644,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 1.3252030229195952,
+      "elapsed": 26.598601004108787,
+      "tps": 162.02807406617342,
+      "spec_rounds": 1365,
+      "accepted": 2732,
+      "decode_ms": 25273.085619999998
+    },
+    {
+      "id": "django-t2-27648-32-split",
+      "run": "t2",
+      "arm": "split",
+      "depth": 32,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 2.502875874750316,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6419133557938039,
+      "elapsed": 15.113187451846898,
+      "tps": 282.9743927742253,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 14470.896267
+    },
+    {
+      "id": "django-t2-27648-32-stock",
+      "run": "t2",
+      "arm": "stock",
+      "depth": 32,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 32790,
+        "cached": 0,
+        "elapsed": 2.4887381526641548,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "58b75040763019eca42b37c4b71e94785bba2d7fc518cba24db1f58ee651e108",
+      "repetition": {
+        "chars": 16303,
+        "longest_nonoverlap": 299,
+        "windows": 15792,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 40995,
+      "cached": 32790,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6411911658942699,
+      "elapsed": 15.11471776617691,
+      "tps": 282.93035367897363,
+      "spec_rounds": 1316,
+      "accepted": 2782,
+      "decode_ms": 14472.940638
+    },
+    {
+      "id": "django-t2-27648-64-split",
+      "run": "t2",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 4.9666576609015465,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "df786b264c7692f78d95a3fc44961ff5fb53a0830aa7f5d516735f2bebfab48e",
+      "repetition": {
+        "chars": 16181,
+        "longest_nonoverlap": 151,
+        "windows": 15670,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6700371927581728,
+      "elapsed": 23.319147969596088,
+      "tps": 180.80180013900355,
+      "spec_rounds": 1453,
+      "accepted": 2642,
+      "decode_ms": 22649.030151000003
+    },
+    {
+      "id": "django-t2-27648-64-stock",
+      "run": "t2",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 27648,
+      "plan": {
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 4.959319526329637,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "75a5ad2aaba6050075a00da0839b98dd865bd2f85b21bdfde8bf6169b815c0e0",
+      "repetition": {
+        "chars": 16015,
+        "longest_nonoverlap": 167,
+        "windows": 15504,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 4096,
+      "finish": "length",
+      "ttft": 0.6691848989576101,
+      "elapsed": 20.4253445379436,
+      "tps": 207.27712646738772,
+      "spec_rounds": 1350,
+      "accepted": 2746,
+      "decode_ms": 19747.30248
+    },
+    {
+      "id": "django-t3-10752-64-split",
+      "run": "t3",
+      "arm": "split",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 79.2,
+        "hits": 1037913,
+        "misses": 272939
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.219846292864531,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "8baee33024f0f93f420baf18bd02fbb45bb028674489e601b08574815e48a0be",
+      "repetition": {
+        "chars": 12327,
+        "longest_nonoverlap": 177,
+        "windows": 11816,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 3103,
+      "finish": "stop",
+      "ttft": 1.7218149569816887,
+      "elapsed": 27.74210051773116,
+      "tps": 119.21467936075379,
+      "spec_rounds": 1054,
+      "accepted": 2031,
+      "decode_ms": 26019.791812
+    },
+    {
+      "id": "django-t3-10752-64-stock",
+      "run": "t3",
+      "arm": "stock",
+      "depth": 64,
+      "placement_mib": 10752,
+      "plan": {
+        "loaded": 96,
+        "experts": 256,
+        "block": 8,
+        "draft_format": "int8",
+        "draft_proj": "int4",
+        "draft_ctx": "int8",
+        "slots": 1,
+        "checkpoints": 1,
+        "hit_pct": 79.2,
+        "hits": 1074613,
+        "misses": 282432
+      },
+      "prime": {
+        "prompt": 65558,
+        "cached": 0,
+        "elapsed": 12.149229139089584,
+        "tokens": 1
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "frequency_penalty": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "seed": 42
+      },
+      "output_sha256": "4e67fe99b8885143dd04614f5553bd31bf4d80fd479d46de0a7521da12a68072",
+      "repetition": {
+        "chars": 12385,
+        "longest_nonoverlap": 163,
+        "windows": 11874,
+        "duplicate_windows": 0,
+        "in_input": 0,
+        "duplicates_in_input": 0
+      },
+      "prompt": 73763,
+      "cached": 65558,
+      "tokens": 3154,
+      "finish": "stop",
+      "ttft": 1.6966488845646381,
+      "elapsed": 29.218976320698857,
+      "tps": 114.561532171164,
+      "spec_rounds": 1081,
+      "accepted": 2055,
+      "decode_ms": 27521.637853
+    }
+  ],
+  "revisions": {
+    "stock": {
+      "commit": "7eec49b7902a8841953f99b9d9e1afcd80cd9764",
+      "windows": "b5ed6ce495046a8850609f6a936c04f48114a3593f73ea648538229ca5f9a73a",
+      "linux": "3623d506bb600f436bfde65232357e98c918e3a20e143ecdd826570cd7cd517a"
+    },
+    "split": {
+      "commit": "e9b621ef37a49b967fd2ac4069eac8f10d61d880",
+      "windows": "8e8719bee29a1a8ba62a11c1a1f9023a49ff17858c70f2aa88b77654e8707808",
+      "linux": "446b18b6692d610d201de8513fd07c2467ebea1619b20a7af721f35aa9920cd4"
+    }
+  },
+  "humaneval": {
+    "stock": 150,
+    "split": 150,
+    "sha256": "d8dcc32aefdb899762f397612130434fe2c25efd6dd26b91eb42d13d8e0cc777"
+  },
+  "checks": {
+    "stock": {
+      "fp8": {
+        "passed": false,
+        "report_sha256": "c3e635d1bce312c2b5dff327b88d6df6677ae6c999cc9e08babe8df3f55d6adb",
+        "shapes": {
+          "m1": {
+            "pass": true,
+            "stages": 27,
+            "top1_matches": 27,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "max_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "min_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          "m8": {
+            "pass": true,
+            "stages": 24,
+            "top1_matches": 24,
+            "top1_rate": 1.0,
+            "mean_kl": 0.004955053545303115,
+            "max_kl": 0.09330643916838698,
+            "mean_rmse": 0.13932313230951954,
+            "max_rmse": 0.4874867505230121,
+            "mean_cosine": 0.9981127002578621,
+            "min_cosine": 0.9851731831007168,
+            "max_abs_diff": 2.46875
+          },
+          "r20": {
+            "pass": false,
+            "stages": 96,
+            "top1_matches": 96,
+            "top1_rate": 1.0,
+            "mean_kl": 0.015918085305978092,
+            "max_kl": 0.3389350534762854,
+            "mean_rmse": 0.1500010600258821,
+            "max_rmse": 0.6019286532015881,
+            "mean_cosine": 0.9976838712259987,
+            "min_cosine": 0.9780969376271679,
+            "max_abs_diff": 3.0,
+            "round2_stages": 36
+          }
+        }
+      },
+      "seal4": {
+        "passed": true,
+        "report_sha256": "7b06b96747b3a87fb00641da6b71c859a738340b77dd3b87afaba457171576e0",
+        "shapes": {
+          "m1": {
+            "pass": true,
+            "stages": 27,
+            "top1_matches": 27,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "max_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "min_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          "m8": {
+            "pass": true,
+            "stages": 24,
+            "top1_matches": 24,
+            "top1_rate": 1.0,
+            "mean_kl": 0.002402750992113215,
+            "max_kl": 0.022836152028725496,
+            "mean_rmse": 0.15686426028139228,
+            "max_rmse": 0.7036382705382265,
+            "mean_cosine": 0.996925567038248,
+            "min_cosine": 0.9675948416939264,
+            "max_abs_diff": 3.5
+          },
+          "r20": {
+            "pass": true,
+            "stages": 96,
+            "top1_matches": 96,
+            "top1_rate": 1.0,
+            "mean_kl": 0.001451031313837302,
+            "max_kl": 0.010500564917424885,
+            "mean_rmse": 0.16663394372686663,
+            "max_rmse": 0.7829128495673634,
+            "mean_cosine": 0.9965056354433032,
+            "min_cosine": 0.9604913305997189,
+            "max_abs_diff": 3.984375,
+            "round2_stages": 36
+          }
+        }
+      },
+      "memory": [
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 10322.0,
+          "peak_rss_mb": 19427.21,
+          "vram_leak_mb": 0,
+          "orphan_count": 0,
+          "oom_killed": false
+        },
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 10322.0,
+          "peak_rss_mb": 19429.17,
+          "vram_leak_mb": 0,
+          "orphan_count": 0,
+          "oom_killed": false
+        }
+      ]
+    },
+    "split": {
+      "fp8": {
+        "passed": false,
+        "report_sha256": "c3e635d1bce312c2b5dff327b88d6df6677ae6c999cc9e08babe8df3f55d6adb",
+        "shapes": {
+          "m1": {
+            "pass": true,
+            "stages": 27,
+            "top1_matches": 27,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "max_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "min_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          "m8": {
+            "pass": true,
+            "stages": 24,
+            "top1_matches": 24,
+            "top1_rate": 1.0,
+            "mean_kl": 0.004955053545303115,
+            "max_kl": 0.09330643916838698,
+            "mean_rmse": 0.13932313230951954,
+            "max_rmse": 0.4874867505230121,
+            "mean_cosine": 0.9981127002578621,
+            "min_cosine": 0.9851731831007168,
+            "max_abs_diff": 2.46875
+          },
+          "r20": {
+            "pass": false,
+            "stages": 96,
+            "top1_matches": 96,
+            "top1_rate": 1.0,
+            "mean_kl": 0.015918085305978092,
+            "max_kl": 0.3389350534762854,
+            "mean_rmse": 0.1500010600258821,
+            "max_rmse": 0.6019286532015881,
+            "mean_cosine": 0.9976838712259987,
+            "min_cosine": 0.9780969376271679,
+            "max_abs_diff": 3.0,
+            "round2_stages": 36
+          }
+        }
+      },
+      "seal4": {
+        "passed": true,
+        "report_sha256": "7b06b96747b3a87fb00641da6b71c859a738340b77dd3b87afaba457171576e0",
+        "shapes": {
+          "m1": {
+            "pass": true,
+            "stages": 27,
+            "top1_matches": 27,
+            "top1_rate": 1.0,
+            "mean_kl": 0.0,
+            "max_kl": 0.0,
+            "mean_rmse": 0.0,
+            "max_rmse": 0.0,
+            "mean_cosine": 1.0,
+            "min_cosine": 1.0,
+            "max_abs_diff": 0.0
+          },
+          "m8": {
+            "pass": true,
+            "stages": 24,
+            "top1_matches": 24,
+            "top1_rate": 1.0,
+            "mean_kl": 0.002402750992113215,
+            "max_kl": 0.022836152028725496,
+            "mean_rmse": 0.15686426028139228,
+            "max_rmse": 0.7036382705382265,
+            "mean_cosine": 0.996925567038248,
+            "min_cosine": 0.9675948416939264,
+            "max_abs_diff": 3.5
+          },
+          "r20": {
+            "pass": true,
+            "stages": 96,
+            "top1_matches": 96,
+            "top1_rate": 1.0,
+            "mean_kl": 0.001451031313837302,
+            "max_kl": 0.010500564917424885,
+            "mean_rmse": 0.16663394372686663,
+            "max_rmse": 0.7829128495673634,
+            "mean_cosine": 0.9965056354433032,
+            "min_cosine": 0.9604913305997189,
+            "max_abs_diff": 3.984375,
+            "round2_stages": 36
+          }
+        }
+      },
+      "memory": [
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 10322.0,
+          "peak_rss_mb": 19437.69,
+          "vram_leak_mb": 0,
+          "orphan_count": 0,
+          "oom_killed": false
+        },
+        {
+          "exit_code": 0,
+          "peak_vram_mb": 10322.0,
+          "peak_rss_mb": 19428.68,
+          "vram_leak_mb": 0,
+          "orphan_count": 0,
+          "oom_killed": false
+        }
+      ]
+    }
+  },
+  "profile": {
+    "stock": {
+      "nsys": {
+        "replays": 66,
+        "layer_visits": 2640,
+        "fills_per_visit": 1,
+        "remap_to_down_ms": 960.438497,
+        "replay_span_ms": 1349.802674,
+        "intersecting_visits": 0,
+        "fill_up_intersection_ms": 0.0,
+        "timestamp_gaps": {
+          "remap_to_fill": {
+            "min_ns": 1,
+            "negative": 0
+          },
+          "fill_to_up": {
+            "min_ns": -352,
+            "negative": 100
+          },
+          "last_producer_to_down": {
+            "min_ns": -352,
+            "negative": 121
+          }
+        },
+        "kernel_sum_ms": {
+          "remap_kernel": 16.806248,
+          "fill_kernel": 760.274654,
+          "moe_up_s8tc_persistent_kernel": 132.910277,
+          "moe_down_s8tc_persistent_kernel": 50.061512
+        },
+        "apis_whole_trace": {
+          "cudaGraphLaunch": 206,
+          "cudaGraphInstantiate": 19,
+          "cudaDeviceSynchronize": 123
+        },
+        "sync_or_instantiation_in_replay": 0
+      },
+      "ncu": {
+        "fill_kernel": {
+          "dram__bytes_read.sum": {
+            "n": 4,
+            "mean": 12672.0
+          },
+          "gpu__time_duration.sum": {
+            "n": 4,
+            "mean": 75104.0
+          },
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+            "n": 4,
+            "mean": 0.2125
+          },
+          "sm__warps_active.avg.pct_of_peak_sustained_active": {
+            "n": 4,
+            "mean": 12.2975
+          },
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": {
+            "n": 4,
+            "mean": 93.26
+          }
+        },
+        "moe_up_s8tc_persistent_kernel": {
+          "dram__bytes_read.sum": {
+            "n": 4,
+            "mean": 39595648.0
+          },
+          "gpu__time_duration.sum": {
+            "n": 4,
+            "mean": 59240.0
+          },
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+            "n": 4,
+            "mean": 51.36
+          },
+          "sm__warps_active.avg.pct_of_peak_sustained_active": {
+            "n": 4,
+            "mean": 34.9025
+          },
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": {
+            "n": 4,
+            "mean": 22.2625
+          }
+        },
+        "moe_down_s8tc_persistent_kernel": {
+          "dram__bytes_read.sum": {
+            "n": 4,
+            "mean": 20994720.0
+          },
+          "gpu__time_duration.sum": {
+            "n": 4,
+            "mean": 25208.0
+          },
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+            "n": 4,
+            "mean": 33.56
+          },
+          "sm__warps_active.avg.pct_of_peak_sustained_active": {
+            "n": 4,
+            "mean": 40.1075
+          },
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": {
+            "n": 4,
+            "mean": 56.715
+          }
+        }
+      }
+    },
+    "split": {
+      "nsys": {
+        "replays": 66,
+        "layer_visits": 2640,
+        "fills_per_visit": 2,
+        "remap_to_down_ms": 878.357861,
+        "replay_span_ms": 1266.526601,
+        "intersecting_visits": 2640,
+        "fill_up_intersection_ms": 224.850343,
+        "timestamp_gaps": {
+          "remap_to_fill": {
+            "min_ns": 1,
+            "negative": 0
+          },
+          "fill_to_up": {
+            "min_ns": -64,
+            "negative": 1
+          },
+          "between_fills": {
+            "min_ns": -256,
+            "negative": 17
+          },
+          "last_producer_to_down": {
+            "min_ns": 352,
+            "negative": 0
+          }
+        },
+        "kernel_sum_ms": {
+          "remap_kernel": 19.531288,
+          "fill_kernel": 771.763086,
+          "moe_up_s8tc_persistent_kernel": 259.20464,
+          "moe_down_s8tc_persistent_kernel": 50.881008
+        },
+        "apis_whole_trace": {
+          "cudaGraphLaunch": 206,
+          "cudaGraphInstantiate": 19,
+          "cudaDeviceSynchronize": 123
+        },
+        "sync_or_instantiation_in_replay": 0
+      },
+      "ncu": {
+        "fill_kernel": {
+          "dram__bytes_read.sum": {
+            "n": 6,
+            "mean": 11797.3333
+          },
+          "gpu__time_duration.sum": {
+            "n": 6,
+            "mean": 65120.0
+          },
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+            "n": 6,
+            "mean": 0.235
+          },
+          "sm__warps_active.avg.pct_of_peak_sustained_active": {
+            "n": 6,
+            "mean": 12.0733
+          },
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": {
+            "n": 6,
+            "mean": 97.0583
+          }
+        },
+        "moe_up_s8tc_persistent_kernel": {
+          "dram__bytes_read.sum": {
+            "n": 3,
+            "mean": 36066346.6667
+          },
+          "gpu__time_duration.sum": {
+            "n": 3,
+            "mean": 55786.6667
+          },
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+            "n": 3,
+            "mean": 49.3833
+          },
+          "sm__warps_active.avg.pct_of_peak_sustained_active": {
+            "n": 3,
+            "mean": 34.6333
+          },
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": {
+            "n": 3,
+            "mean": 21.6733
+          }
+        },
+        "moe_down_s8tc_persistent_kernel": {
+          "dram__bytes_read.sum": {
+            "n": 3,
+            "mean": 19126656.0
+          },
+          "gpu__time_duration.sum": {
+            "n": 3,
+            "mean": 23146.6667
+          },
+          "sm__throughput.avg.pct_of_peak_sustained_elapsed": {
+            "n": 3,
+            "mean": 33.19
+          },
+          "sm__warps_active.avg.pct_of_peak_sustained_active": {
+            "n": 3,
+            "mean": 39.89
+          },
+          "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": {
+            "n": 3,
+            "mean": 57.2933
+          }
+        }
+      }
+    }
+  },
+  "perf_sha256": "d2c53649f30944285159aaed432df880bcb68e7dfbb4876bc6f705fbb3f879a6"
+}
