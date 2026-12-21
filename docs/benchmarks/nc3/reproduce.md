@@ -58,6 +58,13 @@ python scripts/nc3_bench.py grade --work "$work-int8" --controls
 
 The driver downloads [HumanEval at b9453e8](https://github.com/openai/human-eval/blob/b9453e8f1865df0a0057a1383767caa400acfbcf/data/HumanEval.jsonl.gz) when absent. It verifies the archive and serialized dataset digests. [The source extractor](../../../scripts/swe_pilot.py) reads the issue from [SWE-bench Verified](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) and uses `git archive` on the pinned task image at Django revision [14d026c](https://github.com/django/django/tree/14d026cccb144c6877294ba4cd4e03ebf0842498). No reference patch or generated trajectory is included in the source prefix.
 
+For the host-memory fallback check, run the following in the same Windows shell after `coding`. It limits pinning for this subprocess only. Check the performance log for `nemotronh_pageable_io(x1)`.
+
+```powershell
+python -c "import os, subprocess, sys; sys.exit(subprocess.call(sys.argv[1:], env=dict(os.environ, SEPPIA_HOST_PIN_LIMIT_MB='0')))" $exe validate $model --ctx 4096 --prefill-chunk 128 --quant kv=bf16 --prompts "$work/he.json" --gen-tokens 512 --temperature 0 --json "$work/fallback-out.json"
+python -c "import json, pathlib, sys; read=lambda p: [r['token_ids'] for r in json.loads(pathlib.Path(p).read_bytes())['items']]; assert read(sys.argv[1]) == read(sys.argv[2])" "$work/he-out.json" "$work/fallback-out.json"
+```
+
 To compare the two recorded scores, run this Python snippet from the benchmark checkout. For fresh runs, point the two reads at the respective work directories' `humaneval.json` files.
 
 ```python

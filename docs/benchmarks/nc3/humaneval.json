@@ -1,5 +1,5 @@
 {
-  "binary_sha256": "52f54d3499eaf614d06f94306a24d78a3122aba614815c6208eec84cdf833ebb",
+  "binary_sha256": "1ea6cb99e9db253e54e44cd84d6fdf0eed50a526334e6aeef8e691ee2153e9e3",
   "gpu": "NVIDIA GeForce RTX 4080",
   "kv": "bf16",
   "image": "python@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
@@ -11,16 +11,16 @@
   },
   "capped": 3,
   "graded": 164,
-  "median_ttft_s": 0.06990405,
-  "weighted_tps": 174.92905302638044,
+  "median_ttft_s": 0.06973789999999999,
+  "weighted_tps": 174.58781660227754,
   "tasks": [
     {
       "id": 0,
       "result": "pass",
       "program": "8d5e1c3bfb6e4c060a87cde24dcece0a3bc8f51a7a1aa897ff253e5afb403a9d",
       "n": 68,
-      "ttft_s": 0.107605,
-      "decode_s": 0.39787,
+      "ttft_s": 0.1017819,
+      "decode_s": 0.3955758,
       "capped": false
     },
     {
@@ -28,8 +28,8 @@
       "result": "pass",
       "program": "f29e98c70b3099b86d254c68a86501e76af630a553b6f1c431c74389fc4d0732",
       "n": 208,
-      "ttft_s": 0.064004,
-      "decode_s": 1.1788335,
+      "ttft_s": 0.064377,
+      "decode_s": 1.1798069,
       "capped": false
     },
     {
@@ -37,8 +37,8 @@
       "result": "pass",
       "program": "22592f3413e57955156b5eaf2a4274df09dd36341b66dbd66c3a7a4a72a25a64",
       "n": 12,
-      "ttft_s": 0.0507407,
-      "decode_s": 0.06268,
+      "ttft_s": 0.0512858,
+      "decode_s": 0.0631321,
       "capped": false
     },
     {
@@ -46,8 +46,8 @@
       "result": "pass",
       "program": "121538dd97fad0af29311b2296a033f33f0ef4870025f5be21535dce6faf1377",
       "n": 37,
-      "ttft_s": 0.0643059,
-      "decode_s": 0.2055709,
+      "ttft_s": 0.0645466,
+      "decode_s": 0.2055255,
       "capped": false
     },
     {
@@ -55,8 +55,8 @@
       "result": "pass",
       "program": "656523b2b5622e7cb3148d17803c1ab199f00038c8fe3c76ffe4bfa1cd998b8f",
       "n": 49,
-      "ttft_s": 0.0646884,
-      "decode_s": 0.2743085,
+      "ttft_s": 0.0649282,
+      "decode_s": 0.2742006,
       "capped": false
     },
     {
@@ -64,8 +64,8 @@
       "result": "pass",
       "program": "142bfe751df4b83e77f79b136632cb8625423c98b45cf0080c14a125c798130d",
       "n": 57,
-      "ttft_s": 0.0632275,
-      "decode_s": 0.3200126,
+      "ttft_s": 0.0631083,
+      "decode_s": 0.3199363,
       "capped": false
     },
     {
@@ -73,8 +73,8 @@
       "result": "pass",
       "program": "a46cc1eb8ee30d00852dcb173a44766d0b965df971379bcb6445783f06edbc3e",
       "n": 95,
-      "ttft_s": 0.0624314,
-      "decode_s": 0.5359094,
+      "ttft_s": 0.0626106,
+      "decode_s": 0.5362895,
       "capped": false
     },
     {
@@ -82,8 +82,8 @@
       "result": "pass",
       "program": "3c90549a97765bb96e41ce39aab333b3e7caaad7c39cac06cb03ae13a5c66d0c",
       "n": 18,
-      "ttft_s": 0.0620874,
-      "decode_s": 0.0975939,
+      "ttft_s": 0.0607479,
+      "decode_s": 0.0975588,
       "capped": false
     },
     {
@@ -91,8 +91,8 @@
       "result": "pass",
       "program": "b4cf6225bed4062bdb593458d66e419cfa3d65e2a6967327d23f5ccca59c9d0d",
       "n": 54,
-      "ttft_s": 0.1187865,
-      "decode_s": 0.316028,
+      "ttft_s": 0.1166632,
+      "decode_s": 0.3173229,
       "capped": false
     },
     {
@@ -100,8 +100,8 @@
       "result": "pass",
       "program": "a33be41e91fda8cf964b36644383f25094c8278c727d1df81cd7054618dfb9aa",
       "n": 134,
-      "ttft_s": 0.0632791,
-      "decode_s": 0.7577741,
+      "ttft_s": 0.0639068,
+      "decode_s": 0.7588593,
       "capped": false
     },
     {
@@ -109,8 +109,8 @@
       "result": "assertion",
       "program": "51b498d6b9ba73a446c722606ec7d93ef6cbece1949903beebe0bb7db433b631",
       "n": 171,
-      "ttft_s": 0.0719057,
-      "decode_s": 0.9681424,
+      "ttft_s": 0.0715241,
+      "decode_s": 0.97098,
       "capped": false
     },
     {
@@ -118,8 +118,8 @@
       "result": "pass",
       "program": "935bf5f59f6d7ed7418aaf05287f5fdba462b54c8b77081620eac7dc421b5e3e",
       "n": 31,
-      "ttft_s": 0.0489943,
-      "decode_s": 0.1713372,
+      "ttft_s": 0.0489965,
+      "decode_s": 0.1723896,
       "capped": false
     },
     {
@@ -127,8 +127,8 @@
       "result": "pass",
       "program": "25183f89cf47d554d75a763c7541ad66388de14faf5b64c37ea062b3373065a2",
       "n": 24,
-      "ttft_s": 0.065533,
-      "decode_s": 0.1318324,
+      "ttft_s": 0.0643237,
+      "decode_s": 0.1323197,
       "capped": false
     },
     {
@@ -136,8 +136,8 @@
       "result": "pass",
       "program": "88465fc1c0d4d50434f1d0205f9c8acbe84982ccfeaa84935c6451149151222a",
       "n": 104,
-      "ttft_s": 0.0400659,
-      "decode_s": 0.5862349,
+      "ttft_s": 0.0402138,
+      "decode_s": 0.5888924,
       "capped": false
     },
     {
@@ -145,8 +145,8 @@
       "result": "pass",
       "program": "3661e97c70771dd784be85947d58d433f8cb1eb7a3244a036553a9c96f7a3f84",
       "n": 74,
-      "ttft_s": 0.0376299,
-      "decode_s": 0.4162577,
+      "ttft_s": 0.0377729,
+      "decode_s": 0.4212096,
       "capped": false
     },
     {
@@ -154,8 +154,8 @@
       "result": "pass",
       "program": "c5f9dc4e4e2e89b96f7addb19d8b53f50123e154aebe9e19cf62eff774f8045a",
       "n": 86,
-      "ttft_s": 0.0393565,
-      "decode_s": 0.4840954,
+      "ttft_s": 0.0396612,
+      "decode_s": 0.4871752,
       "capped": false
     },
     {
@@ -163,8 +163,8 @@
       "result": "pass",
       "program": "2a603658d4fb3889fa21e2faa9adba83dde2c9cd4a42145a18b3887c336eccee",
       "n": 80,
-      "ttft_s": 0.0746096,
-      "decode_s": 0.4661608,
+      "ttft_s": 0.0766436,
+      "decode_s": 0.4693832,
       "capped": false
     },
     {
@@ -172,8 +172,8 @@
       "result": "pass",
       "program": "5ee0b99d567a7cb81024cda98b3ebf178eaf36f9d2057578207a2a084bd31581",
       "n": 211,
-      "ttft_s": 0.0739298,
-      "decode_s": 1.197049,
+      "ttft_s": 0.0743306,
+      "decode_s": 1.2039109,
       "capped": false
     },
     {
@@ -181,8 +181,8 @@
       "result": "pass",
       "program": "43471c0d7e80d76d235facd892045d1327f3dcc9d9a5ce0df382d4908681936b",
       "n": 140,
-      "ttft_s": 0.0526398,
-      "decode_s": 0.7920564,
+      "ttft_s": 0.0530393,
+      "decode_s": 0.7941345,
       "capped": false
     },
     {
@@ -190,8 +190,8 @@
       "result": "pass",
       "program": "9e621f37ab4008157e2496dc623ad67b6ea32a144020f7c8a89562a2357fb637",
       "n": 235,
-      "ttft_s": 0.0722604,
-      "decode_s": 1.3322461,
+      "ttft_s": 0.0722942,
+      "decode_s": 1.3362439,
       "capped": false
     },
     {
@@ -199,8 +199,8 @@
       "result": "pass",
       "program": "35b4f8233523865bb3517652ae9186e6372c9ce39354b0d5acc4dd60c912e88d",
       "n": 119,
-      "ttft_s": 0.0740982,
-      "decode_s": 0.6720208,
+      "ttft_s": 0.0734335,
+      "decode_s": 0.6746862,
       "capped": false
     },
     {
@@ -208,8 +208,8 @@
       "result": "pass",
       "program": "2502bdd9267a5cbbb794387855ff9157762da130e1429f8176944478c2b16247",
       "n": 80,
-      "ttft_s": 0.0663751,
-      "decode_s": 0.4498474,
+      "ttft_s": 0.0669532,
+      "decode_s": 0.4511066,
       "capped": false
     },
     {
@@ -217,8 +217,8 @@
       "result": "pass",
       "program": "8855cf41d83418b253ec7e7e80f3be49c0c3fbc51f44cd4e1cbd46b1e6b1145b",
       "n": 26,
-      "ttft_s": 0.058657,
-      "decode_s": 0.1427586,
+      "ttft_s": 0.0595651,
+      "decode_s": 0.1429777,
       "capped": false
     },
     {
@@ -226,8 +226,8 @@
       "result": "pass",
       "program": "2864cab704d3fdb112559e514ae841940853d3d0b097dc2f8b85d7bdac35fe56",
       "n": 47,
-      "ttft_s": 0.0350476,
-      "decode_s": 0.2619216,
+      "ttft_s": 0.0351602,
+      "decode_s": 0.262029,
       "capped": false
     },
     {
@@ -235,8 +235,8 @@
       "result": "pass",
       "program": "0741922618b9c1dd3e83dba7d886f482ea850c3bb181c3ec95335d3a72323efe",
       "n": 83,
-      "ttft_s": 0.0713462,
-      "decode_s": 0.4807211,
+      "ttft_s": 0.0733253,
+      "decode_s": 0.4855782,
       "capped": false
     },
     {
@@ -244,8 +244,8 @@
       "result": "pass",
       "program": "b29492f785ea8e4bb2c6c57ffae1626e365008fffddb833a7633ce49ca481be6",
       "n": 79,
-      "ttft_s": 0.0658298,
-      "decode_s": 0.4450193,
+      "ttft_s": 0.0658224,
+      "decode_s": 0.4448042,
       "capped": false
     },
     {
@@ -253,8 +253,8 @@
       "result": "assertion",
       "program": "0a44086409e6f9e3c56a47e40680b26effd95fdfba5d999c65edaa5d75513362",
       "n": 41,
-      "ttft_s": 0.0532494,
-      "decode_s": 0.2285311,
+      "ttft_s": 0.0532353,
+      "decode_s": 0.2288889,
       "capped": false
     },
     {
@@ -262,8 +262,8 @@
       "result": "pass",
       "program": "875535967092974a1e32475ab68c89dd6bc68b8e9cfa7623395317cbd2fd72d5",
       "n": 54,
-      "ttft_s": 0.0355797,
-      "decode_s": 0.3020557,
+      "ttft_s": 0.0358748,
+      "decode_s": 0.3022448,
       "capped": false
     },
     {
@@ -271,8 +271,8 @@
       "result": "pass",
       "program": "de3a648f6c1ece8bb5271691ef03026c59645d7c9c28e1ec39a69d920f6636c8",
       "n": 13,
-      "ttft_s": 0.037736,
-      "decode_s": 0.0688247,
+      "ttft_s": 0.0379706,
+      "decode_s": 0.0689095,
       "capped": false
     },
     {
@@ -280,8 +280,8 @@
       "result": "pass",
       "program": "fa4ddb075fffbf1fcc98ca469433cce36336a628b4ca3f60d3d83a15fdec6791",
       "n": 18,
-      "ttft_s": 0.0534731,
-      "decode_s": 0.097496,
+      "ttft_s": 0.053781,
+      "decode_s": 0.0973448,
       "capped": false
     },
     {
@@ -289,8 +289,8 @@
       "result": "pass",
       "program": "3a00aaeda9819d4878274916d3cd0cc7d8b7d58fc1c428ed691a5ecc58e6a0f1",
       "n": 135,
-      "ttft_s": 0.064265,
-      "decode_s": 0.7631754,
+      "ttft_s": 0.0646058,
+      "decode_s": 0.7631775,
       "capped": false
     },
     {
@@ -298,8 +298,8 @@
       "result": "pass",
       "program": "6a12cce90a9c50d0dbc70d1ac52d2c506a0457d2366e0a8a9a58fdfad3348885",
       "n": 78,
-      "ttft_s": 0.0743365,
-      "decode_s": 0.4389293,
+      "ttft_s": 0.0762176,
+      "decode_s": 0.4426617,
       "capped": false
     },
     {
@@ -307,8 +307,8 @@
       "result": "exception",
       "program": "54afd88629f8d671322425cf6c21f397090508061a101956c4d45fa403ba585e",
       "n": 512,
-      "ttft_s": 0.1461283,
-      "decode_s": 2.9308957,
+      "ttft_s": 0.151991,
+      "decode_s": 2.9397321,
       "capped": true
     },
     {
@@ -316,8 +316,8 @@
       "result": "pass",
       "program": "8302e4533e8672158ae2a9999b64636492f938456be54ec11c1f2460c338dd6b",
       "n": 64,
-      "ttft_s": 0.0703631,
-      "decode_s": 0.3594984,
+      "ttft_s": 0.0698328,
+      "decode_s": 0.3610758,
       "capped": false
     },
     {
@@ -325,8 +325,8 @@
       "result": "pass",
       "program": "5e70bc1fd81e0b3c8039ff7f7b64d88934ba865071fdaa478b4b18e4a9b3292c",
       "n": 82,
-      "ttft_s": 0.0401782,
-      "decode_s": 0.4614073,
+      "ttft_s": 0.0402556,
+      "decode_s": 0.4636069,
       "capped": false
     },
     {
@@ -334,8 +334,8 @@
       "result": "pass",
       "program": "8d9550049752967d3260a2dde6bc11e74447cc632f126872f0e93461611e13cc",
       "n": 127,
-      "ttft_s": 0.0501972,
-      "decode_s": 0.7167861,
+      "ttft_s": 0.0516722,
+      "decode_s": 0.7200314,
       "capped": false
     },
     {
@@ -343,8 +343,8 @@
       "result": "pass",
       "program": "7110fa977769e12231d720c80b6d44c1a31f0f98b090ecf8dddc20357f1cddd7",
       "n": 138,
-      "ttft_s": 0.054874,
-      "decode_s": 0.7794746,
+      "ttft_s": 0.0559314,
+      "decode_s": 0.7813782,
       "capped": false
     },
     {
@@ -352,8 +352,8 @@
       "result": "pass",
       "program": "9c6e97c9351d3e50a36805ac90ddff5dae0b4bb53a1e51e832af6a70c678a4ab",
       "n": 71,
-      "ttft_s": 0.0652972,
-      "decode_s": 0.3992968,
+      "ttft_s": 0.0661083,
+      "decode_s": 0.3998123,
       "capped": false
     },
     {
@@ -361,8 +361,8 @@
       "result": "pass",
       "program": "399bc51a32c90b269424f5287eceb4a5fa85e9f3851cd300bf1e56071f03b537",
       "n": 107,
-      "ttft_s": 0.0736698,
-      "decode_s": 0.6042984,
+      "ttft_s": 0.073947,
+      "decode_s": 0.6051516,
       "capped": false
     },
     {
@@ -370,8 +370,8 @@
       "result": "pass",
       "program": "892ae9221ecedc305fb7561676ecd506674799862323600c4a99a3ee2ea74572",
       "n": 249,
-      "ttft_s": 0.0622489,
-      "decode_s": 1.4121353,
+      "ttft_s": 0.0625698,
+      "decode_s": 1.4130073,
       "capped": false
     },
     {
@@ -379,8 +379,8 @@
       "result": "pass",
       "program": "c4749375e05e4542e7ddee2575f30eda665cb973598a40fc3b2b657f3e211a7d",
       "n": 238,
-      "ttft_s": 0.1093326,
-      "decode_s": 1.3643268,
+      "ttft_s": 0.1148706,
+      "decode_s": 1.3695169,
       "capped": false
     },
     {
@@ -388,8 +388,8 @@
       "result": "pass",
       "program": "fa0377218237800994c2777663f0446fcc8b87854ad089b9729ee3f8b0c92c00",
       "n": 161,
-      "ttft_s": 0.0709266,
-      "decode_s": 0.9115721,
+      "ttft_s": 0.070682,
+      "decode_s": 0.9146029,
       "capped": false
     },
     {
@@ -397,8 +397,8 @@
       "result": "pass",
       "program": "55d582c86ff9201628ae80764965f7a3486fc39b96a60318761a2b8f0df34820",
       "n": 128,
-      "ttft_s": 0.0631679,
-      "decode_s": 0.7235551,
+      "ttft_s": 0.0623749,
+      "decode_s": 0.725244,
       "capped": false
     },
     {
@@ -406,8 +406,8 @@
       "result": "pass",
       "program": "64d36299c09cb80a4f59b8fc800bbf85c55724375f9a7c7710ad9d6f88a50e1c",
       "n": 187,
-      "ttft_s": 0.0702645,
-      "decode_s": 1.0593616,
+      "ttft_s": 0.0702853,
+      "decode_s": 1.0634711,
       "capped": false
     },
     {
@@ -415,8 +415,8 @@
       "result": "pass",
       "program": "e67472678e397be3a42a6dbeec05c8f1f3379f86140da269b74e94f4b813155e",
       "n": 195,
-      "ttft_s": 0.0599853,
-      "decode_s": 1.1044327,
+      "ttft_s": 0.0603162,
+      "decode_s": 1.1082864,
       "capped": false
     },
     {
@@ -424,8 +424,8 @@
       "result": "pass",
       "program": "de365c19841e9a24ba7255410c7634fccddbf7dd3b25e8babb2ff0955c3e80fb",
       "n": 56,
-      "ttft_s": 0.0357088,
-      "decode_s": 0.3134619,
+      "ttft_s": 0.0355613,
+      "decode_s": 0.3134081,
       "capped": false
     },
     {
@@ -433,8 +433,8 @@
       "result": "pass",
       "program": "a2144d5677734231f3f26e1ba783004eddb040c63e76635526b4fe1b65e71fde",
       "n": 316,
-      "ttft_s": 0.0748156,
-      "decode_s": 1.7961492,
+      "ttft_s": 0.075883,
+      "decode_s": 1.7993793,
       "capped": false
     },
     {
@@ -442,8 +442,8 @@
       "result": "pass",
       "program": "c4eba71853c55ccc8757284415df50343e2f673eea9674fd7f0fbdcfcd9a7ec4",
       "n": 137,
-      "ttft_s": 0.04077,
-      "decode_s": 0.7735218,
+      "ttft_s": 0.0409315,
+      "decode_s": 0.7753659,
       "capped": false
     },
     {
@@ -451,8 +451,8 @@
       "result": "pass",
       "program": "6e77e395e6e74a7a1321b4bd48e03be9e9095ed2ce66765f50d202f8c5a49912",
       "n": 92,
-      "ttft_s": 0.0783995,
-      "decode_s": 0.5360591,
+      "ttft_s": 0.0816556,
+      "decode_s": 0.5389019,
       "capped": false
     },
     {
@@ -460,8 +460,8 @@
       "result": "pass",
       "program": "2da7c3395fbd6daf609561cf7ceb17e068c62504597b516640d61337e2be6c69",
       "n": 179,
-      "ttft_s": 0.062277,
-      "decode_s": 1.0142564,
+      "ttft_s": 0.062682,
+      "decode_s": 1.0164103,
       "capped": false
     },
     {
@@ -469,8 +469,8 @@
       "result": "pass",
       "program": "adb676cce3871df37683a2931aaee0d412535a0c15643789b1fc02f1a0d06bf2",
       "n": 65,
-      "ttft_s": 0.0555256,
-      "decode_s": 0.3647041,
+      "ttft_s": 0.0551978,
+      "decode_s": 0.3649214,
       "capped": false
     },
     {
@@ -478,8 +478,8 @@
       "result": "pass",
       "program": "9c2e7d6530d5498505beadcb525f3525042762fa6769229ed339870f92f8e048",
       "n": 155,
-      "ttft_s": 0.0646801,
-      "decode_s": 0.8767468,
+      "ttft_s": 0.0645407,
+      "decode_s": 0.8796807,
       "capped": false
     },
     {
@@ -487,8 +487,8 @@
       "result": "pass",
       "program": "20b2ad1e47d1fdb8e2ec70e247325011d6686df47361d2bfd26cf90e0b880866",
       "n": 94,
-      "ttft_s": 0.0480902,
-      "decode_s": 0.5300244,
+      "ttft_s": 0.0487147,
+      "decode_s": 0.5320221,
       "capped": false
     },
     {
@@ -496,8 +496,8 @@
       "result": "pass",
       "program": "068ad706803a3aecb992e7f124752c5be19e8bf26e1d2ae441512ea3021d7a61",
       "n": 62,
-      "ttft_s": 0.0371567,
-      "decode_s": 0.3472968,
+      "ttft_s": 0.0369096,
+      "decode_s": 0.3483078,
       "capped": false
     },
     {
@@ -505,8 +505,8 @@
       "result": "pass",
       "program": "4f13f79ee0b64ea375989ed47286a631e7d1b09c609afd0f315dde3098776de3",
       "n": 168,
-      "ttft_s": 0.0692544,
-      "decode_s": 0.9511417,
+      "ttft_s": 0.0698419,
+      "decode_s": 0.9553147,
       "capped": false
     },
     {
@@ -514,8 +514,8 @@
       "result": "pass",
       "program": "2a80f7f3e504e97c91b8b7ae120533b4935e17526150357a6c6914761fc18d2c",
       "n": 118,
-      "ttft_s": 0.03699,
-      "decode_s": 0.6654393,
+      "ttft_s": 0.0369376,
+      "decode_s": 0.6678033,
       "capped": false
     },
     {
@@ -523,8 +523,8 @@
       "result": "pass",
       "program": "4b286fc7c38baba94a9cdbd43bc371696d2e76280c92ba603692ea7b24033ece",
       "n": 59,
-      "ttft_s": 0.0942643,
-      "decode_s": 0.3455367,
+      "ttft_s": 0.0958361,
+      "decode_s": 0.3767868,
       "capped": false
     },
     {
@@ -532,8 +532,8 @@
       "result": "pass",
       "program": "973be56f4cd8ebc7062b8e505b0adfabf776aa1eddbc85c12d732803b4a49f26",
       "n": 152,
-      "ttft_s": 0.0526057,
-      "decode_s": 0.8591171,
+      "ttft_s": 0.0529756,
+      "decode_s": 0.862696,
       "capped": false
     },
     {
@@ -541,8 +541,8 @@
       "result": "pass",
       "program": "86f2d70466733ca7a771cbdc71f4a6e9d54ecf3b9cabd24696234a35fc94073a",
       "n": 134,
-      "ttft_s": 0.0638719,
-      "decode_s": 0.7569812,
+      "ttft_s": 0.0631735,
+      "decode_s": 0.7585589,
       "capped": false
     },
     {
@@ -550,8 +550,8 @@
       "result": "assertion",
       "program": "98dc869c67cdde5bb01ccad80e5eb75be5aea5914ead900e7a652583ac3fd287",
       "n": 112,
-      "ttft_s": 0.039678,
-      "decode_s": 0.6315261,
+      "ttft_s": 0.0394764,
+      "decode_s": 0.6348633,
       "capped": false
     },
     {
@@ -559,8 +559,8 @@
       "result": "pass",
       "program": "d4dc414a8808035aaa707b872af2ebd285da94222e65fdc9199d34d134a570fb",
       "n": 19,
-      "ttft_s": 0.0662601,
-      "decode_s": 0.1038385,
+      "ttft_s": 0.0660614,
+      "decode_s": 0.1035863,
       "capped": false
     },
     {
@@ -568,8 +568,8 @@
       "result": "pass",
       "program": "cd3fa2c8f17a28d6f4a461d77eeccab5e1c8cd7000ec0a9c5113cdd19693dd40",
       "n": 55,
-      "ttft_s": 0.0570913,
-      "decode_s": 0.30756,
+      "ttft_s": 0.0575033,
+      "decode_s": 0.3089445,
       "capped": false
     },
     {
@@ -577,8 +577,8 @@
       "result": "pass",
       "program": "70639864f6653b6179b926630facc1a2a8ede2244d9d91eacad24323621ab86c",
       "n": 129,
-      "ttft_s": 0.0728112,
-      "decode_s": 0.7283426,
+      "ttft_s": 0.0728669,
+      "decode_s": 0.7326603,
       "capped": false
     },
     {
@@ -586,8 +586,8 @@
       "result": "pass",
       "program": "acbbab6f263003a10f61eb6a5da1cee3687cf6855037ff797576ba966f46089a",
       "n": 246,
-      "ttft_s": 0.0707518,
-      "decode_s": 1.3954225,
+      "ttft_s": 0.0705645,
+      "decode_s": 1.4001285,
       "capped": false
     },
     {
@@ -595,8 +595,8 @@
       "result": "pass",
       "program": "f59e10715dd346f42dfe0afb366ed683aada65b0dec66a6af790aef43fbf77a6",
       "n": 189,
-      "ttft_s": 0.1083056,
-      "decode_s": 1.0903144,
+      "ttft_s": 0.1099848,
+      "decode_s": 1.0830744,
       "capped": false
     },
     {
@@ -604,8 +604,8 @@
       "result": "pass",
       "program": "838943aaa6db6f0b3f07d750969636a9d18643149a28a74236d52f23b505207c",
       "n": 49,
-      "ttft_s": 0.0507072,
-      "decode_s": 0.2734132,
+      "ttft_s": 0.051087,
+      "decode_s": 0.2735148,
       "capped": false
     },
     {
@@ -613,8 +613,8 @@
       "result": "pass",
       "program": "a4a6e55a200b2afce8e78378d3947a75f5f1d70eb49a85c5224c1e64176f4c14",
       "n": 136,
-      "ttft_s": 0.0637479,
-      "decode_s": 0.7687018,
+      "ttft_s": 0.063493,
+      "decode_s": 0.7694059,
       "capped": false
     },
     {
@@ -622,8 +622,8 @@
       "result": "pass",
       "program": "8dece4e4f23ec4763e466150a7a6ea5508ee64fbb4a436934bef9e4e253eb715",
       "n": 277,
-      "ttft_s": 0.102874,
-      "decode_s": 1.5731889,
+      "ttft_s": 0.101503,
+      "decode_s": 1.5792204,
       "capped": false
     },
     {
@@ -631,8 +631,8 @@
       "result": "pass",
       "program": "5fd024982d01968eb07f250acb9800cfb53809f0dae9a17c46eb05c9be84a127",
       "n": 404,
-      "ttft_s": 0.1192524,
-      "decode_s": 2.299093,
+      "ttft_s": 0.1180203,
+      "decode_s": 2.3091499,
       "capped": false
     },
     {
@@ -640,8 +640,8 @@
       "result": "pass",
       "program": "68e6022c8db2d97871ce2db146651e16d583f204a00fef3fde6966028189dcf1",
       "n": 45,
-      "ttft_s": 0.0733574,
-      "decode_s": 0.2510307,
+      "ttft_s": 0.0731332,
+      "decode_s": 0.2524497,
       "capped": false
     },
     {
@@ -649,8 +649,8 @@
       "result": "pass",
       "program": "997628dfee88169c3cd9b0ef72037c85d3f5666f8870b1f9cae8d3d7ac16d77d",
       "n": 200,
-      "ttft_s": 0.0655312,
-      "decode_s": 1.1331374,
+      "ttft_s": 0.0655733,
+      "decode_s": 1.1377392,
       "capped": false
     },
     {
@@ -658,8 +658,8 @@
       "result": "pass",
       "program": "edb5d13c5e4d237ef546a51c8f5b2f9b72ac7493c2d781f570e832e1524d5f43",
       "n": 82,
-      "ttft_s": 0.0652811,
-      "decode_s": 0.4616012,
+      "ttft_s": 0.0651443,
+      "decode_s": 0.4631341,
       "capped": false
     },
     {
@@ -667,8 +667,8 @@
       "result": "pass",
       "program": "8b887c6825b616acbb5a898c9f79b8e3fe27004f4a9d85b8ba23b389a58ec8ad",
       "n": 256,
-      "ttft_s": 0.1457223,
-      "decode_s": 1.4729949,
+      "ttft_s": 0.1462569,
+      "decode_s": 1.4702815,
       "capped": false
     },
     {
@@ -676,8 +676,8 @@
       "result": "pass",
       "program": "67114cb445712d2759a434e695cfb7ef75dcc3530d3600596ac25d217493da84",
       "n": 217,
-      "ttft_s": 0.0707194,
-      "decode_s": 1.2298377,
+      "ttft_s": 0.0704498,
+      "decode_s": 1.2349902,
       "capped": false
     },
     {
@@ -685,8 +685,8 @@
       "result": "pass",
       "program": "d4c89f4ef2df12f4875f2d142bc9d44008df13732c2f8ac0c36e9029cb3e520b",
       "n": 252,
-      "ttft_s": 0.0784057,
-      "decode_s": 1.4309169,
+      "ttft_s": 0.0785067,
+      "decode_s": 1.4345733,
       "capped": false
     },
     {
@@ -694,8 +694,8 @@
       "result": "assertion",
       "program": "11bdb1e86d922d7bfaea34f211ad3a0f262af963ba09abfbadb9335754e50646",
       "n": 256,
-      "ttft_s": 0.0534792,
-      "decode_s": 1.4519701,
+      "ttft_s": 0.0531342,
+      "decode_s": 1.4599469,
       "capped": false
     },
     {
@@ -703,8 +703,8 @@
       "result": "assertion",
       "program": "cfa243ae56dc3dcf574962cd53b24ac0c0c9dd140a53b89d0a01e8b9e0f88cc8",
       "n": 213,
-      "ttft_s": 0.0669065,
-      "decode_s": 1.2069979,
+      "ttft_s": 0.0678942,
+      "decode_s": 1.215266,
       "capped": false
     },
     {
@@ -712,8 +712,8 @@
       "result": "assertion",
       "program": "90fdff0df78796607e7a57bd182998c82e1023fdc1c7a1c4ea097012e47826ee",
       "n": 183,
-      "ttft_s": 0.0639185,
-      "decode_s": 1.0392866,
+      "ttft_s": 0.0639768,
+      "decode_s": 1.0411235,
       "capped": false
     },
     {
@@ -721,8 +721,8 @@
       "result": "pass",
       "program": "9e909e31f139cb7fcc0f21ba012cb4c4809e554f58b9c555ef368cceba94e211",
       "n": 364,
-      "ttft_s": 0.1170242,
-      "decode_s": 2.0739227,
+      "ttft_s": 0.1181497,
+      "decode_s": 2.0781045,
       "capped": false
     },
     {
@@ -730,8 +730,8 @@
       "result": "pass",
       "program": "754986b1ca4a634186344c110f68e2d6414ac349cca06611832c4f87d3e3b74e",
       "n": 20,
-      "ttft_s": 0.0709622,
-      "decode_s": 0.1090992,
+      "ttft_s": 0.0706746,
+      "decode_s": 0.1097852,
       "capped": false
     },
     {
@@ -739,8 +739,8 @@
       "result": "pass",
       "program": "d785971851eb08c5df9bdb7e6ca0e1dd14d0cf3b17e1761426c818ea7304f4fc",
       "n": 188,
-      "ttft_s": 0.0996884,
-      "decode_s": 1.0777923,
+      "ttft_s": 0.103001,
+      "decode_s": 1.1037311,
       "capped": false
     },
     {
@@ -748,8 +748,8 @@
       "result": "pass",
       "program": "68a1ddd8043c6c3437b8b25885755b35eda9e6941542d9950ccd1d1b43bd48f5",
       "n": 489,
-      "ttft_s": 0.107684,
-      "decode_s": 2.7828797,
+      "ttft_s": 0.1074576,
+      "decode_s": 2.7855895,
       "capped": false
     },
     {
@@ -757,8 +757,8 @@
       "result": "pass",
       "program": "c3c82e1a8999f86d6b3b141726e99700ed262f0baa97c011a10bb27cd2dede45",
       "n": 135,
-      "ttft_s": 0.0406218,
-      "decode_s": 0.762468,
+      "ttft_s": 0.0407009,
+      "decode_s": 0.7641694,
       "capped": false
     },
     {
@@ -766,8 +766,8 @@
       "result": "assertion",
       "program": "773d0664ac2363eb132779a7ba2136e308d76dc6de24a993f6a6bf824aac9e5c",
       "n": 74,
-      "ttft_s": 0.0350553,
-      "decode_s": 0.4156073,
+      "ttft_s": 0.0349919,
+      "decode_s": 0.4165639,
       "capped": false
     },
     {
@@ -775,8 +775,8 @@
       "result": "pass",
       "program": "f04cd9c5a906324b374ab82255fc7cccab8e014b603c4d84577486f1599fc683",
       "n": 173,
-      "ttft_s": 0.0711051,
-      "decode_s": 0.9798359,
+      "ttft_s": 0.0709167,
+      "decode_s": 0.982087,
       "capped": false
     },
     {
@@ -784,8 +784,8 @@
       "result": "pass",
       "program": "a7fdf0e97919fa235c02889a2ad69260b5c9fe04a879e4e71ba11323eb46084b",
       "n": 62,
-      "ttft_s": 0.0377555,
-      "decode_s": 0.3475973,
+      "ttft_s": 0.0376676,
+      "decode_s": 0.3480664,
       "capped": false
     },
     {
@@ -793,8 +793,8 @@
       "result": "assertion",
       "program": "1de94646b0f3f7bbcb004a99dfc8e179e05fbc18509c3473131c5efb57c0bee2",
       "n": 207,
-      "ttft_s": 0.066644,
-      "decode_s": 1.1722945,
+      "ttft_s": 0.0666514,
+      "decode_s": 1.1753759,
       "capped": false
     },
     {
@@ -802,8 +802,8 @@
       "result": "pass",
       "program": "2ca991f6ab1a4cc2f545dbbf0f10dd3624344b15763de2fceede2935f79e7932",
       "n": 319,
-      "ttft_s": 0.1083682,
-      "decode_s": 1.8148646,
+      "ttft_s": 0.1079592,
+      "decode_s": 1.8185406,
       "capped": false
     },
     {
@@ -811,8 +811,8 @@
       "result": "pass",
       "program": "b4afdb98d9a66294df862ae75903f5756786621e54538a86891523f2f0342846",
       "n": 298,
-      "ttft_s": 0.1207313,
-      "decode_s": 1.7127677,
+      "ttft_s": 0.12065,
+      "decode_s": 1.7135912,
       "capped": false
     },
     {
@@ -820,8 +820,8 @@
       "result": "pass",
       "program": "f8253163836041d51be68b015157d66d4ec8f35b7e2a668c3267750fe54d7733",
       "n": 216,
-      "ttft_s": 0.0759565,
-      "decode_s": 1.2255926,
+      "ttft_s": 0.0744021,
+      "decode_s": 1.2283776,
       "capped": false
     },
     {
@@ -829,8 +829,8 @@
       "result": "pass",
       "program": "e592c99a690207be759f98cba26c0cdf9a7285f858b89b42f6ed7fb7f5a00208",
       "n": 173,
-      "ttft_s": 0.065291,
-      "decode_s": 0.9794101,
+      "ttft_s": 0.0654189,
+      "decode_s": 0.9819355,
       "capped": false
     },
     {
@@ -838,8 +838,8 @@
       "result": "pass",
       "program": "b4f17388e75918f565b4ff3a63562123cebe6b25d1fa6a164e91a6fd7c0e67fe",
       "n": 174,
-      "ttft_s": 0.0731402,
-      "decode_s": 0.9854976,
+      "ttft_s": 0.074474,
+      "decode_s": 0.9872606,
       "capped": false
     },
     {
@@ -847,8 +847,8 @@
       "result": "pass",
       "program": "639156e9e257fd6b18d11b7c1abb452ed39404a8464eefb8128d5f0c0bbfad95",
       "n": 188,
-      "ttft_s": 0.0682244,
-      "decode_s": 1.0667326,
+      "ttft_s": 0.0684481,
+      "decode_s": 1.0671179,
       "capped": false
     },
     {
@@ -856,8 +856,8 @@
       "result": "assertion",
       "program": "9cbc406a525e7f2590e56380ae29d4c86a9e37a98b4a5fd1f4dfafb222dc01cf",
       "n": 238,
-      "ttft_s": 0.0622014,
-      "decode_s": 1.3500253,
+      "ttft_s": 0.0613629,
+      "decode_s": 1.353229,
       "capped": false
     },
     {
@@ -865,8 +865,8 @@
       "result": "pass",
       "program": "e8ddafecab991b80055fe2259bbc167086b493d3a0ff9f5bc2fb373432354e19",
       "n": 479,
-      "ttft_s": 0.1153527,
-      "decode_s": 2.7266541,
+      "ttft_s": 0.1150181,
+      "decode_s": 2.7397169,
       "capped": false
     },
     {
@@ -874,8 +874,8 @@
       "result": "pass",
       "program": "10063c1b48fdb5d919f5d36a1c8b974c3c66efe2eae5b69bb907acb1c2277553",
       "n": 281,
-      "ttft_s": 0.0764642,
-      "decode_s": 1.5971535,
+      "ttft_s": 0.0766248,
+      "decode_s": 1.5985999,
       "capped": false
     },
     {
@@ -883,8 +883,8 @@
       "result": "pass",
       "program": "979b74534c00432106b2ee2c379a9f4b0b28bee8001247eb2c3c21648fd27d45",
       "n": 283,
-      "ttft_s": 0.1094719,
-      "decode_s": 1.637569,
+      "ttft_s": 0.1171695,
+      "decode_s": 1.6311979,
       "capped": false
     },
     {
@@ -892,8 +892,8 @@
       "result": "pass",
       "program": "797443dab039f073f3b730ffbf670a6f31f2183192bfde33628b92c156e3edb0",
       "n": 130,
-      "ttft_s": 0.0744808,
-      "decode_s": 0.7371721,
+      "ttft_s": 0.074135,
+      "decode_s": 0.7368995,
       "capped": false
     },
     {
@@ -901,8 +901,8 @@
       "result": "pass",
       "program": "5d94d913521e0dab5c3e5d9c253e9b4db6abb8b85972091a05692da98b690da8",
       "n": 125,
-      "ttft_s": 0.0406889,
-      "decode_s": 0.7071177,
+      "ttft_s": 0.0408029,
+      "decode_s": 0.7070757,
       "capped": false
     },
     {
@@ -910,8 +910,8 @@
       "result": "pass",
       "program": "9183950272d1a6e9df438c2fab6d47cef54a52ff68dbb5a75523f22606f34666",
       "n": 262,
-      "ttft_s": 0.0764276,
-      "decode_s": 1.4908713,
+      "ttft_s": 0.0762224,
+      "decode_s": 1.4887465,
       "capped": false
     },
     {
@@ -919,8 +919,8 @@
       "result": "pass",
       "program": "6ad0f44063bef2e9a11e97b76a646a61aad7e67b29abe05c24edf3164792f813",
       "n": 186,
-      "ttft_s": 0.0681905,
-      "decode_s": 1.0546936,
+      "ttft_s": 0.0680164,
+      "decode_s": 1.0561922,
       "capped": false
     },
     {
@@ -928,8 +928,8 @@
       "result": "assertion",
       "program": "28dc783889554bb31a0239835656def953ac685a4d97dfae5b70d2bdf26499d8",
       "n": 141,
-      "ttft_s": 0.0632333,
-      "decode_s": 0.7978228,
+      "ttft_s": 0.0630129,
+      "decode_s": 0.7991434,
       "capped": false
     },
     {
@@ -937,8 +937,8 @@
       "result": "pass",
       "program": "a9859e436e59dd3d13104983885fda34d9073379aa25455338ad33e46d2b50b9",
       "n": 156,
-      "ttft_s": 0.0619718,
-      "decode_s": 0.882534,
+      "ttft_s": 0.0626501,
+      "decode_s": 0.8860275,
       "capped": false
     },
     {
@@ -946,8 +946,8 @@
       "result": "assertion",
       "program": "87755d22a19311c9ae34570cfa3adac75c263e89465829d8ce9a4e244298a501",
       "n": 44,
-      "ttft_s": 0.0699203,
-      "decode_s": 0.2452536,
+      "ttft_s": 0.069643,
+      "decode_s": 0.2454398,
       "capped": false
     },
     {
@@ -955,8 +955,8 @@
       "result": "pass",
       "program": "8e8574cdf2814a71b8affab2e097c4d5b96ef33394167ca2bc9773e39e0e4668",
       "n": 186,
-      "ttft_s": 0.1049994,
-      "decode_s": 1.0742872,
+      "ttft_s": 0.1055651,
+      "decode_s": 1.0749225,
       "capped": false
     },
     {
@@ -964,8 +964,8 @@
       "result": "pass",
       "program": "5eacf40a60f15ac471047a88abb6394a776ad4ff6160bac30578beedf011dfe6",
       "n": 80,
-      "ttft_s": 0.1120999,
-      "decode_s": 0.451494,
+      "ttft_s": 0.111823,
+      "decode_s": 0.4527956,
       "capped": false
     },
     {
@@ -973,8 +973,8 @@
       "result": "pass",
       "program": "d193aee87194bba3b6d4894b30fc985d3d374ac8c31f36f69d1148485d555de4",
       "n": 219,
-      "ttft_s": 0.0663003,
-      "decode_s": 1.2424452,
+      "ttft_s": 0.0658828,
+      "decode_s": 1.2468367,
       "capped": false
     },
     {
@@ -982,8 +982,8 @@
       "result": "assertion",
       "program": "22b6d7ccf99391aa039fa4f1fb714d0ae85503850a0e4ff6afeca9f67a2e9166",
       "n": 296,
-      "ttft_s": 0.0940142,
-      "decode_s": 1.68668,
+      "ttft_s": 0.093284,
+      "decode_s": 1.6897026,
       "capped": false
     },
     {
@@ -991,8 +991,8 @@
       "result": "assertion",
       "program": "0b2b993aa0a2c43eadce14076fb9098061085ee737aed3b037a3075e3ff1ef2a",
       "n": 211,
-      "ttft_s": 0.0670133,
-      "decode_s": 1.1992534,
+      "ttft_s": 0.067074,
+      "decode_s": 1.2016173,
       "capped": false
     },
     {
@@ -1000,8 +1000,8 @@
       "result": "pass",
       "program": "555cf2959b9a125a9d29d1f2e01aee0d412667f7ace97613e1c9a08771d954b4",
       "n": 369,
-      "ttft_s": 0.1174464,
-      "decode_s": 2.1052795,
+      "ttft_s": 0.1178133,
+      "decode_s": 2.1023139,
       "capped": false
     },
     {
@@ -1009,8 +1009,8 @@
       "result": "pass",
       "program": "993ffe027f3bfb057508f1a0fbf4e9205410f58a1f1e3d61a1543f154ebf650e",
       "n": 279,
-      "ttft_s": 0.0802272,
-      "decode_s": 1.5883886,
+      "ttft_s": 0.0801349,
+      "decode_s": 1.5872121,
       "capped": false
     },
     {
@@ -1018,8 +1018,8 @@
       "result": "pass",
       "program": "d64afd53373ee23358381ad88b6216d87866aa789601549c89f37e2bb22e9956",
       "n": 70,
-      "ttft_s": 0.0700909,
-      "decode_s": 0.3945062,
+      "ttft_s": 0.0701716,
+      "decode_s": 0.3951941,
       "capped": false
     },
     {
@@ -1027,8 +1027,8 @@
       "result": "pass",
       "program": "c03cbe31ba3fb99c7ff3160c3acfb87f500a63acb486814a1335321a3ced91bc",
       "n": 197,
-      "ttft_s": 0.115644,
-      "decode_s": 1.1298385,
+      "ttft_s": 0.1155146,
+      "decode_s": 1.1314394,
       "capped": false
     },
     {
@@ -1036,8 +1036,8 @@
       "result": "pass",
       "program": "91058574ba364f210e9c1ed67ce4f0698e87281a68d07ffa7c6f1b0be3568389",
       "n": 249,
-      "ttft_s": 0.0757205,
-      "decode_s": 1.4128538,
+      "ttft_s": 0.0764733,
+      "decode_s": 1.416728,
       "capped": false
     },
     {
@@ -1045,8 +1045,8 @@
       "result": "pass",
       "program": "b42e82eda689d45b85d70a76c1b9e5f7cb665edec0936f6a4dee06503f41ae2c",
       "n": 54,
-      "ttft_s": 0.0525701,
-      "decode_s": 0.3020226,
+      "ttft_s": 0.0535739,
+      "decode_s": 0.3021707,
       "capped": false
     },
     {
@@ -1054,8 +1054,8 @@
       "result": "pass",
       "program": "c77cc58796123d455f9450891a6f44d3e2da645cd6fd36abe227863b4bd0a003",
       "n": 64,
-      "ttft_s": 0.1210998,
-      "decode_s": 0.3602247,
+      "ttft_s": 0.1210237,
+      "decode_s": 0.3606535,
       "capped": false
     },
     {
@@ -1063,8 +1063,8 @@
       "result": "pass",
       "program": "cef3fb2793e5ae68b6c349faf484dc557327329c1be800a17991b7500902d86d",
       "n": 190,
-      "ttft_s": 0.0753846,
-      "decode_s": 1.0783356,
+      "ttft_s": 0.0746427,
+      "decode_s": 1.0786044,
       "capped": false
     },
     {
@@ -1072,8 +1072,8 @@
       "result": "pass",
       "program": "0b7db795574b19e9e21a4a9b0b6c70adf6d94287b4155a3b9ec7894a04f796cc",
       "n": 244,
-      "ttft_s": 0.0770677,
-      "decode_s": 1.3852389,
+      "ttft_s": 0.0771269,
+      "decode_s": 1.3872938,
       "capped": false
     },
     {
@@ -1081,8 +1081,8 @@
       "result": "pass",
       "program": "8edb246cff78ab252de933f16f51116b9af70d5fee16c381c0f1d7a648155421",
       "n": 247,
-      "ttft_s": 0.071365,
-      "decode_s": 1.4008248,
+      "ttft_s": 0.0712966,
+      "decode_s": 1.405172,
       "capped": false
     },
     {
@@ -1090,8 +1090,8 @@
       "result": "pass",
       "program": "d11bc5232a99c0f7662b27d7c47ea692e6eb0bb648ab2205ab0e379db1ed61ca",
       "n": 378,
-      "ttft_s": 0.0752897,
-      "decode_s": 2.1518153,
+      "ttft_s": 0.0741258,
+      "decode_s": 2.1522416,
       "capped": false
     },
     {
@@ -1099,8 +1099,8 @@
       "result": "pass",
       "program": "19d1d461118e716cdae9540aa5254d8fdd5abde94c0c08e763022f13e6c22f11",
       "n": 246,
-      "ttft_s": 0.1413751,
-      "decode_s": 1.420569,
+      "ttft_s": 0.1348652,
+      "decode_s": 1.4102971,
       "capped": false
     },
     {
@@ -1108,8 +1108,8 @@
       "result": "pass",
       "program": "820231ff936f242170c29415beac25fc206c7bf9aa190154be0e51cdc6c6852d",
       "n": 150,
-      "ttft_s": 0.0685441,
-      "decode_s": 0.8517251,
+      "ttft_s": 0.0683355,
+      "decode_s": 0.8483638,
       "capped": false
     },
     {
@@ -1117,8 +1117,8 @@
       "result": "assertion",
       "program": "23de710c9f57d8d27cb184d9b5780f7f6d3fcd904ad34dee213784627fea2fb2",
       "n": 176,
-      "ttft_s": 0.0688134,
-      "decode_s": 0.9991369,
+      "ttft_s": 0.06876,
+      "decode_s": 0.9969942,
       "capped": false
     },
     {
@@ -1126,8 +1126,8 @@
       "result": "pass",
       "program": "630ce01038bf4d1cb46b3ec007538229781106fdf233ffeace57cab3ec3bd3bb",
       "n": 304,
-      "ttft_s": 0.11198,
-      "decode_s": 1.7363165,
+      "ttft_s": 0.1109277,
+      "decode_s": 1.7264118,
       "capped": false
     },
     {
@@ -1135,8 +1135,8 @@
       "result": "assertion",
       "program": "5266f99fd3b6f7cfa44ff7e46eacd2d8e6cc9764b3f4fbef26ed8e1e32553465",
       "n": 512,
-      "ttft_s": 0.1110282,
-      "decode_s": 2.9209834,
+      "ttft_s": 0.1112483,
+      "decode_s": 2.9141415,
       "capped": true
     },
     {
@@ -1144,8 +1144,8 @@
       "result": "pass",
       "program": "7156a5c67dfe6bf7b60d1768c2aea9ed3389d5889a0b994770292edc14d5f789",
       "n": 238,
-      "ttft_s": 0.0700413,
-      "decode_s": 1.3529701,
+      "ttft_s": 0.0703852,
+      "decode_s": 1.3497479,
       "capped": false
     },
     {
@@ -1153,8 +1153,8 @@
       "result": "pass",
       "program": "8c8f0fdbd1abcc63ee39ff0581c0fd979088cdd80be669fb4b13e7bff5aca188",
       "n": 379,
-      "ttft_s": 0.1058513,
-      "decode_s": 2.1615516,
+      "ttft_s": 0.1047782,
+      "decode_s": 2.1638765,
       "capped": false
     },
     {
@@ -1162,8 +1162,8 @@
       "result": "pass",
       "program": "dba63869951699d270f955e568255df6486aae67ff0597f15b1d817857918270",
       "n": 368,
-      "ttft_s": 0.1081366,
-      "decode_s": 2.0985052,
+      "ttft_s": 0.1082226,
+      "decode_s": 2.1005593,
       "capped": false
     },
     {
@@ -1171,8 +1171,8 @@
       "result": "assertion",
       "program": "ea6bf220e69ed3c8942f43425e7b78a5f5a04b10eef392163f803cb119bb8124",
       "n": 78,
-      "ttft_s": 0.1069057,
-      "decode_s": 0.4553595,
+      "ttft_s": 0.1103419,
+      "decode_s": 0.4612591,
       "capped": false
     },
     {
@@ -1180,8 +1180,8 @@
       "result": "assertion",
       "program": "81ba60e99ebd9f673ccf1323df37b60322c91c634b2472b92576ebcf40a74466",
       "n": 512,
-      "ttft_s": 0.1483754,
-      "decode_s": 2.9243493,
+      "ttft_s": 0.1483947,
+      "decode_s": 2.9286827,
       "capped": true
     },
     {
@@ -1189,8 +1189,8 @@
       "result": "assertion",
       "program": "3cc8b075dc7395d36a382fd456357099ae3bb5d1db1742946520d41717b1a90f",
       "n": 370,
-      "ttft_s": 0.1151968,
-      "decode_s": 2.1050993,
+      "ttft_s": 0.1151632,
+      "decode_s": 2.1077278,
       "capped": false
     },
     {
@@ -1198,8 +1198,8 @@
       "result": "pass",
       "program": "b9002d0f085161d2b2990c98544c2204f12ce98aba4f4721ff282bb0928650da",
       "n": 143,
-      "ttft_s": 0.0401528,
-      "decode_s": 0.8112639,
+      "ttft_s": 0.0398565,
+      "decode_s": 0.8101304,
       "capped": false
     },
     {
@@ -1207,8 +1207,8 @@
       "result": "assertion",
       "program": "5e33fb299495da1259f8fe66a17d441e01610bc1893e2c7a1028e8e2f189d5bf",
       "n": 268,
-      "ttft_s": 0.0676215,
-      "decode_s": 1.5251331,
+      "ttft_s": 0.0694963,
+      "decode_s": 1.5238899,
       "capped": false
     },
     {
@@ -1216,8 +1216,8 @@
       "result": "pass",
       "program": "db0058e47726692349cea9250f7bf53cc997a8b89db24d4513337a0a15408cad",
       "n": 179,
-      "ttft_s": 0.0735324,
-      "decode_s": 1.0158058,
+      "ttft_s": 0.0734783,
+      "decode_s": 1.0157443,
       "capped": false
     },
     {
@@ -1225,8 +1225,8 @@
       "result": "pass",
       "program": "2977d9d0bdb04be3622a27837c5a849073e94695dd3de4615f4f036b51785f1f",
       "n": 209,
-      "ttft_s": 0.0698878,
-      "decode_s": 1.1864612,
+      "ttft_s": 0.0685747,
+      "decode_s": 1.1879796,
       "capped": false
     },
     {
@@ -1234,8 +1234,8 @@
       "result": "pass",
       "program": "7bee9e170c5f9af78c448d2fa55a2255658f7baca6c3fbfcd054500d90f096ac",
       "n": 140,
-      "ttft_s": 0.0659203,
-      "decode_s": 0.7932831,
+      "ttft_s": 0.064841,
+      "decode_s": 0.7952221,
       "capped": false
     },
     {
@@ -1243,8 +1243,8 @@
       "result": "pass",
       "program": "54cb734cf7bf755bb58162428f49bceac5505df1ca70e6b8186a376e94d1d972",
       "n": 208,
-      "ttft_s": 0.1046674,
-      "decode_s": 1.1931541,
+      "ttft_s": 0.1136947,
+      "decode_s": 1.2022258,
       "capped": false
     },
     {
@@ -1252,8 +1252,8 @@
       "result": "pass",
       "program": "e42bd32b5ef7649a2f62c25e4e56928c9f698c6a8ea5e7a2d080d3bd0fbddf55",
       "n": 232,
-      "ttft_s": 0.0680625,
-      "decode_s": 1.3204804,
+      "ttft_s": 0.0693764,
+      "decode_s": 1.3243477,
       "capped": false
     },
     {
@@ -1261,8 +1261,8 @@
       "result": "pass",
       "program": "8731cca044a38c68793cda746f41c6bcb1e7dccf8c89ba47cef2f596086d9a7c",
       "n": 96,
-      "ttft_s": 0.0406796,
-      "decode_s": 0.5405319,
+      "ttft_s": 0.0411298,
+      "decode_s": 0.5441308,
       "capped": false
     },
     {
@@ -1270,8 +1270,8 @@
       "result": "pass",
       "program": "a8266d1ba2a6c8191da3644d57ec4fb74503e9c9ebe7c90a1311ee667f573cd2",
       "n": 151,
-      "ttft_s": 0.063076,
-      "decode_s": 0.8544969,
+      "ttft_s": 0.0627106,
+      "decode_s": 0.8570871,
       "capped": false
     },
     {
@@ -1279,8 +1279,8 @@
       "result": "assertion",
       "program": "0a2201f93e9391318abb3bb2650c0be245c7610c2780a5dc17566d17b414b257",
       "n": 141,
-      "ttft_s": 0.0633961,
-      "decode_s": 0.799078,
+      "ttft_s": 0.0627957,
+      "decode_s": 0.8006042,
       "capped": false
     },
     {
@@ -1288,8 +1288,8 @@
       "result": "pass",
       "program": "160f35536b19e1991519f9632b1e24db3a6c36c70c49c2b414f868417c72565c",
       "n": 335,
-      "ttft_s": 0.0945552,
-      "decode_s": 1.909351,
+      "ttft_s": 0.0942307,
+      "decode_s": 1.907807,
       "capped": false
     },
     {
@@ -1297,8 +1297,8 @@
       "result": "pass",
       "program": "153498cfa4a1bc44f6703cbc042ad61189ba6c8d3b939d59717b5dcb9ef517ab",
       "n": 76,
-      "ttft_s": 0.0773046,
-      "decode_s": 0.4286979,
+      "ttft_s": 0.0765656,
+      "decode_s": 0.4282676,
       "capped": false
     },
     {
@@ -1306,8 +1306,8 @@
       "result": "pass",
       "program": "bcd17fbf6ba4e1c4a1b384193a21deab8bdf4c2572678c7c1b9cbff63a117ec5",
       "n": 229,
-      "ttft_s": 0.0716406,
-      "decode_s": 1.3015878,
+      "ttft_s": 0.0719155,
+      "decode_s": 1.3027034,
       "capped": false
     },
     {
@@ -1315,8 +1315,8 @@
       "result": "pass",
       "program": "126f53cf7f6ce374b3a82ab2c3de9f651873543236e47df55d799d95a2c24bd8",
       "n": 202,
-      "ttft_s": 0.1074156,
-      "decode_s": 1.1616429,
+      "ttft_s": 0.1106334,
+      "decode_s": 1.1642962,
       "capped": false
     },
     {
@@ -1324,8 +1324,8 @@
       "result": "assertion",
       "program": "85416e4bfd24a8647cf270fc3e6b2986acaf59c153a8d12fa6db2c1296dc1409",
       "n": 159,
-      "ttft_s": 0.0648354,
-      "decode_s": 0.9002568,
+      "ttft_s": 0.0643655,
+      "decode_s": 0.8995964,
       "capped": false
     },
     {
@@ -1333,8 +1333,8 @@
       "result": "pass",
       "program": "4092f658b1e15fc364ed06b4a41aa7302389f45309481ca1e1ba33c79647e163",
       "n": 220,
-      "ttft_s": 0.0661658,
-      "decode_s": 1.2482417,
+      "ttft_s": 0.0673451,
+      "decode_s": 1.2476561,
       "capped": false
     },
     {
@@ -1342,8 +1342,8 @@
       "result": "pass",
       "program": "41803c99f937b8fe7c93e9daedad9cdd3039067fe450a3795e0324dc3df725d2",
       "n": 384,
-      "ttft_s": 0.075586,
-      "decode_s": 2.1827961,
+      "ttft_s": 0.075557,
+      "decode_s": 2.1932303,
       "capped": false
     },
     {
@@ -1351,8 +1351,8 @@
       "result": "pass",
       "program": "e3ec7b119601eec963818f59ab3ca511ea6a12320c3ad16626b457ca8c0f5aff",
       "n": 338,
-      "ttft_s": 0.1009966,
-      "decode_s": 1.9220646,
+      "ttft_s": 0.1025098,
+      "decode_s": 1.9283195,
       "capped": false
     },
     {
@@ -1360,8 +1360,8 @@
       "result": "pass",
       "program": "9d2dbe7768db7ed983cc111a0f340a6c7e5614c71447f5c41d5b8411c92d1105",
       "n": 246,
-      "ttft_s": 0.0783092,
-      "decode_s": 1.3975851,
+      "ttft_s": 0.0770814,
+      "decode_s": 1.4001785,
       "capped": false
     },
     {
@@ -1369,8 +1369,8 @@
       "result": "pass",
       "program": "aa63a6683192d092d96fd185fb17d3e2f54c8360935822adb34d6700d5d057c9",
       "n": 139,
-      "ttft_s": 0.0564884,
-      "decode_s": 0.7873739,
+      "ttft_s": 0.0562942,
+      "decode_s": 0.7865818,
       "capped": false
     },
     {
@@ -1378,8 +1378,8 @@
       "result": "pass",
       "program": "7e7c40b85f3756cc707b72331e1f101033657d2cb01ad98f5b34372e658500e7",
       "n": 200,
-      "ttft_s": 0.0711742,
-      "decode_s": 1.1353847,
+      "ttft_s": 0.0715654,
+      "decode_s": 1.1346286,
       "capped": false
     },
     {
@@ -1387,8 +1387,8 @@
       "result": "pass",
       "program": "1e9b188446c152120ee0c7acb9206fe4361c4ffba9521b9a5a8b4184cbd88f7b",
       "n": 254,
-      "ttft_s": 0.149181,
-      "decode_s": 1.4589668,
+      "ttft_s": 0.1563122,
+      "decode_s": 1.4589615,
       "capped": false
     },
     {
@@ -1396,8 +1396,8 @@
       "result": "pass",
       "program": "74e304b6f0467f938b2262a2335d386a9ef9eb882879b45f9974a949c3a15be1",
       "n": 358,
-      "ttft_s": 0.1110701,
-      "decode_s": 2.0387669,
+      "ttft_s": 0.1131217,
+      "decode_s": 2.039695,
       "capped": false
     },
     {
@@ -1405,8 +1405,8 @@
       "result": "pass",
       "program": "bfe8ce59a2835e2bdd28ba443c5f99041865c2d65594717193acd05146ccef2f",
       "n": 175,
-      "ttft_s": 0.0676767,
-      "decode_s": 0.9907467,
+      "ttft_s": 0.0673454,
+      "decode_s": 0.9930152,
       "capped": false
     },
     {
@@ -1414,8 +1414,8 @@
       "result": "pass",
       "program": "a0de734ce8d87bd99f57f545541c164703e986316a9353771211947c2ec412bf",
       "n": 136,
-      "ttft_s": 0.0400769,
-      "decode_s": 0.7690738,
+      "ttft_s": 0.0399167,
+      "decode_s": 0.77172,
       "capped": false
     },
     {
@@ -1423,8 +1423,8 @@
       "result": "pass",
       "program": "7c2006ba6226b6e4358b3eb90b81cd50c54848fe3d1996cd0a4964e590f7ba6e",
       "n": 158,
-      "ttft_s": 0.0751237,
-      "decode_s": 0.8960675,
+      "ttft_s": 0.0752343,
+      "decode_s": 0.8965106,
       "capped": false
     },
     {
@@ -1432,8 +1432,8 @@
       "result": "pass",
       "program": "08828aeadd2bc5f01975631e385deeecace63802cc5b6e5182a30f6e052f91d0",
       "n": 36,
-      "ttft_s": 0.0751154,
-      "decode_s": 0.2005561,
+      "ttft_s": 0.0733895,
+      "decode_s": 0.2007709,
       "capped": false
     },
     {
@@ -1441,8 +1441,8 @@
       "result": "pass",
       "program": "58484fff44bc19336d279870849c9942493b13e944a4f44d4ccc851c92f30a2b",
       "n": 182,
-      "ttft_s": 0.0630968,
-      "decode_s": 1.0345326,
+      "ttft_s": 0.0630012,
+      "decode_s": 1.0328117,
       "capped": false
     },
     {
@@ -1450,8 +1450,8 @@
       "result": "pass",
       "program": "0ce211b6a442ec58ba0f65cf124959b3808f97fbd8da3b2a11f356af42a11135",
       "n": 141,
-      "ttft_s": 0.1157506,
-      "decode_s": 0.8012391,
+      "ttft_s": 0.1151042,
+      "decode_s": 0.7986936,
       "capped": false
     },
     {
@@ -1459,8 +1459,8 @@
       "result": "assertion",
       "program": "64fe651edc8433dae0bf870b4e77dad2b5e75f1ea59ad50b325906b3ff5c5fa0",
       "n": 302,
-      "ttft_s": 0.1381895,
-      "decode_s": 1.7373171,
+      "ttft_s": 0.1382116,
+      "decode_s": 1.7422026,
       "capped": false
     },
     {
@@ -1468,8 +1468,8 @@
       "result": "pass",
       "program": "447b10c7e309cacb785b2c8b590c3ca6f6e5c0c9073b68d5e78959ee3d448999",
       "n": 69,
-      "ttft_s": 0.0723128,
-      "decode_s": 0.3891324,
+      "ttft_s": 0.0739172,
+      "decode_s": 0.3895168,
       "capped": false
     },
     {
@@ -1477,8 +1477,8 @@
       "result": "pass",
       "program": "2ad5706bac93fcaa97712656b1b95816ea521a7c5dedb3af9fd2238f76569d89",
       "n": 117,
-      "ttft_s": 0.0522755,
-      "decode_s": 0.662664,
+      "ttft_s": 0.0515998,
+      "decode_s": 0.6616115,
       "capped": false
     },
     {
@@ -1486,8 +1486,8 @@
       "result": "assertion",
       "program": "329e3a5ed72841ec66ed696d6141979e12e41a1b3563959d6dcc1b64920b8d29",
       "n": 52,
-      "ttft_s": 0.0715188,
-      "decode_s": 0.292699,
+      "ttft_s": 0.0721461,
+      "decode_s": 0.2914046,
       "capped": false
     }
   ]
