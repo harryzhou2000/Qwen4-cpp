@@ -1,5 +1,7 @@
 # Qwen4 on GeForce
 
+**[Muse Glimmer 1.5 on the same coding tasks](docs/benchmarks/coding/glimmer-1.5.md)** · The RTX 4080 runner uses a separate llama.cpp build, Meta's INT4 GGUF and the official DFlash2 drafter. It checks prompt hashes, GPU placement, cache reuse and speculative decoding.
+
 ## Seppia follow-ups
 
 [Reproduce all 21 Linux checks on #486](docs/benchmarks/coding/semantic-checkpoints/after-486.md). The performance reports below pin the builds measured on the RTX 4080 and A100 PCIe.
@@ -102,6 +104,14 @@ python -m venv .venv
 | `huihui-iq3` | 26.76 GiB | Huihui abliterated UD-IQ3_XXS, two GGUF shards in `models/huihui/unsloth/UD-IQ3_XXS`. |
 | `huihui-iq4` | 29.84 GiB | Huihui abliterated UD-IQ4_XS, two GGUF shards in `models/huihui/unsloth/UD-IQ4_XS`. |
 | `vision-bf16` | 861 MiB | Optional [Qwen4 vision encoder and merger](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-BF16.gguf). Add `--vision models/vision/mmproj-BF16.gguf --quant vision=bf16` to a compatible Seppia IQ4 launch. |
+| `glimmer-1.5-int4` | 17.91 GiB | [Meta Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa) INT4 Q4_K GGUF, DFlash2 drafter and INT4 vision projector in `models/muse-glimmer-1.5-30b/`. |
+
+To download all three Glimmer files together and verify their SHA-256 hashes, run these commands. The separate `dflash2` and `vision-bf16` packs above are for Qwen4.
+
+```powershell
+.\.venv\Scripts\python scripts/download_model.py glimmer-1.5-int4
+.\.venv\Scripts\python scripts/download_model.py glimmer-1.5-int4 --verify
+```
 
 Select a variant with e.g. `.\.venv\Scripts\python scripts/download_model.py huihui-iq3`. Keep both shards together and open shard 1 in a GGUF engine. Use `--verify` to hash existing files against the pinned Hub inventory. This reads local files and remote metadata without downloading weights. [SC117 pinned inventory](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF/tree/4506910f25535c114bb2139213518677e6c1335e/UD-IQ4_XS) · [Huihui pinned inventory](https://huggingface.co/huihui-ai/Huihui-Qwen4-35B-A3B-abliterated-GGUF/tree/c80969426b9e0715ff2a35c19eed74fa55d7b6e5/unsloth)
 

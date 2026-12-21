@@ -1,4 +1,4 @@
-"""Download or verify a pinned Qwen4 model, drafter, tokenizer or vision sidecar."""
+"""Download or verify pinned Qwen4 and Muse Glimmer model files."""
 
 import argparse
 import hashlib
@@ -17,6 +17,16 @@ TOKENIZER = (
     "tokenizer-compat/vocab.json",
 )
 PACKS = {
+    "glimmer-1.5-int4": (
+        MODELS / "muse-glimmer-1.5-30b",
+        "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+        "916bf4e6737f6e99751310a7d4c569f21da516aa",
+        (
+            "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+            "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+            "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
+        ),
+    ),
     "dflash2": (
         MODELS / "dflash2",
         "RadixArk/Qwen4-35B-A3B-Dflash2",
