@@ -7,9 +7,72 @@ from pathlib import Path
 
 import nc3_bench as bench
 import nc3_compare as compare
+import nc3_exllama as exl
+import nc3_exllama_report as exl_report
 
 
 class Evidence(unittest.TestCase):
+    def test_direct_generator_accounting(self):
+        request = {"name": "a", "prompt_ids": [99, 31], "max_tokens": 5}
+        row = {
+            "name": "a",
+            "prompt": 2,
+            "prompt_sha256": exl.key(request["prompt_ids"]),
+            "cached": 0,
+            "fresh": 2,
+            "token_ids": [5, 8, 11],
+            "first_chunk": 2,
+            "generated": 3,
+            "eos": "stop_token",
+            "ttft_s": 0.5,
+            "decode_s": 0.125,
+            "total_s": 0.625,
+            "accepted": 1,
+            "rejected": 2,
+        }
+        self.assertEqual(exl_report.check_result(row, request, True), 8.0)
+        with self.assertRaises(ValueError):
+            exl_report.check_result(row, request, False)
+        for field, value in [
+            ("eos", "max_new_tokens"),
+            ("token_ids", [11, 1, 11]),
+            ("prompt_sha256", "stale"),
+            ("total_s", 0.126),
+            ("accepted", 8),
+            ("first_chunk", 3),
+            ("cached", 1),
+            ("generated", 7),
+        ]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                exl_report.check_result({**row, field: value}, request, True)
+
+    def test_program_cache_identity(self):
+        from unittest.mock import patch
+
+        from he_grade import IMAGE
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("he_grade.grade", return_value="assertion") as grader,
+        ):
+            directory = Path(tmp)
+            program = "assert False"
+            key = bench.digest(program.encode())
+            path = directory / (key + ".json")
+            bench.save(path, {"image": IMAGE, "result": "pass", "program": "different"})
+            self.assertEqual(
+                bench.grade_program(program, directory), (key, "assertion")
+            )
+            self.assertEqual(
+                bench.grade_program(program, directory), (key, "assertion")
+            )
+            grader.assert_called_once_with(program)
+            bench.save(path, {"image": "different", "result": "pass", "program": key})
+            self.assertEqual(
+                bench.grade_program(program, directory), (key, "assertion")
+            )
+            self.assertEqual(grader.call_count, 2)
+
     def test_first_difference(self):
         for left, right, index in [
             ([], [], None),
@@ -69,6 +132,23 @@ nemotronh: expert_cache_hits=87 expert_cache_misses=15
             path.write_text(json.dumps({"pass": False}))
             with self.assertRaises(ValueError):
                 compare.proof_summary([], [f"x={path}"])
+
+    def test_spec_proof_requires_warm_replay(self):
+        lines = """gpu_expert_slots=2000 spilled_layers=10 min_live=26
+dflash2: loaded 5 layers, block=8, ring=2048, format=bf16 (proj=bf16, ctx=bf16), codebooks=vram
+rounds=3 proposed=6 accepted=3 zero=1 partial=1 full=1
+warm verifier captures=0 replays=3
+parked prefix=512 branch=536 matched=32
+model_spec_nemotronh: PASS (1 ms)
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "spec.log"
+            path.write_text(lines)
+            self.assertEqual(compare.spec_proof(path)["spec"]["accepted"], 3)
+            for change in ("captures=1 replays=3", "captures=0 replays=1"):
+                path.write_text(lines.replace("captures=0 replays=3", change))
+                with self.assertRaises(ValueError):
+                    compare.spec_proof(path)
 
 
 if __name__ == "__main__":

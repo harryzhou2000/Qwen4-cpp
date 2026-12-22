@@ -643,10 +643,28 @@ def summarize(args):
     save(args.work / "coding.json", report)
 
 
+def grade_program(program, output):
+    """Only reuse the identical extracted program, tests and pinned Python image."""
+    from he_grade import CODES, IMAGE, grade
+
+    key = digest(program.encode())
+    path = output / f"{key}.json"
+    stored = load(path) if path.exists() else {}
+    if (
+        stored.get("image") == IMAGE
+        and stored.get("program", key) == key
+        and stored.get("result") in CODES.values()
+    ):
+        return key, stored["result"]
+    result = grade(program)
+    save(path, {"image": IMAGE, "program": key, "result": result})
+    return key, result
+
+
 def full_grade(args):
     from concurrent.futures import ThreadPoolExecutor
 
-    from he_grade import IMAGE, controls, extract, grade
+    from he_grade import IMAGE, controls, extract
 
     # Only generated programs with public tests go to disposable, isolated containers.
     reference = tasks()
@@ -659,14 +677,7 @@ def full_grade(args):
     def grade_one(row):
         i = int(row["name"][2:])
         program = extract(reference[i], row["content"])
-        key = digest(program.encode())
-        path = output / f"{key}.json"
-        stored = load(path) if path.exists() else {}
-        if stored.get("image") == IMAGE and stored.get("program", key) == key:
-            result = stored["result"]
-        else:
-            result = grade(program)
-            save(path, {"image": IMAGE, "program": key, "result": result})
+        key, result = grade_program(program, output)
         tokens = row["generated_tokens"]
         return {
             "id": i,

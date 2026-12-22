@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from statistics import median
@@ -33,7 +34,62 @@ def sha_file(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def proof_summary(paths, replays):
+def spec_proof(path):
+    text = Path(path).read_text(encoding="utf-8-sig", errors="replace")
+    if text.count("model_spec_nemotronh: PASS") != 1:
+        raise ValueError("Expected one successful native speculative test")
+
+    def counters(prefix):
+        line = next((line for line in text.splitlines() if line.startswith(prefix)), "")
+        return {
+            key: float(value) if "." in value else int(value)
+            for key, value in re.findall(r"(\w+)=(-?\d+(?:\.\d+)?)", line)
+        }
+
+    spec = counters("rounds=")
+    warm = counters("warm verifier ")
+    parked = counters("parked prefix=")
+    reopened = counters("disk reopen ")
+    shapes = counters("verify_mask=")
+    placement = re.search(
+        r"gpu_expert_slots=(\d+) spilled_layers=(\d+) min_live=(\d+)", text
+    )
+    draft = re.search(
+        r"dflash2: loaded 5 layers, block=8, ring=2048, format=(\w+).*?codebooks=(\w+)",
+        text,
+    )
+    if (
+        not placement
+        or not draft
+        or spec.get("rounds", 0) <= 0
+        or spec["rounds"] != sum(spec[k] for k in ("zero", "partial", "full"))
+        or not 0 < spec["accepted"] <= spec["proposed"] <= 7 * spec["rounds"]
+        or warm.get("captures") != 0
+        or warm["replays"] < spec["rounds"]
+        or parked.get("matched") != 32
+        or parked["branch"] - parked["prefix"] != 24
+        or (
+            reopened
+            and (reopened["prefix"] != parked["prefix"] or reopened["matched"] != 32)
+        )
+        or (shapes and (shapes["verify_mask"] != 255 or shapes["rollback_mask"] != 127))
+    ):
+        raise ValueError("Inconsistent native speculative proof")
+    return {
+        "draft": draft[1],
+        "codebooks": draft[2],
+        "gpu_slots": int(placement[1]),
+        "spill_layers": int(placement[2]),
+        "min_live": int(placement[3]),
+        "spec": spec,
+        "warm": warm,
+        "parked": parked,
+        "disk": reopened,
+        "shapes": shapes,
+    }
+
+
+def proof_summary(paths, replays, spec_logs=()):
     """Check complete native logit blobs against the independent reference's input."""
     expected = bench.load(bench.ROOT / "docs/benchmarks/nc3/ref-int8.json")[0]
     result = {"traces": {}, "verify": {}}
@@ -58,6 +114,10 @@ def proof_summary(paths, replays):
                 f"Duplicate or failed zero-margin greedy replay at {label}"
             )
         result["verify"][label] = record
+    for label, filename in (arg.split("=", 1) for arg in spec_logs):
+        if label in result.setdefault("speculative", {}):
+            raise ValueError(f"Duplicate speculative proof at {label}")
+        result["speculative"][label] = spec_proof(filename)
     return result
 
 
@@ -314,7 +374,7 @@ def compare(args):
         args.output / "summary.json",
         {
             "gpu": gpu_set.pop(),
-            "checks": proof_summary(args.trace, args.verify),
+            "checks": proof_summary(args.trace, args.verify, args.l1),
             "reference_binary": reference_binary,
             "weights": weights,
             "humaneval_source": bench.TASK_SHA256,
@@ -339,6 +399,7 @@ if __name__ == "__main__":
     parser.add_argument("--drafter", type=Path, default=bench.DRAFT)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--arm", action="append", required=True, metavar="LABEL=DIR")
+    parser.add_argument("--l1", action="append", default=[], metavar="LABEL=SPEC.LOG")
     parser.add_argument(
         "--trace", action="append", default=[], metavar="LABEL=INT8.BIN"
     )
