@@ -81,15 +81,22 @@ def collect(args):
         jobs.extend((k, prompts, 8192, 128, []) for k, prompts in bench.he_shards())
     target = weight_files(args.model, "nc3-exl3")
     draft = weight_files(args.drafter, "nc3-dflash2")
-    runs = {key: {"django": []} for key in ("plain", "dflash")}
+    pairs = [(args.plain, args.dflash), *getattr(args, "repeat", [])]
+    if len({p.resolve() for pair in pairs for p in pair}) != 2 * len(pairs):
+        raise ValueError("Each measured trial requires its own output directory")
+    runs = {}
+    requested = [
+        (job, pair, "" if i == 1 else f"-{i}")
+        for i, pair in enumerate(pairs, 1)
+        for job in jobs
+        if i == 1 or job[0] in ("branch32", "branch64", "he")
+    ]
     graded, coding = [], []
     software = None
     reference = None
-    for job in jobs:
+    for job, pair, suffix in requested:
         label, prompts, size, chunk, reuse = job
-        paths = [
-            directory / (label + ".json") for directory in (args.plain, args.dflash)
-        ]
+        paths = [directory / (label + ".json") for directory in pair]
         if args.partial and not all(p.exists() for p in paths):
             continue
         gold, _, binary = match.read_job(args.reference, template, tok, job)
@@ -110,8 +117,10 @@ def collect(args):
         ]
         inputs = key(requests)
         plain = None
-        for arm, path in zip(runs, paths, strict=True):
-            spec = arm == "dflash"
+        for mode, path in zip(("plain", "dflash"), paths, strict=True):
+            arm = mode + suffix
+            runs.setdefault(arm, {"django": []})
+            spec = mode == "dflash"
             data = bench.load(path)
             cfg, rows = data["params"], data["items"]
             common = {
@@ -243,6 +252,15 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=Path, default=bench.TARGET)
     parser.add_argument("--drafter", type=Path, default=bench.DRAFT)
     parser.add_argument("--grade-cache", type=Path)
+    parser.add_argument(
+        "--repeat",
+        type=Path,
+        nargs=2,
+        action="append",
+        default=[],
+        metavar=("PLAIN", "DFLASH"),
+        help="Additional independent pilot and cached Django pair",
+    )
     parser.add_argument(
         "--humaneval",
         action="store_true",

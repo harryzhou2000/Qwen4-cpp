@@ -15,6 +15,19 @@ The [DFlash2 author's recipe](https://huggingface.co/leventct/Nemotron-Labs-Casc
 
 Only 6 of the 21 greedy outputs agreed exactly with the target-only output at the recommended setting. Exact agreement is different from passing a functional test. These numbers use another GPU and different prompts and cannot answer the cached Django question.
 
+## Local RTX 4080 results
+
+The [summary](exllama.json), [per-request timings](exllama-coding.csv) and [all 328 HumanEval results](exllama-tasks.csv) are from the released Windows wheel. Every timed cached Django request emitted 1,024 tokens. The first streaming return held one token in all 12 cases. The three launches per mode produced the same answer at each length. The timings below show all samples in order.
+
+| Mode | 32K TTFT, s | 32K tok/s | 64K TTFT, s | 64K tok/s |
+|---|---|---|---|---|
+| Target | 1.35, 1.34, 1.38 | 162.1, 161.2, 157.4 | 1.54, 1.52, 1.52 | 157.1, 156.8, 156.1 |
+| DFlash2 | 1.36, 1.37, 1.36 | 167.5, 164.5, 166.4 | 4.51, 1.56, 1.56 | 145.9, 142.8, 147.7 |
+
+One greedy pass over HumanEval gave **137/164** for the target and **139/164** for DFlash2. Weighted output rates were 160.7 and 314.8 tok/s. Both modes reached the 512-token cap on four tasks. Of 164 answer pairs, 124 had identical generated IDs. With DFlash2, tasks 1, 33, 86, 95 and 99 started passing and tasks 102, 119 and 144 stopped passing. The net difference of two solved tasks from a single pass is weak evidence of a quality change. Different reductions in verification and serial decoding can change token choices. The run does not isolate the cause.
+
+The first pilot with DFlash2 generated the same tokens as both repeats, but HumanEval/32 took 7.79 s of decode on the first pass and 2.22 s on the next one. In the dedicated Triton cache, four new paged-attention split and four combine binaries have modification times inside the first pilot window. Two prefill binaries were written inside the first 64K DFlash2 process window. These observations are consistent with compilation on new shapes. They do not establish how much of either delay was due to compilation. Compare the first and subsequent launches in a fresh `TRITON_CACHE_DIR` when studying this effect.
+
 ## Local protocol
 
 * One direct generator on the modified 32 GiB RTX 4080. The benchmark uses one visible device and no expert spill. All model loads and warmup calls are outside request timing.
@@ -63,7 +76,19 @@ foreach ($mode in "plain","dflash") {
         if ($LASTEXITCODE) { throw "Failed $mode at shard $i" }
     }
 }
-python scripts/nc3_exllama_report.py --reference $ref --plain "$ex/plain" --dflash "$ex/dflash" --output "$work/results" --humaneval --grade-cache "$work/grades"
+$pairs = @()
+foreach ($i in 2,3) {
+    foreach ($mode in "plain","dflash") {
+        $opts = @("--reference",$ref,"--work","$ex/$mode-$i","--resume")
+        if ($mode -eq "dflash") { $opts += "--dflash" }
+        foreach ($label in "he","branch32","branch64") {
+            & $xp -u scripts/nc3_exllama.py coding @opts --only $label
+            if ($LASTEXITCODE) { throw "Failed repeat $i of $mode $label" }
+        }
+    }
+    $pairs += @("--repeat","$ex/plain-$i","$ex/dflash-$i")
+}
+python scripts/nc3_exllama_report.py --reference $ref --plain "$ex/plain" --dflash "$ex/dflash" @pairs --output "$work/results" --humaneval --grade-cache "$work/grades"
 ```
 
-Use a distinct output directory after changing the setup or weights. The non-generating `--probe` option only checks construction and device identity. The full commands require enough free [Windows commit](wddm.md) and VRAM. The local queue used the same commands under a Windows headroom guard. A failed or interrupted job neither replaces the reference nor contributes timings. Omit the HumanEval loop and the collector's `--humaneval` option to compare only the coding pilot and Django cases. Grading new programs requires the isolated Docker setup described in the main instructions.
+Use a distinct output directory after changing the setup or weights. The non-generating `--probe` option only checks construction and device identity. The full commands require enough free [Windows commit](wddm.md) and VRAM. The local queue used the same commands under a Windows headroom guard. Each run used a fresh process and retained the on-disk compiler cache across runs. The queue selected the next eligible job by available memory, so the order can differ from the loop above. A failed or interrupted job neither replaces the reference nor contributes timings. Omit the HumanEval loop and the collector's `--humaneval` option to compare only the coding pilot and Django cases. Grading new programs requires the isolated Docker setup described in the main instructions.

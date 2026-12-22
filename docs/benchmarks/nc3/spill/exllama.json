@@ -1,0 +1,303 @@
+{
+  "software": {
+    "version": "1.7.5+cu132.torch2.13.0",
+    "device": "NVIDIA GeForce RTX 4080",
+    "torch": "2.13.0+cu132",
+    "triton_windows": "3.9.0.post30"
+  },
+  "target": "e776cfd4361a83563554633360e9875053786152",
+  "draft": "1db54525569d42d426526d58fb274b5eda44338e",
+  "recipe": {
+    "max_draft_tokens": 7,
+    "dynamic": true,
+    "confidence": 0.25,
+    "draft_max_rows": 16
+  },
+  "reference_binary": "1ea6cb99e9db253e54e44cd84d6fdf0eed50a526334e6aeef8e691ee2153e9e3",
+  "image": "python@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+  "humaneval_source": "dbf0e963b71b00e7000f43786249e5007e091500c7e32703fb05f151f82e4af6",
+  "trials": {
+    "plain": {
+      "django": [
+        {
+          "job": "swe0",
+          "cached": 0,
+          "fresh": 8073,
+          "prime_s": null,
+          "ttft_s": 1.1319272000109777,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 161.97221165055748,
+          "accepted": 0,
+          "rejected": 0,
+          "identical_seppia": false,
+          "identical_exl_plain": true,
+          "longest_nonoverlap": 46,
+          "device_mib": 19653.5
+        },
+        {
+          "job": "branch32",
+          "cached": 31744,
+          "fresh": 8160,
+          "prime_s": 4.504171199980192,
+          "ttft_s": 1.3471548999659717,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 162.14659393014628,
+          "accepted": 0,
+          "rejected": 0,
+          "identical_seppia": false,
+          "identical_exl_plain": true,
+          "longest_nonoverlap": 113,
+          "device_mib": 19941.5
+        },
+        {
+          "job": "branch64",
+          "cached": 64000,
+          "fresh": 8319,
+          "prime_s": 9.699246100033633,
+          "ttft_s": 1.539714299957268,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 157.13185067247497,
+          "accepted": 0,
+          "rejected": 0,
+          "identical_seppia": false,
+          "identical_exl_plain": true,
+          "longest_nonoverlap": 311,
+          "device_mib": 19941.5
+        }
+      ],
+      "humaneval": {
+        "n": 164,
+        "identical_seppia": 99,
+        "identical_exl_plain": 164,
+        "results": {
+          "pass": 137,
+          "assertion": 24,
+          "exception": 3
+        },
+        "capped": 4,
+        "median_ttft_s": 0.06799609994050115,
+        "generated": 27826,
+        "tps": 160.7036866216893,
+        "accepted": 0,
+        "rejected": 0,
+        "acceptance": null
+      }
+    },
+    "dflash": {
+      "django": [
+        {
+          "job": "swe0",
+          "cached": 0,
+          "fresh": 8073,
+          "prime_s": null,
+          "ttft_s": 1.150887900032103,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 143.7831274809897,
+          "accepted": 447,
+          "rejected": 658,
+          "identical_seppia": false,
+          "identical_exl_plain": false,
+          "longest_nonoverlap": 137,
+          "device_mib": 20301.5
+        },
+        {
+          "job": "branch32",
+          "cached": 31744,
+          "fresh": 8160,
+          "prime_s": 5.4662507000612095,
+          "ttft_s": 1.3627717000199482,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 167.51350501992607,
+          "accepted": 504,
+          "rejected": 566,
+          "identical_seppia": false,
+          "identical_exl_plain": false,
+          "longest_nonoverlap": 113,
+          "device_mib": 20699.5
+        },
+        {
+          "job": "branch64",
+          "cached": 64000,
+          "fresh": 8319,
+          "prime_s": 9.795301800011657,
+          "ttft_s": 4.509068500017747,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 145.88513854156668,
+          "accepted": 450,
+          "rejected": 541,
+          "identical_seppia": false,
+          "identical_exl_plain": false,
+          "longest_nonoverlap": 183,
+          "device_mib": 20699.5
+        }
+      ],
+      "humaneval": {
+        "n": 164,
+        "identical_seppia": 105,
+        "identical_exl_plain": 124,
+        "results": {
+          "pass": 139,
+          "assertion": 24,
+          "exception": 1
+        },
+        "capped": 4,
+        "median_ttft_s": 0.07847945002140477,
+        "generated": 28504,
+        "tps": 314.77215808898677,
+        "accepted": 22441,
+        "rejected": 9921,
+        "acceptance": 0.6934367468018046
+      }
+    },
+    "plain-2": {
+      "django": [
+        {
+          "job": "branch32",
+          "cached": 31744,
+          "fresh": 8160,
+          "prime_s": 4.516529700020328,
+          "ttft_s": 1.3413929999805987,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 161.19128648553215,
+          "accepted": 0,
+          "rejected": 0,
+          "identical_seppia": false,
+          "identical_exl_plain": true,
+          "longest_nonoverlap": 113,
+          "device_mib": 19941.5
+        },
+        {
+          "job": "branch64",
+          "cached": 64000,
+          "fresh": 8319,
+          "prime_s": 9.727086100028828,
+          "ttft_s": 1.5155143000883982,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 156.80058386960422,
+          "accepted": 0,
+          "rejected": 0,
+          "identical_seppia": false,
+          "identical_exl_plain": true,
+          "longest_nonoverlap": 311,
+          "device_mib": 19941.5
+        }
+      ]
+    },
+    "dflash-2": {
+      "django": [
+        {
+          "job": "branch32",
+          "cached": 31744,
+          "fresh": 8160,
+          "prime_s": 4.565223699901253,
+          "ttft_s": 1.3747132000280544,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 164.47385080444303,
+          "accepted": 504,
+          "rejected": 566,
+          "identical_seppia": false,
+          "identical_exl_plain": false,
+          "longest_nonoverlap": 113,
+          "device_mib": 20571.5
+        },
+        {
+          "job": "branch64",
+          "cached": 64000,
+          "fresh": 8319,
+          "prime_s": 9.818812299985439,
+          "ttft_s": 1.5556113999336958,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 142.80327804212678,
+          "accepted": 450,
+          "rejected": 541,
+          "identical_seppia": false,
+          "identical_exl_plain": false,
+          "longest_nonoverlap": 183,
+          "device_mib": 20571.5
+        }
+      ]
+    },
+    "plain-3": {
+      "django": [
+        {
+          "job": "branch32",
+          "cached": 31744,
+          "fresh": 8160,
+          "prime_s": 4.547043600003235,
+          "ttft_s": 1.3751227000029758,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 157.3650028632951,
+          "accepted": 0,
+          "rejected": 0,
+          "identical_seppia": false,
+          "identical_exl_plain": true,
+          "longest_nonoverlap": 113,
+          "device_mib": 19941.5
+        },
+        {
+          "job": "branch64",
+          "cached": 64000,
+          "fresh": 8319,
+          "prime_s": 9.700853700051084,
+          "ttft_s": 1.5217369999736547,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 156.08037416175415,
+          "accepted": 0,
+          "rejected": 0,
+          "identical_seppia": false,
+          "identical_exl_plain": true,
+          "longest_nonoverlap": 311,
+          "device_mib": 19941.5
+        }
+      ]
+    },
+    "dflash-3": {
+      "django": [
+        {
+          "job": "branch32",
+          "cached": 31744,
+          "fresh": 8160,
+          "prime_s": 4.549629300017841,
+          "ttft_s": 1.3566654999740422,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 166.39093427832148,
+          "accepted": 504,
+          "rejected": 566,
+          "identical_seppia": false,
+          "identical_exl_plain": false,
+          "longest_nonoverlap": 113,
+          "device_mib": 20571.5
+        },
+        {
+          "job": "branch64",
+          "cached": 64000,
+          "fresh": 8319,
+          "prime_s": 9.798429499962367,
+          "ttft_s": 1.5560410000616685,
+          "generated": 1024,
+          "first_chunk": 1,
+          "tps": 147.6849688209663,
+          "accepted": 450,
+          "rejected": 541,
+          "identical_seppia": false,
+          "identical_exl_plain": false,
+          "longest_nonoverlap": 183,
+          "device_mib": 20571.5
+        }
+      ]
+    }
+  }
+}
