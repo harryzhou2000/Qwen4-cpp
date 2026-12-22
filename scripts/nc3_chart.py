@@ -8,15 +8,14 @@ from statistics import median
 CASES = ("branch32", "branch64")
 
 
-def points(report, arms, *, exl=False, capped=False):
+def points(report, arms, *, exl=False, capped=False, draft="none"):
     observations = {case: [] for case in CASES}
     for arm in arms:
         trial = report["trials"][arm]
         if not exl and (
             trial["cap"] != ("15360mb" if capped else None)
             or trial["binary"] != report["trials"]["resident"]["binary"]
-            or trial["draft"]
-            != ("dflash2" if arm.startswith(("dflash", "combined")) else "none")
+            or trial["draft"] != draft
         ):
             raise ValueError(f"Unexpected Seppia configuration for {arm}")
         for row in trial["django"]:
@@ -46,31 +45,50 @@ def render(summary, external=None):
     if capped_repeats and not repeated:
         raise ValueError("Expected resident repeats for the repeated spill campaign")
 
+    policies = (
+        ("suffix", "hybrid")
+        if any(
+            f"{arm}-{suffix}" in summary["trials"]
+            for arm in ("suffix", "hybrid")
+            for suffix in ("b", "c")
+        )
+        else ()
+    )
+
     def labels(arm):
         expected = capped_repeats if arm in ("spill", "combined") else repeated
         repeats = [arm + "-b", arm + "-c"]
-        if any((key in summary["trials"]) != expected for key in repeats):
+        if arm not in summary["trials"] or any(
+            (key in summary["trials"]) != expected for key in repeats
+        ):
             raise ValueError(f"Partial repeat set at {arm}")
         return [arm, *repeats] if expected else [arm]
 
     for case in CASES:
         rows = [
             row
-            for arm in ("resident", "dflash", "spill", "combined")
+            for arm in ("resident", "dflash", "spill", "combined", *policies)
             for name in labels(arm)
             for row in summary["trials"][name]["django"]
             if row["case"] == case
         ]
-        if len({(r["n"], r["token_sha256"]) for r in rows}) != 1:
+        if (
+            len({(r["restore"], r["fresh"], r["n"], r["token_sha256"]) for r in rows})
+            != 1
+        ):
             raise ValueError(f"Seppia responses differ for {case}")
 
-    def seppia(arm):
-        return points(summary, labels(arm), capped=arm in ("spill", "combined"))
+    def seppia(arm, draft="none"):
+        return points(
+            summary, labels(arm), capped=arm in ("spill", "combined"), draft=draft
+        )
 
     items = [
         ("Seppia · resident", "Target only", seppia("resident")),
-        ("Seppia · resident", "+ DFlash2", seppia("dflash")),
+        ("Seppia · resident", "+ DFlash2", seppia("dflash", "dflash2")),
     ]
+    for arm in policies:
+        items.append(("Seppia · resident", "+ " + arm.capitalize(), seppia(arm, arm)))
     if external:
         if (
             external["software"]["device"] != summary["gpu"]
@@ -87,7 +105,7 @@ def render(summary, external=None):
     items.extend(
         [
             ("Seppia · 15 GiB", "Target only", seppia("spill")),
-            ("Seppia · 15 GiB", "+ DFlash2", seppia("combined")),
+            ("Seppia · 15 GiB", "+ DFlash2", seppia("combined", "dflash2")),
         ]
     )
 

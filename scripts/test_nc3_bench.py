@@ -221,6 +221,17 @@ nemotronh: expert_cache_hits=87 expert_cache_misses=15
             for suffix in ("b", "c"):
                 trials[f"{arm}-{suffix}"] = trials[arm]
         self.assertIn("Medians of 3", chart.render({"trials": trials}))
+        trials["hybrid-b"] = dict(trials["resident"], draft="hybrid")
+        with self.assertRaises(ValueError):
+            chart.render({"trials": trials})
+        for arm in ("suffix", "hybrid"):
+            for suffix in ("", "-b", "-c"):
+                trials[arm + suffix] = dict(trials["resident"], draft=arm)
+        self.assertIn("+ Hybrid", chart.render({"trials": trials}))
+        trials["suffix-c"]["draft"] = "dflash2"
+        with self.assertRaises(ValueError):
+            chart.render({"trials": trials})
+        trials["suffix-c"]["draft"] = "suffix"
         trials["spill"]["django"][1]["token_sha256"] = "b" * 64
         with self.assertRaises(ValueError):
             chart.render({"trials": trials})

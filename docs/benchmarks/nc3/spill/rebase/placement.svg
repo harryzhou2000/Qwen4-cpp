@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 584" role="img" aria-labelledby="t">
+<title id="t">NC3 · 64K cache + 8K · RTX 4080. Bars start at zero.</title>
+<rect width="870" height="584" fill="#f7f8f9" rx="12"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#183348" font-size="14">
+<text x="22" y="35" font-size="21" font-weight="700">NC3 · 64K cache + 8K · RTX 4080</text>
+<path fill="#147674" d="M599 23h14v11h-14z"/><text x="620" y="34">Target only</text>
+<path fill="#a3581d" d="M731 23h14v11h-14z"/><text x="752" y="34">DFlash2</text>
+<g font-weight="600" font-size="15"><text x="22" y="77">Budget and backing</text>
+<text x="207" y="77">First token · seconds ↓</text>
+<text x="528" y="77">Decode · tokens/s ↑</text></g>
+<path stroke="#c9d2d8" d="M22 89H846M22 153H846M22 217H846M22 281H846M22 345H846M22 409H846M22 473H846M22 537H846"/>
+<text x="22" y="114" font-weight="600">8 GiB</text><text x="22" y="133">1 GiB host limit</text>
+<text x="22" y="178" font-weight="600">11 GiB</text><text x="22" y="197">1 GiB host limit</text>
+<text x="22" y="242" font-weight="600">15 GiB *</text><text x="22" y="261">1 GiB host limit</text>
+<text x="22" y="306" font-weight="600">15 GiB *</text><text x="22" y="325">Full pinned copy</text>
+<text x="22" y="370" font-weight="600">16 GiB</text><text x="22" y="389">1 GiB host limit</text>
+<text x="22" y="434" font-weight="600">16 GiB</text><text x="22" y="453">Full pinned copy</text>
+<text x="22" y="498" font-weight="600">Resident *</text><text x="22" y="517">All experts on GPU</text>
+<g fill="#147674">
+<path d="M207 101h202v13h-202z"/><text x="415" y="113">13.23</text>
+<path d="M207 165h163v13h-163z"/><text x="376" y="177">10.63</text>
+<path d="M207 229h99v13h-99z"/><text x="312" y="241">6.47</text>
+<path d="M207 293h65v13h-65z"/><text x="278" y="305">4.28</text>
+<path d="M207 357h82v13h-82z"/><text x="295" y="369">5.38</text>
+<path d="M207 421h58v13h-58z"/><text x="271" y="433">3.78</text>
+<path d="M207 485h37v13h-37z"/><text x="250" y="497">2.45</text>
+</g>
+<g fill="#a3581d">
+<path d="M207 122h245v13h-245z"/><text x="458" y="134">16.02</text>
+<path d="M207 186h197v13h-197z"/><text x="410" y="198">12.89</text>
+<path d="M207 250h124v13h-124z"/><text x="337" y="262">8.08</text>
+<path d="M207 314h77v13h-77z"/><text x="290" y="326">5.04</text>
+<path d="M207 378h108v13h-108z"/><text x="321" y="390">7.07</text>
+<path d="M207 442h70v13h-70z"/><text x="283" y="454">4.55</text>
+<path d="M207 506h38v13h-38z"/><text x="251" y="518">2.47</text>
+</g>
+<g fill="#147674">
+<path d="M528 101h40v13h-40z"/><text x="574" y="113">25.1</text>
+<path d="M528 165h51v13h-51z"/><text x="585" y="177">32.4</text>
+<path d="M528 229h82v13h-82z"/><text x="616" y="241">51.9</text>
+<path d="M528 293h131v13h-131z"/><text x="665" y="305">82.2</text>
+<path d="M528 357h94v13h-94z"/><text x="628" y="369">59.0</text>
+<path d="M528 421h142v13h-142z"/><text x="676" y="433">89.5</text>
+<path d="M528 485h245v13h-245z"/><text x="779" y="497">154.3</text>
+</g>
+<g fill="#a3581d">
+<path d="M528 122h31v13h-31z"/><text x="565" y="134">19.5</text>
+<path d="M528 186h41v13h-41z"/><text x="575" y="198">26.1</text>
+<path d="M528 250h64v13h-64z"/><text x="598" y="262">40.5</text>
+<path d="M528 314h107v13h-107z"/><text x="641" y="326">67.3</text>
+<path d="M528 378h74v13h-74z"/><text x="608" y="390">46.7</text>
+<path d="M528 442h119v13h-119z"/><text x="653" y="454">75.0</text>
+<path d="M528 506h241v13h-241z"/><text x="775" y="518">151.5</text>
+</g>
+<text x="22" y="566" fill="#465b6b">* Median of 3 · Other rows one run · 8-bit KV · Priming excluded · Live greedy responses</text></g></svg>

@@ -1,6 +1,6 @@
 # Cached follow-up telemetry
 
-These are the final request lines from each initial Seppia run. The resident summary uses three runs. See the [individual measurements](coding.csv) and the [medians](README.md). The VRAM value on each line is a device reading at report time.
+These are the final request lines from each initial Seppia run. The summary uses medians of three runs for resident and 15 GiB cases. All 15 and 8 GiB lines here use the 1 GiB host limit. The full host copies are listed separately in the placement table. See the [individual measurements](coding.csv) and the [medians](README.md). The VRAM value on each line is a device reading at report time.
 
 ## Resident target
 
