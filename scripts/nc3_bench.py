@@ -17,12 +17,20 @@ from download_model import PACKS
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = PACKS["nc3-exl3"][0]
+DRAFT = PACKS["nc3-dflash2"][0]
 DOC = ROOT / "docs/benchmarks/coding"
 WORK = ROOT / ".runtime/nc3-native"
 TASK_SHA256 = "dbf0e963b71b00e7000f43786249e5007e091500c7e32703fb05f151f82e4af6"
 PILOT = (0, 32, 161)
 SHARD = 8
 CACHE = ["--checkpoint-slots", "4", "--cache-isolation", "tenant", "--kv-disk", "off"]
+PROOFS = [
+    ("proof", 128, "bf16", []),
+    ("eager", 128, "bf16", ["--no-cuda-graphs"]),
+    ("split", 1, "bf16", []),
+    ("int8", 128, "int8", []),
+    ("fp8", 128, "fp8", []),
+]
 
 
 def digest(data):
@@ -235,20 +243,26 @@ def windows_headroom():
     return state.commit / 2**30, state.available / 2**30
 
 
-def launch(cmd, log, start_gib):
+class MemoryPressure(RuntimeError):
+    """A guarded attempt was deferred or its benchmark process was stopped."""
+
+
+def launch(cmd, log, start_gib, *, single_attempt=False, env=None):
     # WDDM can charge fully resident GPU weights against Windows system commit.
     deadline = time.monotonic() + 3600
     for attempt in range(1, 13):
         while (
             start_gib and windows_headroom()[0] < start_gib + min(attempt - 1, 3) * 0.25
         ):
+            if single_attempt:
+                raise MemoryPressure("Insufficient Windows commit")
             if time.monotonic() >= deadline:
                 raise TimeoutError("Waiting for Windows commit headroom")
             time.sleep(2)
         interrupted = False
         with (
             log.open("wb") as f,
-            subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT) as proc,
+            subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, env=env) as proc,
         ):
             try:
                 if start_gib:
@@ -258,7 +272,7 @@ def launch(cmd, log, start_gib):
                             interrupted = True
                             proc.terminate()
                             break
-                        time.sleep(0.25)
+                        time.sleep(0.1)
                 proc.wait()
             finally:
                 if proc.poll() is None:
@@ -270,6 +284,8 @@ def launch(cmd, log, start_gib):
                 )
             return
         print(f"Stopped {log.stem} attempt {attempt} for low memory", flush=True)
+        if single_attempt:
+            raise MemoryPressure("Stopped for low memory")
         time.sleep(min(10 * attempt, 60))
     raise RuntimeError(f"Headroom stayed low for {log.stem}. Use --resume later.")
 
@@ -297,12 +313,29 @@ def run(args, name, items, ctx, chunk, extra, *, kv="bf16", trace=False):
     else:
         cmd += ["--gen-tokens", "512", "--json", output, "--temperature", "0"]
     cmd += extra
+    if args.vram_mib:
+        cmd += ["--vram-budget", f"{args.vram_mib}mb", "--spill-mode", "gpu"]
+    if args.host_mib:
+        cmd += ["--moe-host-budget", f"{args.host_mib}mb"]
+    trial_env = {}
+    if args.draft != "none":
+        if args.draft_quant:
+            cmd += ["--quant", f"draft={args.draft_quant}"]
+        if args.host_codebooks:
+            trial_env["SEPPIA_DFLASH2_HOST_CODEBOOKS"] = "1"
+        cmd += ["--drafter", args.draft, "--draft-tokens", "7"]
+        if args.fixed_draft:
+            cmd += ["--min-confidence", "0"]
+        if args.draft != "suffix":
+            cmd += ["--drafter-path", args.draft_path.resolve()]
     spec = {
         "args": [str(x) for x in cmd[1:]],
         "binary_sha256": args.binary_sha256,
         "device": args.device,
         "inputs": digest(json.dumps(items).encode()),
     }
+    if trial_env:
+        spec["env"] = trial_env
     stamp = work / f"{name}.run.json"
     if (
         args.resume
@@ -317,7 +350,14 @@ def run(args, name, items, ctx, chunk, extra, *, kv="bf16", trace=False):
     stamp.unlink(missing_ok=True)
     output.unlink(missing_ok=True)
     print(name, flush=True)
-    launch(cmd, log, (22.8 if ctx > 8192 else 22.3) if args.windows_guard else 0)
+    threshold = args.start_gib or (22.8 if ctx > 8192 else 22.3)
+    launch(
+        cmd,
+        log,
+        threshold if args.windows_guard else 0,
+        single_attempt=getattr(args, "single_attempt", False),
+        env={**os.environ, **trial_env},
+    )
     if not output.is_file() or not output.stat().st_size:
         raise RuntimeError(f"Missing {output}")
     save(stamp, {**spec, "output_sha256": digest(output.read_bytes())})
@@ -371,6 +411,82 @@ def check_trace(model, path, prompts):
             raise ValueError(f"Expected prefill and eight decode rows in {path}")
 
 
+def run_config(args, logs, env=None):
+    def value(flag, default):
+        return args[args.index(flag) + 1] if flag in args else default
+
+    kind = value("--drafter", "none")
+    budget = value("--vram-budget", None)
+    loaded = re.search(
+        r"nemotronh: gpu_expert_slots=(\d+) spilled_layers=(\d+) min_live=(\d+) "
+        r"pinned_expert_bytes=(\d+) expert_stage_bytes=(\d+)",
+        logs,
+    )
+    if not loaded:
+        if budget or kind != "none":
+            raise ValueError("Missing NC3 expert placement evidence")
+        return {}
+    slots, spilled, minimum, pinned, stage = map(int, loaded.groups())
+    if not (
+        0 < slots <= 23 * 128
+        and 0 <= spilled <= 23
+        and (slots == 23 * 128) == (spilled == 0)
+        and bool(pinned) == bool(stage) == bool(spilled)
+        and minimum >= (6 if kind == "none" else 24)
+    ):
+        raise ValueError("Inconsistent GPU expert placement")
+    if (budget and int(budget.removesuffix("mb")) <= 16384 and not spilled) or (
+        not budget and spilled
+    ):
+        raise ValueError("Actual placement differs from the requested benchmark arm")
+    hits = re.search(r"expert_cache_hits=(\d+) expert_cache_misses=(\d+)", logs)
+    if spilled and (not hits or int(hits[2]) == 0):
+        raise ValueError("Spill run did not exercise the expert cache")
+    draft = re.search(
+        r"dflash2: loaded 5 layers, block=8, ring=2048, format=(\w+) "
+        r"\(proj=(\w+), ctx=(\w+)\), codebooks=(\w+)\(([\d.]+) MiB\), "
+        r".*?heap=([\d.]+) MiB",
+        logs,
+    )
+    if (kind in ("dflash2", "hybrid")) != bool(draft):
+        raise ValueError("Unexpected DFlash2 runtime")
+    if draft:
+        precision = next(
+            (v.split("=")[1] for v in args if v.startswith("draft=")), "bf16"
+        )
+        host_cb = (env or {}).get("SEPPIA_DFLASH2_HOST_CODEBOOKS") == "1"
+        if draft.groups()[:3] != (precision,) * 3 or draft[4] != (
+            "host" if host_cb else "vram"
+        ):
+            raise ValueError("Incorrect DFlash2 precision or selector placement")
+    backing = re.search(r"expert_backing=(\w+)", logs)
+    payload = re.search(r"expert_payload_bytes=(\d+)", logs)
+    host = value("--moe-host-budget", None)
+    if host and pinned > int(host.removesuffix("mb")) * 2**20:
+        raise ValueError("Pinned expert bytes exceeded the requested host budget")
+    return {
+        "drafter": kind,
+        "draft_format": draft[1] if draft else None,
+        "codebooks": draft[4] if draft else None,
+        "codebooks_mib": float(draft[5]) if draft else 0,
+        "draft_heap_mib": float(draft[6]) if draft else 0,
+        "min_confidence": value("--min-confidence", "default"),
+        "host_budget": host,
+        "expert_backing": backing[1]
+        if backing
+        else ("copy" if spilled else "resident"),
+        "expert_payload_bytes": int(payload[1]) if payload else pinned,
+        "vram_budget": budget,
+        "gpu_expert_slots": slots,
+        "spilled_layers": spilled,
+        "min_live": minimum,
+        "pinned_expert_bytes": pinned,
+        "expert_stage_bytes": stage,
+        "cache_hits": int(hits[1]) if hits else 0,
+        "cache_misses": int(hits[2]) if hits else 0,
+    }
+
+
 def generation_rows(work, name, prompts, ctx, template, tok, checkpoints=0):
     raw = (work / f"{name}-out.json").read_bytes()
     doc = json.loads(raw)
@@ -398,31 +514,46 @@ def generation_rows(work, name, prompts, ctx, template, tok, checkpoints=0):
         for s in logs.splitlines()
         if s.startswith("[seppia:perf]")
     ]
+    config = run_config(stamp["args"], logs, stamp.get("env"))
+    drafter = config.get("drafter", "none")
+    doc["runtime"] = config
     rows = [
-        report_row(p, r, counters, template, tok)
+        report_row(p, r, counters, template, tok, drafter)
         for p, r, counters in zip(prompts, doc["items"], perf, strict=True)
     ]
+    if drafter in ("dflash2", "hybrid") and not any(
+        r["rounds"] and r["accepted"] for r in rows
+    ):
+        raise ValueError(f"No real token acceptance recorded for {name}")
     requested = stamp["args"][stamp["args"].index("--quant") + 1]
     if any(f"kv={r['kv']}" != requested for r in rows):
         raise ValueError(f"Requested KV format changed at runtime for {name}")
     return doc, rows, stamp["binary_sha256"]
 
 
-def report_row(prompt, item, perf, jinja, tokenizer):
+def report_row(prompt, item, perf, jinja, tokenizer, drafter="none"):
     ids = check_prompt(prompt, item, jinja, tokenizer)
     n = item["generated_tokens"]
     first = item["ttft_s"]
     dt = item["decode_s"]
     cache = int(perf["reused"])
     fresh = int(perf["prefilled"])
+    rounds = item["spec_rounds"]
+    accepted = item["spec_accepted_tokens"]
+    speculative = drafter != "none"
+    graph = perf["spec_graph" if speculative else "decode_graph"]
     if (
         not 0 < n <= prompt["max_tokens"]
         or n != len(item["token_ids"])
         or n != int(perf["generated"])
         or len(ids) != item["prompt_tokens"]
         or cache + fresh != len(ids)
-        or item["spec_rounds"]
-        or (n > 2 and not perf["decode_graph"].startswith("ON"))
+        or not 0 <= rounds < n
+        or not 0 <= accepted <= min(7 * rounds, n - 1)
+        or (not speculative and (rounds or accepted))
+        # Suffix-only requests can legitimately have no matching prefix.
+        or (drafter in ("dflash2", "hybrid") and n > 8 and not rounds)
+        or (n > 2 and not graph.startswith("ON"))
     ):
         raise ValueError(f"Invalid native counters at {item['name']}")
     answer = item["raw_text"]
@@ -440,7 +571,10 @@ def report_row(prompt, item, perf, jinja, tokenizer):
         "cap_reached": n == prompt["max_tokens"]
         and item["token_ids"][-1] not in (2, 11),
         "sha256": digest(answer.encode()),
-        "graph": perf["decode_graph"],
+        "token_sha256": digest(json.dumps(item["token_ids"]).encode()),
+        "graph": graph,
+        "rounds": rounds,
+        "accepted": accepted,
         "vram": perf["vram"],
     }
     if item["name"].startswith("django-"):
@@ -461,7 +595,20 @@ def summarize(args):
         doc, rows, binary = generation_rows(
             args.work, name, prompts, ctx, tpl, tok, slots
         )
-        builds.add((binary, doc["gpu_name"], rows[0]["kv"]))
+        cfg = doc["runtime"]
+        builds.add(
+            (
+                binary,
+                doc["gpu_name"],
+                rows[0]["kv"],
+                cfg.get("drafter"),
+                cfg.get("vram_budget"),
+                cfg.get("host_budget"),
+                cfg.get("min_confidence"),
+                cfg.get("draft_format"),
+                cfg.get("codebooks"),
+            )
+        )
         if len(builds) != 1:
             raise ValueError("Mixed builds, devices or KV policies in coding results")
         if name.startswith("branch") and (
@@ -482,6 +629,7 @@ def summarize(args):
             "ctx": ctx,
             "chunk": chunk,
             "binary_sha256": binary,
+            "runtime": cfg,
             "checkpoints": slots,
             "rows": rows,
         }
@@ -503,7 +651,7 @@ def full_grade(args):
     # Only generated programs with public tests go to disposable, isolated containers.
     reference = tasks()
     template, tok = renderer(args.model)
-    output = args.work / "grades"
+    output = args.grade_cache or args.work / "grades"
     output.mkdir(exist_ok=True)
     if args.controls:
         controls(reference)
@@ -513,16 +661,21 @@ def full_grade(args):
         program = extract(reference[i], row["content"])
         key = digest(program.encode())
         path = output / f"{key}.json"
-        if path.exists() and load(path)["image"] == IMAGE:
-            result = load(path)["result"]
+        stored = load(path) if path.exists() else {}
+        if stored.get("image") == IMAGE and stored.get("program", key) == key:
+            result = stored["result"]
         else:
             result = grade(program)
-            save(path, {"image": IMAGE, "result": result})
+            save(path, {"image": IMAGE, "program": key, "result": result})
         tokens = row["generated_tokens"]
         return {
             "id": i,
             "result": result,
             "program": key,
+            "output_sha256": digest(row["raw_text"].encode()),
+            "token_sha256": digest(json.dumps(row["token_ids"]).encode()),
+            "accepted": row["spec_accepted_tokens"],
+            "rounds": row["spec_rounds"],
             "n": tokens,
             "ttft_s": row["ttft_s"],
             "decode_s": row["decode_s"],
@@ -531,6 +684,7 @@ def full_grade(args):
 
     rows = []
     builds = set()
+    runs = {}
     for name, inputs in he_shards():
         path = args.work / f"{name}-out.json"
         if args.partial and (
@@ -540,7 +694,21 @@ def full_grade(args):
         doc, stats, binary = generation_rows(
             args.work, name, inputs, 8192, template, tok
         )
-        builds.add((binary, doc["gpu_name"], stats[0]["kv"]))
+        cfg = doc["runtime"]
+        runs[name] = cfg
+        builds.add(
+            (
+                binary,
+                doc["gpu_name"],
+                stats[0]["kv"],
+                cfg.get("drafter"),
+                cfg.get("vram_budget"),
+                cfg.get("host_budget"),
+                cfg.get("min_confidence"),
+                cfg.get("draft_format"),
+                cfg.get("codebooks"),
+            )
+        )
         if len(builds) != 1:
             raise ValueError("Mixed builds, devices or KV formats in HumanEval results")
         if any(r["reuse"] != "none" for r in stats):
@@ -550,11 +718,21 @@ def full_grade(args):
         tests = list(pool.map(grade_one, rows))
     if not tests:
         raise ValueError("No outputs found")
-    binary, gpu, kv = builds.pop()
+    binary, gpu, kv, drafter, budget, host, confidence, draft_format, codebooks = (
+        builds.pop()
+    )
     report = {
         "binary_sha256": binary,
         "gpu": gpu,
         "kv": kv,
+        "drafter": drafter or "none",
+        "vram_budget": budget,
+        "host_budget": host,
+        "min_confidence": confidence,
+        "draft_format": draft_format,
+        "codebooks": codebooks,
+        "rounds": sum(t["rounds"] for t in tests),
+        "accepted": sum(t["accepted"] for t in tests),
         "image": IMAGE,
         "source": TASK_SHA256,
         "results": Counter(t["result"] for t in tests),
@@ -565,7 +743,7 @@ def full_grade(args):
         / sum(t["decode_s"] for t in tests),
     }
     print(report)
-    save(args.work / "humaneval.json", dict(report, tasks=tests))
+    save(args.work / "humaneval.json", dict(report, tasks=tests, runs=runs))
 
 
 def main():
@@ -592,6 +770,31 @@ def main():
         default="bf16",
         help="KV format for coding and humaneval. Use a separate --work directory for each.",
     )
+    p.add_argument(
+        "--draft", choices=("none", "dflash2", "hybrid", "suffix"), default="none"
+    )
+    p.add_argument("--draft-path", type=Path, default=DRAFT)
+    p.add_argument(
+        "--draft-quant", choices=("bf16", "int8"), help="DFlash2 runtime weight format"
+    )
+    p.add_argument(
+        "--host-codebooks", action="store_true", help="Use pinned selector codebooks"
+    )
+    p.add_argument(
+        "--fixed-draft",
+        action="store_true",
+        help="Set --min-confidence 0 for the full seven-token draft ablation",
+    )
+    p.add_argument("--host-mib", type=int, help="Pinned expert backing limit in MiB")
+    p.add_argument("--vram-mib", type=int, help="Seppia software placement cap in MiB")
+    p.add_argument(
+        "--start-gib", type=float, help="Free Windows commit required to start a run"
+    )
+    p.add_argument(
+        "--only",
+        nargs="+",
+        help="Run selected proof cases, coding cases or HumanEval shards",
+    )
     p.add_argument("--resume", action="store_true")
     p.add_argument(
         "--windows-guard",
@@ -599,8 +802,43 @@ def main():
         help="Wait for free commit and stop only the benchmark child under memory pressure",
     )
     p.add_argument("--controls", action="store_true")
+    p.add_argument(
+        "--grade-cache",
+        type=Path,
+        help="Trusted local cache keyed by the entire tested program and pinned container image",
+    )
     p.add_argument("--partial", action="store_true", help="Grade completed shards only")
     args = p.parse_args()
+    if args.grade_cache and args.stage != "grade":
+        p.error("--grade-cache requires grade")
+    if args.start_gib is not None and (not args.windows_guard or args.start_gib <= 0):
+        p.error("--start-gib must be positive and requires --windows-guard")
+    if args.host_mib is not None and (args.host_mib <= 0 or not args.vram_mib):
+        p.error("--host-mib must be positive and requires --vram-mib")
+    if (args.draft_quant or args.host_codebooks) and args.draft not in (
+        "dflash2",
+        "hybrid",
+    ):
+        p.error("--draft-quant and --host-codebooks require DFlash2 or hybrid")
+    if args.fixed_draft and args.draft not in ("dflash2", "hybrid"):
+        p.error("--fixed-draft requires DFlash2 or hybrid")
+    if args.vram_mib is not None and args.vram_mib <= 0:
+        p.error("--vram-mib must be positive")
+    if args.draft != "none" and args.stage not in (
+        "coding",
+        "humaneval",
+        "reasoning",
+    ):
+        p.error("--draft requires a generation stage")
+    if args.only:
+        jobs = {"proof": PROOFS, "coding": coding(), "humaneval": he_shards()}.get(
+            args.stage
+        )
+        if jobs is None:
+            p.error("--only requires proof, coding or humaneval")
+        unknown = set(args.only) - {j[0] for j in jobs}
+        if unknown:
+            p.error(f"Unknown case or shard {sorted(unknown)}")
     if args.windows_guard and os.name != "nt":
         p.error("--windows-guard requires Windows")
     if args.kv != "bf16" and args.stage not in ("coding", "humaneval"):
@@ -619,15 +857,13 @@ def main():
     with args.bin.open("rb") as f:
         args.binary_sha256 = hashlib.file_digest(f, "sha256").hexdigest()
     if args.stage == "proof":
-        for name, chunk, kv, extra in [
-            ("proof", 128, "bf16", []),
-            ("eager", 128, "bf16", ["--no-cuda-graphs"]),
-            ("split", 1, "bf16", []),
-            ("int8", 128, "int8", []),
-            ("fp8", 128, "fp8", []),
-        ]:
+        for name, chunk, kv, extra in PROOFS:
+            if args.only and name not in args.only:
+                continue
             run(args, name, proof(), 4096, chunk, extra, kv=kv, trace=True)
             check_trace(args.model, args.work / f"{name}.bin", proof())
+        if args.only and not {"proof", "eager"}.issubset(args.only):
+            return
         if (args.work / "proof.bin").read_bytes() != (
             args.work / "eager.bin"
         ).read_bytes():
@@ -652,11 +888,14 @@ def main():
         reasoning(args)
     elif args.stage == "coding":
         for job in coding():
-            run(args, *job, kv=args.kv)
-        summarize(args)
+            if not args.only or job[0] in args.only:
+                run(args, *job, kv=args.kv)
+        if not args.only:
+            summarize(args)
     else:
         for tag, items in he_shards():
-            run(args, tag, items, 8192, 128, [], kv=args.kv)
+            if not args.only or tag in args.only:
+                run(args, tag, items, 8192, 128, [], kv=args.kv)
 
 
 if __name__ == "__main__":

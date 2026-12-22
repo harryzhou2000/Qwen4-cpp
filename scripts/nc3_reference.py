@@ -51,16 +51,17 @@ def unpack(t, lut, layout):
 
 
 class Reference:
-    def __init__(self, path, stack, kv="bf16"):
+    def __init__(self, path, stack, kv="bf16", *, backend=None):
         self.path = path
         self.kv = kv
         self.cfg = json.loads((path / "config.json").read_text("utf8"))
         names = json.loads((path / "model.safetensors.index.json").read_text("utf8"))[
             "weight_map"
         ]
+        storage = {"backend": backend} if backend is not None else {}
         files = {
             f: stack.enter_context(
-                safe_open(str(path / f), framework="pt", device="cpu")
+                safe_open(str(path / f), framework="pt", device="cpu", **storage)
             )
             for f in set(names.values())
         }
