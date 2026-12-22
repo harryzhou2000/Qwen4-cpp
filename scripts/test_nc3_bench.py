@@ -214,6 +214,13 @@ nemotronh: expert_cache_hits=87 expert_cache_misses=15
                 ],
             }
         self.assertIn("<svg", chart.render({"trials": trials}))
+        trials["resident-b"] = trials["resident"]
+        with self.assertRaises(ValueError):
+            chart.render({"trials": trials})
+        for arm in ("resident", "dflash", "spill", "combined"):
+            for suffix in ("b", "c"):
+                trials[f"{arm}-{suffix}"] = trials[arm]
+        self.assertIn("Medians of 3", chart.render({"trials": trials}))
         trials["spill"]["django"][1]["token_sha256"] = "b" * 64
         with self.assertRaises(ValueError):
             chart.render({"trials": trials})

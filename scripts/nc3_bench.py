@@ -758,6 +758,123 @@ def full_grade(args):
     save(args.work / "humaneval.json", dict(report, tasks=tests, runs=runs))
 
 
+def extend_capped(args):
+    """Grade longer answers for every capped task, without replacing the primary pass."""
+    from he_grade import IMAGE, extract
+
+    report = load(args.work / "humaneval.json")
+    if (
+        report["image"] != IMAGE
+        or report["source"] != TASK_SHA256
+        or report["binary_sha256"] != args.binary_sha256
+        or report["kv"] != args.kv
+        or report["drafter"] != args.draft
+        or sorted(t["id"] for t in report["tasks"]) != list(range(164))
+    ):
+        raise ValueError("Use the same build, KV and draft as a full graded pass")
+    capped = [t for t in report["tasks"] if t["capped"]]
+    if not capped:
+        raise ValueError("No capped responses in the original run")
+    inputs = [p for _, shard in he_shards() for p in shard]
+    prompts = [dict(inputs[t["id"]], max_tokens=1536) for t in capped]
+    run(args, "extended", prompts, 8192, 128, [], kv=args.kv)
+    doc, rows, binary = generation_rows(
+        args.work, "extended", prompts, 8192, *renderer(args.model)
+    )
+    if (
+        binary != report["binary_sha256"]
+        or doc["gpu_name"] != report["gpu"]
+        or any(row["reuse"] != "none" for row in rows)
+        or any(
+            doc["runtime"][key] != report[key]
+            for key in (
+                "draft_format",
+                "codebooks",
+                "vram_budget",
+                "host_budget",
+                "min_confidence",
+            )
+        )
+    ):
+        raise ValueError("Changed device, placement or cache policy on the longer run")
+    reference = tasks()
+    cache = args.grade_cache or args.work / "grades"
+    cache.mkdir(exist_ok=True)
+    results = []
+    for item, before in zip(doc["items"], capped, strict=True):
+        tokens = item["token_ids"]
+        if (
+            before["n"] != 512
+            or digest(json.dumps(tokens[:512]).encode()) != before["token_sha256"]
+        ):
+            raise ValueError(f"Prefix diverged on {item['name']}")
+        program, result = grade_program(
+            extract(reference[before["id"]], item["content"]), cache
+        )
+        results.append(
+            {
+                "id": before["id"],
+                "before": before["result"],
+                "after": result,
+                "prefix_sha256": before["token_sha256"],
+                "program": program,
+                "token_sha256": digest(json.dumps(tokens).encode()),
+                "tokens": len(tokens),
+                "capped": len(tokens) == 1536 and tokens[-1] not in (2, 11),
+            }
+        )
+    save(
+        args.work / "extended-grade.json",
+        {
+            "binary_sha256": binary,
+            "image": IMAGE,
+            "source": TASK_SHA256,
+            "tasks": results,
+        },
+    )
+    print("Longer responses", Counter((r["before"], r["after"]) for r in results))
+
+
+def near_limit(args):
+    """Restore 254 of 256 pages, append a page, then decode into the last page."""
+    template, tok = renderer(args.model)
+    prefix = tok.encode(verified_inputs()["32"], add_special_tokens=False).ids[:4060]
+    text = tok.decode(prefix, skip_special_tokens=False)
+    warm = example("warm", "What is 2 + 2?", 8)
+    prime = example("prime", text, 1)
+    evict = example("evict", "Write a Python function that squares its input.", 1)
+    follow = example("append", text + "\n# end.", 15)
+    result = {}
+    for name, prompts in (
+        ("boundary-cold", [warm, follow]),
+        ("boundary-restore", [warm, prime, evict, follow]),
+    ):
+        run(args, name, prompts, 4096, 32, CACHE, kv=args.kv)
+        _, rows, binary = generation_rows(
+            args.work, name, prompts, 4096, template, tok, 4
+        )
+        if binary != args.binary_sha256 or any(row["reused"] for row in rows[:-1]):
+            raise ValueError(f"Invalid controls in {name}")
+        result[name] = rows[-1]
+    cold, restored = result.values()
+    if (
+        cold["reused"]
+        or cold["fresh"] != 4080
+        or restored["reuse"] != "checkpoint"
+        or restored["reused"] != 4064
+        or restored["fresh"] != 16
+        or restored["token_sha256"] != cold["token_sha256"]
+        or restored["rounds"] != cold["rounds"]
+        or restored["accepted"] != cold["accepted"]
+        or restored["generated"] < 2
+    ):
+        raise ValueError(
+            f"Cold and restored paths disagree or missed the page boundary: {result}"
+        )
+    save(args.work / "boundary.json", {"binary_sha256": binary, **result})
+    print("Restored 4064, appended 16 and matched", restored["generated"], "tokens")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
@@ -765,6 +882,8 @@ def main():
         choices=(
             "proof",
             "edges",
+            "near-limit",
+            "extend-capped",
             "coding",
             "humaneval",
             "reasoning",
@@ -826,8 +945,8 @@ def main():
     )
     p.add_argument("--partial", action="store_true", help="Grade completed shards only")
     args = p.parse_args()
-    if args.grade_cache and args.stage != "grade":
-        p.error("--grade-cache requires grade")
+    if args.grade_cache and args.stage not in ("grade", "extend-capped"):
+        p.error("--grade-cache requires grade or extend-capped")
     if args.start_gib is not None and (not args.windows_guard or args.start_gib <= 0):
         p.error("--start-gib must be positive and requires --windows-guard")
     if args.reserve_gib is not None and (
@@ -850,6 +969,7 @@ def main():
     if args.draft != "none" and args.stage not in (
         "coding",
         "humaneval",
+        "near-limit",
         "reasoning",
     ):
         p.error("--draft requires a generation stage")
@@ -864,8 +984,13 @@ def main():
             p.error(f"Unknown case or shard {sorted(unknown)}")
     if args.windows_guard and os.name != "nt":
         p.error("--windows-guard requires Windows")
-    if args.kv != "bf16" and args.stage not in ("coding", "humaneval"):
-        p.error("--kv is only for coding and humaneval")
+    if args.kv != "bf16" and args.stage not in (
+        "coding",
+        "humaneval",
+        "near-limit",
+        "extend-capped",
+    ):
+        p.error("--kv is only for coding, humaneval, near-limit and extend-capped")
     args.work = args.work.resolve()
     args.work.mkdir(parents=True, exist_ok=True)
     if args.stage == "grade":
@@ -907,6 +1032,10 @@ def main():
             "/",
             sum(m["rows"] for m in metrics),
         )
+    elif args.stage == "near-limit":
+        near_limit(args)
+    elif args.stage == "extend-capped":
+        extend_capped(args)
     elif args.stage == "reasoning":
         reasoning(args)
     elif args.stage == "coding":

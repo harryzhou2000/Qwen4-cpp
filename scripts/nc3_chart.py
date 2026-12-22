@@ -42,15 +42,22 @@ def points(report, arms, *, exl=False, capped=False):
 
 def render(summary, external=None):
     repeated = "resident-b" in summary["trials"]
+    capped_repeats = "spill-b" in summary["trials"]
+    if capped_repeats and not repeated:
+        raise ValueError("Expected resident repeats for the repeated spill campaign")
+
+    def labels(arm):
+        expected = capped_repeats if arm in ("spill", "combined") else repeated
+        repeats = [arm + "-b", arm + "-c"]
+        if any((key in summary["trials"]) != expected for key in repeats):
+            raise ValueError(f"Partial repeat set at {arm}")
+        return [arm, *repeats] if expected else [arm]
+
     for case in CASES:
         rows = [
             row
             for arm in ("resident", "dflash", "spill", "combined")
-            for name in (
-                [arm, arm + "-b", arm + "-c"]
-                if repeated and arm in ("resident", "dflash")
-                else [arm]
-            )
+            for name in labels(arm)
             for row in summary["trials"][name]["django"]
             if row["case"] == case
         ]
@@ -58,8 +65,7 @@ def render(summary, external=None):
             raise ValueError(f"Seppia responses differ for {case}")
 
     def seppia(arm):
-        names = [arm, arm + "-b", arm + "-c"] if repeated else [arm]
-        return points(summary, names)
+        return points(summary, labels(arm), capped=arm in ("spill", "combined"))
 
     items = [
         ("Seppia · resident", "Target only", seppia("resident")),
@@ -80,12 +86,8 @@ def render(summary, external=None):
             )
     items.extend(
         [
-            ("Seppia · 15 GiB", "Target only", points(summary, ["spill"], capped=True)),
-            (
-                "Seppia · 15 GiB",
-                "+ DFlash2",
-                points(summary, ["combined"], capped=True),
-            ),
+            ("Seppia · 15 GiB", "Target only", seppia("spill")),
+            ("Seppia · 15 GiB", "+ DFlash2", seppia("combined")),
         ]
     )
 
@@ -129,11 +131,11 @@ def render(summary, external=None):
                     f'<path d="M{x} {y}h{width}v13h-{width}z"/><text x="{x + width + 6}" y="{y + 12}">{v:.{digits}f}</text>'
                 )
             out.append("</g>")
-    note = (
-        "Resident medians of 3 · One run at 15 GiB placement"
-        if repeated
-        else "One run per bar"
-    )
+    note = "One run per bar"
+    if capped_repeats:
+        note = "Medians of 3 · 15 GiB model placement limit"
+    elif repeated:
+        note = "Resident medians of 3 · One run at 15 GiB placement"
     out.append(
         f'<text x="22" y="{h - 18}" fill="#465b6b">{note} · 8-bit KV · Priming excluded · Live greedy responses</text></g></svg>'
     )
