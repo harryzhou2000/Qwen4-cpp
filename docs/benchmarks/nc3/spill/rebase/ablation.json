@@ -1,0 +1,534 @@
+{
+  "engine": {
+    "pre_rebase": "a1203e31f1093226190511be3364292f1c02ea82",
+    "rebased": "ae2c572ec430772a61f46f387023e8c77e1b98e3",
+    "upstream": "580619dc32eed3b08d0fc2a359bc3652fd00149a",
+    "nemotronh_tree": "d08342c06e3a669769b06bf4b1929c28fc2c50d9",
+    "blas_earlier_blob": "6dc0d824775cbc97d394ae55859c4d197d5e7080",
+    "blas_current_blob": "b89817c654474ba15114f259dde1d5630adc8033"
+  },
+  "binary_sha256": {
+    "pre_rebase": "cbaed063144d91d14cda2a2ed4f64612b6e943b21dd6433a13a15a7963e35647",
+    "rebased": "061189bc78357b92410e209aa5bdce7ec77fe8d2aba373820c21ca1faf760b94",
+    "rebased_blas_control": "84e0d73c51136ed3f403eb6ea179bc7a08ea1ba7e5485d66cc84fad3fcc13d43",
+    "rebased_prior_blas": "44d7502313296942c0167ce9efdc3e8433c4728f53b0a729b8edaa729b292798"
+  },
+  "traces": {
+    "int8": {
+      "rows": 54,
+      "vocab": 131072,
+      "original": "673b2b95b5663357d507ea0cc15c851274e8cd1000803581734156d7fca013d5",
+      "rebased": "0b3ba90d9a0066b3a9748f2ffd3e9fd58d80c1283dccf6f328c01a13afc72d0d",
+      "earlier_blas": "673b2b95b5663357d507ea0cc15c851274e8cd1000803581734156d7fca013d5",
+      "current_blas": "0b3ba90d9a0066b3a9748f2ffd3e9fd58d80c1283dccf6f328c01a13afc72d0d",
+      "top1_matches": 53,
+      "max_abs_diff": 2.7148513793945312,
+      "differing_rows": [
+        [
+          "page-16",
+          8
+        ]
+      ]
+    },
+    "bf16": {
+      "rows": 54,
+      "vocab": 131072,
+      "original": "0fc064716e7af13d208e06b91557bc862a865af3406e5f3c2cd9432996ec8072",
+      "rebased": "f793b56b3cdc23c2e9c563ad8f7f67ff98c9078c5a51672399959cdfb427cc43",
+      "earlier_blas": "0fc064716e7af13d208e06b91557bc862a865af3406e5f3c2cd9432996ec8072",
+      "current_blas": "f793b56b3cdc23c2e9c563ad8f7f67ff98c9078c5a51672399959cdfb427cc43",
+      "top1_matches": 54,
+      "max_abs_diff": 3.1036665439605713,
+      "differing_rows": []
+    }
+  },
+  "live": {
+    "target": {
+      "old_to_new": [
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he0",
+          "generated": [
+            61,
+            68
+          ],
+          "first_difference": 18,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he32",
+          "generated": [
+            512,
+            512
+          ],
+          "first_difference": 232,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he161",
+          "generated": [
+            69,
+            69
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "prime",
+          "generated": [
+            1,
+            1
+          ],
+          "first_difference": 0,
+          "same_spec_counters": true
+        },
+        {
+          "case": "evict",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "django-32",
+          "generated": [
+            1024,
+            1024
+          ],
+          "first_difference": 0,
+          "same_spec_counters": true
+        },
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "prime",
+          "generated": [
+            1,
+            1
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "evict",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "django-64",
+          "generated": [
+            1024,
+            686
+          ],
+          "first_difference": 0,
+          "same_spec_counters": true
+        }
+      ],
+      "old_to_control": [
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he0",
+          "generated": [
+            61,
+            61
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he32",
+          "generated": [
+            512,
+            512
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he161",
+          "generated": [
+            69,
+            69
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "prime",
+          "generated": [
+            1,
+            1
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "evict",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "django-32",
+          "generated": [
+            1024,
+            1024
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "prime",
+          "generated": [
+            1,
+            1
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "evict",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "django-64",
+          "generated": [
+            1024,
+            1024
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        }
+      ]
+    },
+    "dflash2": {
+      "old_to_new": [
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he0",
+          "generated": [
+            61,
+            68
+          ],
+          "first_difference": 18,
+          "same_spec_counters": false
+        },
+        {
+          "case": "he32",
+          "generated": [
+            512,
+            512
+          ],
+          "first_difference": 232,
+          "same_spec_counters": false
+        },
+        {
+          "case": "he161",
+          "generated": [
+            69,
+            69
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "prime",
+          "generated": [
+            1,
+            1
+          ],
+          "first_difference": 0,
+          "same_spec_counters": true
+        },
+        {
+          "case": "evict",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "django-32",
+          "generated": [
+            1024,
+            1024
+          ],
+          "first_difference": 0,
+          "same_spec_counters": false
+        },
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "prime",
+          "generated": [
+            1,
+            1
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "evict",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "django-64",
+          "generated": [
+            1024,
+            686
+          ],
+          "first_difference": 0,
+          "same_spec_counters": false
+        }
+      ],
+      "old_to_control": [
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he0",
+          "generated": [
+            61,
+            61
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he32",
+          "generated": [
+            512,
+            512
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "he161",
+          "generated": [
+            69,
+            69
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "prime",
+          "generated": [
+            1,
+            1
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "evict",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "django-32",
+          "generated": [
+            1024,
+            1024
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "warm",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "prime",
+          "generated": [
+            1,
+            1
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "evict",
+          "generated": [
+            8,
+            8
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        },
+        {
+          "case": "django-64",
+          "generated": [
+            1024,
+            1024
+          ],
+          "first_difference": null,
+          "same_spec_counters": true
+        }
+      ]
+    }
+  },
+  "older_pilot_scored_by_rebase": {
+    "pass": false,
+    "tokens": 650,
+    "non_argmax": 9,
+    "over_margin": 9,
+    "tie_margin": 0.0,
+    "max_gap": 0.8787689208984375,
+    "non_argmax_rate": 0.013846153846153847,
+    "cases": [
+      {
+        "name": "warm",
+        "tokens": 8,
+        "non_argmax": 0,
+        "over_margin": 0,
+        "first_diff": -1,
+        "max_gap": 0.0
+      },
+      {
+        "name": "he0",
+        "tokens": 61,
+        "non_argmax": 1,
+        "over_margin": 1,
+        "first_diff": 18,
+        "max_gap": 0.1368274688720703
+      },
+      {
+        "name": "he32",
+        "tokens": 512,
+        "non_argmax": 8,
+        "over_margin": 8,
+        "first_diff": 232,
+        "max_gap": 0.8787689208984375
+      },
+      {
+        "name": "he161",
+        "tokens": 69,
+        "non_argmax": 0,
+        "over_margin": 0,
+        "first_diff": -1,
+        "max_gap": 0.0
+      }
+    ]
+  }
+}
