@@ -225,6 +225,40 @@ nemotronh: expert_cache_hits=87 expert_cache_misses=15
         with self.assertRaises(ValueError):
             chart.render({"trials": trials})
 
+    def test_placement_chart_requires_same_device_policy_and_continuation(self):
+        case = {
+            "case": "branch64",
+            "matched": True,
+            "restore": 64000,
+            "fresh": 8000,
+            "n": 686,
+            "token_sha256": "a" * 64,
+            "ttft_s": 2.5,
+            "tps": 160.0,
+        }
+        target = {
+            "binary": "pr",
+            "cap": None,
+            "draft": "none",
+            "precision": None,
+            "pinned_limit": None,
+            "confidence": "default",
+            "django": [case],
+        }
+        draft = dict(target, draft="dflash2", precision="bf16", django=[case.copy()])
+        summary = {
+            "reference_binary": "pr",
+            "trials": {"resident": target, "dflash": draft},
+        }
+        self.assertIn("64K cache", chart.placement(summary, "branch64"))
+        draft["pinned_limit"] = "1024mb"
+        with self.assertRaises(ValueError):
+            chart.placement(summary, "branch64")
+        draft["pinned_limit"] = None
+        draft["django"][0]["token_sha256"] = "b" * 64
+        with self.assertRaises(ValueError):
+            chart.placement(summary, "branch64")
+
     def test_spec_proof_requires_warm_replay(self):
         lines = """gpu_expert_slots=2000 spilled_layers=10 min_live=26
 dflash2: loaded 5 layers, block=8, ring=2048, format=bf16 (proj=bf16, ctx=bf16), codebooks=vram

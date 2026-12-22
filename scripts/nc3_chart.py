@@ -98,20 +98,105 @@ def render(summary, external=None):
             if a[2][i][2:] != b[2][i][2:]:
                 raise ValueError(f"Different hit sizes within {a[0]}")
 
+    note = "One run per bar"
+    if capped_repeats:
+        note = "Medians of 3 · 15 GiB cases use a 1 GiB host limit"
+    elif repeated:
+        note = "Resident medians of 3 · One run at 15 GiB placement"
+    return draw(items, note)
+
+
+def placement(summary, case):
+    """Compare paired modes on one fixed continuation, using every complete repeat."""
+    trials = summary["trials"]
+    reference = next(row for row in trials["resident"]["django"] if row["case"] == case)
+
+    def measure(arm, budget, window, spec):
+        trial = trials[arm]
+        if (
+            trial["binary"] != summary["reference_binary"]
+            or trial["cap"] != (f"{budget * 1024}mb" if budget else None)
+            or trial["draft"] != ("dflash2" if spec else "none")
+            or trial["precision"] != ("bf16" if spec else None)
+            or trial["confidence"] != "default"
+            or trial["pinned_limit"] != ("1024mb" if window else None)
+        ):
+            raise ValueError(f"Wrong placement or precision at {arm}")
+        (row,) = (r for r in trial["django"] if r["case"] == case)
+        if (
+            not row["matched"]
+            or row["restore"] <= 0
+            or row["fresh"] <= 0
+            or any(
+                row[key] != reference[key]
+                for key in ("n", "token_sha256", "fresh", "restore")
+            )
+        ):
+            raise ValueError(f"Unmatched prompt or continuation at {arm}")
+        return row["ttft_s"], row["tps"]
+
+    items = []
+    for budget, target, draft, window in [
+        (8, "cap8", "cap8-dflash", True),
+        (11, "cap11", "cap11-dflash", True),
+        (15, "spill", "combined", True),
+        (15, "mirror", "mirror-dflash", False),
+        (16, "cap16", "cap16-dflash", True),
+        (16, "mirror16", "mirror16-dflash", False),
+        (0, "resident", "dflash", False),
+    ]:
+        if target not in trials and draft not in trials:
+            continue
+        present = [
+            arm + suffix in trials for arm in (target, draft) for suffix in ("-b", "-c")
+        ]
+        if any(present) and not all(present):
+            raise ValueError(f"Incomplete pair of repeats for {target}")
+        suffixes = ("", "-b", "-c") if all(present) else ("",)
+        values = []
+        for arm in (target, draft):
+            rows = [
+                measure(arm + tag, budget, window, arm == draft) for tag in suffixes
+            ]
+            values.append(tuple(median(xs) for xs in zip(*rows, strict=True)))
+        label = f"{budget} GiB" if budget else "Resident"
+        host = "1 GiB host limit" if window else "Full pinned copy"
+        items.append(
+            (
+                label + (" *" if all(present) else ""),
+                host if budget else "All experts on GPU",
+                values,
+            )
+        )
+    return draw(items, "* Median of 3 · Other rows one run", placement_case=case)
+
+
+def draw(items, note, placement_case=None):
+    title = "NC3 · cached Django · RTX 4080"
+    legends = ("32K + 8K", "64K + 8K")
+    group_heading = "Engine and placement"
+    step = 2
+    if placement_case:
+        title = f"NC3 · {placement_case.removeprefix('branch')}K cache + 8K · RTX 4080"
+        legends = ("Target only", "DFlash2")
+        group_heading = "Budget and backing"
+        step = 1
     h = 136 + len(items) * 64
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 {h}" role="img" aria-labelledby="t">',
-        '<title id="t">NC3 cached Django on an RTX 4080. Bars start at zero.</title>',
+        f'<title id="t">{title}. Bars start at zero.</title>',
         f'<rect width="870" height="{h}" fill="#f7f8f9" rx="12"/>',
         '<g font-family="Segoe UI,Arial,sans-serif" fill="#183348" font-size="14">',
-        '<text x="22" y="35" font-size="21" font-weight="700">NC3 · cached Django · RTX 4080</text>',
-        '<path fill="#147674" d="M599 23h14v11h-14z"/><text x="620" y="34">32K + 8K</text>',
-        '<path fill="#a3581d" d="M731 23h14v11h-14z"/><text x="752" y="34">64K + 8K</text>',
-        '<g font-weight="600" font-size="15"><text x="22" y="77">Engine and placement</text>',
+        f'<text x="22" y="35" font-size="21" font-weight="700">{title}</text>',
+        f'<path fill="#147674" d="M599 23h14v11h-14z"/><text x="620" y="34">{legends[0]}</text>',
+        f'<path fill="#a3581d" d="M731 23h14v11h-14z"/><text x="752" y="34">{legends[1]}</text>',
+        f'<g font-weight="600" font-size="15"><text x="22" y="77">{group_heading}</text>',
         '<text x="207" y="77">First token · seconds ↓</text>',
         '<text x="528" y="77">Decode · tokens/s ↑</text></g>',
         '<path stroke="#c9d2d8" d="'
-        + "".join(f"M22 {89 + i * 128}H846" for i in range(len(items) // 2 + 1))
+        + "".join(
+            f"M22 {89 + i * step * 64}H846" for i in range(len(items) // step + 1)
+        )
         + '"/>',
     ]
     for i, (group, mode, _) in enumerate(items):
@@ -131,11 +216,6 @@ def render(summary, external=None):
                     f'<path d="M{x} {y}h{width}v13h-{width}z"/><text x="{x + width + 6}" y="{y + 12}">{v:.{digits}f}</text>'
                 )
             out.append("</g>")
-    note = "One run per bar"
-    if capped_repeats:
-        note = "Medians of 3 · 15 GiB model placement limit"
-    elif repeated:
-        note = "Resident medians of 3 · One run at 15 GiB placement"
     out.append(
         f'<text x="22" y="{h - 18}" fill="#465b6b">{note} · 8-bit KV · Priming excluded · Live greedy responses</text></g></svg>'
     )
@@ -146,10 +226,17 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("summary", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--exllama", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--exllama", type=Path)
+    mode.add_argument("--placement", choices=CASES)
     args = parser.parse_args()
-    svg = render(
-        json.loads(args.summary.read_bytes()),
-        json.loads(args.exllama.read_bytes()) if args.exllama else None,
+    summary = json.loads(args.summary.read_bytes())
+    svg = (
+        placement(summary, args.placement)
+        if args.placement
+        else render(
+            summary,
+            json.loads(args.exllama.read_bytes()) if args.exllama else None,
+        )
     )
     args.output.write_bytes(svg.encode())
