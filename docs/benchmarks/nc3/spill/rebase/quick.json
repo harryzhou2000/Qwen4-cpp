@@ -1,0 +1,291 @@
+{
+  "test": "scripts/release_gate_gpu.py --tier quick",
+  "model": "Qwen4-35B-A3B-UD-IQ4_XS with DFlash2",
+  "cuda_compile": "13.2",
+  "pilot_sha256": "31b1fbbf9e6aee198b5ae3c0c30e11139ed5969ce2021ab327fb05ccce980c94",
+  "reference_logits_sha256": "857ff4ed95c97a03803f2c10c85cf1bd98b34f43d14a2fb5e35ae7cab2851632",
+  "reference_stages": 36,
+  "hardware": {
+    "gpu_name": "NVIDIA A100 80GB PCIe",
+    "cc": "sm_80",
+    "vram_gib": 80,
+    "cuda_toolkit": "unknown",
+    "driver": "620.70.06",
+    "host_ram_gib": 503.5,
+    "backing_tier": "ram"
+  },
+  "weights_sha256": {
+    "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+    "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+    "dflash2/config.json": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+    "dflash2/model.safetensors": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d"
+  },
+  "ratchet_policy": {
+    "min_prefill_ratio": 0.95,
+    "min_decode_ratio": 0.95,
+    "min_accept_delta": -0.15,
+    "min_reuse_pct": 95,
+    "max_dflash2_ws_mib": 64,
+    "max_vram_leak_mb": 0,
+    "max_fd_leak": 2,
+    "max_logit_kl": 0.001,
+    "max_truetok_drop": 0
+  },
+  "main": {
+    "commit": "580619dc32eed3b08d0fc2a359bc3652fd00149a",
+    "binary_sha256": "b714ecbc7201609f5d036a3961f627ffb4d037f7066e8f2f9e0a0d9b576b2721",
+    "passed": false,
+    "failures": [
+      "A3_kv_seal2_1m: missing moe_resident_slots telemetry (floor=200)"
+    ],
+    "cases": {
+      "A1_kv_8bit_reuse": {
+        "model_id": "qwen4_iq4xs",
+        "kv_format": "int8",
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39,
+        "prefill_tok_s": 11519.17,
+        "decode_tok_s": 331.21,
+        "ttft_ms": 37,
+        "accept_rate": 2.53,
+        "decode_graph": "ON(replays=3)",
+        "spec_graph": "ON(replays=14)",
+        "perf_warns": [],
+        "dflash2_draft_ws_mib": 28.23,
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "A3_kv_seal2_1m": {
+        "model_id": "qwen4_iq4xs",
+        "kv_format": "seal2",
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39,
+        "prefill_tok_s": 10907.82,
+        "decode_tok_s": 364.34,
+        "ttft_ms": 36,
+        "accept_rate": 2.69,
+        "decode_graph": "ON(replays=4)",
+        "spec_graph": "ON(replays=11)",
+        "perf_warns": [],
+        "moe_slot_floor": 200,
+        "dflash2_draft_ws_mib": 28.23,
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "B1_tight_20g_qwen4": {
+        "model_id": "qwen4_iq4xs",
+        "kv_format": "int8",
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39,
+        "prefill_tok_s": 9081.4,
+        "decode_tok_s": 317.07,
+        "ttft_ms": 40,
+        "accept_rate": 2.53,
+        "decode_graph": "ON(replays=3)",
+        "spec_graph": "ON(replays=14)",
+        "perf_warns": [
+          "auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)"
+        ],
+        "moe_resident_slots": 245,
+        "moe_total_experts": 256,
+        "moe_slot_floor": 200,
+        "dflash2_draft_ws_mib": 28.23,
+        "vram_budget_gb": 20,
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "C1_batch3_kvgrow_identity": {
+        "requested_slots": 3,
+        "actual_slots": 3,
+        "serve_identity_pass": true,
+        "decode_graph": "ON(replays=10)",
+        "spec_graph": "ON(replays=116)",
+        "perf_warns": [],
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "E1_mem_leak_and_quality": {
+        "vram_leak_mb": 0,
+        "fd_leak": 1,
+        "orphans": 0,
+        "perf_warns": [],
+        "logit_kl_max": 0,
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "Z1_zero_flag_defaults": {
+        "model_id": "qwen4_iq4xs",
+        "kv_format": "int8",
+        "zero_tuning_flags_ok": true,
+        "forbidden_tuning_flags": [],
+        "plan_stats_parity_errors": [],
+        "require_l2_hints": true,
+        "l2_hints": "ON",
+        "decode_graph": "ON(replays=3)",
+        "spec_graph": "ON(replays=14)",
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39,
+        "prefill_tok_s": 11905.49,
+        "decode_tok_s": 333.33,
+        "accept_rate": 2.53,
+        "perf_warns": [],
+        "status": "RUN",
+        "backing_tier": "ram"
+      }
+    },
+    "A3_probe": {
+      "plan": {
+        "is_feasible": true,
+        "resolved_kv_format": "seal2",
+        "resident_layers": 40,
+        "total_layers": 40,
+        "resident_ratio": 1,
+        "has_spilled_experts": false,
+        "expert_backing": "none",
+        "expert_ram_bytes": 0,
+        "fitted_ctx_tokens": 1048576
+      },
+      "min_primary_vram_slots": 256,
+      "max_primary_vram_slots": 256,
+      "after_followup": {
+        "moe_cache": {
+          "live_slots": 0,
+          "max_slots": 0
+        },
+        "spill_active": false,
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39
+      },
+      "log_moe_cache_present": false
+    }
+  },
+  "pr": {
+    "commit": "ae2c572ec430772a61f46f387023e8c77e1b98e3",
+    "binary_sha256": "9181ae249079f13d67ce95de1a54f3f1bd9641be7d43c8709146d75beaede5fa",
+    "passed": false,
+    "failures": [
+      "A3_kv_seal2_1m: missing moe_resident_slots telemetry (floor=200)",
+      "A3_kv_seal2_1m: moe_resident_slots=None < baseline floor 200"
+    ],
+    "cases": {
+      "A1_kv_8bit_reuse": {
+        "model_id": "qwen4_iq4xs",
+        "kv_format": "int8",
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39,
+        "prefill_tok_s": 11656.72,
+        "decode_tok_s": 337.66,
+        "ttft_ms": 36,
+        "accept_rate": 2.53,
+        "decode_graph": "ON(replays=3)",
+        "spec_graph": "ON(replays=14)",
+        "perf_warns": [],
+        "dflash2_draft_ws_mib": 28.23,
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "A3_kv_seal2_1m": {
+        "model_id": "qwen4_iq4xs",
+        "kv_format": "seal2",
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39,
+        "prefill_tok_s": 11587.54,
+        "decode_tok_s": 367.19,
+        "ttft_ms": 35,
+        "accept_rate": 2.69,
+        "decode_graph": "ON(replays=4)",
+        "spec_graph": "ON(replays=11)",
+        "perf_warns": [],
+        "moe_slot_floor": 200,
+        "dflash2_draft_ws_mib": 28.23,
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "B1_tight_20g_qwen4": {
+        "model_id": "qwen4_iq4xs",
+        "kv_format": "int8",
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39,
+        "prefill_tok_s": 9231.68,
+        "decode_tok_s": 320.99,
+        "ttft_ms": 40,
+        "accept_rate": 2.53,
+        "decode_graph": "ON(replays=3)",
+        "spec_graph": "ON(replays=14)",
+        "perf_warns": [
+          "auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spill_mode_gpu_fallback(x1: model MoE format does not support CPU-in-place miss compute)"
+        ],
+        "moe_resident_slots": 245,
+        "moe_total_experts": 256,
+        "moe_slot_floor": 200,
+        "dflash2_draft_ws_mib": 28.23,
+        "vram_budget_gb": 20,
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "C1_batch3_kvgrow_identity": {
+        "requested_slots": 3,
+        "actual_slots": 3,
+        "serve_identity_pass": true,
+        "decode_graph": "ON(replays=10)",
+        "spec_graph": "ON(replays=116)",
+        "perf_warns": [],
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "E1_mem_leak_and_quality": {
+        "vram_leak_mb": 0,
+        "fd_leak": 0,
+        "orphans": 0,
+        "perf_warns": [],
+        "logit_kl_max": 0,
+        "status": "RUN",
+        "backing_tier": "ram"
+      },
+      "Z1_zero_flag_defaults": {
+        "model_id": "qwen4_iq4xs",
+        "kv_format": "int8",
+        "zero_tuning_flags_ok": true,
+        "forbidden_tuning_flags": [],
+        "plan_stats_parity_errors": [],
+        "require_l2_hints": true,
+        "l2_hints": "ON",
+        "decode_graph": "ON(replays=3)",
+        "spec_graph": "ON(replays=14)",
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39,
+        "prefill_tok_s": 11622.02,
+        "decode_tok_s": 333.33,
+        "accept_rate": 2.53,
+        "perf_warns": [],
+        "status": "RUN",
+        "backing_tier": "ram"
+      }
+    },
+    "A3_probe": {
+      "plan": {
+        "is_feasible": true,
+        "resolved_kv_format": "seal2",
+        "resident_layers": 40,
+        "total_layers": 40,
+        "resident_ratio": 1,
+        "has_spilled_experts": false,
+        "expert_backing": "none",
+        "expert_ram_bytes": 0,
+        "fitted_ctx_tokens": 1048576
+      },
+      "min_primary_vram_slots": 256,
+      "max_primary_vram_slots": 256,
+      "after_followup": {
+        "moe_cache": {
+          "live_slots": 0,
+          "max_slots": 0
+        },
+        "spill_active": false,
+        "reuse_mode": "checkpoint",
+        "reused_pct": 99.39
+      },
+      "log_moe_cache_present": false
+    }
+  }
+}

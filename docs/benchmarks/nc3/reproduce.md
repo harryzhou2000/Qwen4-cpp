@@ -1,6 +1,6 @@
 # Reproduce the single-GPU Cascade 3 run
 
-Use the Seppia checkout on `codex/nc3-4080` and this benchmark checkout. The engine runs natively on Windows. Docker runs only the isolated Python grader and the command that extracts the pinned Django source tree. No HTTP listener or remote inference is involved.
+The original resident baseline used local Seppia revision `4be626a`. For the published source and current measurements start with the [expert spill and DFlash2 instructions](spill/reproduce.md). The engine runs natively on Windows. Docker runs only the isolated Python grader and the command that extracts the pinned Django source tree. No HTTP listener or remote inference is involved.
 
 ## Build and verify the target
 

@@ -1,8 +1,11 @@
 # Cascade 3 on a single RTX 4080
 
-Seppia branch `codex/nc3-4080` runs the [4.50 bpw SC-H8 EXL3 target](https://huggingface.co/leventct/Nemotron-Labs-Cascade-3-30B-A3B-EXL3-4.50bpw-SC-H8/tree/e776cfd4361a83563554633360e9875053786152) directly. It is an experimental text path for one active request. [Build, test and reproduce](reproduce.md).
+**[Current PR build, results and exact setup](spill/rebase/README.md)** · [Earlier spill campaign](spill/README.md)
 
-**This 4080 has 32 GiB.** Seppia places all 52 layers on the GPU and plans 19,057,052,160 bytes (17.75 GiB) of static weights. With `--vram-budget 16gb` the planner rejected the model before upload. A stock 16 GiB card needs a different weight or placement strategy. There is no CPU, second GPU, vision or DFlash2 path in this integration.
+The original experimental Seppia build ran the [4.50 bpw SC-H8 EXL3 target](https://huggingface.co/leventct/Nemotron-Labs-Cascade-3-30B-A3B-EXL3-4.50bpw-SC-H8/tree/e776cfd4361a83563554633360e9875053786152) directly. It is an experimental text path for one active request. [Build, test and reproduce](reproduce.md).
+
+
+**This 4080 has 32 GiB.** The original resident build measured below placed all 52 layers on the GPU and planned 19,057,052,160 bytes (17.75 GiB) of static weights. At revision `4be626a` the planner rejected `--vram-budget 16gb` before upload. The newer branch can keep compressed routed experts in host memory and use the same GPU for all projections.
 
 **Start with `--quant kv=int8` for long-context coding.** It used less memory, decoded faster on both cached requests and passed seven more HumanEval tasks. BF16 is the default and reached the first token sooner on both cached requests. Use BF16 for numerical comparisons.
 
