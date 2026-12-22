@@ -247,7 +247,7 @@ class MemoryPressure(RuntimeError):
     """A guarded attempt was deferred or its benchmark process was stopped."""
 
 
-def launch(cmd, log, start_gib, *, single_attempt=False, env=None):
+def launch(cmd, log, start_gib, *, single_attempt=False, env=None, reserve_gib=2.5):
     # WDDM can charge fully resident GPU weights against Windows system commit.
     deadline = time.monotonic() + 3600
     for attempt in range(1, 13):
@@ -268,11 +268,11 @@ def launch(cmd, log, start_gib, *, single_attempt=False, env=None):
                 if start_gib:
                     while proc.poll() is None:
                         commit, ram = windows_headroom()
-                        if commit < 2.5 or ram < 1.25:
+                        if commit < reserve_gib or ram < 1.25:
                             interrupted = True
                             proc.terminate()
                             break
-                        time.sleep(0.1)
+                        time.sleep(0.05)
                 proc.wait()
             finally:
                 if proc.poll() is None:
@@ -356,6 +356,7 @@ def run(args, name, items, ctx, chunk, extra, *, kv="bf16", trace=False):
         log,
         threshold if args.windows_guard else 0,
         single_attempt=getattr(args, "single_attempt", False),
+        reserve_gib=getattr(args, "reserve_gib", None) or 2.5,
         env={**os.environ, **trial_env},
     )
     if not output.is_file() or not output.stat().st_size:
@@ -802,6 +803,11 @@ def main():
         "--start-gib", type=float, help="Free Windows commit required to start a run"
     )
     p.add_argument(
+        "--reserve-gib",
+        type=float,
+        help="Stop the benchmark below this much free Windows commit (default 2.5 GiB)",
+    )
+    p.add_argument(
         "--only",
         nargs="+",
         help="Run selected proof cases, coding cases or HumanEval shards",
@@ -824,6 +830,12 @@ def main():
         p.error("--grade-cache requires grade")
     if args.start_gib is not None and (not args.windows_guard or args.start_gib <= 0):
         p.error("--start-gib must be positive and requires --windows-guard")
+    if args.reserve_gib is not None and (
+        not args.windows_guard or not 1.0 <= args.reserve_gib < (args.start_gib or 22.3)
+    ):
+        p.error(
+            "--reserve-gib requires --windows-guard, at least 1 GiB and less than the launch threshold"
+        )
     if args.host_mib is not None and (args.host_mib <= 0 or not args.vram_mib):
         p.error("--host-mib must be positive and requires --vram-mib")
     if (args.draft_quant or args.host_codebooks) and args.draft not in (

@@ -12,6 +12,30 @@ import nc3_exllama_report as exl_report
 
 
 class Evidence(unittest.TestCase):
+    def test_windows_reserve_only_terminates_this_benchmark(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp, patch("subprocess.Popen") as spawn:
+            child = spawn.return_value.__enter__.return_value
+            child.poll.side_effect = [None, 1]
+            with (
+                patch.object(
+                    bench, "windows_headroom", side_effect=[(24, 40), (1.1, 35)]
+                ),
+                self.assertRaises(bench.MemoryPressure),
+                patch("builtins.print"),
+            ):
+                bench.launch(
+                    ["test"],
+                    Path(tmp) / "log",
+                    22,
+                    reserve_gib=1.25,
+                    single_attempt=True,
+                )
+            child.terminate.assert_called_once()
+            child.wait.assert_called_once()
+            child.kill.assert_not_called()
+
     def test_direct_generator_accounting(self):
         request = {"name": "a", "prompt_ids": [99, 31], "max_tokens": 5}
         row = {

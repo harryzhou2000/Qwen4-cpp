@@ -18,7 +18,7 @@ Each of nine fresh processes read one byte per page from the same 1 GiB file sli
 
 The private charge was already present before the upload. Reserving virtual addresses was cheap, but `cuMemCreate` committed about 1 GiB when it requested physical device memory. The file-backed mapping kept private commit small even while it pulled file pages into the Windows cache. A host-mapped zero-copy layer would still have to read host memory over PCIe, which would change a resident comparison.
 
-This measures the particular Windows driver, device, CUDA calls and allocation size. It does not imply a universal ratio on other platforms. The benchmark's 2.5 GiB remaining commit threshold is a local safety margin while other processes are active. It is separate from model memory and from the software placement budgets.
+This measures the particular Windows driver, device, CUDA calls and allocation size. It does not imply a universal ratio on other platforms. The benchmark normally stops at 2.5 GiB of remaining commit. The retries for resident comparisons used a smaller 1.25 GiB threshold. This is a local safety margin while other processes are active. It is separate from model memory and from the software placement budgets.
 
 ## Reproduce
 
