@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import nc3_bench as bench
+import nc3_chart as chart
 import nc3_compare as compare
 import nc3_exllama as exl
 import nc3_exllama_report as exl_report
@@ -156,6 +157,66 @@ nemotronh: expert_cache_hits=87 expert_cache_misses=15
             path.write_text(json.dumps({"pass": False}))
             with self.assertRaises(ValueError):
                 compare.proof_summary([], [f"x={path}"])
+
+    def test_pilot_replay_must_cover_every_answer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "verify.json"
+            pilot = {
+                "items": [
+                    {"name": "x", "token_ids": [1, 2]},
+                    {"name": "y", "token_ids": [3]},
+                ]
+            }
+            cases = [
+                {
+                    "name": k,
+                    "tokens": n,
+                    "non_argmax": 0,
+                    "max_gap": 0,
+                    "first_diff": -1,
+                }
+                for k, n in [("x", 2), ("y", 1)]
+            ]
+            replay = {
+                "cases": cases,
+                "tokens": 3,
+                "tie_margin": 0,
+                "pass": True,
+                "non_argmax": 0,
+                "max_gap": 0,
+            }
+            path.write_text(json.dumps(replay))
+            compare.proof_summary([], [f"x={path}"], pilot=pilot)
+            cases[0]["tokens"], cases[1]["tokens"] = 1, 2
+            path.write_text(json.dumps(replay))
+            with self.assertRaises(ValueError):
+                compare.proof_summary([], [f"x={path}"], pilot=pilot)
+
+    def test_chart_accepts_early_eos_only_when_ids_match(self):
+        trials = {}
+        for arm in ("resident", "dflash", "spill", "combined"):
+            trials[arm] = {
+                "binary": "test",
+                "draft": "dflash2" if arm in ("dflash", "combined") else "none",
+                "cap": "15360mb" if arm in ("spill", "combined") else None,
+                "django": [
+                    {
+                        "case": key,
+                        "ttft_s": 1,
+                        "tps": 2,
+                        "restore": 64,
+                        "fresh": 16,
+                        "n": 686,
+                        "token_sha256": "a" * 64,
+                        "matched": True,
+                    }
+                    for key in chart.CASES
+                ],
+            }
+        self.assertIn("<svg", chart.render({"trials": trials}))
+        trials["spill"]["django"][1]["token_sha256"] = "b" * 64
+        with self.assertRaises(ValueError):
+            chart.render({"trials": trials})
 
     def test_spec_proof_requires_warm_replay(self):
         lines = """gpu_expert_slots=2000 spilled_layers=10 min_live=26

@@ -89,9 +89,17 @@ def spec_proof(path):
     }
 
 
-def proof_summary(paths, replays, spec_logs=()):
+def proof_summary(paths, replays, spec_logs=(), *, oracle=None, pilot=None):
     """Check complete native logit blobs against the independent reference's input."""
-    expected = bench.load(bench.ROOT / "docs/benchmarks/nc3/ref-int8.json")[0]
+    expected = bench.load(oracle or bench.ROOT / "docs/benchmarks/nc3/ref-int8.json")[0]
+    if not (
+        expected["kv"] == "int8"
+        and expected["pass"]
+        and expected["rows"] == 54
+        and expected["cos"] > 0.99
+        and 0 <= expected["kl"] < 0.1
+    ):
+        raise ValueError("Expected a passing independent INT8-KV replay of all 54 rows")
     result = {"traces": {}, "verify": {}}
     for label, filename in (arg.split("=", 1) for arg in paths):
         digest = sha_file(Path(filename))
@@ -100,15 +108,21 @@ def proof_summary(paths, replays, spec_logs=()):
         result["traces"][label] = {"rows": expected["rows"], "sha256": digest}
     for label, filename in (arg.split("=", 1) for arg in replays):
         record = bench.load(Path(filename))
+        if not pilot:
+            raise ValueError("Zero-margin replay needs a validated target-only pilot")
+        counts = [(item["name"], len(item["token_ids"])) for item in pilot["items"]]
         if (
             label in result["verify"]
             or not record["pass"]
             or record["tie_margin"] != 0
             or record["max_gap"] != 0
             or record["non_argmax"] != 0
-            or record["tokens"] != 650
-            or [r["name"] for r in record["cases"]]
-            != [r["name"] for r in next(bench.coding())[1]]
+            or record["tokens"] != sum(n for _, n in counts)
+            or [(r["name"], r["tokens"]) for r in record["cases"]] != counts
+            or any(
+                r["non_argmax"] or r["max_gap"] or r["first_diff"] != -1
+                for r in record["cases"]
+            )
         ):
             raise ValueError(
                 f"Duplicate or failed zero-margin greedy replay at {label}"
@@ -309,6 +323,7 @@ def compare(args):
                                 "restore": row["reused"],
                                 "fresh": row["fresh"],
                                 "n": row["generated"],
+                                "token_sha256": row["token_sha256"],
                                 "prime_s": rows[1]["ttft_s"]
                                 if name.startswith("branch")
                                 else None,
@@ -374,7 +389,13 @@ def compare(args):
         args.output / "summary.json",
         {
             "gpu": gpu_set.pop(),
-            "checks": proof_summary(args.trace, args.verify, args.l1),
+            "checks": proof_summary(
+                args.trace,
+                args.verify,
+                args.l1,
+                oracle=args.oracle_report,
+                pilot=reference_runs.get("he"),
+            ),
             "reference_binary": reference_binary,
             "weights": weights,
             "humaneval_source": bench.TASK_SHA256,
@@ -398,6 +419,11 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=Path, default=bench.TARGET)
     parser.add_argument("--drafter", type=Path, default=bench.DRAFT)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--oracle-report",
+        type=Path,
+        help="Independent NC3 INT8 replay JSON for this build's --trace files",
+    )
     parser.add_argument("--arm", action="append", required=True, metavar="LABEL=DIR")
     parser.add_argument("--l1", action="append", default=[], metavar="LABEL=SPEC.LOG")
     parser.add_argument(
