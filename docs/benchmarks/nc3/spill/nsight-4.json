@@ -1,0 +1,88 @@
+{
+  "target": {
+    "gpu": "NVIDIA GeForce RTX 4080",
+    "prompt_sha256": "c9270f70e31b3e9120cab2dff53dfd48a081324b9bb28f44a86fd642e034f253",
+    "output_sha256": "445ee140e84c824915cdf5959da459676863deb1cbb9e192530e024e0e4f403e",
+    "rounds": 0,
+    "accepted": 0,
+    "intervals": 95,
+    "wall_ms": 4125.774,
+    "ttft_ms": 3197.89,
+    "engine_decode_ms": 4125.731,
+    "host_nodes": {
+      "count": 1710,
+      "ms": 1848.511
+    },
+    "all_kernels": {
+      "count": 77140,
+      "ms": 2012.246
+    },
+    "instantiations": {
+      "count": 0,
+      "ms": 0
+    },
+    "exec_destroys": {
+      "count": 0,
+      "ms": 0
+    },
+    "graph_launches": {
+      "count": 95,
+      "ms": 225.579
+    },
+    "cache_fills": {
+      "count": 1710,
+      "ms": 1460.485
+    },
+    "exl3_products": {
+      "count": 15485,
+      "ms": 438.563
+    },
+    "mamba": {
+      "count": 2185,
+      "ms": 13.241
+    }
+  },
+  "spec": {
+    "gpu": "NVIDIA GeForce RTX 4080",
+    "prompt_sha256": "c9270f70e31b3e9120cab2dff53dfd48a081324b9bb28f44a86fd642e034f253",
+    "output_sha256": "445ee140e84c824915cdf5959da459676863deb1cbb9e192530e024e0e4f403e",
+    "rounds": 23,
+    "accepted": 72,
+    "intervals": 95,
+    "wall_ms": 3557.5,
+    "ttft_ms": 4138.501,
+    "engine_decode_ms": 3557.761,
+    "host_nodes": {
+      "count": 858,
+      "ms": 1649.93
+    },
+    "all_kernels": {
+      "count": 30463,
+      "ms": 1633.639
+    },
+    "instantiations": {
+      "count": 26,
+      "ms": 68.694
+    },
+    "exec_destroys": {
+      "count": 26,
+      "ms": 18.139
+    },
+    "graph_launches": {
+      "count": 79,
+      "ms": 116.486
+    },
+    "cache_fills": {
+      "count": 858,
+      "ms": 1325.752
+    },
+    "exl3_products": {
+      "count": 4476,
+      "ms": 228.448
+    },
+    "mamba": {
+      "count": 782,
+      "ms": 5.016
+    }
+  }
+}

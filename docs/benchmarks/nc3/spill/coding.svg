@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 520" role="img" aria-labelledby="t">
+<title id="t">NC3 cached Django on an RTX 4080. Bars start at zero.</title>
+<rect width="870" height="520" fill="#f7f8f9" rx="12"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#183348" font-size="14">
+<text x="22" y="35" font-size="21" font-weight="700">NC3 · cached Django · RTX 4080</text>
+<path fill="#147674" d="M599 23h14v11h-14z"/><text x="620" y="34">32K + 8K</text>
+<path fill="#a3581d" d="M731 23h14v11h-14z"/><text x="752" y="34">64K + 8K</text>
+<g font-weight="600" font-size="15"><text x="22" y="77">Engine and placement</text>
+<text x="207" y="77">First token · seconds ↓</text>
+<text x="528" y="77">Decode · tokens/s ↑</text></g>
+<path stroke="#c9d2d8" d="M22 89H846M22 217H846M22 345H846M22 473H846"/>
+<text x="22" y="114" font-weight="600">Seppia · resident</text><text x="22" y="133">Target only</text>
+<text x="22" y="178" font-weight="600">Seppia · resident</text><text x="22" y="197">+ DFlash2</text>
+<text x="22" y="242" font-weight="600">ExLlamaV3 · resident</text><text x="22" y="261">Target only</text>
+<text x="22" y="306" font-weight="600">ExLlamaV3 · resident</text><text x="22" y="325">+ DFlash2</text>
+<text x="22" y="370" font-weight="600">Seppia · 15 GiB</text><text x="22" y="389">Target only</text>
+<text x="22" y="434" font-weight="600">Seppia · 15 GiB</text><text x="22" y="453">+ DFlash2</text>
+<g fill="#147674">
+<path d="M207 101h59v13h-59z"/><text x="272" y="113">1.99</text>
+<path d="M207 165h60v13h-60z"/><text x="273" y="177">2.02</text>
+<path d="M207 229h40v13h-40z"/><text x="253" y="241">1.35</text>
+<path d="M207 293h41v13h-41z"/><text x="254" y="305">1.36</text>
+<path d="M207 357h168v13h-168z"/><text x="381" y="369">5.64</text>
+<path d="M207 421h215v13h-215z"/><text x="428" y="433">7.19</text>
+</g>
+<g fill="#a3581d">
+<path d="M207 122h73v13h-73z"/><text x="286" y="134">2.45</text>
+<path d="M207 186h74v13h-74z"/><text x="287" y="198">2.47</text>
+<path d="M207 250h45v13h-45z"/><text x="258" y="262">1.52</text>
+<path d="M207 314h46v13h-46z"/><text x="259" y="326">1.56</text>
+<path d="M207 378h195v13h-195z"/><text x="408" y="390">6.54</text>
+<path d="M207 442h245v13h-245z"/><text x="458" y="454">8.20</text>
+</g>
+<g fill="#147674">
+<path d="M528 101h244v13h-244z"/><text x="778" y="113">165.6</text>
+<path d="M528 165h244v13h-244z"/><text x="778" y="177">165.4</text>
+<path d="M528 229h237v13h-237z"/><text x="771" y="241">161.2</text>
+<path d="M528 293h245v13h-245z"/><text x="779" y="305">166.4</text>
+<path d="M528 357h76v13h-76z"/><text x="610" y="369">51.9</text>
+<path d="M528 421h60v13h-60z"/><text x="594" y="433">40.8</text>
+</g>
+<g fill="#a3581d">
+<path d="M528 122h233v13h-233z"/><text x="767" y="134">158.2</text>
+<path d="M528 186h229v13h-229z"/><text x="763" y="198">155.2</text>
+<path d="M528 250h231v13h-231z"/><text x="765" y="262">156.8</text>
+<path d="M528 314h215v13h-215z"/><text x="749" y="326">145.9</text>
+<path d="M528 378h76v13h-76z"/><text x="610" y="390">51.3</text>
+<path d="M528 442h58v13h-58z"/><text x="592" y="454">39.3</text>
+</g>
+<text x="22" y="502" fill="#465b6b">Resident medians of 3 · One run at 15 GiB placement · 8-bit KV · Priming excluded · Live greedy responses</text></g></svg>
