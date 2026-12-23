@@ -262,6 +262,25 @@ nemotronh: expert_cache_hits=87 expert_cache_misses=15
             "trials": {"resident": target, "dflash": draft},
         }
         self.assertIn("64K cache", chart.placement(summary, "branch64"))
+        repeats = {
+            **summary["trials"],
+            "resident-b": dict(target, django=[dict(case, tps=140.0)]),
+            "resident-c": dict(target, django=[dict(case, tps=150.0)]),
+            "dflash-b": dict(draft, django=[dict(case, tps=134.0)]),
+        }
+        uneven = dict(summary, trials=repeats)
+        with self.assertRaisesRegex(ValueError, "Incomplete pair"):
+            chart.placement(uneven, "branch64")
+        svg = chart.placement(uneven, "branch64", observed_counts=True)
+        self.assertIn("n=3/2", svg)
+        self.assertIn(">150.0</text>", svg)
+        self.assertIn(">147.0</text>", svg)
+        repeats["dflash-b"]["django"][0]["token_sha256"] = "c" * 64
+        with self.assertRaisesRegex(ValueError, "Unmatched"):
+            chart.placement(uneven, "branch64", observed_counts=True)
+        del repeats["resident-b"]
+        with self.assertRaisesRegex(ValueError, "intervening"):
+            chart.placement(uneven, "branch64", observed_counts=True)
         draft["pinned_limit"] = "1024mb"
         with self.assertRaises(ValueError):
             chart.placement(summary, "branch64")

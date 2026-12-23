@@ -124,7 +124,7 @@ def render(summary, external=None):
     return draw(items, note)
 
 
-def placement(summary, case):
+def placement(summary, case, *, observed_counts=False):
     """Compare paired modes on one fixed continuation, using every complete repeat."""
     trials = summary["trials"]
     reference = next(row for row in trials["resident"]["django"] if row["case"] == case)
@@ -168,25 +168,39 @@ def placement(summary, case):
         present = [
             arm + suffix in trials for arm in (target, draft) for suffix in ("-b", "-c")
         ]
-        if any(present) and not all(present):
+        if not observed_counts and any(present) and not all(present):
             raise ValueError(f"Incomplete pair of repeats for {target}")
-        suffixes = ("", "-b", "-c") if all(present) else ("",)
         values = []
+        counts = []
         for arm in (target, draft):
+            if arm not in trials or (arm + "-c" in trials and arm + "-b" not in trials):
+                raise ValueError(f"Missing placement or intervening repeat for {arm}")
             rows = [
-                measure(arm + tag, budget, window, arm == draft) for tag in suffixes
+                measure(arm + tag, budget, window, arm == draft)
+                for tag in ("", "-b", "-c")
+                if arm + tag in trials
             ]
+            counts.append(len(rows))
             values.append(tuple(median(xs) for xs in zip(*rows, strict=True)))
         label = f"{budget} GiB" if budget else "Resident"
         host = "1 GiB host limit" if window else "Full pinned copy"
+        if observed_counts:
+            label += f" · n={counts[0]}/{counts[1]}"
+        elif all(present):
+            label += " *"
         items.append(
             (
-                label + (" *" if all(present) else ""),
+                label,
                 host if budget else "All experts on GPU",
                 values,
             )
         )
-    return draw(items, "* Median of 3 · Other rows one run", placement_case=case)
+    note = (
+        "Medians · n = target/draft runs"
+        if observed_counts
+        else "* Median of 3 · Other rows one run"
+    )
+    return draw(items, note, placement_case=case)
 
 
 def draw(items, note, placement_case=None):
@@ -247,10 +261,17 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--exllama", type=Path)
     mode.add_argument("--placement", choices=CASES)
+    parser.add_argument(
+        "--observed-counts",
+        action="store_true",
+        help="Show the actual run counts on placement rows when policies have unequal repeats",
+    )
     args = parser.parse_args()
+    if args.observed_counts and not args.placement:
+        parser.error("--observed-counts requires --placement")
     summary = json.loads(args.summary.read_bytes())
     svg = (
-        placement(summary, args.placement)
+        placement(summary, args.placement, observed_counts=args.observed_counts)
         if args.placement
         else render(
             summary,
