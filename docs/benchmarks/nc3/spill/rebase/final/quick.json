@@ -1,0 +1,469 @@
+{
+  "gpu": "NVIDIA RTX A5000",
+  "toolkit": "13.5.79",
+  "tier": "quick",
+  "runs": {
+    "main": {
+      "cases": {
+        "A1_kv_8bit_reuse": {
+          "model_id": "qwen4_iq4xs",
+          "kv_format": "int8",
+          "reuse_mode": "checkpoint",
+          "reused_pct": 99.39,
+          "prefill_tok_s": 7036.04,
+          "decode_tok_s": 288.89,
+          "ttft_ms": 30.0,
+          "accept_rate": 2.79,
+          "decode_graph": "ON(replays=3)",
+          "spec_graph": "ON(replays=13)",
+          "perf_warns": [],
+          "dflash2_draft_ws_mib": 28.23,
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "A3_kv_seal2_1m": {
+          "model_id": "qwen4_iq4xs",
+          "kv_format": "seal2",
+          "reuse_mode": "none",
+          "reused_pct": 0.0,
+          "prefill_tok_s": 6268.06,
+          "decode_tok_s": 333.33,
+          "ttft_ms": 557.0,
+          "accept_rate": 3.43,
+          "decode_graph": "N/A",
+          "spec_graph": "ON(replays=13)",
+          "perf_warns": [],
+          "moe_resident_slots": 256,
+          "moe_total_experts": 256,
+          "moe_slot_floor": 200,
+          "dflash2_draft_ws_mib": 28.23,
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "B1_tight_20g_qwen4": {
+          "model_id": "qwen4_iq4xs",
+          "kv_format": "int8",
+          "reuse_mode": "checkpoint",
+          "reused_pct": 99.39,
+          "prefill_tok_s": 6278.14,
+          "decode_tok_s": 270.83,
+          "ttft_ms": 32.0,
+          "accept_rate": 2.79,
+          "decode_graph": "ON(replays=3)",
+          "spec_graph": "ON(replays=13)",
+          "perf_warns": [
+            "auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner)"
+          ],
+          "moe_resident_slots": 246,
+          "moe_total_experts": 256,
+          "moe_slot_floor": 200,
+          "dflash2_draft_ws_mib": 28.23,
+          "vram_budget_gb": 20,
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "C1_batch3_kvgrow_identity": {
+          "requested_slots": 3,
+          "actual_slots": 3,
+          "serve_identity_pass": false,
+          "decode_graph": "ON(replays=76)",
+          "spec_graph": "ON(replays=108)",
+          "perf_warns": [],
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "E1_mem_leak_and_quality": {
+          "vram_leak_mb": 0.0,
+          "fd_leak": 0,
+          "orphans": 0,
+          "perf_warns": [],
+          "logit_kl_max": 0.0,
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "Z1_zero_flag_defaults": {
+          "model_id": "qwen4_iq4xs",
+          "kv_format": "int8",
+          "zero_tuning_flags_ok": true,
+          "forbidden_tuning_flags": [],
+          "plan_stats_parity_errors": [],
+          "require_l2_hints": true,
+          "l2_hints": "ON",
+          "decode_graph": "ON(replays=3)",
+          "spec_graph": "ON(replays=13)",
+          "reuse_mode": "checkpoint",
+          "reused_pct": 99.39,
+          "prefill_tok_s": 7258.36,
+          "decode_tok_s": 282.61,
+          "accept_rate": 2.79,
+          "perf_warns": [],
+          "status": "RUN",
+          "backing_tier": "ram"
+        }
+      },
+      "failures": [
+        "A3_kv_seal2_1m: reuse_mode='none' (expected extend/checkpoint)",
+        "A3_kv_seal2_1m: reused_pct=0.00% < 95.0%",
+        "C1_batch3_kvgrow_identity: check_serve_identity.py failed"
+      ],
+      "passed": false,
+      "revision": "2db56b2d330acfe5388029bdbba344bc5858c920",
+      "reruns": {
+        "A3": {
+          "engine": [
+            "engine: batch pool slots=5 ckpt=1 verify_rows=48 neural=5 suffix=5 kv_pages=512/65536 (free=2783 MiB floor=512 MiB reserve=1092 MiB)"
+          ],
+          "observed": [
+            {
+              "kv_format": "seal2",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "3905",
+              "generated": "64"
+            },
+            {
+              "kv_format": "seal2",
+              "reuse": "checkpoint",
+              "reused": "3888",
+              "prefilled": "24",
+              "generated": "53"
+            }
+          ],
+          "stats": {
+            "actual_slots": 5,
+            "decode_graph": "ON(replays=4)",
+            "spec_graph": "ON(replays=26)",
+            "perf_warns": []
+          },
+          "accepted_per_round": [
+            3.13,
+            3.08
+          ]
+        },
+        "C1": {
+          "returncode": 1,
+          "engine": [
+            "engine: batch pool slots=3 ckpt=1 verify_rows=48 neural=3 suffix=3 kv_pages=512/4096 (free=4059 MiB floor=2321 MiB reserve=1023 MiB)"
+          ],
+          "observed": [
+            {
+              "kv_format": "int8",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "48",
+              "generated": "64"
+            },
+            {
+              "kv_format": "int8",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "3970",
+              "generated": "64"
+            }
+          ],
+          "stats": {
+            "actual_slots": 3,
+            "decode_graph": "ON(replays=76)",
+            "spec_graph": "ON(replays=108)",
+            "perf_warns": []
+          },
+          "batch_prose_mismatch_char": 121
+        },
+        "B1-2": {
+          "engine": [
+            "engine: batch pool slots=2 ckpt=1 verify_rows=12 neural=2 suffix=2 kv_pages=512/4096 (free=3663 MiB floor=2323 MiB reserve=1023 MiB)"
+          ],
+          "observed": [
+            {
+              "kv_format": "int8",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "3905",
+              "generated": "52"
+            },
+            {
+              "kv_format": "int8",
+              "reuse": "checkpoint",
+              "reused": "3888",
+              "prefilled": "24",
+              "generated": "53"
+            }
+          ],
+          "stats": {
+            "actual_slots": 2,
+            "decode_graph": "ON(replays=4)",
+            "spec_graph": "ON(replays=25)",
+            "perf_warns": []
+          },
+          "server_log_warning": "spec_verify_clamped(x1: spec verify rows clamped to fit VRAM budget)"
+        },
+        "B1-3": {
+          "engine": [
+            "engine: batch pool slots=2 ckpt=1 verify_rows=12 neural=2 suffix=2 kv_pages=512/4096 (free=3663 MiB floor=2323 MiB reserve=1023 MiB)"
+          ],
+          "observed": [
+            {
+              "kv_format": "int8",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "3905",
+              "generated": "52"
+            },
+            {
+              "kv_format": "int8",
+              "reuse": "checkpoint",
+              "reused": "3888",
+              "prefilled": "24",
+              "generated": "53"
+            }
+          ],
+          "stats": {
+            "actual_slots": 2,
+            "decode_graph": "ON(replays=4)",
+            "spec_graph": "ON(replays=25)",
+            "perf_warns": []
+          },
+          "server_log_warning": "spec_verify_clamped(x1: spec verify rows clamped to fit VRAM budget)"
+        }
+      },
+      "other_control_A3_strict_20g": {
+        "http": 500,
+        "reason": "{\"error\":{\"message\":\"generation failed: seppia: strict_fastpath violated: auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner)\",\"type\":\"server_error\",\"param\":null,\"code\":500}}",
+        "engine": [
+          "engine: batch pool slots=1 ckpt=0 verify_rows=0 neural=0 suffix=0 kv_pages=512/65536 (free=3485 MiB floor=2323 MiB reserve=968 MiB)"
+        ]
+      }
+    },
+    "pr": {
+      "cases": {
+        "A1_kv_8bit_reuse": {
+          "model_id": "qwen4_iq4xs",
+          "kv_format": "int8",
+          "reuse_mode": "checkpoint",
+          "reused_pct": 99.39,
+          "prefill_tok_s": 6698.11,
+          "decode_tok_s": 284.15,
+          "ttft_ms": 31.0,
+          "accept_rate": 2.79,
+          "decode_graph": "ON(replays=3)",
+          "spec_graph": "ON(replays=13)",
+          "perf_warns": [],
+          "dflash2_draft_ws_mib": 28.23,
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "A3_kv_seal2_1m": {
+          "model_id": "qwen4_iq4xs",
+          "kv_format": "seal2",
+          "reuse_mode": "checkpoint",
+          "reused_pct": 99.39,
+          "prefill_tok_s": 6948.4,
+          "decode_tok_s": 317.07,
+          "ttft_ms": 45.0,
+          "accept_rate": 3.08,
+          "decode_graph": "ON(replays=3)",
+          "spec_graph": "ON(replays=12)",
+          "perf_warns": [],
+          "moe_resident_slots": 256,
+          "moe_total_experts": 256,
+          "moe_slot_floor": 200,
+          "dflash2_draft_ws_mib": 28.23,
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "B1_tight_20g_qwen4": {
+          "model_id": "qwen4_iq4xs",
+          "kv_format": "int8",
+          "reuse_mode": "checkpoint",
+          "reused_pct": 99.39,
+          "prefill_tok_s": 6218.15,
+          "decode_tok_s": 262.63,
+          "ttft_ms": 45.0,
+          "accept_rate": 2.79,
+          "decode_graph": "ON(replays=3)",
+          "spec_graph": "ON(replays=13)",
+          "perf_warns": [
+            "auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner); spec_verify_clamped(x1: spec verify rows clamped to fit VRAM budget)"
+          ],
+          "moe_resident_slots": 246,
+          "moe_total_experts": 256,
+          "moe_slot_floor": 200,
+          "dflash2_draft_ws_mib": 28.23,
+          "vram_budget_gb": 20,
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "C1_batch3_kvgrow_identity": {
+          "requested_slots": 3,
+          "actual_slots": 3,
+          "serve_identity_pass": false,
+          "decode_graph": "ON(replays=76)",
+          "spec_graph": "ON(replays=108)",
+          "perf_warns": [],
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "E1_mem_leak_and_quality": {
+          "vram_leak_mb": 0.0,
+          "fd_leak": 0,
+          "orphans": 0,
+          "perf_warns": [],
+          "logit_kl_max": 0.0,
+          "status": "RUN",
+          "backing_tier": "ram"
+        },
+        "Z1_zero_flag_defaults": {
+          "model_id": "qwen4_iq4xs",
+          "kv_format": "int8",
+          "zero_tuning_flags_ok": true,
+          "forbidden_tuning_flags": [],
+          "plan_stats_parity_errors": [],
+          "require_l2_hints": true,
+          "l2_hints": "ON",
+          "decode_graph": "ON(replays=3)",
+          "spec_graph": "ON(replays=13)",
+          "reuse_mode": "checkpoint",
+          "reused_pct": 99.39,
+          "prefill_tok_s": 7299.07,
+          "decode_tok_s": 282.61,
+          "accept_rate": 2.79,
+          "perf_warns": [],
+          "status": "RUN",
+          "backing_tier": "ram"
+        }
+      },
+      "failures": [
+        "B1_tight_20g_qwen4: non-zero perf warnings: ['spec_verify_clamped(x1: spec verify rows clamped to fit VRAM budget)']",
+        "C1_batch3_kvgrow_identity: check_serve_identity.py failed",
+        "A3_kv_seal2_1m: accept_rate=3.08 < baseline 3.43 + delta -0.15 (min=3.28)"
+      ],
+      "passed": false,
+      "revision": "c164f5bfb183d93fd7bdd0193aff32eb3f1324f2",
+      "reruns": {
+        "A3": {
+          "engine": [
+            "engine: batch pool slots=5 ckpt=1 verify_rows=48 neural=5 suffix=5 kv_pages=512/65536 (free=2783 MiB floor=512 MiB reserve=1092 MiB)"
+          ],
+          "observed": [
+            {
+              "kv_format": "seal2",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "3905",
+              "generated": "64"
+            },
+            {
+              "kv_format": "seal2",
+              "reuse": "checkpoint",
+              "reused": "3888",
+              "prefilled": "24",
+              "generated": "53"
+            }
+          ],
+          "stats": {
+            "actual_slots": 5,
+            "decode_graph": "ON(replays=4)",
+            "spec_graph": "ON(replays=26)",
+            "perf_warns": []
+          },
+          "accepted_per_round": [
+            3.13,
+            3.08
+          ]
+        },
+        "C1": {
+          "returncode": 1,
+          "engine": [
+            "engine: batch pool slots=3 ckpt=1 verify_rows=48 neural=3 suffix=3 kv_pages=512/4096 (free=4059 MiB floor=2321 MiB reserve=1023 MiB)"
+          ],
+          "observed": [
+            {
+              "kv_format": "int8",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "48",
+              "generated": "64"
+            },
+            {
+              "kv_format": "int8",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "3970",
+              "generated": "64"
+            }
+          ],
+          "stats": {
+            "actual_slots": 3,
+            "decode_graph": "ON(replays=76)",
+            "spec_graph": "ON(replays=108)",
+            "perf_warns": []
+          },
+          "batch_prose_mismatch_char": 121
+        },
+        "B1-2": {
+          "engine": [
+            "engine: batch pool slots=2 ckpt=1 verify_rows=12 neural=2 suffix=2 kv_pages=512/4096 (free=3663 MiB floor=2323 MiB reserve=1023 MiB)"
+          ],
+          "observed": [
+            {
+              "kv_format": "int8",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "3905",
+              "generated": "52"
+            },
+            {
+              "kv_format": "int8",
+              "reuse": "checkpoint",
+              "reused": "3888",
+              "prefilled": "24",
+              "generated": "53"
+            }
+          ],
+          "stats": {
+            "actual_slots": 2,
+            "decode_graph": "ON(replays=4)",
+            "spec_graph": "ON(replays=25)",
+            "perf_warns": []
+          },
+          "server_log_warning": "spec_verify_clamped(x1: spec verify rows clamped to fit VRAM budget)"
+        },
+        "B1-3": {
+          "engine": [
+            "engine: batch pool slots=2 ckpt=1 verify_rows=12 neural=2 suffix=2 kv_pages=512/4096 (free=3663 MiB floor=2323 MiB reserve=1023 MiB)"
+          ],
+          "observed": [
+            {
+              "kv_format": "int8",
+              "reuse": "none",
+              "reused": "0",
+              "prefilled": "3905",
+              "generated": "52"
+            },
+            {
+              "kv_format": "int8",
+              "reuse": "checkpoint",
+              "reused": "3888",
+              "prefilled": "24",
+              "generated": "53"
+            }
+          ],
+          "stats": {
+            "actual_slots": 2,
+            "decode_graph": "ON(replays=4)",
+            "spec_graph": "ON(replays=25)",
+            "perf_warns": []
+          },
+          "server_log_warning": "spec_verify_clamped(x1: spec verify rows clamped to fit VRAM budget)"
+        }
+      },
+      "other_control_A3_strict_20g": {
+        "http": 500,
+        "reason": "{\"error\":{\"message\":\"generation failed: seppia: strict_fastpath violated: auto_embed_host(x1: embeddings placed on pinned host RAM by memory planner)\",\"type\":\"server_error\",\"param\":null,\"code\":500}}",
+        "engine": [
+          "engine: batch pool slots=1 ckpt=0 verify_rows=0 neural=0 suffix=0 kv_pages=512/65536 (free=3485 MiB floor=2323 MiB reserve=968 MiB)"
+        ]
+      }
+    }
+  }
+}

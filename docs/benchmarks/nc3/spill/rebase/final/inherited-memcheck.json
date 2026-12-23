@@ -1,0 +1,22 @@
+{
+  "core_dma_batch": {
+    "main": {
+      "first": "Program hit cudaErrorIllegalAddress (error 700) due to \"an illegal memory access was encountered\" on CUDA API call to cudaStreamSynchronize.",
+      "reported": 9
+    },
+    "pr": {
+      "first": "Program hit cudaErrorIllegalAddress (error 700) due to \"an illegal memory access was encountered\" on CUDA API call to cudaStreamSynchronize.",
+      "reported": 9
+    }
+  },
+  "models_expert_tier": {
+    "main": {
+      "first": "Program hit cudaErrorIllegalAddress (error 700) due to \"an illegal memory access was encountered\" on CUDA API call to cudaStreamSynchronize.",
+      "reported": 29
+    },
+    "pr": {
+      "first": "Program hit cudaErrorIllegalAddress (error 700) due to \"an illegal memory access was encountered\" on CUDA API call to cudaStreamSynchronize.",
+      "reported": 29
+    }
+  }
+}

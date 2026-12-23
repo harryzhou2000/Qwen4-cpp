@@ -1,0 +1,124 @@
+{
+  "sm86": {
+    "main": {
+      "targets": 117,
+      "total_entries": 17983,
+      "hot_spill_count": 2,
+      "cold_spill_count": 0,
+      "spills": [
+        {
+          "name": "seppia::kernels::head::pruned::pass1_plane012_b1_kernel<2304, 2, false>",
+          "stack": 8,
+          "stl": 5,
+          "ldl": 12,
+          "regs": 64,
+          "smem": 9352
+        },
+        {
+          "name": "seppia::kernels::head::pruned::pass1_plane012_b1_kernel<5120, 2, false>",
+          "stack": 8,
+          "stl": 5,
+          "ldl": 12,
+          "regs": 64,
+          "smem": 20616
+        }
+      ]
+    },
+    "pr": {
+      "targets": 119,
+      "total_entries": 17997,
+      "hot_spill_count": 2,
+      "cold_spill_count": 0,
+      "spills": [
+        {
+          "name": "seppia::kernels::head::pruned::pass1_plane012_b1_kernel<2304, 2, false>",
+          "stack": 8,
+          "stl": 5,
+          "ldl": 12,
+          "regs": 64,
+          "smem": 9352
+        },
+        {
+          "name": "seppia::kernels::head::pruned::pass1_plane012_b1_kernel<5120, 2, false>",
+          "stack": 8,
+          "stl": 5,
+          "ldl": 12,
+          "regs": 64,
+          "smem": 20616
+        }
+      ],
+      "baselined_count": 2,
+      "new_hot_spill_count": 0,
+      "regression_count": 0
+    }
+  },
+  "sm89": {
+    "main": {
+      "targets": 117,
+      "total_entries": 17983,
+      "hot_spill_count": 3,
+      "cold_spill_count": 0,
+      "spills": [
+        {
+          "name": "seppia::kernels::head::pruned::pass1_plane012_b1_kernel<2304, 2, false>",
+          "stack": 8,
+          "stl": 5,
+          "ldl": 12,
+          "regs": 64,
+          "smem": 9352
+        },
+        {
+          "name": "seppia::kernels::head::pruned::pass1_plane012_b1_kernel<5120, 2, false>",
+          "stack": 8,
+          "stl": 5,
+          "ldl": 12,
+          "regs": 64,
+          "smem": 20616
+        },
+        {
+          "name": "seppia::models::muse_glimmer::kernels_mg::swa_ring_commit_slots_layers_kernel",
+          "stack": 8,
+          "stl": 1,
+          "ldl": 1,
+          "regs": 64,
+          "smem": 0
+        }
+      ]
+    },
+    "pr": {
+      "targets": 119,
+      "total_entries": 17997,
+      "hot_spill_count": 3,
+      "cold_spill_count": 0,
+      "spills": [
+        {
+          "name": "seppia::kernels::head::pruned::pass1_plane012_b1_kernel<2304, 2, false>",
+          "stack": 8,
+          "stl": 5,
+          "ldl": 12,
+          "regs": 64,
+          "smem": 9352
+        },
+        {
+          "name": "seppia::kernels::head::pruned::pass1_plane012_b1_kernel<5120, 2, false>",
+          "stack": 8,
+          "stl": 5,
+          "ldl": 12,
+          "regs": 64,
+          "smem": 20616
+        },
+        {
+          "name": "seppia::models::muse_glimmer::kernels_mg::swa_ring_commit_slots_layers_kernel",
+          "stack": 8,
+          "stl": 1,
+          "ldl": 1,
+          "regs": 64,
+          "smem": 0
+        }
+      ],
+      "baselined_count": 3,
+      "new_hot_spill_count": 0,
+      "regression_count": 0
+    }
+  }
+}

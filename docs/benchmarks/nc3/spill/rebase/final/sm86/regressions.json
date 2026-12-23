@@ -1,0 +1,91 @@
+{
+  "gpu": "NVIDIA RTX A5000",
+  "upstream": "2db56b2d330acfe5388029bdbba344bc5858c920",
+  "revision": "c164f5bfb183d93fd7bdd0193aff32eb3f1324f2",
+  "exe_sha256": {
+    "main": "59d9def371352fa2fe0a5dfca811ea1949d6d53a0d9c411831da30afa0754c1c",
+    "pr": "8997321e029345649dab89b56436e1e9bc288efb7e936c14be1be1c73ac9c4d9"
+  },
+  "glimmer_files": {
+    "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+    "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+  },
+  "controls": {
+    "qwen": [
+      {
+        "name": "warm",
+        "prompt_sha256": "7893c243d89354eb4cba602d7337f799721d69f272d63f570d1ed8b0802269ac",
+        "target_tokens": 16,
+        "upstream_sha256": "4e4cb478cb2e58ffa29075746b27034b77ea8c54034cb3347de3c8583676beed",
+        "pr_sha256": "4e4cb478cb2e58ffa29075746b27034b77ea8c54034cb3347de3c8583676beed",
+        "rounds": 4,
+        "accepted": 12
+      },
+      {
+        "name": "he0",
+        "prompt_sha256": "e35ab439a0c47427f12f13d7eed6595d95dda6193bcb26b08bba5e7422012010",
+        "target_tokens": 48,
+        "upstream_sha256": "2cdb28edccb797dd4f08679f9ba6cfa8bf86944ba3b057240e5be8efed5009ef",
+        "pr_sha256": "2cdb28edccb797dd4f08679f9ba6cfa8bf86944ba3b057240e5be8efed5009ef",
+        "rounds": 7,
+        "accepted": 42
+      },
+      {
+        "name": "he32",
+        "prompt_sha256": "7f873e0cfea5b1b9e78a19d46fad4645027dcb4f5a9197b4c9fc7d2a66e60669",
+        "target_tokens": 276,
+        "upstream_sha256": "02a415d22f57c9decced8ec161d232af46bf76a75c16e036139eeb96b362c94d",
+        "pr_sha256": "02a415d22f57c9decced8ec161d232af46bf76a75c16e036139eeb96b362c94d",
+        "rounds": 41,
+        "accepted": 236
+      },
+      {
+        "name": "he161",
+        "prompt_sha256": "188d84cf47fd231d9ccf913e86a9747f748f2de25a75590fca55f946409a859c",
+        "target_tokens": 160,
+        "upstream_sha256": "be8ead87d471a2073e12f750eb0890ede0c25bf446f7f958a69d7166fd3409f4",
+        "pr_sha256": "be8ead87d471a2073e12f750eb0890ede0c25bf446f7f958a69d7166fd3409f4",
+        "rounds": 22,
+        "accepted": 138
+      }
+    ],
+    "glimmer": [
+      {
+        "name": "warm",
+        "prompt_sha256": "cf898132827835bf073925b097bfbcc13b0dfdde3c6cc50b70ac2a202bb3442e",
+        "target_tokens": 2,
+        "upstream_sha256": "052b0468c3700aaf59da666ab9aefcec16de765e38d3729bacaa7a9e3a3c331f",
+        "pr_sha256": "052b0468c3700aaf59da666ab9aefcec16de765e38d3729bacaa7a9e3a3c331f",
+        "rounds": 1,
+        "accepted": 0
+      },
+      {
+        "name": "he0",
+        "prompt_sha256": "db2f887de2a961aa4e9d95b5391e3dc94c4214f43a281b27fe2a7c522e5bf0d6",
+        "target_tokens": 169,
+        "upstream_sha256": "d80b43c77aae1c0cda93b81202ba63f3a547d9e3451a0180bd2a374e632b86cd",
+        "pr_sha256": "d80b43c77aae1c0cda93b81202ba63f3a547d9e3451a0180bd2a374e632b86cd",
+        "rounds": 22,
+        "accepted": 142
+      },
+      {
+        "name": "he32",
+        "prompt_sha256": "16e6beb0d07826fc34a9f13251a1442b2c2e3e1403ba0725d018c3e06ca29ff6",
+        "target_tokens": 512,
+        "upstream_sha256": "27be6b137353f440924dce5cf38ad1dcdacf1cf64a3f663705ec7fc5b3e49353",
+        "pr_sha256": "27be6b137353f440924dce5cf38ad1dcdacf1cf64a3f663705ec7fc5b3e49353",
+        "rounds": 84,
+        "accepted": 427
+      },
+      {
+        "name": "he161",
+        "prompt_sha256": "b0261a3c31e40e582717b5212f2b8f7c9f57545a041042d906c9eb4de11cf433",
+        "target_tokens": 48,
+        "upstream_sha256": "3569ae44670e261b690f60907751f5e9b6cb3ba85d349fcacbe897f62ee82fa5",
+        "pr_sha256": "3569ae44670e261b690f60907751f5e9b6cb3ba85d349fcacbe897f62ee82fa5",
+        "rounds": 8,
+        "accepted": 39
+      }
+    ]
+  }
+}

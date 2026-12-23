@@ -1,0 +1,122 @@
+{
+  "resident": {
+    "tag": "resident",
+    "requests": [
+      {
+        "request": "he0",
+        "temperature": 0,
+        "max_tokens": 512,
+        "status": 200,
+        "prompt": 171,
+        "cached": 0,
+        "generated": 68,
+        "finish": "stop",
+        "content_sha256": "24cfb707b2e541cfd9d7772a0afc01b3c10365e166a7ea4e19c46a56ca6d0a0e"
+      },
+      {
+        "request": "he161",
+        "temperature": 0,
+        "max_tokens": 512,
+        "status": 200,
+        "prompt": 157,
+        "cached": 0,
+        "generated": 69,
+        "finish": "stop",
+        "content_sha256": "b09bda1650ec1ee9b319275c7a660f1cdb9c486a39a96651cfa1351b8c7d60a0"
+      },
+      {
+        "request": "he0_again",
+        "temperature": 0,
+        "max_tokens": 512,
+        "status": 200,
+        "prompt": 171,
+        "cached": 160,
+        "generated": 68,
+        "finish": "stop",
+        "content_sha256": "24cfb707b2e541cfd9d7772a0afc01b3c10365e166a7ea4e19c46a56ca6d0a0e"
+      },
+      {
+        "request": "he0_sample",
+        "temperature": 0.6,
+        "max_tokens": 256,
+        "status": 200,
+        "prompt": 171,
+        "cached": 160,
+        "generated": 47,
+        "finish": "stop",
+        "content_sha256": "5ee379d1de984a96eeeb3ad7aed067cb4334f9d19470378dec330881f80b07d9"
+      }
+    ],
+    "lookup": 200,
+    "unauth": 401,
+    "matches_cli": true,
+    "repeat_matches": true,
+    "stopped": true,
+    "perf": [
+      "[seppia:perf] decode_graph=ON(replays=66) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=none reused=0 prefilled=171 generated=68 accept=0.00/rnd prefill=0.152s decode=0.603s ttft=0.152s total=0.755s vram=18.18/22.05GiB",
+      "[seppia:perf] decode_graph=ON(replays=68) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=none reused=0 prefilled=157 generated=69 accept=0.00/rnd prefill=0.165s decode=0.608s ttft=0.165s total=0.773s vram=18.18/22.05GiB",
+      "[seppia:perf] decode_graph=ON(replays=67) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=160 prefilled=11 generated=68 accept=0.00/rnd prefill=0.030s decode=0.596s ttft=0.030s total=0.626s vram=18.18/22.05GiB",
+      "[seppia:perf] decode_graph=ON(replays=46) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=160 prefilled=11 generated=47 accept=0.00/rnd prefill=0.029s decode=0.414s ttft=0.029s total=0.443s vram=18.18/22.05GiB"
+    ]
+  },
+  "combined": {
+    "tag": "combined",
+    "requests": [
+      {
+        "request": "he0",
+        "temperature": 0,
+        "max_tokens": 512,
+        "status": 200,
+        "prompt": 171,
+        "cached": 0,
+        "generated": 68,
+        "finish": "stop",
+        "content_sha256": "24cfb707b2e541cfd9d7772a0afc01b3c10365e166a7ea4e19c46a56ca6d0a0e"
+      },
+      {
+        "request": "he161",
+        "temperature": 0,
+        "max_tokens": 512,
+        "status": 200,
+        "prompt": 157,
+        "cached": 0,
+        "generated": 69,
+        "finish": "stop",
+        "content_sha256": "b09bda1650ec1ee9b319275c7a660f1cdb9c486a39a96651cfa1351b8c7d60a0"
+      },
+      {
+        "request": "he0_again",
+        "temperature": 0,
+        "max_tokens": 512,
+        "status": 200,
+        "prompt": 171,
+        "cached": 160,
+        "generated": 68,
+        "finish": "stop",
+        "content_sha256": "24cfb707b2e541cfd9d7772a0afc01b3c10365e166a7ea4e19c46a56ca6d0a0e"
+      },
+      {
+        "request": "he0_sample",
+        "temperature": 0.6,
+        "max_tokens": 256,
+        "status": 200,
+        "prompt": 171,
+        "cached": 160,
+        "generated": 60,
+        "finish": "stop",
+        "content_sha256": "77fff7fd7e7f34cfd23862218385e81465a6bae3092607a677d6b669dd039b13"
+      }
+    ],
+    "lookup": 200,
+    "unauth": 401,
+    "matches_cli": true,
+    "repeat_matches": true,
+    "stopped": true,
+    "perf": [
+      "[seppia:perf] decode_graph=N/A spec_graph=ON(replays=17) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=none reused=0 prefilled=171 generated=68 accept=3.00/rnd prefill=2.551s decode=2.168s ttft=2.551s total=4.718s vram=13.93/22.05GiB",
+      "[seppia:perf] decode_graph=N/A spec_graph=ON(replays=14) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=none reused=0 prefilled=157 generated=69 accept=3.93/rnd prefill=2.554s decode=1.849s ttft=2.554s total=4.403s vram=13.94/22.05GiB",
+      "[seppia:perf] decode_graph=N/A spec_graph=ON(replays=17) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=160 prefilled=11 generated=68 accept=3.00/rnd prefill=0.834s decode=2.075s ttft=0.834s total=2.909s vram=13.94/22.05GiB",
+      "[seppia:perf] decode_graph=N/A spec_graph=ON(replays=16) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=160 prefilled=11 generated=60 accept=2.75/rnd prefill=0.883s decode=1.989s ttft=0.883s total=2.872s vram=13.94/22.05GiB"
+    ]
+  }
+}

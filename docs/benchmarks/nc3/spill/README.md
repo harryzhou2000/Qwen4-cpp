@@ -1,6 +1,6 @@
 # Cascade 3 on a 32 GiB RTX 4080 before the upstream rebase
 
-**[See the PR build and current results](rebase/README.md)** for the measurements on the published Seppia branch.
+**[See the 0.8.3 PR results](rebase/final/README.md)** or [compare with 0.8.2](rebase/README.md).
 
 **For this Django workload, use target-only decoding in Seppia.** Fully resident DFlash2 was essentially tied at 32K and 1.9% slower at 64K. Under a 15 GiB model placement budget it lost 21–23% of the decode rate. The same drafter was useful on short function completions. Prompt type and available expert capacity matter.
 

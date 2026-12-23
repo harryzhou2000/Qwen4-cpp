@@ -1,0 +1,94 @@
+{
+  "profile86-resident": {
+    "passed": false,
+    "failures": [
+      "run 1 (cold): max-vram-leak-mb: 248.10 MiB > 0.00 MiB"
+    ],
+    "runs": [
+      {
+        "run_index": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "oom_killed": false,
+        "peak_fds": 45,
+        "orphan_count": 0,
+        "baseline_vram_mb": 455.2,
+        "peak_vram_mb": 18398.0,
+        "peak_gpu_total_mb": 19142.4,
+        "vram_leak_mb": 248.1
+      },
+      {
+        "run_index": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "oom_killed": false,
+        "peak_fds": 45,
+        "orphan_count": 0,
+        "baseline_vram_mb": 703.2,
+        "peak_vram_mb": 18398.0,
+        "peak_gpu_total_mb": 19142.4,
+        "vram_leak_mb": 0
+      }
+    ]
+  },
+  "mem86-retry1-resident": {
+    "passed": true,
+    "failures": [],
+    "runs": [
+      {
+        "run_index": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "oom_killed": false,
+        "peak_fds": 45,
+        "orphan_count": 0,
+        "baseline_vram_mb": 455.2,
+        "peak_vram_mb": 18398.0,
+        "peak_gpu_total_mb": 18861.2,
+        "vram_leak_mb": 0
+      },
+      {
+        "run_index": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "oom_killed": false,
+        "peak_fds": 45,
+        "orphan_count": 0,
+        "baseline_vram_mb": 455.2,
+        "peak_vram_mb": 18398.0,
+        "peak_gpu_total_mb": 18861.2,
+        "vram_leak_mb": 0
+      }
+    ]
+  },
+  "mem86-retry1-combined": {
+    "passed": true,
+    "failures": [],
+    "runs": [
+      {
+        "run_index": 1,
+        "exit_code": 0,
+        "timed_out": false,
+        "oom_killed": false,
+        "peak_fds": 46,
+        "orphan_count": 0,
+        "baseline_vram_mb": 455.2,
+        "peak_vram_mb": 14028.0,
+        "peak_gpu_total_mb": 14493.2,
+        "vram_leak_mb": 0
+      },
+      {
+        "run_index": 2,
+        "exit_code": 0,
+        "timed_out": false,
+        "oom_killed": false,
+        "peak_fds": 46,
+        "orphan_count": 0,
+        "baseline_vram_mb": 455.2,
+        "peak_vram_mb": 14028.0,
+        "peak_gpu_total_mb": 14493.2,
+        "vram_leak_mb": 0
+      }
+    ]
+  }
+}

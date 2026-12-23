@@ -1,0 +1,376 @@
+{
+  "engine": "c164f5bfb183d93fd7bdd0193aff32eb3f1324f2",
+  "sha256": {
+    "bench/resident.bin": "0b3ba90d9a0066b3a9748f2ffd3e9fd58d80c1283dccf6f328c01a13afc72d0d",
+    "bench/spill.bin": "0b3ba90d9a0066b3a9748f2ffd3e9fd58d80c1283dccf6f328c01a13afc72d0d",
+    "inputs/rtx4080-int8.bin": "0b3ba90d9a0066b3a9748f2ffd3e9fd58d80c1283dccf6f328c01a13afc72d0d",
+    "segmented-check/segmented.cpp": "62dd38a21e0dc7dcfd0ccc9cbf4ddf3eaf48ebb5552bc7a90423315a0bbe4be6",
+    "sm86/seppia": "8997321e029345649dab89b56436e1e9bc288efb7e936c14be1be1c73ac9c4d9",
+    "segmented-check/segmented": "6573e02034299e4ab634f3013ccb7323bd72b7064c2650a90f846ec78cec8ad0",
+    "segmented-check/trace": "f9dfc71930784f03801cda3b48c8ac795ce4d49406f41e5f699826f9e6eb8c16",
+    "rollback-probe/seppia": "2cd183ddfc6be329d2924b333428b8bb4c092a08a3f531029976101c5c091189"
+  },
+  "logits": {
+    "cross-resident": {
+      "pass": true,
+      "stages": 54,
+      "top1_matches": 54,
+      "top1_rate": 1.0,
+      "mean_kl": 0.0,
+      "max_kl": 0.0,
+      "mean_rmse": 0.0,
+      "max_rmse": 0.0,
+      "mean_cosine": 1.0,
+      "min_cosine": 1.0,
+      "max_abs_diff": 0.0
+    },
+    "cross-spill": {
+      "pass": true,
+      "stages": 54,
+      "top1_matches": 54,
+      "top1_rate": 1.0,
+      "mean_kl": 0.0,
+      "max_kl": 0.0,
+      "mean_rmse": 0.0,
+      "max_rmse": 0.0,
+      "mean_cosine": 1.0,
+      "min_cosine": 1.0,
+      "max_abs_diff": 0.0
+    },
+    "eager-resident": {
+      "pass": true,
+      "stages": 54,
+      "top1_matches": 54,
+      "top1_rate": 1.0,
+      "mean_kl": 0.0,
+      "max_kl": 0.0,
+      "mean_rmse": 0.0,
+      "max_rmse": 0.0,
+      "mean_cosine": 1.0,
+      "min_cosine": 1.0,
+      "max_abs_diff": 0.0
+    },
+    "eager-spill": {
+      "pass": true,
+      "stages": 54,
+      "top1_matches": 54,
+      "top1_rate": 1.0,
+      "mean_kl": 0.0,
+      "max_kl": 0.0,
+      "mean_rmse": 0.0,
+      "max_rmse": 0.0,
+      "mean_cosine": 1.0,
+      "min_cosine": 1.0,
+      "max_abs_diff": 0.0
+    }
+  },
+  "rollback": {
+    "forced-off": {
+      "rc": 0,
+      "triggered": false,
+      "strict_rejection": false,
+      "tokens": 657,
+      "rounds": 192,
+      "accepted": 455
+    },
+    "forced-soft": {
+      "rc": 0,
+      "triggered": true,
+      "strict_rejection": false,
+      "tokens": 657,
+      "rounds": 192,
+      "accepted": 455
+    },
+    "forced-strict": {
+      "rc": 1,
+      "triggered": true,
+      "strict_rejection": true
+    },
+    "plain-strict": {
+      "rc": 0,
+      "triggered": false,
+      "strict_rejection": false,
+      "tokens": 657,
+      "rounds": 192,
+      "accepted": 455
+    }
+  },
+  "humaneval_unequal_output_ids": [
+    32,
+    68,
+    81,
+    119,
+    129,
+    132,
+    141
+  ],
+  "different_sequences": [
+    {
+      "job": "he",
+      "name": "he32",
+      "a5000": 512,
+      "rtx4080": 512,
+      "first_difference": 278
+    },
+    {
+      "job": "branch32",
+      "name": "django-32",
+      "a5000": 1024,
+      "rtx4080": 1024,
+      "first_difference": 112
+    },
+    {
+      "job": "branch64",
+      "name": "django-64",
+      "a5000": 1024,
+      "rtx4080": 686,
+      "first_difference": 10
+    }
+  ],
+  "partial_chunks": {
+    "branch32": {
+      "tokens": 39904,
+      "hit": 31824,
+      "calls": 41,
+      "non_full_chunks": [
+        [
+          31744,
+          80
+        ],
+        [
+          31824,
+          944
+        ],
+        [
+          38912,
+          976
+        ],
+        [
+          39888,
+          16
+        ]
+      ],
+      "identical_trace": true
+    },
+    "branch64": {
+      "tokens": 72319,
+      "hit": 64240,
+      "calls": 73,
+      "non_full_chunks": [
+        [
+          63488,
+          752
+        ],
+        [
+          65264,
+          272
+        ],
+        [
+          71680,
+          624
+        ],
+        [
+          72304,
+          15
+        ]
+      ],
+      "identical_trace": true
+    }
+  },
+  "forced_choices": {
+    "forced-a5000-pilot": {
+      "pass": true,
+      "tokens": 657,
+      "non_argmax": 0,
+      "over_margin": 0,
+      "tie_margin": 0.0,
+      "max_gap": 0.0,
+      "non_argmax_rate": 0.0,
+      "cases": [
+        {
+          "name": "warm",
+          "tokens": 8,
+          "non_argmax": 0,
+          "over_margin": 0,
+          "first_diff": -1,
+          "max_gap": 0.0
+        },
+        {
+          "name": "he0",
+          "tokens": 68,
+          "non_argmax": 0,
+          "over_margin": 0,
+          "first_diff": -1,
+          "max_gap": 0.0
+        },
+        {
+          "name": "he32",
+          "tokens": 512,
+          "non_argmax": 0,
+          "over_margin": 0,
+          "first_diff": -1,
+          "max_gap": 0.0
+        },
+        {
+          "name": "he161",
+          "tokens": 69,
+          "non_argmax": 0,
+          "over_margin": 0,
+          "first_diff": -1,
+          "max_gap": 0.0
+        }
+      ]
+    },
+    "forced-rtx4080-pilot": {
+      "pass": false,
+      "tokens": 657,
+      "non_argmax": 6,
+      "over_margin": 6,
+      "tie_margin": 0.0,
+      "max_gap": 0.16307640075683594,
+      "non_argmax_rate": 0.0091324200913242,
+      "cases": [
+        {
+          "name": "warm",
+          "tokens": 8,
+          "non_argmax": 0,
+          "over_margin": 0,
+          "first_diff": -1,
+          "max_gap": 0.0
+        },
+        {
+          "name": "he0",
+          "tokens": 68,
+          "non_argmax": 0,
+          "over_margin": 0,
+          "first_diff": -1,
+          "max_gap": 0.0
+        },
+        {
+          "name": "he32",
+          "tokens": 512,
+          "non_argmax": 6,
+          "over_margin": 6,
+          "first_diff": 278,
+          "max_gap": 0.16307640075683594
+        },
+        {
+          "name": "he161",
+          "tokens": 69,
+          "non_argmax": 0,
+          "over_margin": 0,
+          "first_diff": -1,
+          "max_gap": 0.0
+        }
+      ]
+    },
+    "forced-a5000-django": {
+      "pass": false,
+      "tokens": 2048,
+      "non_argmax": 28,
+      "over_margin": 28,
+      "tie_margin": 0.0,
+      "max_gap": 1.0774192810058594,
+      "non_argmax_rate": 0.013671875,
+      "cases": [
+        {
+          "name": "django-32",
+          "tokens": 1024,
+          "non_argmax": 14,
+          "over_margin": 14,
+          "first_diff": 10,
+          "max_gap": 1.0774192810058594
+        },
+        {
+          "name": "django-64",
+          "tokens": 1024,
+          "non_argmax": 14,
+          "over_margin": 14,
+          "first_diff": 10,
+          "max_gap": 0.7671222686767578
+        }
+      ]
+    },
+    "forced-rtx4080-django": {
+      "pass": false,
+      "tokens": 1710,
+      "non_argmax": 35,
+      "over_margin": 35,
+      "tie_margin": 0.0,
+      "max_gap": 0.56134033203125,
+      "non_argmax_rate": 0.02046783625730994,
+      "cases": [
+        {
+          "name": "django-32",
+          "tokens": 1024,
+          "non_argmax": 23,
+          "over_margin": 23,
+          "first_diff": 10,
+          "max_gap": 0.56134033203125
+        },
+        {
+          "name": "django-64",
+          "tokens": 686,
+          "non_argmax": 12,
+          "over_margin": 12,
+          "first_diff": 78,
+          "max_gap": 0.5423460006713867
+        }
+      ]
+    },
+    "segmented-a5000": {
+      "pass": true,
+      "tokens": 2048,
+      "non_argmax": 0,
+      "over_margin": 0,
+      "tie_margin": 0.0,
+      "max_gap": 0.0,
+      "non_argmax_rate": 0.0,
+      "cases": [
+        {
+          "name": "django-32",
+          "tokens": 1024,
+          "non_argmax": 0,
+          "over_margin": 0,
+          "first_diff": -1,
+          "max_gap": 0.0
+        },
+        {
+          "name": "django-64",
+          "tokens": 1024,
+          "non_argmax": 0,
+          "over_margin": 0,
+          "first_diff": -1,
+          "max_gap": 0.0
+        }
+      ]
+    },
+    "segmented-rtx4080": {
+      "pass": false,
+      "tokens": 1710,
+      "non_argmax": 26,
+      "over_margin": 26,
+      "tie_margin": 0.0,
+      "max_gap": 0.4599447250366211,
+      "non_argmax_rate": 0.0152046783625731,
+      "cases": [
+        {
+          "name": "django-32",
+          "tokens": 1024,
+          "non_argmax": 18,
+          "over_margin": 18,
+          "first_diff": 112,
+          "max_gap": 0.43170166015625
+        },
+        {
+          "name": "django-64",
+          "tokens": 686,
+          "non_argmax": 8,
+          "over_margin": 8,
+          "first_diff": 10,
+          "max_gap": 0.4599447250366211
+        }
+      ]
+    }
+  }
+}

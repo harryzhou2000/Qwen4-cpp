@@ -1,0 +1,37 @@
+--- a/src/engine/validate.cpp
++++ b/src/engine/validate.cpp
+@@ -111,14 +111,26 @@
+             "validate::LogitsSession::prefill_logits: prompt exceeds max_ctx_tokens");
+     }
+     runtime_->reset_state();
+-    const models::PrefillRequest req{
+-        .tokens = ids,
+-        .images = {},
+-        .start_pos = 0,
+-        .record_taps = false,
+-        .cancel = {},
+-    };
+-    const models::PrefillResult res = runtime_->prefill(req, nullptr);
++    std::vector<int> chunks;
++    if (ids.size() == 39904) chunks = {1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,80,944,1024,1024,1024,1024,1024,1024,976,16};
++    if (ids.size() == 72319) chunks = {1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,1024,752,1024,272,1024,1024,1024,1024,1024,1024,624,15};
++
++    if (chunks.empty()) throw std::invalid_argument("untraced prompt length");
++    models::PrefillResult res{};
++    int start = 0;
++    for (const int n : chunks) {
++        const models::PrefillRequest req{
++            .tokens = ids.subspan(start, n),
++            .images = {},
++            .start_pos = start,
++            .record_taps = false,
++            .cancel = {},
++            .wants_logits = true,
++        };
++        res = runtime_->prefill(req, nullptr);
++        if (res.processed_tokens != n) throw std::runtime_error("short prefill");
++        start += n;
++    }
+     std::vector<float> out(static_cast<std::size_t>(runtime_->vocab_size()));
+     runtime_->copy_logits_to_host(res.last_logits_dev, out);
+     return out;

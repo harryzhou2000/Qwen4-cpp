@@ -1,0 +1,72 @@
+{
+  "commit": "340eea7deaa81da63315c00b943b6ae177df3a52",
+  "binary": "212d523870da6c124d939f38556ec6da3039380188d167870268a55efe702bbd",
+  "gpu": "NVIDIA GeForce RTX 4080",
+  "vocabulary": 131072,
+  "logits": {
+    "bf16": {
+      "sha256": "f793b56b3cdc23c2e9c563ad8f7f67ff98c9078c5a51672399959cdfb427cc43",
+      "independent": {
+        "kv": "bf16",
+        "rows": 54,
+        "cos": 0.993675124036603,
+        "kl": 0.004798344305111924,
+        "min_cos": 0.9618175860726007,
+        "max_kl": 0.06355381192240643,
+        "top1": 54,
+        "differences": [],
+        "pass": true
+      },
+      "eager": {
+        "stages": 54,
+        "top1_matches": 54,
+        "mean_kl": 0.0,
+        "max_kl": 0.0,
+        "mean_cosine": 1.0,
+        "mean_rmse": 0.0,
+        "max_abs_diff": 0.0
+      }
+    },
+    "int8": {
+      "sha256": "0b3ba90d9a0066b3a9748f2ffd3e9fd58d80c1283dccf6f328c01a13afc72d0d",
+      "independent": {
+        "kv": "int8",
+        "rows": 54,
+        "cos": 0.9927602668416838,
+        "kl": 0.004831523954855799,
+        "min_cos": 0.9604344433358989,
+        "max_kl": 0.0546621343430473,
+        "top1": 54,
+        "differences": [],
+        "pass": true
+      },
+      "eager": {
+        "stages": 54,
+        "top1_matches": 54,
+        "mean_kl": 0.0,
+        "max_kl": 0.0,
+        "mean_cosine": 1.0,
+        "mean_rmse": 0.0,
+        "max_abs_diff": 0.0
+      }
+    }
+  },
+  "eager_pilot": {
+    "resident": {
+      "tokens": 657,
+      "rounds": 182,
+      "accepted": 464,
+      "exact": true
+    },
+    "combined": {
+      "tokens": 657,
+      "rounds": 182,
+      "accepted": 464,
+      "exact": true
+    }
+  },
+  "l1": {
+    "resident": "model_contract_nemotronh passed",
+    "spill": "model_contract_nemotronh passed"
+  }
+}

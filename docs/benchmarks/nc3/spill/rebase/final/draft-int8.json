@@ -1,0 +1,72 @@
+{
+  "taps_sha256": "8978ac163034a2a6395e0df0d23584162fa158a5f4a53008b4ac8cc1e8743fb6",
+  "top1": 7,
+  "matched_predecessor_top1": 7,
+  "candidate_overlap": 111,
+  "mean_tv": 0.03200161299485314,
+  "rows": [
+    {
+      "row": 1,
+      "matched_predecessor_gap": 5.536518096923828,
+      "overlap": 16,
+      "top16_tv": 0.011190643534064293,
+      "common_support_tv": 0.011190645396709442,
+      "greedy_match": true,
+      "same_predecessor_match": true
+    },
+    {
+      "row": 2,
+      "matched_predecessor_gap": 8.94219970703125,
+      "overlap": 16,
+      "top16_tv": 0.00018816223018802702,
+      "common_support_tv": 0.0001881622156361118,
+      "greedy_match": true,
+      "same_predecessor_match": true
+    },
+    {
+      "row": 3,
+      "matched_predecessor_gap": 4.954841613769531,
+      "overlap": 16,
+      "top16_tv": 0.004592821467667818,
+      "common_support_tv": 0.004592821467667818,
+      "greedy_match": true,
+      "same_predecessor_match": true
+    },
+    {
+      "row": 4,
+      "matched_predecessor_gap": 0.07651424407958984,
+      "overlap": 16,
+      "top16_tv": 0.03436042740941048,
+      "common_support_tv": 0.03436042740941048,
+      "greedy_match": true,
+      "same_predecessor_match": true
+    },
+    {
+      "row": 5,
+      "matched_predecessor_gap": 1.5121488571166992,
+      "overlap": 16,
+      "top16_tv": 0.05529569089412689,
+      "common_support_tv": 0.05529569089412689,
+      "greedy_match": true,
+      "same_predecessor_match": true
+    },
+    {
+      "row": 6,
+      "matched_predecessor_gap": 0.07897758483886719,
+      "overlap": 16,
+      "top16_tv": 0.058238886296749115,
+      "common_support_tv": 0.058238886296749115,
+      "greedy_match": true,
+      "same_predecessor_match": true
+    },
+    {
+      "row": 7,
+      "matched_predecessor_gap": 2.882284164428711,
+      "overlap": 15,
+      "top16_tv": 0.060144659131765366,
+      "common_support_tv": 0.048095643520355225,
+      "greedy_match": true,
+      "same_predecessor_match": true
+    }
+  ]
+}

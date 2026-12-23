@@ -1,0 +1,48 @@
+resident branch32
+[seppia:perf] decode_graph=ON(replays=1023) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=0.00/rnd prefill=1.984s decode=6.331s ttft=1.984s total=8.316s vram=19.62/31.99GiB
+resident branch64
+[seppia:perf] decode_graph=ON(replays=685) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=0.00/rnd prefill=2.454s decode=4.414s ttft=2.454s total=6.868s vram=19.62/31.99GiB
+dflash branch32
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=484) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=1.19/rnd prefill=2.009s decode=6.199s ttft=2.009s total=8.207s vram=20.82/31.99GiB
+dflash branch64
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=336) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=1.10/rnd prefill=2.464s decode=4.522s ttft=2.464s total=6.987s vram=20.82/31.99GiB
+suffix branch32
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=777) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=1.63/rnd prefill=2.007s decode=5.844s ttft=2.007s total=7.851s vram=19.70/31.99GiB
+suffix branch64
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=594) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=0.96/rnd prefill=2.449s decode=4.484s ttft=2.449s total=6.932s vram=19.69/31.99GiB
+hybrid branch32
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=442) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=1.39/rnd prefill=2.014s decode=5.757s ttft=2.014s total=7.771s vram=20.82/31.99GiB
+hybrid branch64
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=334) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=1.11/rnd prefill=2.463s decode=4.498s ttft=2.463s total=6.960s vram=20.82/31.99GiB
+mirror branch32
+[seppia:perf] decode_graph=ON(replays=1023) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=0.00/rnd prefill=3.633s decode=12.343s ttft=3.633s total=15.976s vram=15.70/31.99GiB
+mirror branch64
+[seppia:perf] decode_graph=ON(replays=685) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=0.00/rnd prefill=4.271s decode=8.336s ttft=4.271s total=12.607s vram=15.70/31.99GiB
+mirror-dflash branch32
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=484) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=1.19/rnd prefill=4.730s decode=15.313s ttft=4.730s total=20.043s vram=15.01/31.99GiB
+mirror-dflash branch64
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=336) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=1.10/rnd prefill=5.494s decode=10.672s ttft=5.494s total=16.166s vram=15.01/31.99GiB
+spill branch32
+[seppia:perf] decode_graph=ON(replays=1023) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=0.00/rnd prefill=5.635s decode=20.058s ttft=5.635s total=25.694s vram=15.70/31.99GiB
+spill branch64
+[seppia:perf] decode_graph=ON(replays=685) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=0.00/rnd prefill=6.474s decode=13.403s ttft=6.474s total=19.876s vram=15.70/31.99GiB
+combined branch32
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=484) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=1.19/rnd prefill=10.676s decode=27.155s ttft=10.676s total=37.832s vram=15.01/31.99GiB
+combined branch64
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=336) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=1.10/rnd prefill=9.251s decode=18.522s ttft=9.251s total=27.774s vram=15.01/31.99GiB
+mirror16 branch32
+[seppia:perf] decode_graph=ON(replays=1023) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=0.00/rnd prefill=3.184s decode=11.234s ttft=3.184s total=14.418s vram=16.71/31.99GiB
+mirror16 branch64
+[seppia:perf] decode_graph=ON(replays=685) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=0.00/rnd prefill=3.783s decode=7.650s ttft=3.783s total=11.432s vram=16.71/31.99GiB
+mirror16-dflash branch32
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=484) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=1.19/rnd prefill=4.298s decode=14.073s ttft=4.298s total=18.371s vram=16.01/31.99GiB
+mirror16-dflash branch64
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=336) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=1.10/rnd prefill=5.009s decode=9.832s ttft=5.009s total=14.841s vram=16.01/31.99GiB
+cap16 branch32
+[seppia:perf] decode_graph=ON(replays=1023) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=0.00/rnd prefill=4.633s decode=17.389s ttft=4.633s total=22.022s vram=16.71/31.99GiB
+cap16 branch64
+[seppia:perf] decode_graph=ON(replays=685) spec_graph=N/A mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=0.00/rnd prefill=5.394s decode=11.684s ttft=5.394s total=17.079s vram=16.71/31.99GiB
+cap16-dflash branch32
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=484) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=31824 prefilled=8080 generated=1024 accept=1.19/rnd prefill=7.104s decode=24.016s ttft=7.104s total=31.121s vram=16.01/31.99GiB
+cap16-dflash branch64
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=336) mega_graph=N/A wide_suffix=N/A batch_tree=N/A l2_hints=N/A l2_persist=N/A prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=N/A kv_format=int8 reuse=checkpoint reused=64240 prefilled=8079 generated=686 accept=1.10/rnd prefill=8.122s decode=16.537s ttft=8.122s total=24.659s vram=16.01/31.99GiB

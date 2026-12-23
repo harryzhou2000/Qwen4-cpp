@@ -1,12 +1,16 @@
-# Cascade 3 on a single RTX 4080
+# Cascade 3 on a single RTX 4080 with Seppia 0.8.2
+
+**[See the new 0.8.3 measurements](final/README.md).** The memory planner changed how many experts stay on the GPU during speculative decoding.
 
 **Hybrid drafting led at 32K and on HumanEval. Target-only was the fastest Seppia mode at 64K.** Among resident Seppia modes, hybrid reached 178.2 tok/s at 32K and 388.2 tok/s on HumanEval. DFlash2 by itself gained 2.6% at 32K and lost 1.8% at 64K. Under a 15 GiB model placement limit, target-only decoding was faster at both lengths. ExLlamaV3 reached the first token sooner in all four matched resident comparisons.
 
 **For a constrained card, try target-only with a full host copy first.** With 15 GiB of model placement, using 4.71 GiB of pinned host memory for experts delivered 82.2 tok/s at 64K, up from 51.9 tok/s with a 1 GiB host limit. Both generated the same answer.
 
-[Seppia source](https://github.com/harryzhou2000/seppia/tree/ae2c572ec430772a61f46f387023e8c77e1b98e3) · [Reproduce](../reproduce.md) · [Test results and limitations](validation.md) · [Why the rebase changed the answers](router.md) · [Previous measurements](../README.md)
+[Measured revision](https://github.com/harryzhou2000/seppia/tree/ae2c572ec430772a61f46f387023e8c77e1b98e3) · [Reproduce](../reproduce.md) · [Test results and limitations](validation.md) · [Why the rebase changed the answers](router.md) · [Previous measurements](../README.md)
 
 ![Time to first token and decode speed for the 32K and 64K Django prompts](coding.svg)
+
+The [rollback telemetry fix](https://github.com/harryzhou2000/seppia/commit/b453b05bc186cddab92df5bcc785580fb6509722) followed this measurement. A later integration also changed startup, checkpoint transfers and draft headroom. [The follow-up campaign](final/README.md) reports its own timings and HumanEval results.
 
 ## Setup
 

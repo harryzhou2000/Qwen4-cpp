@@ -1,10 +1,12 @@
-# Reproduce the NC3 spill and drafting campaign
+# Reproduce the NC3 spill and drafting campaign on Seppia 0.8.2
+
+**[Use these commands for the 0.8.3 PR build](rebase/final/reproduce.md).**
 
 Use PowerShell in the benchmark checkout. All inference ran in native Windows processes with a single CUDA device. No server is required. The CPU grader runs generated Python inside isolated containers. No remote inference or CPU experts are involved.
 
 ## Build and input identity
 
-Follow the [base setup](../reproduce.md) for the compiler, Python packages, original Qwen4 tokenizer, pinned task image and prompts. Use a clean work directory for each build. The [published Seppia branch](https://github.com/harryzhou2000/seppia/tree/ae2c572ec430772a61f46f387023e8c77e1b98e3) contains the rebased implementation. These commands reproduce the [current measurements](rebase/README.md). The earlier local build is identified in [the pre-rebase report](README.md). Its outputs differ after the upstream router change.
+Follow the [base setup](../reproduce.md) for the compiler, Python packages, original Qwen4 tokenizer, pinned task image and prompts. Use a clean work directory for each build. The [measured revision](https://github.com/harryzhou2000/seppia/tree/ae2c572ec430772a61f46f387023e8c77e1b98e3) reproduces [these results](rebase/README.md). The [pre-rebase report](README.md) covers the earlier build with different router arithmetic.
 
 ```powershell
 $env:CUDA_DEVICE_ORDER = "PCI_BUS_ID"

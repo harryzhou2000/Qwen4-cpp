@@ -1,6 +1,6 @@
 # Cascade 3 on a single RTX 4080
 
-**[Current PR build, results and exact setup](spill/rebase/README.md)** · [Earlier spill campaign](spill/README.md)
+**[Current PR build, results and exact setup](spill/rebase/final/README.md)** · [0.8.2 integration](spill/rebase/README.md) · [Earlier spill campaign](spill/README.md)
 
 The original experimental Seppia build ran the [4.50 bpw SC-H8 EXL3 target](https://huggingface.co/leventct/Nemotron-Labs-Cascade-3-30B-A3B-EXL3-4.50bpw-SC-H8/tree/e776cfd4361a83563554633360e9875053786152) directly. It is an experimental text path for one active request. [Build, test and reproduce](reproduce.md).
 

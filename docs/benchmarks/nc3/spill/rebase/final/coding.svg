@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 870 648" role="img" aria-labelledby="t">
+<title id="t">NC3 · cached Django · RTX 4080. Bars start at zero.</title>
+<rect width="870" height="648" fill="#f7f8f9" rx="12"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#183348" font-size="14">
+<text x="22" y="35" font-size="21" font-weight="700">NC3 · cached Django · RTX 4080</text>
+<path fill="#147674" d="M599 23h14v11h-14z"/><text x="620" y="34">32K + 8K</text>
+<path fill="#a3581d" d="M731 23h14v11h-14z"/><text x="752" y="34">64K + 8K</text>
+<g font-weight="600" font-size="15"><text x="22" y="77">Engine and placement</text>
+<text x="207" y="77">First token · seconds ↓</text>
+<text x="528" y="77">Decode · tokens/s ↑</text></g>
+<path stroke="#c9d2d8" d="M22 89H846M22 217H846M22 345H846M22 473H846M22 601H846"/>
+<text x="22" y="114" font-weight="600">Seppia · resident</text><text x="22" y="133">Target only</text>
+<text x="22" y="178" font-weight="600">Seppia · resident</text><text x="22" y="197">+ DFlash2</text>
+<text x="22" y="242" font-weight="600">Seppia · resident</text><text x="22" y="261">+ Suffix</text>
+<text x="22" y="306" font-weight="600">Seppia · resident</text><text x="22" y="325">+ Hybrid</text>
+<text x="22" y="370" font-weight="600">ExLlamaV3 · resident</text><text x="22" y="389">Target only</text>
+<text x="22" y="434" font-weight="600">ExLlamaV3 · resident</text><text x="22" y="453">+ DFlash2</text>
+<text x="22" y="498" font-weight="600">Seppia · 15 GiB</text><text x="22" y="517">Target only</text>
+<text x="22" y="562" font-weight="600">Seppia · 15 GiB</text><text x="22" y="581">+ DFlash2</text>
+<g fill="#147674">
+<path d="M207 101h53v13h-53z"/><text x="266" y="113">2.01</text>
+<path d="M207 165h53v13h-53z"/><text x="266" y="177">2.01</text>
+<path d="M207 229h53v13h-53z"/><text x="266" y="241">2.01</text>
+<path d="M207 293h53v13h-53z"/><text x="266" y="305">2.01</text>
+<path d="M207 357h36v13h-36z"/><text x="249" y="369">1.35</text>
+<path d="M207 421h36v13h-36z"/><text x="249" y="433">1.36</text>
+<path d="M207 485h149v13h-149z"/><text x="362" y="497">5.64</text>
+<path d="M207 549h223v13h-223z"/><text x="436" y="561">8.45</text>
+</g>
+<g fill="#a3581d">
+<path d="M207 122h65v13h-65z"/><text x="278" y="134">2.46</text>
+<path d="M207 186h65v13h-65z"/><text x="278" y="198">2.46</text>
+<path d="M207 250h65v13h-65z"/><text x="278" y="262">2.45</text>
+<path d="M207 314h65v13h-65z"/><text x="278" y="326">2.46</text>
+<path d="M207 378h40v13h-40z"/><text x="253" y="390">1.52</text>
+<path d="M207 442h41v13h-41z"/><text x="254" y="454">1.56</text>
+<path d="M207 506h171v13h-171z"/><text x="384" y="518">6.48</text>
+<path d="M207 570h245v13h-245z"/><text x="458" y="582">9.29</text>
+</g>
+<g fill="#147674">
+<path d="M528 101h222v13h-222z"/><text x="756" y="113">161.4</text>
+<path d="M528 165h227v13h-227z"/><text x="761" y="177">164.9</text>
+<path d="M528 229h241v13h-241z"/><text x="775" y="241">175.1</text>
+<path d="M528 293h245v13h-245z"/><text x="779" y="305">177.7</text>
+<path d="M528 357h222v13h-222z"/><text x="756" y="369">161.2</text>
+<path d="M528 421h229v13h-229z"/><text x="763" y="433">166.4</text>
+<path d="M528 485h70v13h-70z"/><text x="604" y="497">50.8</text>
+<path d="M528 549h52v13h-52z"/><text x="586" y="561">37.7</text>
+</g>
+<g fill="#a3581d">
+<path d="M528 122h213v13h-213z"/><text x="747" y="134">154.6</text>
+<path d="M528 186h209v13h-209z"/><text x="743" y="198">151.5</text>
+<path d="M528 250h211v13h-211z"/><text x="745" y="262">152.7</text>
+<path d="M528 314h209v13h-209z"/><text x="743" y="326">151.9</text>
+<path d="M528 378h216v13h-216z"/><text x="750" y="390">156.8</text>
+<path d="M528 442h201v13h-201z"/><text x="735" y="454">145.9</text>
+<path d="M528 506h70v13h-70z"/><text x="604" y="518">51.1</text>
+<path d="M528 570h51v13h-51z"/><text x="585" y="582">37.0</text>
+</g>
+<text x="22" y="630" fill="#465b6b">Medians of 3 · 15 GiB cases use a 1 GiB host limit · 8-bit KV · Priming excluded · Live greedy responses</text></g></svg>

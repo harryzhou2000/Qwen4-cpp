@@ -1,6 +1,8 @@
 # NC3 validation on Seppia
 
-The tested [PR revision](https://github.com/harryzhou2000/seppia/tree/ae2c572ec430772a61f46f387023e8c77e1b98e3) is based on [580619d](https://github.com/sfumato-ai/seppia/tree/580619dc32eed3b08d0fc2a359bc3652fd00149a). Inference used GPU 0 of the same Windows machine for both builds. The modified GeForce RTX 4080 has 31.99 GiB and compute capability 8.9. Native Release binaries used MSVC 19.42, CUDA 13.5 and driver 610.88.
+The [revision used for the full matrix](https://github.com/harryzhou2000/seppia/tree/ae2c572ec430772a61f46f387023e8c77e1b98e3) is based on [580619d](https://github.com/sfumato-ai/seppia/tree/580619dc32eed3b08d0fc2a359bc3652fd00149a). Inference used GPU 0 of the same Windows machine for both builds. The modified GeForce RTX 4080 has 31.99 GiB and compute capability 8.9. Native Release binaries used MSVC 19.42, CUDA 13.5 and driver 610.88.
+
+See [the 0.8.3 tests](final/validation.md) for the follow-up build. The results here describe the 0.8.2 integration only.
 
 ## What the baseline does
 
